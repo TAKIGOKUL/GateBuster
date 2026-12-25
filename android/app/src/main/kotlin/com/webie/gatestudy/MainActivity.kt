@@ -1,4 +1,4 @@
-package `in`.webie.gate_study
+package com.webie.gatestudy
 
 import android.app.ActivityManager
 import android.app.KeyguardManager
