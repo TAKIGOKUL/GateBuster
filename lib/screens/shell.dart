@@ -3,7 +3,6 @@ import '../ui.dart';
 import '../widgets/common.dart';
 import '../widgets/glass_nav.dart';
 import 'practice_screen.dart';
-import 'progress_screen.dart';
 import 'settings_screen.dart';
 import 'study_screen.dart';
 
@@ -71,51 +70,10 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-/// Practice tab: the practice area, with Progress one icon away at the top
-/// right. Both views keep their state while switching.
-class PracticeTab extends StatefulWidget {
+/// Practice tab: the practice hub (review card and four start cards).
+class PracticeTab extends StatelessWidget {
   const PracticeTab({super.key});
 
   @override
-  State<PracticeTab> createState() => _PracticeTabState();
-}
-
-class _PracticeTabState extends State<PracticeTab> {
-  bool _progress = false;
-  bool _progressBuilt = false;
-
-  void _show(bool progress) => setState(() {
-        _progress = progress;
-        if (progress) _progressBuilt = true;
-      });
-
-  @override
-  Widget build(BuildContext context) {
-    final reduce = MediaQuery.disableAnimationsOf(context);
-    Widget fade(bool visible, Widget child) => IgnorePointer(
-          ignoring: !visible,
-          child: AnimatedOpacity(
-            opacity: visible ? 1 : 0,
-            duration: reduce ? Duration.zero : const Duration(milliseconds: 220),
-            child: TickerMode(enabled: visible, child: child),
-          ),
-        );
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Offstage(
-            offstage: _progress && reduce,
-            child: fade(!_progress, PracticeScreen(onShowProgress: () => _show(true))),
-          ),
-        ),
-        if (_progressBuilt)
-          Positioned.fill(
-            child: Offstage(
-              offstage: !_progress,
-              child: fade(_progress, ProgressScreen(onBack: () => _show(false))),
-            ),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => const PracticeHub();
 }

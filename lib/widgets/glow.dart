@@ -176,32 +176,34 @@ class GlassAction extends StatelessWidget {
 class TickBar extends StatelessWidget {
   final double value;
   final double height;
-  const TickBar({super.key, required this.value, this.height = 28});
+  final Color color;
+  const TickBar({super.key, required this.value, this.height = 28, this.color = Colors.white});
 
   @override
   Widget build(BuildContext context) => Semantics(
         label: '${(value * 100).round()} percent',
-        child: SizedBox(height: height, width: double.infinity, child: CustomPaint(painter: _TickPainter(value.clamp(0, 1)))),
+        child: SizedBox(height: height, width: double.infinity, child: CustomPaint(painter: _TickPainter(value.clamp(0, 1), color))),
       );
 }
 
 class _TickPainter extends CustomPainter {
   final double value;
-  _TickPainter(this.value);
+  final Color color;
+  _TickPainter(this.value, this.color);
 
   @override
   void paint(Canvas canvas, Size size) {
     const gap = 3.0, w = 2.2;
     final n = (size.width / (w + gap)).floor();
     final lit = (n * value).round();
-    final on = Paint()..color = Colors.white.withValues(alpha: 0.92);
-    final off = Paint()..color = Colors.white.withValues(alpha: 0.22);
+    final on = Paint()..color = color.withValues(alpha: 0.92);
+    final off = Paint()..color = color.withValues(alpha: 0.22);
     for (var i = 0; i < n; i++) {
       final x = i * (w + gap);
       if (i == lit && lit < n) {
         canvas.drawRRect(
             RRect.fromRectAndRadius(Rect.fromLTWH(x - 2, 0, w + 6, size.height), const Radius.circular(2)),
-            Paint()..color = Colors.white);
+            Paint()..color = color);
         continue;
       }
       canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, 0, w, size.height), const Radius.circular(1)),
@@ -210,7 +212,7 @@ class _TickPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TickPainter old) => old.value != value;
+  bool shouldRepaint(_TickPainter old) => old.value != value || old.color != color;
 }
 
 // --------------------------------------------------------- dot numbers
@@ -300,7 +302,7 @@ class _DotPainter extends CustomPainter {
 
 // --------------------------------------------------------- subject art
 
-enum Motif { sigma, circuit, chip, tree, graph, automaton, code, gear, database, network, bell, neural, puzzle, book }
+enum Motif { sigma, circuit, chip, tree, graph, automaton, code, gear, database, network, bell, neural, puzzle, book, hourglass }
 
 /// The card colour and picture for a subject, from its title.
 (Glow, Motif) subjectLook(String title) {
@@ -328,25 +330,30 @@ enum Motif { sigma, circuit, chip, tree, graph, automaton, code, gear, database,
 /// Simple line art for a subject, drawn in translucent white.
 class SubjectArt extends StatelessWidget {
   final Motif motif;
-  const SubjectArt(this.motif, {super.key});
+  final Color color;
+  /// Where the rings are centred, as fractions of the box.
+  final Offset centre;
+  const SubjectArt(this.motif, {super.key, this.color = Colors.white, this.centre = const Offset(0.62, 0.5)});
 
   @override
   Widget build(BuildContext context) =>
-      ExcludeSemantics(child: CustomPaint(painter: _ArtPainter(motif), size: Size.infinite));
+      ExcludeSemantics(child: CustomPaint(painter: _ArtPainter(motif, color, centre), size: Size.infinite));
 }
 
 class _ArtPainter extends CustomPainter {
   final Motif motif;
-  _ArtPainter(this.motif);
+  final Color color;
+  final Offset centre;
+  _ArtPainter(this.motif, this.color, this.centre);
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = math.min(size.width, size.height);
-    final c = Offset(size.width * 0.62, size.height * 0.5);
+    final c = Offset(size.width * centre.dx, size.height * centre.dy);
     final faint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
-      ..color = Colors.white.withValues(alpha: 0.13);
+      ..color = color.withValues(alpha: 0.13);
     // Rings behind every picture, like the reference cards.
     for (final r in [0.32, 0.5, 0.7]) {
       canvas.drawCircle(c, s * r, faint);
@@ -356,9 +363,9 @@ class _ArtPainter extends CustomPainter {
       ..strokeWidth = math.max(1.6, s * 0.022)
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
-      ..color = Colors.white.withValues(alpha: 0.85);
-    final fill = Paint()..color = Colors.white.withValues(alpha: 0.9);
-    final soft = Paint()..color = Colors.white.withValues(alpha: 0.22);
+      ..color = color.withValues(alpha: 0.85);
+    final fill = Paint()..color = color.withValues(alpha: 0.9);
+    final soft = Paint()..color = color.withValues(alpha: 0.22);
     final u = s * 0.11; // unit
 
     switch (motif) {
@@ -490,7 +497,7 @@ class _ArtPainter extends CustomPainter {
         canvas.drawPath(Path.from(p)..lineTo(c.dx + 3 * u, c.dy + 1.5 * u)..close(), soft);
         canvas.drawPath(p, line);
         canvas.drawLine(c + Offset(-3.2 * u, 1.5 * u), c + Offset(3.2 * u, 1.5 * u), line);
-        canvas.drawLine(c + Offset(0, -1.5 * u), c + Offset(0, 1.5 * u), faint..color = Colors.white.withValues(alpha: 0.5));
+        canvas.drawLine(c + Offset(0, -1.5 * u), c + Offset(0, 1.5 * u), faint..color = color.withValues(alpha: 0.5));
       case Motif.neural:
         final layers = [3, 4, 2];
         final pts = <List<Offset>>[];
@@ -500,7 +507,7 @@ class _ArtPainter extends CustomPainter {
         }
         final thin = Paint()
           ..strokeWidth = 1
-          ..color = Colors.white.withValues(alpha: 0.4);
+          ..color = color.withValues(alpha: 0.4);
         for (var l = 0; l < pts.length - 1; l++) {
           for (final a in pts[l]) {
             for (final b in pts[l + 1]) {
@@ -545,9 +552,27 @@ class _ArtPainter extends CustomPainter {
         canvas.drawPath(p, soft);
         canvas.drawPath(p, line);
         canvas.drawLine(c + Offset(0, -1.4 * u), c + Offset(0, 2 * u), line);
+      case Motif.hourglass:
+        canvas.drawLine(c + Offset(-1.8 * u, -2.2 * u), c + Offset(1.8 * u, -2.2 * u), line);
+        canvas.drawLine(c + Offset(-1.8 * u, 2.2 * u), c + Offset(1.8 * u, 2.2 * u), line);
+        final glass = Path()
+          ..moveTo(c.dx - 1.4 * u, c.dy - 2.2 * u)
+          ..quadraticBezierTo(c.dx - 1.4 * u, c.dy - 0.6 * u, c.dx, c.dy)
+          ..quadraticBezierTo(c.dx - 1.4 * u, c.dy + 0.6 * u, c.dx - 1.4 * u, c.dy + 2.2 * u)
+          ..lineTo(c.dx + 1.4 * u, c.dy + 2.2 * u)
+          ..quadraticBezierTo(c.dx + 1.4 * u, c.dy + 0.6 * u, c.dx, c.dy)
+          ..quadraticBezierTo(c.dx + 1.4 * u, c.dy - 0.6 * u, c.dx + 1.4 * u, c.dy - 2.2 * u)
+          ..close();
+        canvas.drawPath(glass, soft);
+        canvas.drawPath(glass, line);
+        final sand = Path()
+          ..moveTo(c.dx - 1.0 * u, c.dy + 2.0 * u)
+          ..quadraticBezierTo(c.dx, c.dy + 0.9 * u, c.dx + 1.0 * u, c.dy + 2.0 * u)
+          ..close();
+        canvas.drawPath(sand, fill);
     }
   }
 
   @override
-  bool shouldRepaint(_ArtPainter old) => old.motif != motif;
+  bool shouldRepaint(_ArtPainter old) => old.motif != motif || old.color != color || old.centre != centre;
 }

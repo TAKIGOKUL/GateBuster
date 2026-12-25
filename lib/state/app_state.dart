@@ -21,7 +21,7 @@ class Settings {
   String palette; // AppPalette id
 
   Settings({
-    this.themeMode = ThemeMode.dark,
+    this.themeMode = ThemeMode.system,
     DateTime? examDate,
     DateTime? daExamDate,
     this.pyqMinutes = 5,
@@ -29,7 +29,7 @@ class Settings {
     this.voiceName,
     this.voiceLocale,
     this.textScale = 1.0,
-    this.palette = 'ember',
+    this.palette = 'sage',
   })  : examDate = examDate ?? DateTime(2027, 2, 6),
         daExamDate = daExamDate ?? DateTime(2027, 2, 14);
 
@@ -43,10 +43,11 @@ class Settings {
         'voiceLocale': voiceLocale,
         'scale': textScale,
         'palette': palette,
+        'pv': 2,
       };
 
   factory Settings.fromJson(Map<String, dynamic> j) => Settings(
-        themeMode: ThemeMode.values.firstWhere((m) => m.name == j['theme'], orElse: () => ThemeMode.dark),
+        themeMode: ThemeMode.values.firstWhere((m) => m.name == j['theme'], orElse: () => ThemeMode.system),
         examDate: DateTime.tryParse((j['exam'] ?? '').toString()),
         daExamDate: DateTime.tryParse((j['examDA'] ?? '').toString()),
         pyqMinutes: (j['pyqMin'] as num?)?.toInt() == 10 ? 10 : 5,
@@ -54,7 +55,9 @@ class Settings {
         voiceName: j['voice'] as String?,
         voiceLocale: j['voiceLocale'] as String?,
         textScale: ((j['scale'] as num?)?.toDouble() ?? 1.0).clamp(0.8, 2.0),
-        palette: (j['palette'] as String?) ?? 'ember',
+        // Build 3 briefly defaulted to Ember glow; settings saved before the
+        // palette version existed move to the Soft sage default.
+        palette: j['pv'] == null && j['palette'] == 'ember' ? 'sage' : (j['palette'] as String?) ?? 'sage',
       );
 }
 

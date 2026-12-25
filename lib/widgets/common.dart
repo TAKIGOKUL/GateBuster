@@ -668,7 +668,7 @@ class SettingBlock extends StatelessWidget {
   final Color? color;
   const SettingBlock({super.key, required this.icon, required this.title, this.subtitle, this.trailing, this.child, this.onTap, this.color});
 
-  static const indent = 16.0 + 32 + 14;
+  static const indent = 14.0 + 28 + 12;
 
   @override
   Widget build(BuildContext context) {
@@ -677,25 +677,24 @@ class SettingBlock extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 36),
+              constraints: const BoxConstraints(minHeight: 34),
               child: Row(
                 children: [
                   _SettingIcon(icon: icon, color: color),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(title, style: TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w500, color: theme.colorScheme.onSurface)),
+                        Text(title, style: TextStyle(fontSize: 14.5, height: 1.25, fontWeight: FontWeight.w500, color: theme.colorScheme.onSurface)),
                         if (subtitle != null) ...[
-                          const SizedBox(height: 1),
-                          Text(subtitle!, style: TextStyle(fontSize: 13, height: 1.3, color: c.muted)),
+                          Text(subtitle!, style: TextStyle(fontSize: 12.5, height: 1.25, color: c.muted)),
                         ],
                       ],
                     ),
@@ -704,7 +703,7 @@ class SettingBlock extends StatelessWidget {
                 ],
               ),
             ),
-            if (child != null) Padding(padding: const EdgeInsets.only(left: indent - 16, top: 10), child: child),
+            if (child != null) Padding(padding: const EdgeInsets.only(left: indent - 14, top: 8), child: child),
           ],
         ),
       ),
@@ -735,7 +734,7 @@ class SettingsGroup extends StatelessWidget {
         glow: glowFor(title),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [SectionLabel(title), GroupCard(dividerIndent: SettingBlock.indent, children: children)],
+          children: [SectionLabel(title, padding: const EdgeInsets.only(top: 20, bottom: 8)), GroupCard(dividerIndent: SettingBlock.indent, children: children)],
         ),
       );
 }
@@ -758,16 +757,16 @@ class _SettingIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final g = context.dependOnInheritedWidgetOfExactType<_GroupGlow>()?.glow;
-    if (g == null || color != null) return IconBadge(icon: icon, size: 32, color: color);
+    if (g == null || color != null) return IconBadge(icon: icon, size: 28, color: color);
     return Container(
-      width: 32,
-      height: 32,
+      width: 28,
+      height: 28,
       alignment: Alignment.center,
       decoration: ShapeDecoration(
-        shape: squircle(10),
+        shape: squircle(9),
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [g.base, g.deep]),
       ),
-      child: Icon(icon, size: 17, color: Colors.white),
+      child: Icon(icon, size: 15, color: Colors.white),
     );
   }
 }
@@ -826,6 +825,7 @@ class NotchedCard extends StatelessWidget {
   final Widget child;
   final Widget action;
   final Color color;
+  final Gradient? gradient;
   final double notch;
   final double notchHeight;
   final double gap;
@@ -834,6 +834,7 @@ class NotchedCard extends StatelessWidget {
     required this.child,
     required this.action,
     required this.color,
+    this.gradient,
     this.notch = 128,
     this.notchHeight = 56,
     this.gap = 6,
@@ -845,7 +846,7 @@ class NotchedCard extends StatelessWidget {
       children: [
         ClipPath(
           clipper: _NotchClipper(notch, notchHeight),
-          child: ColoredBox(color: color, child: child),
+          child: DecoratedBox(decoration: BoxDecoration(color: color, gradient: gradient), child: child),
         ),
         Positioned(
           right: 0,

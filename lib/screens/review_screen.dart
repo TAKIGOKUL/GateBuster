@@ -3,16 +3,20 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../ui.dart';
 import '../utils/spaced_repetition.dart';
-import '../widgets/accuracy_chart.dart' show shortDate;
+import '../utils/stats.dart';
+import '../widgets/accuracy_chart.dart';
 import '../widgets/common.dart';
 import '../widgets/question_card.dart';
 import 'flashcards_screen.dart';
+import 'progress_screen.dart';
 import 'reader_screen.dart';
 import 'session_setup_screen.dart';
 
 /// Review tab: questions due in the spaced-repetition queue, one at a time.
 class ReviewDeck extends StatefulWidget {
-  const ReviewDeck({super.key});
+  /// Shows the 30-day accuracy graph under the counts (the Review page).
+  final bool showProgress;
+  const ReviewDeck({super.key, this.showProgress = false});
 
   @override
   State<ReviewDeck> createState() => _ReviewDeckState();
@@ -89,6 +93,7 @@ class _ReviewDeckState extends State<ReviewDeck> with AutomaticKeepAliveClientMi
             ],
           ),
         ],
+        if (widget.showProgress) const _ProgressPeek(),
         const SizedBox(height: Space.l),
       ],
     );
@@ -239,6 +244,59 @@ class ReviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Review')),
-        body: const ReviewDeck(),
+        body: const ReviewDeck(showProgress: true),
       );
+}
+
+
+/// Last 30 days of accuracy as a small graph, with the full Progress page
+/// one tap away.
+class _ProgressPeek extends StatelessWidget {
+  const _ProgressPeek();
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    final c = AppColors.of(context);
+    final from = dayOf(DateTime.now()).subtract(const Duration(days: 29));
+    final list = attemptsFrom(app.attempts, from);
+    final t = accuracyTrend(list);
+    final pp = t.changePp.abs().toStringAsFixed(t.changePp.abs() < 10 ? 1 : 0);
+    final sentence = switch (t.kind) {
+      TrendKind.rising => 'Rising, up about $pp points',
+      TrendKind.falling => 'Falling, down about $pp points',
+      TrendKind.steady => 'Steady, within $pp points',
+      TrendKind.unknown => 'A trend shows after a few days of answers',
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionLabel(
+          'Progress, last 30 days',
+          trailing: TextButton(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProgressScreen())),
+            child: const Text('Details'),
+          ),
+        ),
+        SoftCard(
+          child: list.isEmpty
+              ? Text('Answer a few questions and your accuracy graph shows here', style: TextStyle(color: c.muted, fontSize: 13.5))
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(sentence, style: TextStyle(color: c.muted, fontSize: 13.5)),
+                    const SizedBox(height: Space.m),
+                    AccuracyChart(
+                      daily: dailyAccuracy(list),
+                      rolling: rollingByDay(list),
+                      start: from,
+                      end: DateTime.now(),
+                      height: 170,
+                    ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
 }

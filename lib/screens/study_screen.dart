@@ -138,8 +138,9 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// The hero: days to the chosen exam in dot numbers, syllabus progress as a
-/// tick bar, and the next topic as a glass button.
+/// The hero: a notched card in the palette's main colour with the days to the
+/// chosen exam, syllabus progress as a tick bar, and Start or Continue in the
+/// cut-out corner.
 class _Overview extends StatelessWidget {
   final String examId;
   const _Overview({required this.examId});
@@ -147,6 +148,10 @@ class _Overview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final c = AppColors.of(context);
+    final on = scheme.onPrimary;
+    final soft = on.withValues(alpha: 0.75);
     // Aptitude is in both papers: count down to the nearer one.
     final cse = app.daysToExamFor('CSE'), da = app.daysToExamFor('DA');
     final id = examId == 'GA' ? (cse >= 0 && (da < 0 || cse <= da) ? 'CSE' : 'DA') : examId;
@@ -162,87 +167,140 @@ class _Overview extends StatelessWidget {
       total += n;
     }
     final minutes = ((app.dailySeconds[AppState.dayKey(DateTime.now())] ?? 0) / 60).round();
-    const soft = Color(0xD9FFFFFF);
+    final gradient = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color.lerp(scheme.primary, c.warm, 0.38)!, scheme.primary],
+    );
 
-    return GlowCard(
-      glow: Glow.ember,
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    final body = Stack(
+      children: [
+        Positioned(
+          right: -10,
+          top: -6,
+          width: 170,
+          height: 150,
+          child: SubjectArt(Motif.hourglass, color: on, centre: const Offset(0.6, 0.45)),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.14)),
-                child: const Icon(Icons.hourglass_bottom_rounded, size: 17),
-              ),
-              const SizedBox(width: 10),
-              Expanded(child: Text('GATE $id', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w500))),
-              GlassChip(shortDate(app.examDateFor(id))),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Semantics(
-            label: days >= 0 ? '$days days to GATE $id' : 'GATE $id date passed',
-            excludeSemantics: true,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                DotNumber('${days < 0 ? 0 : days}', dot: 9),
-                const SizedBox(width: 10),
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 2),
-                  child: Text('days', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: soft)),
+              Text('GATE $id · ${shortDate(app.examDateFor(id))}',
+                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: soft, letterSpacing: 0.2)),
+              const SizedBox(height: 6),
+              Semantics(
+                label: days >= 0 ? '$days days to GATE $id' : 'GATE $id date passed',
+                excludeSemantics: true,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('${days < 0 ? 0 : days}',
+                        style: TextStyle(
+                            fontSize: 64,
+                            height: 0.95,
+                            fontWeight: FontWeight.w600,
+                            color: on,
+                            letterSpacing: -2.5,
+                            fontFeatures: const [FontFeature.tabularFigures()])),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text('days left', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: soft)),
+                      ),
+                    ),
+                  ],
                 ),
-                const Spacer(),
-                if (otherDays >= 0)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 2),
-                    child: Text('$other in $otherDays', style: const TextStyle(fontSize: 13, color: soft)),
-                  ),
+              ),
+              if (otherDays >= 0) ...[
+                const SizedBox(height: 4),
+                Text('GATE $other in $otherDays days', style: TextStyle(fontSize: 12.5, color: soft)),
               ],
-            ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(child: _Stat(value: '$read/$total', unit: 'topics', label: 'Syllabus read')),
-              _Stat(value: '$minutes', unit: 'min', label: 'Studied today', end: true),
+              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(child: _Stat(value: '$read/$total', unit: 'topics read', color: on)),
+                  _Stat(value: '$minutes', unit: 'min today', color: on, end: true),
+                ],
+              ),
+              const SizedBox(height: 8),
+              TickBar(value: total == 0 ? 0 : read / total, height: 22, color: on),
+              const SizedBox(height: 14),
+              Padding(
+                padding: EdgeInsets.only(right: t == null ? 0 : 128, bottom: 16),
+                child: t == null
+                    ? Text('Every topic with notes is read', style: TextStyle(fontSize: 14, color: soft))
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(started ? 'Continue' : 'Up next', style: TextStyle(fontSize: 12, color: soft)),
+                          Text(t.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: on)),
+                        ],
+                      ),
+              ),
             ],
           ),
-          const SizedBox(height: 10),
-          TickBar(value: total == 0 ? 0 : read / total, height: 26),
-          if (t != null) ...[
-            const SizedBox(height: 14),
-            GlassAction(
-              '${started ? 'Continue' : 'Start'}: ${t.title}',
-              onTap: () => Navigator.of(context).push(ReaderScreen.route(t.id)),
-            ),
-          ],
-        ],
+        ),
+      ],
+    );
+
+    if (t == null) {
+      return Material(
+        shape: squircle(Radii.card),
+        clipBehavior: Clip.antiAlias,
+        child: DecoratedBox(decoration: BoxDecoration(gradient: gradient), child: body),
+      );
+    }
+    return NotchedCard(
+      color: scheme.primary,
+      gradient: gradient,
+      notch: 124,
+      notchHeight: 56,
+      action: FilledButton(
+        onPressed: () => Navigator.of(context).push(ReaderScreen.route(t.id)),
+        style: FilledButton.styleFrom(
+          backgroundColor: scheme.primary,
+          foregroundColor: on,
+          padding: EdgeInsets.zero,
+          shape: squircle(Radii.control + 2),
+          textStyle: const TextStyle(fontFamily: sansFont, fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(started ? 'Continue' : 'Start'),
+              const SizedBox(width: 4),
+              const Icon(Icons.arrow_forward_rounded, size: 18),
+            ]),
+          ),
+        ),
       ),
+      child: body,
     );
   }
 }
 
 class _Stat extends StatelessWidget {
-  final String value, unit, label;
+  final String value, unit;
+  final Color color;
   final bool end;
-  const _Stat({required this.value, required this.unit, required this.label, this.end = false});
+  const _Stat({required this.value, required this.unit, required this.color, this.end = false});
 
   @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-        children: [
-          Text.rich(TextSpan(children: [
-            TextSpan(text: value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()])),
-            TextSpan(text: ' $unit', style: const TextStyle(fontSize: 13, color: Color(0xD9FFFFFF))),
-          ])),
-          Text(label, style: const TextStyle(fontSize: 12.5, color: Color(0xB3FFFFFF))),
-        ],
+  Widget build(BuildContext context) => Text.rich(
+        TextSpan(children: [
+          TextSpan(text: value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: color, fontFeatures: const [FontFeature.tabularFigures()])),
+          TextSpan(text: ' $unit', style: TextStyle(fontSize: 12.5, color: color.withValues(alpha: 0.75))),
+        ]),
+        textAlign: end ? TextAlign.end : TextAlign.start,
       );
 }
 
@@ -353,7 +411,7 @@ class _Subjects extends StatelessWidget {
         spacing: gap,
         runSpacing: gap,
         children: [
-          for (final e in entries) SizedBox(width: w, height: w * 1.22, child: _SubjectCard(entry: e)),
+          for (final e in entries) SizedBox(width: w, height: w * 0.68, child: _SubjectCard(entry: e)),
         ],
       );
     });
@@ -377,40 +435,43 @@ class _SubjectCard extends StatelessWidget {
       read += r;
       total += n;
     }
+    final done = hasNotes && read == total && total > 0;
     final card = GlowCard(
       glow: glow,
-      radius: 24,
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      radius: Radii.card,
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
       lightAt: const Alignment(-0.9, 1.0),
       semanticLabel: '${e.title}, ${hasNotes ? '$read of $total topics read' : 'notes coming soon'}',
       onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _SubjectScreen(entry: e))),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const Spacer(),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Text(e.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 14.5, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: -0.2)),
+          ),
+          const SizedBox(height: 4),
           Row(children: [
-            Flexible(child: GlassChip(sectionShortName(e.title).toUpperCase())),
-            const SizedBox(width: 6),
-            if (hasNotes && read == total && total > 0) const Icon(Icons.check_circle_rounded, size: 18),
-          ]),
-          const Expanded(child: SizedBox()),
-          Text(e.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 15.5, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: -0.2)),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: Text(hasNotes ? '$read/$total read' : 'Syllabus only',
-                  style: const TextStyle(fontSize: 12.5, color: Color(0xCCFFFFFF), fontFeatures: [FontFeature.tabularFigures()])),
-            ),
-            const ArrowCircle(size: 32),
+            if (done) ...[const Icon(Icons.check_circle_rounded, size: 14), const SizedBox(width: 4)],
+            Text(hasNotes ? '$read/$total read' : 'Syllabus only',
+                style: const TextStyle(fontSize: 12, color: Color(0xCCFFFFFF), fontFeatures: [FontFeature.tabularFigures()])),
           ]),
         ],
       ),
     );
     return Stack(children: [
       Positioned.fill(child: card),
-      Positioned(left: 0, right: 0, top: 30, bottom: 70, child: IgnorePointer(child: SubjectArt(motif))),
+      Positioned(
+        right: 0,
+        top: 0,
+        width: 78,
+        height: 56,
+        child: IgnorePointer(child: SubjectArt(motif, centre: const Offset(0.55, 0.55))),
+      ),
     ]);
   }
 }

@@ -3,11 +3,9 @@ import '../theme.dart';
 import '../ui.dart';
 import '../widgets/accuracy_chart.dart' show shortDate;
 import '../widgets/common.dart';
-import '../widgets/glow.dart';
 import '../widgets/platform_settings.dart';
 import '../widgets/practice_widgets.dart';
 import '../widgets/voice_picker.dart';
-import 'palette_screen.dart';
 import '../widgets/zoom_controls.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -33,16 +31,12 @@ class SettingsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const PageHeader('Settings'),
-                const SizedBox(height: Space.l),
-                const _ExamHero(),
-                const SizedBox(height: Space.s),
                 SettingsGroup('Appearance', children: [
                   SettingBlock(
                     icon: Icons.palette_outlined,
                     title: 'Colours',
                     subtitle: AppPalette.byId(s.palette).name,
-                    trailing: Icon(Icons.chevron_right_rounded, color: c.muted),
-                    onTap: () => Navigator.of(context).push(PaletteScreen.route()),
+                    child: const _PaletteDots(),
                   ),
                   SettingBlock(
                     icon: Icons.contrast_rounded,
@@ -60,15 +54,6 @@ class SettingsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const ZoomControls(),
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(color: c.sunken, borderRadius: BorderRadius.circular(Radii.control)),
-                          child: Text(
-                            'A stack works like a pile of plates: the last plate you put on is the first one you take off.',
-                            style: TextStyle(fontSize: 16 * s.textScale, height: 1.55),
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -186,46 +171,64 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-
-/// Top card on Settings: both exam countdowns side by side as dot numbers.
-/// Tap a half to change that date.
-class _ExamHero extends StatelessWidget {
-  const _ExamHero();
+/// One circle per colour palette; tap to switch. The ring marks the one in use.
+class _PaletteDots extends StatelessWidget {
+  const _PaletteDots();
 
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    Widget half(String id) {
-      final d = app.daysToExamFor(id);
-      final date = app.examDateFor(id);
-      return Expanded(
-        child: Semantics(
-          label: 'GATE $id in ${d < 0 ? 0 : d} days, ${shortDate(date)}',
-          excludeSemantics: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              GlassChip('GATE $id', icon: Icons.event_outlined),
-              const SizedBox(height: 14),
-              DotNumber('${d < 0 ? 0 : d}', dot: 6),
-              const SizedBox(height: 8),
-              Text('days · ${shortDate(date)}',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),
-            ],
+    final c = AppColors.of(context);
+    final b = Theme.of(context).brightness;
+    final current = AppPalette.byId(app.settings.palette).id;
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: [
+        for (final p in AppPalette.all)
+          Semantics(
+            button: true,
+            selected: p.id == current,
+            label: '${p.name} colours',
+            excludeSemantics: true,
+            child: Tooltip(
+              message: p.name,
+              child: InkResponse(
+                onTap: () => app.updateSettings((x) => x.palette = p.id),
+                radius: 26,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 44,
+                  height: 44,
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: p.id == current ? c.selected : Colors.transparent, width: 2),
+                  ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: c.hairline),
+                      gradient: SweepGradient(
+                        startAngle: 0.8,
+                        colors: [
+                          p.tones(b).primary,
+                          p.tones(b).primary,
+                          p.tones(b).warm,
+                          p.tones(b).warm,
+                          p.tones(b).bg,
+                          p.tones(b).bg,
+                          p.tones(b).primary,
+                        ],
+                        stops: const [0, 0.33, 0.33, 0.6, 0.6, 0.97, 1],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-      );
-    }
-
-    return GlowCard(
-      glow: Glow.ember,
-      padding: const EdgeInsets.all(18),
-      child: Row(children: [
-        half('CSE'),
-        Container(width: 1, height: 70, color: Colors.white.withValues(alpha: 0.18)),
-        const SizedBox(width: 18),
-        half('DA'),
-      ]),
+      ],
     );
   }
 }

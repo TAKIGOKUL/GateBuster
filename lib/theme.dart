@@ -86,9 +86,9 @@ class AppPalette {
 
   Tones tones(Brightness b) => b == Brightness.dark ? dark : light;
 
-  static AppPalette byId(String? id) => all.firstWhere((p) => p.id == id, orElse: () => ember);
+  static AppPalette byId(String? id) => all.firstWhere((p) => p.id == id, orElse: () => sage);
 
-  static const all = [ember, zen, neutral, sage, ink];
+  static const all = [sage, zen, neutral, ink, ember];
 
   /// Near-black with glowing ember-orange and violet cards.
   static const ember = AppPalette(
@@ -492,8 +492,8 @@ class AppColors extends ThemeExtension<AppColors> {
 
   static AppColors of(BuildContext context) => Theme.of(context).extension<AppColors>() ?? light;
 
-  static final light = AppColors.fromTones(AppPalette.ember.light, Brightness.light);
-  static final dark = AppColors.fromTones(AppPalette.ember.dark, Brightness.dark);
+  static final light = AppColors.fromTones(AppPalette.sage.light, Brightness.light);
+  static final dark = AppColors.fromTones(AppPalette.sage.dark, Brightness.dark);
 }
 
 const monoFont = 'DejaVuSansMono';
@@ -548,7 +548,7 @@ Gradient pageGradient(BuildContext context) {
   );
 }
 
-ThemeData buildTheme(Brightness b, [AppPalette palette = AppPalette.ember]) {
+ThemeData buildTheme(Brightness b, [AppPalette palette = AppPalette.sage]) {
   final dark = b == Brightness.dark;
   final t = palette.tones(b);
   final ext = AppColors.fromTones(t, b);
