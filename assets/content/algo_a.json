@@ -1,0 +1,1136 @@
+{
+ "id": "algo",
+ "exam": "CSE",
+ "title": "Algorithms",
+ "topics": [
+  {
+   "id": "algo-asymptotics",
+   "title": "Asymptotic Notation and Loop Analysis",
+   "summary": "How we describe the growth of an algorithm's running time and memory as the input grows, using O, Ω, Θ, o and ω, and how to count the work done by loops.",
+   "syllabusPoints": [
+    "Asymptotic worst case time and space complexity."
+   ],
+   "sections": [
+    {
+     "heading": "Why we measure growth, not seconds",
+     "body": "The exact running time of a program depends on the machine, the compiler and many small details. So instead of counting seconds, we count basic steps, and we ask one simple question: how does the number of steps grow as the input size n grows?\n\nFor large n, the fastest-growing term decides everything. If an algorithm takes 3n² + 5n + 2 steps, then for n equal to one thousand the n² term contributes three million steps while the 5n term contributes only five thousand. So we drop the smaller terms and the constant factor, and simply say the algorithm grows like n². Asymptotic notation is the precise language for saying this."
+    },
+    {
+     "heading": "Big O, Big Omega and Theta, with constants",
+     "body": "**Big O is an upper bound.** We write f(n) = O(g(n)) if there exist a positive constant c and a starting point n₀ such that 0 ≤ f(n) ≤ c·g(n) for every n ≥ n₀. In words: after some point, f never rises above a constant multiple of g.\n\nLet us prove that f(n) = 3n² + 5n + 2 is O(n²). For n ≥ 1 we know that n ≤ n² and 1 ≤ n². So 5n ≤ 5n² and 2 ≤ 2n². Adding these up, f(n) ≤ 3n² + 5n² + 2n² = 10n². So c = 10 and n₀ = 1 work, and the claim is proved.\n\n**Big Omega is a lower bound.** f(n) = Ω(g(n)) if there exist c > 0 and n₀ such that f(n) ≥ c·g(n) for all n ≥ n₀. For our f, every term is positive, so f(n) ≥ 3n² for all n ≥ 1. Here c = 3 and n₀ = 1.\n\n**Theta is a tight bound.** f(n) = Θ(g(n)) means f is both O(g) and Ω(g), so it is squeezed between c₁·g(n) and c₂·g(n). We have just shown 3n² ≤ f(n) ≤ 10n², so f(n) = Θ(n²).\n\nTo show something is **not** O, assume it is and reach a contradiction. Is n² = O(n)? That would need n² ≤ c·n, which means n ≤ c, for all large n. No fixed constant c can stay above n forever, so n² is not O(n).\n\nA useful fact: the base of a logarithm does not matter inside O, Ω or Θ, because log_a n = log_b n ÷ log_b a, and log_b a is just a constant. But a constant in an exponent does matter: 4ⁿ = 2²ⁿ is not O(2ⁿ), because their ratio 2ⁿ keeps growing."
+    },
+    {
+     "heading": "Little o, little omega, and the limit test",
+     "body": "Little o and little omega are the strict versions. f(n) = o(g(n)) means that for **every** positive constant c, no matter how small, f(n) < c·g(n) once n is large enough. In plain words, f becomes negligible compared with g. Similarly, f(n) = ω(g(n)) means f eventually exceeds every constant multiple of g.\n\nThe easiest way to decide these is to look at the limit of f(n)/g(n) as n goes to infinity.\n\n- If the limit is 0, then f = o(g), and so also f = O(g).\n- If the limit is a positive constant, then f = Θ(g).\n- If the limit is infinity, then f = ω(g), and so also f = Ω(g).\n\nFor example, 2n divided by n² is 2/n, which goes to 0, so 2n = o(n²). But 2n² divided by n² is 2, a constant, so 2n² is Θ(n²) and is **not** o(n²).\n\nOne caution: the limit may not exist. GATE once asked about g(n) = n raised to the power (1 + sin n). Because sin n keeps swinging between −1 and 1, g keeps swinging between about 1 and about n², and n is neither O(g) nor Ω(g)."
+    },
+    {
+     "heading": "Comparing growth rates step by step",
+     "body": "Here is the standard ladder, from slowest to fastest growing:\n\n1 < log log n < log n < (log n)ᵏ < n^ε (for any small ε > 0) < n < n log n < n² < nᵏ < n^(log n) < 2ⁿ < 3ⁿ < n! < nⁿ\n\nThe main trick for comparing two strange functions is to **take log₂ of both** and compare the results. Since log is increasing, the bigger log means the bigger function, and if the logs differ by a growing amount, the functions differ hugely.\n\n**Example 1: n^(log n) versus 2ⁿ.** Taking logs, log of n^(log n) is (log n)·(log n) = (log n)², and log of 2ⁿ is n. Since (log n)² grows slower than n, we get n^(log n) is much smaller than 2ⁿ.\n\n**Example 2: n^(√n) versus 10ⁿ.** The logs are √n·log n and n·log 10. Divide both by √n: we compare log n with about 3.32·√n. The square root wins, so 10ⁿ grows faster.\n\n**Example 3: log(n!).** Upper bound: n! is a product of n numbers, each at most n, so n! ≤ nⁿ and log(n!) ≤ n log n. Lower bound: the largest n/2 factors of n! are each at least n/2, so n! ≥ (n/2)^(n/2), and log(n!) ≥ (n/2)·log(n/2). Both bounds are of order n log n, so log(n!) = Θ(n log n).\n\n**Example 4: 2^(log₂ n).** By the definition of logarithm, this is exactly n. Watch out for such disguised functions."
+    },
+    {
+     "heading": "Analysing loops",
+     "body": "To find the running time of loop code, count how many times the innermost statement runs.\n\n**Simple and nested loops.** A loop from 1 to n runs n times. Two independent nested loops from 1 to n run n·n = n² times. If the inner loop depends on the outer, as in j going from 1 to i, the count is 1 + 2 + … + n = n(n+1)/2, which is still Θ(n²).\n\n**Logarithmic loops.** If i starts at 1 and doubles each time while i ≤ n, then after k steps i equals 2ᵏ. The loop stops when 2ᵏ > n, so it runs ⌊log₂ n⌋ + 1 times. Halving i from n down to 1 is the same.\n\n```c\nfor (i = 1; i <= n; i = i * 2)   /* about log2 n times */\n    count++;\n```\n\n**Square-root loop.** A loop with condition i·i ≤ n stops when i passes √n, so it runs about √n times.\n\n**Repeated squaring.** If i starts at 2 and becomes i·i each time, then after k steps i = 2^(2ᵏ). This passes n when 2ᵏ = log₂ n, that is, when k = log₂ log₂ n. So such a loop runs Θ(log log n) times.\n\n**Harmonic loops.** Consider this code:\n\n```c\nfor (i = 1; i <= n; i++)\n    for (j = 1; j <= n; j = j + i)\n        count++;\n```\n\nFor a fixed i, j jumps in steps of i, so the inner loop runs about n/i times. The total is n/1 + n/2 + n/3 + … + n/n = n·(1 + 1/2 + … + 1/n). The bracket is the harmonic number Hₙ, which is about ln n. So the total is Θ(n log n). Recognise this pattern instantly; GATE likes it.\n\n**A loop that only counts.** If an inner loop runs log n times just to compute a value p ≈ log n, and a following loop doubles k up to p, that second loop runs about log p = log log n times. Repeated n times, the total is Θ(n log log n)."
+    },
+    {
+     "heading": "Space complexity",
+     "body": "Space complexity measures the extra memory an algorithm uses, apart from the input itself. We use the same notation.\n\n- Iterative binary search keeps a few index variables, so it uses O(1) extra space.\n- Recursive binary search makes one call per halving, so the call stack is O(log n) deep.\n- Merge sort needs a temporary array for merging, so it uses O(n) extra space.\n- Quicksort works in place, but its recursion stack is O(log n) on average and O(n) in the worst case.\n- A recursive function such as factorial of n uses O(n) stack space, one frame per pending call.\n\nRemember that recursion depth always counts as space, even if no array is allocated."
+    },
+    {
+     "heading": "GATE traps",
+     "body": "- Constants inside an exponent matter: 2^(n+1) = O(2ⁿ), but 2^(2n) is not O(2ⁿ).\n- The base of a log does not matter, but the power of a log does: (log n)² is not O(log n).\n- Any positive power of n beats any power of log n: (log n)¹⁰⁰ = o(n^0.01).\n- log(n!) = Θ(n log n), and 2^(log₂ n) = n. Simplify before you compare.\n- A Θ bound is also an O bound and an Ω bound. So if the sum of i³ is Θ(n⁴), it is also correctly written as O(n⁵) or Ω(n³).\n- For loop questions, write the number of inner iterations for one outer value, then sum. Harmonic sums give n log n."
+    }
+   ],
+   "keyPoints": [
+    "f = O(g): f(n) ≤ c·g(n) for all n ≥ n₀ (upper bound).",
+    "f = Ω(g): f(n) ≥ c·g(n) for all n ≥ n₀ (lower bound); Θ means both.",
+    "Limit of f/g: 0 gives little o, a positive constant gives Θ, infinity gives little ω.",
+    "Growth ladder: log log n < log n < n^ε < n < n log n < n² < n^(log n) < 2ⁿ < n! < nⁿ.",
+    "To compare two functions, compare their logarithms.",
+    "log(n!) = Θ(n log n); 2^(log₂ n) = n.",
+    "Doubling or halving loop: about log₂ n iterations; repeated squaring: log log n.",
+    "n/1 + n/2 + … + n/n = Θ(n log n) (harmonic sum).",
+    "Recursion depth counts towards space complexity."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Big O notation",
+     "url": "https://en.wikipedia.org/wiki/Big_O_notation"
+    },
+    {
+     "title": "Wikipedia – Time complexity",
+     "url": "https://en.wikipedia.org/wiki/Time_complexity"
+    },
+    {
+     "title": "Wikipedia – Asymptotic analysis",
+     "url": "https://en.wikipedia.org/wiki/Asymptotic_analysis"
+    },
+    {
+     "title": "GATE Overflow – questions tagged asymptotic-notation",
+     "url": "https://gateoverflow.in/tag/asymptotic-notation"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "Which one of the following statements is FALSE?",
+     "options": [
+      "2^(n+1) = O(2ⁿ)",
+      "2^(2n) = O(2ⁿ)",
+      "log₂ n = Θ(log₁₀ n)",
+      "n² = Ω(n log n)"
+     ],
+     "answer": "B",
+     "explanation": "2^(n+1) = 2·2ⁿ, which is just a constant times 2ⁿ, so A is true. 2^(2n) = 4ⁿ, and 4ⁿ divided by 2ⁿ is 2ⁿ, which grows without limit, so no constant c can make 4ⁿ ≤ c·2ⁿ. Hence B is false. Logs to different bases differ by a constant factor, so C is true. n² divided by n log n is n/log n, which goes to infinity, so n² is Ω(n log n) and D is true."
+    },
+    {
+     "type": "nat",
+     "q": "How many times is `count++` executed?\n\n```c\nint count = 0;\nfor (int i = 1; i < 1000; i = i * 2)\n    count++;\n```",
+     "options": [],
+     "answer": "10",
+     "explanation": "i takes the values 1, 2, 4, 8, 16, 32, 64, 128, 256 and 512. The next value would be 1024, which fails the condition i < 1000. That is 10 values, so the statement runs 10 times."
+    },
+    {
+     "type": "nat",
+     "q": "How many times is `count++` executed when n = 20?\n\n```c\nfor (int i = 1; i <= n; i++)\n    for (int j = 1; j <= i; j++)\n        count++;\n```",
+     "options": [],
+     "answer": "210",
+     "explanation": "For a given i, the inner loop runs i times. So the total is 1 + 2 + … + 20 = 20 × 21 / 2 = 210."
+    },
+    {
+     "type": "mcq",
+     "q": "Let f₁(n) = (log n)^(log n), f₂(n) = n² and f₃(n) = 2^(√n), with logs to base 2. Which option lists them in increasing order of growth?",
+     "options": [
+      "f₁, f₂, f₃",
+      "f₂, f₁, f₃",
+      "f₂, f₃, f₁",
+      "f₃, f₁, f₂"
+     ],
+     "answer": "B",
+     "explanation": "Take log₂ of each. log f₁ = log n · log log n. log f₂ = 2 log n. log f₃ = √n. For large n, 2 log n is smaller than log n · log log n, because log log n eventually exceeds 2. And log n · log log n is smaller than √n, because any power of n beats powers of logs. So the order is f₂, f₁, f₃."
+    },
+    {
+     "type": "mcq",
+     "q": "What is the time complexity of the following loop?\n\n```c\nfor (long i = 2; i <= n; i = i * i)\n    count++;\n```",
+     "options": [
+      "Θ(log n)",
+      "Θ(log log n)",
+      "Θ(√n)",
+      "Θ(n)"
+     ],
+     "answer": "B",
+     "explanation": "The values of i are 2, 4, 16, 256, and so on. After k steps, i = 2^(2ᵏ). The loop stops once this exceeds n, that is, once 2ᵏ > log₂ n, which happens when k is about log₂ log₂ n. So the loop runs Θ(log log n) times."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider the following functions, where n is a positive integer.\n\nn^(1/3), log(n), log(n!), 2^(log(n))\n\nWhich one of the following options lists the functions in increasing order of asymptotic growth rate?\n\nNote: Assume the base of log to be 2.",
+     "options": [
+      "log(n), n^(1/3), 2^(log(n)), log(n!)",
+      "n^(1/3), log(n), log(n!), 2^(log(n))",
+      "log(n), n^(1/3), log(n!), 2^(log(n))",
+      "2^(log(n)), n^(1/3), log(n), log(n!)"
+     ],
+     "answer": "A",
+     "explanation": "First simplify the disguised functions. 2^(log₂ n) is exactly n. And log(n!) is Θ(n log n), because n! lies between (n/2)^(n/2) and nⁿ. Now we compare log n, n^(1/3), n and n log n. Any positive power of n beats log n, so log n comes first, then n^(1/3), then n, then n log n. That is option A.",
+     "source": "https://gateoverflow.in/523132/gate-cse-2026-set-2-question-14"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "Given an integer array of size N, we want to check if the array is sorted (in either ascending or descending order). An algorithm solves this problem by making a single pass through the array and comparing each element of the array only with its adjacent elements. The worst-case time complexity of this algorithm is",
+     "options": [
+      "both O(N) and Ω(N)",
+      "O(N) but not Ω(N)",
+      "Ω(N) but not O(N)",
+      "neither O(N) nor Ω(N)"
+     ],
+     "answer": "A",
+     "explanation": "A single pass compares neighbouring pairs, so it makes at most N − 1 comparisons. That gives an O(N) upper bound. In the worst case, for example when the array really is sorted, the algorithm cannot stop early and must look at every adjacent pair, so it does about N − 1 comparisons. That gives an Ω(N) lower bound on the worst case. Being both O(N) and Ω(N) means the worst case is Θ(N).",
+     "source": "https://gateoverflow.in/422835/gate-cse-2024-set-1-question-7"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following three functions.\n\nf₁ = 10ⁿ    f₂ = n^(log n)    f₃ = n^(√n)\n\nWhich one of the following options arranges the functions in the increasing order of asymptotic growth rate?",
+     "options": [
+      "f₃, f₂, f₁",
+      "f₂, f₁, f₃",
+      "f₁, f₂, f₃",
+      "f₂, f₃, f₁"
+     ],
+     "answer": "D",
+     "explanation": "Take log₂ of each function. log f₁ = n·log 10, about 3.32n. log f₂ = (log n)². log f₃ = √n·log n. Compare f₂ and f₃: dividing both logs by log n gives log n versus √n, and √n wins, so f₂ < f₃. Compare f₃ and f₁: dividing √n·log n and 3.32n by √n gives log n versus 3.32√n, and again the root wins, so f₃ < f₁. The order is f₂, f₃, f₁.",
+     "source": "https://gateoverflow.in/357449/gate-cse-2021-set-1-question-3"
+    },
+    {
+     "year": 2017,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following functions from positive integers to real numbers:\n\n10, √n, n, log₂ n, 100/n.\n\nThe CORRECT arrangement of the above functions in increasing order of asymptotic complexity is:",
+     "options": [
+      "log₂ n, 100/n, 10, √n, n",
+      "100/n, 10, log₂ n, √n, n",
+      "10, 100/n, √n, log₂ n, n",
+      "100/n, log₂ n, 10, √n, n"
+     ],
+     "answer": "B",
+     "explanation": "100/n actually shrinks towards 0 as n grows, so it is the smallest. The constant 10 stays fixed, so it comes next. log₂ n grows, but very slowly. √n grows faster than any log, and n grows faster than √n. So the order is 100/n, 10, log₂ n, √n, n.",
+     "source": "https://gateoverflow.in/118703/gate2017-1-04"
+    },
+    {
+     "year": 2017,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider the following C function.\n\n```c\nint fun(int n) {\n    int i, j;\n    for (i = 1; i <= n; i++) {\n        for (j = 1; j < n; j += i) {\n            printf(\" %d %d \", i, j);\n        }\n    }\n}\n```\n\nTime complexity of fun in terms of Θ notation is",
+     "options": [
+      "Θ(n√n)",
+      "Θ(n²)",
+      "Θ(n log n)",
+      "Θ(n² log n)"
+     ],
+     "answer": "C",
+     "explanation": "For a fixed i, j starts at 1 and moves in steps of i while it stays below n, so the inner loop runs about n/i times. Adding over all i gives n/1 + n/2 + n/3 + … + n/n = n(1 + 1/2 + … + 1/n). The bracket is the harmonic number, which grows like ln n. So the total work is Θ(n log n).",
+     "source": "https://testbook.com/question-answer/consider-the-following-c-function-int-funint-n--5df345acf60d5d08c1368fc6"
+    },
+    {
+     "year": 2015,
+     "set": 3,
+     "type": "mcq",
+     "q": "Let f(n) = n and g(n) = n^(1 + sin n), where n is a positive integer. Which of the following statements is/are correct?\n\nI. f(n) = O(g(n))\nII. f(n) = Ω(g(n))",
+     "options": [
+      "Only I",
+      "Only II",
+      "Both I and II",
+      "Neither I nor II"
+     ],
+     "answer": "D",
+     "explanation": "The exponent 1 + sin n swings between 0 and 2. Because n is an integer and π is irrational, sin n comes close to −1 infinitely often, and then g(n) is close to n⁰ = 1, which is far below f(n) = n. So f cannot be bounded above by c·g for all large n, and statement I fails. Equally, sin n comes close to 1 infinitely often, and then g(n) is close to n², far above n, so statement II fails too. Neither holds.",
+     "source": "https://gateoverflow.in/8501/gate2015-3-42"
+    },
+    {
+     "year": 2015,
+     "set": 3,
+     "type": "mcq",
+     "q": "Consider the equality ∑ (i = 0 to n) i³ = X and the following choices for X\n\nI. Θ(n⁴)\nII. Θ(n⁵)\nIII. O(n⁵)\nIV. Ω(n³)\n\nThe equality above remains correct if X is replaced by",
+     "options": [
+      "Only I",
+      "Only II",
+      "I or III or IV but not II",
+      "II or III or IV but not I"
+     ],
+     "answer": "C",
+     "explanation": "The sum of the first n cubes is (n(n+1)/2)², which is about n⁴/4, so it is Θ(n⁴). Statement I is therefore correct. A function that is Θ(n⁴) is also bounded above by n⁵, so O(n⁵) is a correct, if loose, statement. It is also bounded below by n³, so Ω(n³) is correct as well. But Θ(n⁵) would require it to grow as fast as n⁵, which it does not. So I, III or IV, but not II.",
+     "source": "https://questions.examside.com/past-years/gate/question/consider-the-equality-sumlimitsi-0n-i3-x-2015-set-3-marks-1-xu3yky3ub2adhpbu.htm"
+    },
+    {
+     "year": 2015,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following C function.\n\n```c\nint fun1 (int n) {\n    int i, j, k, p, q = 0;\n    for (i = 1; i < n; ++i)\n    {\n        p = 0;\n        for (j = n; j > 1; j = j/2)\n            ++p;\n        for (k = 1; k < p; k = k * 2)\n            ++q;\n    }\n    return q;\n}\n```\n\nWhich one of the following most closely approximates the return value of the function fun1?",
+     "options": [
+      "n³",
+      "n(log n)²",
+      "n log n",
+      "n log(log n)"
+     ],
+     "answer": "D",
+     "explanation": "Look at one pass of the outer loop. The j loop halves j from n down to 1, so p ends up close to log n. The k loop then doubles k from 1 until it reaches p, so it runs about log p = log(log n) times, and q grows by that much. The outer loop repeats this n − 1 times. So q is about n·log(log n).",
+     "source": "https://gateoverflow.in/8263/gate-cse-2015-set-1-question-31"
+    }
+   ]
+  },
+  {
+   "id": "algo-recurrences",
+   "title": "Solving Recurrences",
+   "summary": "A recurrence expresses the running time of a recursive algorithm in terms of smaller inputs. This topic shows how to solve them by substitution, recursion trees, the Master theorem and change of variables.",
+   "syllabusPoints": [
+    "Asymptotic worst case time and space complexity.",
+    "Algorithm design techniques: greedy, dynamic programming and divide-and-conquer."
+   ],
+   "sections": [
+    {
+     "heading": "What a recurrence is",
+     "body": "When an algorithm calls itself on smaller inputs, its running time naturally satisfies an equation that refers to itself. For example, merge sort splits an array of size n into two halves, sorts each half, and merges them in about n steps. So its time T(n) satisfies T(n) = 2T(n/2) + n, with T(1) a constant.\n\nMost divide-and-conquer recurrences have the shape T(n) = a·T(n/b) + f(n). Here a is the number of subproblems, n/b is the size of each one, and f(n) is the work done outside the recursive calls, for dividing and combining. Our job is to turn such an equation into a closed form like Θ(n log n)."
+    },
+    {
+     "heading": "Unrolling and the substitution method",
+     "body": "**Unrolling**, also called back substitution, means expanding the recurrence a few times until a pattern appears.\n\nTake T(n) = T(n − 1) + n with T(1) = 1. Expanding: T(n) = n + T(n − 1) = n + (n − 1) + T(n − 2), and so on, down to n + (n − 1) + … + 2 + 1. That sum is n(n + 1)/2, so T(n) = Θ(n²).\n\nTake T(n) = T(n/2) + 1. Each expansion adds 1 and halves n. After k steps we have T(n/2ᵏ) + k. We reach size 1 when 2ᵏ = n, that is, k = log₂ n. So T(n) = Θ(log n). This is the recurrence of binary search.\n\n**The substitution method** means guessing the answer and proving it by induction. Suppose we guess that T(n) = 2T(n/2) + n satisfies T(n) ≤ c·n·log₂ n. Assume it holds for n/2. Then:\n\nT(n) ≤ 2·c·(n/2)·log₂(n/2) + n = c·n·(log₂ n − 1) + n = c·n·log₂ n − c·n + n.\n\nThis is at most c·n·log₂ n whenever c ≥ 1, because then the leftover −cn + n is not positive. So the guess is confirmed: T(n) = O(n log n)."
+    },
+    {
+     "heading": "Recursion tree for T(n) = 2T(n/2) + n",
+     "body": "A recursion tree draws every call as a node, labelled with the work done in that call outside its children.\n\nThe root does n work and has two children of size n/2. Each child does n/2 work, so level 1 does 2 × n/2 = n work in total. Level 2 has four nodes of size n/4, again n work in total. In general, level i has 2ⁱ nodes, each of size n/2ⁱ, so every level contributes exactly n.\n\nHow many levels are there? The size reaches 1 when n/2ⁱ = 1, that is, at i = log₂ n. Counting from level 0 to level log₂ n gives log₂ n + 1 levels.\n\nTotal work = n per level × (log₂ n + 1) levels = n log₂ n + n. So T(n) = Θ(n log n)."
+    },
+    {
+     "heading": "Uneven splits: T(n) = T(n/3) + T(2n/3) + n",
+     "body": "Now the two children have different sizes, n/3 and 2n/3. Their work adds up to n/3 + 2n/3 = n, so level 1 again does n work. At level 2 the four pieces are n/9, 2n/9, 2n/9 and 4n/9, which also add up to n. So every **full** level does n work.\n\nThe tree is lopsided. The leftmost path divides by 3 each time, so it ends after log₃ n levels. The rightmost path multiplies by 2/3 each time, so it ends after log₍₃/₂₎ n levels. Every level does at most n work, and there are at most log₍₃/₂₎ n levels, so T(n) ≤ n·log₍₃/₂₎ n = O(n log n). And the first log₃ n levels are complete, each doing n work, so T(n) ≥ n·log₃ n = Ω(n log n). Both are n log n up to constants, so T(n) = Θ(n log n).\n\nCompare this with T(n) = T(n/2) + T(2n/5) + 7n. Here the fractions add to 1/2 + 2/5 = 9/10, which is less than 1. The level totals are 7n, then 7n × 0.9, then 7n × 0.81, a shrinking geometric series. Its sum is at most 7n ÷ (1 − 0.9) = 70n, so T(n) = Θ(n).\n\n**Rule of thumb:** for T(n) = T(αn) + T(βn) + Θ(n), if α + β < 1 the answer is Θ(n); if α + β = 1 the answer is Θ(n log n)."
+    },
+    {
+     "heading": "The Master theorem",
+     "body": "For T(n) = a·T(n/b) + f(n), with a ≥ 1 and b > 1, compare f(n) with the critical function n^(log_b a). That critical function is the total work done at the leaves of the recursion tree.\n\n**Case 1, the leaves dominate.** If f(n) = O(n^(log_b a − ε)) for some ε > 0, then T(n) = Θ(n^(log_b a)).\n\n**Case 2, all levels are equal.** If f(n) = Θ(n^(log_b a) · (log n)ᵏ) with k ≥ 0, then T(n) = Θ(n^(log_b a) · (log n)ᵏ⁺¹). The common case k = 0 gives an extra log n factor.\n\n**Case 3, the root dominates.** If f(n) = Ω(n^(log_b a + ε)) for some ε > 0, and also a·f(n/b) ≤ c·f(n) for some c < 1 (the regularity condition), then T(n) = Θ(f(n)).\n\nWorked examples:\n\n- T(n) = 8T(n/2) + n². Here n^(log₂ 8) = n³. Since n² is polynomially smaller, Case 1 gives Θ(n³).\n- T(n) = 2T(n/2) + n. Here n^(log₂ 2) = n, equal to f(n). Case 2 gives Θ(n log n).\n- T(n) = T(n/2) + 1. Here n^(log₂ 1) = n⁰ = 1, equal to f(n). Case 2 gives Θ(log n).\n- T(n) = 3T(n/4) + n log n. Here n^(log₄ 3) is about n^0.79, and n log n is polynomially larger. Regularity holds since 3·(n/4)·log(n/4) ≤ (3/4)·n log n. Case 3 gives Θ(n log n).\n- T(n) = 2T(n/2) + log n. The critical function is n, and log n is polynomially smaller. Case 1 gives Θ(n).\n\nA gap to know: T(n) = 2T(n/2) + n/log n does not fit any of the three cases, because n/log n is smaller than n but not by a polynomial factor. Its answer, found by a recursion tree, is Θ(n log log n)."
+    },
+    {
+     "heading": "Change of variables: T(n) = 2T(√n) + log n",
+     "body": "When the argument shrinks by a square root, the Master theorem does not apply directly. The trick is to rename the variable so that the square root becomes a halving.\n\nLet n = 2ᵐ, so m = log₂ n, and √n = 2^(m/2). The recurrence becomes T(2ᵐ) = 2T(2^(m/2)) + m.\n\nNow define a new function S(m) = T(2ᵐ). The equation reads S(m) = 2S(m/2) + m. This is the merge sort recurrence, so S(m) = Θ(m log m).\n\nFinally, put back m = log n: T(n) = Θ(log n · log log n).\n\nThe same trick handles two other GATE favourites:\n\n- T(n) = 2T(√n) + 1 becomes S(m) = 2S(m/2) + 1, so S(m) = Θ(m), and T(n) = Θ(log n).\n- T(n) = T(√n) + 1 becomes S(m) = S(m/2) + 1, so S(m) = Θ(log m), and T(n) = Θ(log log n)."
+    },
+    {
+     "heading": "Subtract-and-conquer and linear recurrences",
+     "body": "Some recurrences reduce n by a constant instead of dividing it.\n\n- T(n) = T(n − 1) + c gives Θ(n).\n- T(n) = T(n − 1) + n gives Θ(n²).\n- T(n) = 2T(n − 1) + 1 with T(1) = 1, the Towers of Hanoi, gives exactly 2ⁿ − 1, so Θ(2ⁿ).\n\nFor a linear recurrence like T(n) = 5T(n − 1) − 6T(n − 2), try T(n) = rⁿ. Dividing through by rⁿ⁻² gives the characteristic equation r² = 5r − 6, so r² − 5r + 6 = 0, with roots r = 2 and r = 3. The general solution is T(n) = A·2ⁿ + B·3ⁿ, and the starting values fix A and B. Be careful: if the starting values make B zero, the answer is Θ(2ⁿ), not Θ(3ⁿ).\n\nFor T(n) = 2T(n − 1) + n·2ⁿ, divide both sides by 2ⁿ. With U(n) = T(n)/2ⁿ we get U(n) = U(n − 1) + n, so U(n) = Θ(n²) and T(n) = Θ(n²·2ⁿ)."
+    },
+    {
+     "heading": "GATE traps",
+     "body": "- Always compute n^(log_b a) first, then compare it with f(n).\n- Case 1 and Case 3 need a polynomial gap. n versus n/log n is not enough.\n- For square roots, substitute n = 2ᵐ. T(n) = 2T(√n) + 1 is Θ(log n), not Θ(log log n).\n- For uneven splits, add the fractions: below 1 gives Θ(n), exactly 1 gives Θ(n log n) when the extra work is linear.\n- In linear recurrences, check the initial values; a root may drop out.\n- When a question asks for the number of calls, not the time, write a counting recurrence such as C(n) = 1 + C(n − 1) + C(n − 3) and evaluate it from the base cases upward."
+    }
+   ],
+   "keyPoints": [
+    "General form: T(n) = a·T(n/b) + f(n); compare f(n) with n^(log_b a).",
+    "Master Case 1: f smaller by a polynomial factor → Θ(n^(log_b a)).",
+    "Master Case 2: f = Θ(n^(log_b a)·logᵏ n) → Θ(n^(log_b a)·logᵏ⁺¹ n).",
+    "Master Case 3: f larger by a polynomial factor plus regularity → Θ(f(n)).",
+    "2T(n/2) + n → Θ(n log n); T(n/2) + 1 → Θ(log n); 2T(n/2) + 1 → Θ(n).",
+    "T(n/3) + T(2n/3) + n → Θ(n log n); fractions summing below 1 with linear work → Θ(n).",
+    "Square roots: set n = 2ᵐ. 2T(√n) + 1 → Θ(log n); T(√n) + 1 → Θ(log log n); 2T(√n) + log n → Θ(log n · log log n).",
+    "T(n − 1) + n → Θ(n²); 2T(n − 1) + 1 → Θ(2ⁿ)."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Master theorem (analysis of algorithms)",
+     "url": "https://en.wikipedia.org/wiki/Master_theorem_(analysis_of_algorithms)"
+    },
+    {
+     "title": "Wikipedia – Akra–Bazzi method (uneven splits)",
+     "url": "https://en.wikipedia.org/wiki/Akra%E2%80%93Bazzi_method"
+    },
+    {
+     "title": "Wikipedia – Divide-and-conquer algorithm",
+     "url": "https://en.wikipedia.org/wiki/Divide-and-conquer_algorithm"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "Solve T(n) = 4T(n/2) + n².",
+     "options": [
+      "Θ(n²)",
+      "Θ(n² log n)",
+      "Θ(n³)",
+      "Θ(n log n)"
+     ],
+     "answer": "B",
+     "explanation": "Here a = 4 and b = 2, so n^(log₂ 4) = n². The extra work f(n) = n² is exactly the same order. This is Master Case 2 with k = 0, which adds one log factor. So T(n) = Θ(n² log n)."
+    },
+    {
+     "type": "mcq",
+     "q": "Solve T(n) = T(n/4) + T(3n/4) + n.",
+     "options": [
+      "Θ(n)",
+      "Θ(n log n)",
+      "Θ(n²)",
+      "Θ(n log log n)"
+     ],
+     "answer": "B",
+     "explanation": "The two children have sizes n/4 and 3n/4, which add up to n. So every full level of the recursion tree does n work. The shortest path has log₄ n levels and the longest has log₍₄/₃₎ n levels, both of order log n. So the total is Θ(n log n)."
+    },
+    {
+     "type": "mcq",
+     "q": "Solve T(n) = T(√n) + 1, with T(2) = 1.",
+     "options": [
+      "Θ(1)",
+      "Θ(log log n)",
+      "Θ(log n)",
+      "Θ(√n)"
+     ],
+     "answer": "B",
+     "explanation": "Put n = 2ᵐ and S(m) = T(2ᵐ). Then √n = 2^(m/2), so S(m) = S(m/2) + 1. This is the binary search recurrence, so S(m) = Θ(log m). Since m = log n, T(n) = Θ(log log n)."
+    },
+    {
+     "type": "nat",
+     "q": "T(n) = 2T(n/2) + 1 for n > 1, and T(1) = 1. What is T(16)?",
+     "options": [],
+     "answer": "31",
+     "explanation": "Work upwards. T(2) = 2·1 + 1 = 3. T(4) = 2·3 + 1 = 7. T(8) = 2·7 + 1 = 15. T(16) = 2·15 + 1 = 31. In general T(n) = 2n − 1, which is Θ(n)."
+    },
+    {
+     "type": "nat",
+     "q": "T(n) = T(n − 1) + n for n > 1, and T(1) = 1. What is T(10)?",
+     "options": [],
+     "answer": "55",
+     "explanation": "Unrolling gives T(10) = 10 + 9 + 8 + … + 2 + T(1) = 10 + 9 + … + 1. This equals 10 × 11 / 2 = 55."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following recurrence relation:\n\nT(n) = 2T(n − 1) + n·2ⁿ for n > 0, T(0) = 1.\n\nWhich ONE of the following options is CORRECT?",
+     "options": [
+      "T(n) = Θ(n²·2ⁿ)",
+      "T(n) = Θ(n·2ⁿ)",
+      "T(n) = Θ((log n)²·2ⁿ)",
+      "T(n) = Θ(4ⁿ)"
+     ],
+     "answer": "A",
+     "explanation": "Divide both sides by 2ⁿ. Writing U(n) = T(n)/2ⁿ, the equation becomes U(n) = U(n − 1) + n, with U(0) = 1. Unrolling gives U(n) = 1 + (1 + 2 + … + n) = 1 + n(n + 1)/2, which is Θ(n²). Multiplying back by 2ⁿ gives T(n) = Θ(n²·2ⁿ).",
+     "source": "https://gateoverflow.in/460070/gate-cse-2025-set-1-question-10"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "Let T(n) be the recurrence relation defined as follows:\n\nT(0) = 1,\nT(1) = 2, and\nT(n) = 5T(n − 1) − 6T(n − 2) for n ≥ 2\n\nWhich one of the following statements is TRUE?",
+     "options": [
+      "T(n) = Θ(2ⁿ)",
+      "T(n) = Θ(n·2ⁿ)",
+      "T(n) = Θ(3ⁿ)",
+      "T(n) = Θ(n·3ⁿ)"
+     ],
+     "answer": "A",
+     "explanation": "The characteristic equation is r² − 5r + 6 = 0, with roots 2 and 3, so T(n) = A·2ⁿ + B·3ⁿ. From T(0) = 1 we get A + B = 1. From T(1) = 2 we get 2A + 3B = 2. Substituting A = 1 − B gives 2 − 2B + 3B = 2, so B = 0 and A = 1. Hence T(n) = 2ⁿ exactly; you can check T(2) = 10 − 6 = 4. The 3ⁿ term vanishes, so the answer is Θ(2ⁿ).",
+     "source": "https://gateoverflow.in/422892/gate-cse-2024-set-2-question-5"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following recurrence relation.\n\nT(n) = T(n/2) + T(2n/5) + 7n if n > 0\nT(n) = 1 if n = 0\n\nWhich one of the following options is correct?",
+     "options": [
+      "T(n) = Θ(n^(5/2))",
+      "T(n) = Θ(n log n)",
+      "T(n) = Θ(n)",
+      "T(n) = Θ((log n)^(5/2))"
+     ],
+     "answer": "C",
+     "explanation": "Draw the recursion tree. The root does 7n work. Its children have sizes n/2 and 2n/5, which add up to 9n/10, so level 1 does 7n × 0.9 work. Each further level shrinks by the same factor 0.9. The total is 7n(1 + 0.9 + 0.81 + …) ≤ 7n ÷ 0.1 = 70n. It is also at least the root's 7n. So T(n) = Θ(n).",
+     "source": "https://gateoverflow.in/357421/gate-cse-2021-set-1-question-30"
+    },
+    {
+     "year": 2020,
+     "set": null,
+     "type": "mcq",
+     "q": "For parameters a and b, both of which are ω(1), T(n) = T(n^(1/a)) + 1, and T(b) = 1. Then T(n) is",
+     "options": [
+      "Θ(log_a log_b n)",
+      "Θ(log_ab n)",
+      "Θ(log_b log_a n)",
+      "Θ(log₂ log₂ n)"
+     ],
+     "answer": "A",
+     "explanation": "Each step replaces n by its a-th root and adds 1. After k steps the argument is n^(1/aᵏ). We stop when this equals b. Taking log base b of n^(1/aᵏ) = b gives (1/aᵏ)·log_b n = 1, so aᵏ = log_b n. Taking log base a, k = log_a log_b n. So T(n) = Θ(log_a log_b n).",
+     "source": "https://gateoverflow.in/333229/gate-cse-2020-question-2"
+    },
+    {
+     "year": 2017,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider the recurrence function\n\nT(n) = 2T(√n) + 1, for n > 2\nT(n) = 2, for 0 < n ≤ 2\n\nThen T(n) in terms of Θ notation is",
+     "options": [
+      "Θ(log log n)",
+      "Θ(log n)",
+      "Θ(√n)",
+      "Θ(n)"
+     ],
+     "answer": "B",
+     "explanation": "Substitute n = 2ᵐ, so √n = 2^(m/2), and let S(m) = T(2ᵐ). The recurrence becomes S(m) = 2S(m/2) + 1. By the Master theorem, the critical function is m¹ and the extra work 1 is polynomially smaller, so S(m) = Θ(m). Putting back m = log n gives T(n) = Θ(log n).",
+     "source": "https://gateoverflow.in/118623/gate2017-2-30"
+    },
+    {
+     "year": 2015,
+     "set": 3,
+     "type": "mcq",
+     "q": "```c\nvoid get(int n)\n{\n    if (n < 1) return;\n    get(n - 1);\n    get(n - 3);\n    printf(\"%d\", n);\n}\n```\n\nIf get(6) function is being called in main() then how many times will the get() function be invoked before returning to the main()?",
+     "options": [
+      "15",
+      "25",
+      "35",
+      "45"
+     ],
+     "answer": "B",
+     "explanation": "Let C(n) be the total number of calls made when get(n) is called, counting that call itself. For n < 1 the call returns at once, so C(n) = 1. Otherwise C(n) = 1 + C(n − 1) + C(n − 3). Now build up: C(1) = 1 + C(0) + C(−2) = 3. C(2) = 1 + 3 + 1 = 5. C(3) = 1 + 5 + 1 = 7. C(4) = 1 + 7 + 3 = 11. C(5) = 1 + 11 + 5 = 17. C(6) = 1 + 17 + 7 = 25.",
+     "source": "https://gateoverflow.in/8498/gate-cse-2015-set-3-question-39"
+    },
+    {
+     "year": 2014,
+     "set": 2,
+     "type": "mcq",
+     "q": "Which one of the following correctly determines the solution of the recurrence relation with T(1) = 1?\n\nT(n) = 2T(n/2) + log n",
+     "options": [
+      "Θ(n)",
+      "Θ(n log n)",
+      "Θ(n²)",
+      "Θ(log n)"
+     ],
+     "answer": "A",
+     "explanation": "Here a = 2 and b = 2, so the critical function is n^(log₂ 2) = n. The extra work log n is smaller than n by a polynomial factor, since log n = O(n^0.5) for example. That is Master Case 1, so the leaves dominate and T(n) = Θ(n).",
+     "source": "https://gateoverflow.in/1968/gate-cse-2014-set-2-question-13"
+    }
+   ]
+  },
+  {
+   "id": "algo-searching-sorting",
+   "title": "Searching and Sorting",
+   "summary": "Linear and binary search, the standard comparison sorts with their costs and properties, the Ω(n log n) lower bound for comparison sorting, and the linear-time counting and radix sorts.",
+   "syllabusPoints": [
+    "Searching, sorting, hashing.",
+    "Asymptotic worst case time and space complexity."
+   ],
+   "sections": [
+    {
+     "heading": "Linear search and binary search",
+     "body": "**Linear search** checks the elements one by one. In the worst case, when the key is last or absent, it makes n comparisons. If the key is present and equally likely to be at any position, the average number of comparisons for a successful search is (1 + 2 + … + n)/n = (n + 1)/2. It works on any array, sorted or not.\n\n**Binary search** needs a sorted array. It compares the key with the middle element; if the key is smaller it continues in the left half, otherwise in the right half. Each probe halves the range, so the worst case takes ⌊log₂ n⌋ + 1 probes. For n = 1000 that is only 10 probes, and for a million elements about 20.\n\n```c\nint bsearch(int a[], int n, int key) {\n    int lo = 0, hi = n - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] == key) return mid;\n        if (a[mid] < key) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return -1;   /* not found */\n}\n```\n\nIts recurrence is T(n) = T(n/2) + 1, which gives Θ(log n) time. The iterative version uses O(1) extra space; the recursive version uses O(log n) stack. Binary search ideas also find the first occurrence of a value, or the peak of an array that rises and then falls, each in Θ(log n)."
+    },
+    {
+     "heading": "Bubble, selection and insertion sort",
+     "body": "These three are simple, in-place and Θ(n²) in the worst case, but they differ in useful details.\n\n**Bubble sort** repeatedly swaps adjacent elements that are out of order. Pass i pushes the largest remaining element to the end. Without an early-exit check it always makes n(n − 1)/2 comparisons. Each swap fixes exactly one inversion, so the number of swaps equals the number of inversions; a reverse-sorted array of 10 elements needs 10 × 9 / 2 = 45 swaps. With a flag that stops when a pass makes no swap, a sorted array takes only n − 1 comparisons, so the best case is Θ(n). Bubble sort is stable.\n\n**Selection sort** finds the minimum of the unsorted part and swaps it into place. It always makes n(n − 1)/2 comparisons, whatever the input, but at most n − 1 swaps, so its swap count is O(n). The usual array version is **not** stable, because a long-distance swap can jump an element over an equal one.\n\n**Insertion sort** takes each element and slides it left into its place in the sorted prefix.\n\n```c\nfor (i = 1; i < n; i++) {\n    int key = a[i], j = i - 1;\n    while (j >= 0 && a[j] > key) {\n        a[j + 1] = a[j];   /* shift right */\n        j--;\n    }\n    a[j + 1] = key;\n}\n```\n\nOn a sorted array each element needs just one comparison, so the best case is n − 1 comparisons, Θ(n). On a reverse-sorted array it needs 1 + 2 + … + (n − 1) = n(n − 1)/2 comparisons. The number of shifts equals the number of inversions. It is stable and in-place, and it is the best choice for small or nearly sorted inputs."
+    },
+    {
+     "heading": "Merge sort and heap sort",
+     "body": "**Merge sort** splits the array in half, sorts both halves recursively, and merges them. Merging two sorted lists of lengths p and q takes at most p + q − 1 comparisons. Its recurrence T(n) = 2T(n/2) + n gives Θ(n log n) in the best, average and worst cases alike. It is stable, but the standard array version needs O(n) extra space for merging.\n\n**Heap sort** first builds a max-heap in O(n) time, then repeatedly swaps the root, which is the maximum, to the end and restores the heap in O(log n). Doing that n − 1 times costs O(n log n). Heap sort is in-place, uses O(1) extra space, and is Θ(n log n) in the worst case, but it is not stable."
+    },
+    {
+     "heading": "Quicksort and the partition step",
+     "body": "Quicksort picks a pivot, **partitions** the array so that smaller elements go left and larger go right, and then sorts both sides recursively. Here is the Lomuto partition, which uses the last element as pivot:\n\n```c\nint partition(int a[], int lo, int hi) {\n    int pivot = a[hi], i = lo - 1;\n    for (int j = lo; j < hi; j++)\n        if (a[j] <= pivot) { i++; swap(&a[i], &a[j]); }\n    swap(&a[i + 1], &a[hi]);\n    return i + 1;\n}\n```\n\nLet us trace it on 7, 2, 1, 8, 6, 3, 5, 4. The pivot is 4, and i starts at −1.\n\n1. 7 is bigger than 4, skip.\n2. 2 is at most 4, so i becomes 0 and we swap positions 0 and 1: 2, 7, 1, 8, 6, 3, 5, 4.\n3. 1 is at most 4, so i becomes 1 and we swap positions 1 and 2: 2, 1, 7, 8, 6, 3, 5, 4.\n4. 8 and 6 are bigger, skip both.\n5. 3 is at most 4, so i becomes 2 and we swap positions 2 and 5: 2, 1, 3, 8, 6, 7, 5, 4.\n6. 5 is bigger, skip.\n7. Finally swap the pivot into position i + 1 = 3: 2, 1, 3, 4, 6, 7, 5, 8.\n\nThe pivot 4 is now in its final place, and partitioning used n − 1 = 7 comparisons.\n\n**Costs.** If the pivot splits the array evenly, T(n) = 2T(n/2) + n, which is Θ(n log n); the average case is also Θ(n log n). If the pivot is always the smallest or largest, as happens on an already sorted input with a first or last element pivot, then T(n) = T(n − 1) + n, giving n(n − 1)/2 comparisons and Θ(n²). Quicksort is in-place but not stable, and its recursion uses O(log n) stack on average."
+    },
+    {
+     "heading": "Why comparison sorting needs Ω(n log n)",
+     "body": "Any sort that only compares pairs of elements can be drawn as a **decision tree**. Each internal node is one comparison, and each leaf is one final ordering. For n distinct elements there are n! possible orderings, and a correct algorithm must be able to reach every one of them, so the tree needs at least n! leaves.\n\nA binary tree of height h has at most 2ʰ leaves. So 2ʰ ≥ n!, which means h ≥ log₂(n!). The height is the worst-case number of comparisons.\n\nNow bound log₂(n!) from below. The largest n/2 factors of n! are each at least n/2, so n! ≥ (n/2)^(n/2). Taking logs, log₂(n!) ≥ (n/2)·log₂(n/2), which is Ω(n log n). So no comparison sort can beat n log n in the worst case, and merge sort and heap sort are optimal.\n\nSmall cases are easy to compute. Sorting 3 elements needs at least ⌈log₂ 6⌉ = 3 comparisons, sorting 4 needs at least ⌈log₂ 24⌉ = 5, and sorting 5 needs at least ⌈log₂ 120⌉ = 7."
+    },
+    {
+     "heading": "Counting sort and radix sort",
+     "body": "These sorts beat n log n because they do not compare elements; they use the values as indexes.\n\n**Counting sort** works when keys are integers from 0 to k. It counts how many times each value occurs, turns the counts into running totals, and then places each element directly into its final position, scanning the input from right to left so that equal keys keep their order. Time and extra space are Θ(n + k), and it is stable. It is only useful when k is not much larger than n.\n\n**Radix sort** sorts numbers digit by digit, starting from the least significant digit, using a stable sort such as counting sort at each step. With d digits in base b, the time is Θ(d·(n + b)).\n\nExample: sort 170, 45, 75, 90, 802, 24, 2, 66.\n\n- By units digit: 170, 90, 802, 2, 24, 45, 75, 66.\n- By tens digit: 802, 2, 24, 45, 66, 170, 75, 90.\n- By hundreds digit: 2, 24, 45, 66, 75, 90, 170, 802.\n\nStability is essential: in the tens pass, 802 stays ahead of 2 because it was ahead after the units pass, and both have tens digit 0."
+    },
+    {
+     "heading": "Summary table",
+     "body": "| Algorithm | Best | Average | Worst | Stable | In-place |\n|---|---|---|---|---|---|\n| Bubble (with flag) | n | n² | n² | Yes | Yes |\n| Selection | n² | n² | n² | No | Yes |\n| Insertion | n | n² | n² | Yes | Yes |\n| Merge | n log n | n log n | n log n | Yes | No, O(n) extra |\n| Quick | n log n | n log n | n² | No | Yes |\n| Heap | n log n | n log n | n log n | No | Yes |\n| Counting | n + k | n + k | n + k | Yes | No |\n| Radix | d(n + b) | d(n + b) | d(n + b) | Yes | No |"
+    },
+    {
+     "heading": "GATE traps",
+     "body": "- On already sorted input: insertion sort is Θ(n), bubble sort with a flag is Θ(n), quicksort with first or last pivot is Θ(n²), and merge sort is still Θ(n log n).\n- Selection sort makes O(n) swaps but always Θ(n²) comparisons.\n- Swaps in bubble sort and shifts in insertion sort both equal the number of inversions; the maximum is n(n − 1)/2.\n- Quicksort with any pivot that guarantees a constant fraction on each side, for example the median found in O(n), is Θ(n log n) in the worst case.\n- A random pivot lands at an extreme position, the worst split, with probability 2/n.\n- Mergesort time c·n log n: when a question gives a time for one size, find c first, then solve for the new n.\n- Counting and radix sort are not comparison sorts, so the n log n lower bound does not apply to them."
+    }
+   ],
+   "keyPoints": [
+    "Linear search: n comparisons worst case; binary search: ⌊log₂ n⌋ + 1 probes, needs sorted data.",
+    "Insertion sort: best Θ(n), worst Θ(n²), stable, in-place; shifts = inversions.",
+    "Selection sort: always n(n − 1)/2 comparisons, at most n − 1 swaps, not stable.",
+    "Merge sort: Θ(n log n) always, stable, O(n) extra space.",
+    "Quicksort: Θ(n log n) average, Θ(n²) worst (sorted input with end pivot), in-place, not stable.",
+    "Heap sort: Θ(n log n) worst, in-place, not stable.",
+    "Comparison sort lower bound: log₂(n!) = Ω(n log n) comparisons.",
+    "Counting sort Θ(n + k); radix sort Θ(d(n + b)); both stable."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Comparison sort (lower bound)",
+     "url": "https://en.wikipedia.org/wiki/Comparison_sort"
+    },
+    {
+     "title": "Wikipedia – Quicksort",
+     "url": "https://en.wikipedia.org/wiki/Quicksort"
+    },
+    {
+     "title": "Wikipedia – Counting sort",
+     "url": "https://en.wikipedia.org/wiki/Counting_sort"
+    },
+    {
+     "title": "cp-algorithms – Binary search",
+     "url": "https://cp-algorithms.com/num_methods/binary_search.html"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Insertion sort is run on the array 3, 1, 4, 2. How many element shifts (moving one element one place to the right) does it perform?",
+     "options": [],
+     "answer": "3",
+     "explanation": "The number of shifts equals the number of inversions, that is, pairs that are out of order. The inversions are (3, 1), (3, 2) and (4, 2), so there are 3 shifts. Checking step by step: inserting 1 shifts 3 once; inserting 4 shifts nothing; inserting 2 shifts 4 and 3, two shifts. Total 3."
+    },
+    {
+     "type": "mcq",
+     "q": "Which one of the following sorting algorithms is NOT stable in its standard form?",
+     "options": [
+      "Insertion sort",
+      "Merge sort",
+      "Heap sort",
+      "Counting sort"
+     ],
+     "answer": "C",
+     "explanation": "Heap sort moves the maximum from the root to the end of the array by a long-distance swap, which can change the relative order of equal keys. Insertion sort only shifts larger elements past the key, merge sort takes from the left half on ties, and counting sort places elements from right to left, so all three of those are stable."
+    },
+    {
+     "type": "nat",
+     "q": "What is the minimum number of comparisons that any comparison-based sorting algorithm must make in the worst case to sort 4 distinct elements?",
+     "options": [],
+     "answer": "5",
+     "explanation": "There are 4! = 24 possible orderings, so the decision tree needs at least 24 leaves. A binary tree of height h has at most 2ʰ leaves. 2⁴ = 16 is too few and 2⁵ = 32 is enough, so the height is at least 5. Five comparisons are also achievable, so the answer is 5."
+    },
+    {
+     "type": "nat",
+     "q": "The Lomuto partition (last element as pivot, as in the notes) is applied to the array 4, 9, 2, 7, 5 with indexes starting at 0. At which index does the pivot end up?",
+     "options": [],
+     "answer": "2",
+     "explanation": "The pivot is 5 and i starts at −1. 4 is at most 5, so i = 0 and 4 swaps with itself. 9 is bigger, skip. 2 is at most 5, so i = 1 and positions 1 and 2 swap, giving 4, 2, 9, 7, 5. 7 is bigger, skip. Finally the pivot swaps with position i + 1 = 2, giving 4, 2, 5, 7, 9. The pivot is at index 2, which matches the fact that exactly two elements are smaller than 5."
+    },
+    {
+     "type": "mcq",
+     "q": "What is the maximum number of probes (key comparisons with array elements) made by binary search on a sorted array of 100 elements?",
+     "options": [
+      "6",
+      "7",
+      "10",
+      "50"
+     ],
+     "answer": "B",
+     "explanation": "The worst case for binary search is ⌊log₂ n⌋ + 1 probes. log₂ 100 is about 6.64, so ⌊log₂ 100⌋ = 6, and the worst case is 7 probes. You can check: the range sizes go 100, 50, 25, 12, 6, 3, 1, which is 7 probes."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "nat",
+     "q": "The pseudocode of a function fun() is given below:\n\n```\nfun(int A[0,....,n-1]) {\n    for i = 0 to n-2\n        for j = 0 to n-i-2\n            if (A[j] > A[j+1])\n            then swap A[j] and A[j+1]\n}\n```\n\nLet A[0, …, 29] be an array storing 30 distinct integers in descending order. The number of swap operations that will be performed, if the function fun() is called with A[0, …, 29] as argument, is _________. (Answer in integer)",
+     "options": [],
+     "answer": "435",
+     "explanation": "This is bubble sort. Every swap exchanges one adjacent out-of-order pair, so it removes exactly one inversion. A descending array of 30 distinct numbers has every pair out of order, which is 30 × 29 / 2 = 435 inversions. So exactly 435 swaps are made.",
+     "source": "https://gateoverflow.in/460057/gate-cse-2025-set-1-question-23"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "mcq",
+     "q": "An array A of length n with distinct elements is said to be bitonic if there is an index 1 ≤ i ≤ n such that A[1..i] is sorted in the non-decreasing order and A[i+1…n] is sorted in the non-increasing order.\n\nWhich ONE of the following represents the best possible asymptotic bound for the worst-case number of comparisons by an algorithm that searches for an element in a bitonic array A?",
+     "options": [
+      "Θ(n)",
+      "Θ(1)",
+      "Θ(log² n)",
+      "Θ(log n)"
+     ],
+     "answer": "D",
+     "explanation": "First find the peak with a binary-search style test: compare A[mid] with A[mid + 1]; if the array is still rising, the peak is to the right, otherwise it is at mid or to the left. That takes O(log n) comparisons. Then run an ordinary binary search on the rising part and a reversed binary search on the falling part, each O(log n). The total is O(log n). Since even a plain sorted array needs Ω(log n) comparisons in the worst case, the best bound is Θ(log n).",
+     "source": "https://gateoverflow.in/460804/gate-cse-2025-set-2-question-31"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "mcq",
+     "q": "What is the worst-case number of arithmetic operations performed by recursive binary search on a sorted array of size n?",
+     "options": [
+      "Θ(√n)",
+      "Θ(log₂(n))",
+      "Θ(n²)",
+      "Θ(n)"
+     ],
+     "answer": "B",
+     "explanation": "Each call computes the middle index with a constant number of arithmetic operations, then recurses on one half. So the cost satisfies T(n) = T(n/2) + c. Unrolling, the size reaches 1 after log₂ n calls, so the total is Θ(log₂ n).",
+     "source": "https://gateoverflow.in/357532/gate-cse-2021-set-2-question-8"
+    },
+    {
+     "year": 2019,
+     "set": null,
+     "type": "nat",
+     "q": "An array of 25 distinct elements is to be sorted using quicksort. Assume that the pivot element is chosen uniformly at random. The probability that the pivot element gets placed in the worst possible location in the first round of partitioning (rounded off to 2 decimal places) is ________",
+     "options": [],
+     "answer": "0.08",
+     "explanation": "The worst possible location is either end of the array, which leaves one side empty and the other side with 24 elements. That happens only when the pivot is the smallest or the largest element. Two of the 25 elements qualify, so the probability is 2/25 = 0.08.",
+     "source": "https://gateoverflow.in/302828/gate2019-20"
+    },
+    {
+     "year": 2016,
+     "set": 2,
+     "type": "mcq",
+     "q": "Assume that the algorithms considered here sort the input sequences in ascending order. If the input is already in the ascending order, which of the following are TRUE?\n\nI. Quicksort runs in Θ(n²) time\nII. Bubblesort runs in Θ(n²) time\nIII. Mergesort runs in Θ(n) time\nIV. Insertion sort runs in Θ(n) time",
+     "options": [
+      "I and II only",
+      "I and III only",
+      "II and IV only",
+      "I and IV only"
+     ],
+     "answer": "D",
+     "explanation": "With a first or last element pivot, sorted input makes every partition maximally uneven, so quicksort takes Θ(n²); I is true. Insertion sort does one comparison per element on sorted input, so it is Θ(n); IV is true. Bubble sort with the usual early-exit flag stops after one pass, Θ(n), so II is false. Merge sort always splits and merges fully, so it is Θ(n log n), not Θ(n); III is false.",
+     "source": "https://gateoverflow.in/39561/gate-cse-2016-set-2-question-13"
+    },
+    {
+     "year": 2015,
+     "set": 3,
+     "type": "mcq",
+     "q": "Assume that a mergesort algorithm in the worst case takes 30 seconds for an input of size 64. Which of the following most closely approximates the maximum input size of a problem that can be solved in 6 minutes?",
+     "options": [
+      "256",
+      "512",
+      "1024",
+      "2018"
+     ],
+     "answer": "B",
+     "explanation": "Model the time as c·n·log₂ n. For n = 64, n log₂ n = 64 × 6 = 384, so c = 30/384 seconds. Six minutes is 360 seconds, so we need n log₂ n = 360 × 384 / 30 = 4608. Try n = 512: 512 × 9 = 4608 exactly. So the answer is 512.",
+     "source": "https://gateoverflow.in/8480"
+    },
+    {
+     "year": 2014,
+     "set": 1,
+     "type": "mcq",
+     "q": "Let P be quicksort program to sort numbers in ascending order using the first element as the pivot. Let t1 and t2 be the number of comparisons made by P for the inputs [1 2 3 4 5] and [4 1 5 3 2] respectively. Which one of the following holds?",
+     "options": [
+      "t1 = 5",
+      "t1 < t2",
+      "t1 > t2",
+      "t1 = t2"
+     ],
+     "answer": "C",
+     "explanation": "For the sorted input, the first element is always the smallest, so each partition puts everything on one side. The comparisons are 4 + 3 + 2 + 1 = 10. For [4 1 5 3 2], pivot 4 makes 4 comparisons and splits into {1, 3, 2} and {5}. Sorting {1, 3, 2} with pivot 1 takes 2 comparisons, leaving {3, 2}, which takes 1 more. That totals 7. So t1 > t2.",
+     "source": "https://gateoverflow.in/1780/gate-cse-2014-set-1-question-14"
+    },
+    {
+     "year": 2013,
+     "set": null,
+     "type": "mcq",
+     "q": "Which one of the following is the tightest upper bound that represents the number of swaps required to sort n numbers using selection sort?",
+     "options": [
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+     ],
+     "answer": "B",
+     "explanation": "Selection sort makes one pass per position. In each pass it scans for the minimum of the unsorted part and then does at most one swap to put it in place. There are n − 1 passes, so there are at most n − 1 swaps, which is O(n). A reverse-sorted array shows that a linear number of swaps can actually be needed, so the bound is tight.",
+     "source": "https://gateoverflow.in/1415"
+    }
+   ]
+  },
+  {
+   "id": "algo-hashing",
+   "title": "Hashing",
+   "summary": "Hashing stores keys in a table by computing a slot number from the key. This topic covers hash functions, collision handling by chaining and open addressing, load factor and expected costs, and the probability questions GATE asks.",
+   "syllabusPoints": [
+    "Searching, sorting, hashing."
+   ],
+   "sections": [
+    {
+     "heading": "The idea of hashing",
+     "body": "Suppose we want insert, search and delete in constant time on average. If keys were small integers, we could use them directly as array indexes; that is a direct-address table. But real keys come from a huge universe, such as all 32-bit numbers or all strings, so we cannot afford one slot per possible key.\n\nHashing solves this with a **hash function** h that maps each key to a slot number from 0 to m − 1 in a table of size m. Because the universe is much bigger than m, two different keys will sometimes land in the same slot. That is called a **collision**, and by the pigeonhole principle collisions cannot be avoided. So every hashing scheme needs two things: a hash function that spreads keys evenly, and a rule for handling collisions."
+    },
+    {
+     "heading": "Hash functions: division, multiplication and universal hashing",
+     "body": "**Division method:** h(k) = k mod m. It is fast and simple. The choice of m matters. If m is a power of 2, say 2ᵖ, then h(k) is just the lowest p bits of k, and keys that differ only in higher bits all collide. A prime m that is not close to a power of 2 is a good choice.\n\n**Multiplication method:** h(k) = ⌊m · (k·A mod 1)⌋, where A is a constant between 0 and 1 and \"mod 1\" means keep only the fractional part. Knuth suggests A ≈ (√5 − 1)/2 ≈ 0.618. Here the value of m is not critical, so a power of 2 is fine.\n\nWorked example: k = 123, m = 1000, A = 0.6180339887. Then k·A = 76.01818…, whose fractional part is 0.01818… Multiplying by 1000 gives 18.18…, and the floor is 18. So h(123) = 18.\n\n**Universal hashing:** any fixed hash function has some bad set of keys that all collide, and a malicious adversary who knows the function can choose exactly those keys. Universal hashing picks the function at random from a carefully designed family when the table is created, so that any two distinct keys collide with probability at most 1/m. The adversary cannot know which function was chosen, so no fixed input is bad on average."
+    },
+    {
+     "heading": "Chaining and the load factor",
+     "body": "In **chaining**, every slot holds a linked list of all the keys that hash there. Insertion puts the new key at the head of its list, which takes O(1).\n\nThe **load factor** is α = n/m, the number of keys divided by the number of slots. With chaining, α can be bigger than 1. For example, 2000 keys in 25 slots give α = 80.\n\nUnder **simple uniform hashing**, where each key is equally likely to go to any slot independently, the expected length of each chain is exactly α. That gives:\n\n- Unsuccessful search: Θ(1 + α), because we compute the hash and then scan a whole chain of expected length α.\n- Successful search: also Θ(1 + α); on average we scan about half a chain, roughly 1 + α/2.\n- Worst case: Θ(n), when every key lands in the same slot.\n\nWorked example: m = 7, h(k) = k mod 7, insert 15, 11, 27, 8, 12, 22. The slots are 15 → 1, 11 → 4, 27 → 6, 8 → 1, 12 → 5, 22 → 1. Slot 1 has a chain of three keys, slots 4, 5 and 6 have one each, and slots 0, 2 and 3 are empty. The longest chain is 3, the shortest is 0, and the load factor is 6/7."
+    },
+    {
+     "heading": "Open addressing with linear probing",
+     "body": "In **open addressing**, all keys live inside the table itself, so α can never exceed 1. On a collision we try a sequence of other slots, called the **probe sequence**, until we find an empty one. Probe number i, starting from i = 0, goes to slot h(k, i).\n\n**Linear probing:** h(k, i) = (h′(k) + i) mod m. We simply try the next slot, then the next, wrapping around at the end.\n\nWorked example: m = 10, h′(k) = k mod 10, insert 42, 19, 33, 52, 23, 49, 15 in that order.\n\n1. 42 goes to slot 2.\n2. 19 goes to slot 9.\n3. 33 goes to slot 3.\n4. 52 wants slot 2, which is full; slot 3 is full; it goes to slot 4.\n5. 23 wants slot 3; slots 3 and 4 are full; it goes to slot 5.\n6. 49 wants slot 9, which is full; it wraps around to slot 0.\n7. 15 wants slot 5, which is full; it goes to slot 6.\n\nFinal table: slot 0 holds 49, slot 2 holds 42, slot 3 holds 33, slot 4 holds 52, slot 5 holds 23, slot 6 holds 15, slot 9 holds 19, and slots 1, 7 and 8 are empty.\n\nNotice the long run of filled slots from 2 to 6. This is **primary clustering**: once a cluster forms, any key hashing anywhere into it lands at its end and makes it longer. A new key hashing to slot 2 now has to step past five filled slots before it finds slot 7 free.\n\nDeleting from an open-addressing table is tricky, because emptying a slot would break the probe sequences of keys placed after it. The usual fix is to mark the slot as deleted, a tombstone, rather than empty."
+    },
+    {
+     "heading": "Quadratic probing and double hashing",
+     "body": "**Quadratic probing:** h(k, i) = (h′(k) + c₁·i + c₂·i²) mod m. The jumps grow, which breaks up primary clusters. With c₁ = 0 and c₂ = 1, m = 7 and h′(k) = k mod 7, insert 10, 17, 24. Key 10 goes to slot 3. Key 17 also hashes to 3, so it tries 3 + 1 = 4 and settles there. Key 24 hashes to 3, then tries 4, then 3 + 4 = 7 mod 7 = 0, and settles in slot 0. Keys with the same starting slot still follow the same path, which is called **secondary clustering**.\n\n**Double hashing:** h(k, i) = (h₁(k) + i·h₂(k)) mod m. A second hash function decides the step size, so keys that collide at first usually follow different paths. h₂(k) must never be 0, and it should be coprime to m so that the sequence can visit every slot; a prime m makes this easy.\n\nWorked example: m = 11, h₁(k) = k mod 11, h₂(k) = 1 + (k mod 7). Insert 14, 25, 36. Key 14 goes to slot 3. Key 25 also hashes to 3; its step is 1 + (25 mod 7) = 1 + 4 = 5, so probe 1 is slot 8. Key 36 hashes to 3 as well; its step is 1 + (36 mod 7) = 1 + 1 = 2, so probe 1 is slot 5. Three keys that collided at slot 3 spread out to slots 3, 8 and 5.\n\n**Expected probes.** Under the idealised uniform hashing assumption, with load factor α < 1, an unsuccessful search takes at most 1/(1 − α) probes on average, and a successful search at most (1/α)·ln(1/(1 − α)). At α = 0.5 that is 2 probes for an unsuccessful search; at α = 0.9 it is 10. Performance falls sharply as the table fills."
+    },
+    {
+     "heading": "Probability questions",
+     "body": "Assume n keys are inserted independently and uniformly into m slots.\n\n- The chance that a particular slot receives none of the keys is (1 − 1/m)ⁿ, because each key misses it with probability 1 − 1/m.\n- So the expected number of empty slots is m·(1 − 1/m)ⁿ, by adding this probability over all m slots.\n- The chance that no two keys collide is m·(m − 1)·…·(m − n + 1) / mⁿ: the first key can go anywhere, the second must avoid one slot, the third must avoid two, and so on.\n- The expected number of colliding pairs is C(n, 2)/m, because each of the n(n − 1)/2 pairs collides with probability 1/m.\n- The expected number of keys in any one slot is n/m, whatever rule decides which hash function is used, as long as each one is uniform.\n\nWorked example with m = 10 and n = 3. The probability of no collision is 10 × 9 × 8 / 1000 = 0.72. The expected number of empty slots is 10 × 0.9³ = 7.29. The expected number of colliding pairs is 3/10 = 0.3. And the probability that three specific slots all stay empty is (7/10)³, since each key must land in one of the other seven slots."
+    },
+    {
+     "heading": "GATE traps",
+     "body": "- Load factor is n/m. With chaining it can exceed 1; with open addressing it cannot.\n- Average chain length counts empty slots too: total keys divided by total slots.\n- In probability questions, keys are placed independently, so the same slot can be hit twice. Use (m − k)/m per key, not a falling product, when you only need certain slots to stay empty.\n- Probe numbering: read whether the sequence starts at probe 0 or probe 1.\n- Linear probing suffers primary clustering; quadratic probing suffers secondary clustering; double hashing avoids both.\n- Against an adversary who picks keys to cause collisions, the answer is universal hashing, not a cleverer fixed function.\n- When inserting with linear probing, remember to wrap around from slot m − 1 to slot 0."
+    }
+   ],
+   "keyPoints": [
+    "Division method h(k) = k mod m: choose m prime, not near a power of 2.",
+    "Multiplication method h(k) = ⌊m·(kA mod 1)⌋ with A ≈ 0.618; m can be a power of 2.",
+    "Universal hashing: random function from a family, collision probability ≤ 1/m; defeats adversaries.",
+    "Load factor α = n/m; chaining gives expected Θ(1 + α) search, Θ(n) worst case.",
+    "Linear probing (h′(k) + i) mod m causes primary clustering.",
+    "Quadratic probing causes secondary clustering; double hashing (h₁ + i·h₂) mod m avoids both.",
+    "Open addressing, uniform hashing: unsuccessful search ≤ 1/(1 − α) probes.",
+    "Expected empty slots m(1 − 1/m)ⁿ; expected colliding pairs C(n, 2)/m."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Hash table",
+     "url": "https://en.wikipedia.org/wiki/Hash_table"
+    },
+    {
+     "title": "Wikipedia – Open addressing",
+     "url": "https://en.wikipedia.org/wiki/Open_addressing"
+    },
+    {
+     "title": "Wikipedia – Linear probing",
+     "url": "https://en.wikipedia.org/wiki/Linear_probing"
+    },
+    {
+     "title": "Wikipedia – Double hashing",
+     "url": "https://en.wikipedia.org/wiki/Double_hashing"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A hash table has 7 slots (0 to 6), uses h(k) = k mod 7 and linear probing. The keys 15, 22, 8, 29, 4, 11 are inserted in that order into the empty table. In which slot does 11 end up?",
+     "options": [],
+     "answer": "6",
+     "explanation": "15 goes to slot 1. 22 hashes to 1, which is full, so it goes to 2. 8 hashes to 1; slots 1 and 2 are full, so it goes to 3. 29 hashes to 1; slots 1, 2 and 3 are full, so it goes to 4. 4 hashes to 4, which is full, so it goes to 5. 11 hashes to 4; slots 4 and 5 are full, so it goes to slot 6."
+    },
+    {
+     "type": "nat",
+     "q": "An open-addressing hash table has load factor 0.75. Assuming uniform hashing, what is the upper bound on the expected number of probes in an unsuccessful search?",
+     "options": [],
+     "answer": "4",
+     "explanation": "For uniform hashing, the expected number of probes in an unsuccessful search is at most 1/(1 − α). With α = 0.75 this is 1/0.25 = 4."
+    },
+    {
+     "type": "nat",
+     "q": "Two keys are inserted independently into a hash table of 5 slots using simple uniform hashing. What is the probability that they collide?",
+     "options": [],
+     "answer": "0.2",
+     "explanation": "The first key can land anywhere. The second key collides only if it lands in that same slot, which happens with probability 1/5 = 0.2."
+    },
+    {
+     "type": "nat",
+     "q": "A table of size 13 uses double hashing with h₁(k) = k mod 13 and h₂(k) = 1 + (k mod 11). The probe sequence starts at probe 0. Which slot is examined at probe 2 for the key k = 40?",
+     "options": [],
+     "answer": "4",
+     "explanation": "h₁(40) = 40 mod 13 = 1, since 39 is a multiple of 13. h₂(40) = 1 + (40 mod 11) = 1 + 7 = 8. Probe i examines (h₁ + i·h₂) mod 13. For i = 2 that is (1 + 16) mod 13 = 17 mod 13 = 4."
+    },
+    {
+     "type": "mcq",
+     "q": "Which collision resolution method suffers from primary clustering?",
+     "options": [
+      "Chaining",
+      "Linear probing",
+      "Quadratic probing",
+      "Double hashing"
+     ],
+     "answer": "B",
+     "explanation": "In linear probing, any key that hashes into a run of filled slots walks to the end of that run and extends it, so runs grow and merge. That is primary clustering. Quadratic probing only has the milder secondary clustering, double hashing avoids both, and chaining keeps keys outside the table."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "nat",
+     "q": "The keys 5, 28, 19, 15, 26, 33, 12, 17, 10 are inserted into a hash table using the hash function h(k) = k mod 9. The collisions are resolved by chaining. After all the keys are inserted, the length of the longest chain is ____. (answer in integer)",
+     "options": [],
+     "answer": "3",
+     "explanation": "Compute each key mod 9: 5 → 5, 28 → 1, 19 → 1, 15 → 6, 26 → 8, 33 → 6, 12 → 3, 17 → 8, 10 → 1. Slot 1 receives 28, 19 and 10, a chain of 3. Slots 6 and 8 receive two keys each, and the others at most one. So the longest chain has length 3.",
+     "source": "https://gateoverflow.in/523126/gate-cse-2026-set-2-question-20"
+    },
+    {
+     "year": 2023,
+     "set": null,
+     "type": "mcq",
+     "q": "An algorithm has to store several keys generated by an adversary in a hash table. The adversary is malicious who tries to maximize the number of collisions. Let k be the number of keys, m be the number of slots in the hash table, and k > m. Which one of the following is the best hashing strategy to counteract the adversary?",
+     "options": [
+      "Division method, i.e., use the hash function h(k) = k mod m.",
+      "Multiplication method, i.e., use the hash function h(k) = ⌊m(kA − ⌊kA⌋)⌋, where A is a carefully chosen constant.",
+      "Universal hashing method.",
+      "If k is a prime number, use Division method. Otherwise, use Multiplication method."
+     ],
+     "answer": "C",
+     "explanation": "Any fixed hash function, whether by division or multiplication, is known in advance, so the adversary can pick keys that all map to one slot. Universal hashing chooses the hash function at random from a family when the program runs. The adversary cannot predict it, and for any two distinct keys the chance of a collision is at most 1/m. That keeps the expected number of collisions low no matter which keys are chosen.",
+     "source": "https://gateoverflow.in/399302/gate-cse-2023-question-10"
+    },
+    {
+     "year": 2022,
+     "set": null,
+     "type": "mcq",
+     "q": "Suppose we are given n keys, m hash table slots, and two simple uniform hash functions h₁ and h₂. Further suppose our hashing scheme uses h₁ for the odd keys and h₂ for the even keys. What is the expected number of keys in a slot?",
+     "options": [
+      "m/n",
+      "n/m",
+      "2n/m",
+      "n/(2m)"
+     ],
+     "answer": "B",
+     "explanation": "Whichever function a key uses, it is simple uniform, so the key lands in any particular slot with probability 1/m. By linearity of expectation, the expected number of keys in a slot is the sum of these probabilities over all n keys, which is n/m. Splitting keys into odd and even does not change this.",
+     "source": "https://gateoverflow.in/371930/gate-cse-2022-question-6"
+    },
+    {
+     "year": 2020,
+     "set": null,
+     "type": "nat",
+     "q": "Consider a double hashing scheme in which the primary hash function is h₁(k) = k mod 23, and the secondary hash function is h₂(k) = 1 + (k mod 19). Assume that the table size is 23. Then the address returned by probe 1 in the probe sequence (assume that the probe sequence begins at probe 0) for key value k = 90 is_____________.",
+     "options": [],
+     "answer": "13",
+     "explanation": "Probe i returns (h₁(k) + i·h₂(k)) mod 23. h₁(90) = 90 mod 23 = 21, because 23 × 3 = 69 and 90 − 69 = 21. h₂(90) = 1 + (90 mod 19) = 1 + 14 = 15, because 19 × 4 = 76. For probe 1: (21 + 15) mod 23 = 36 mod 23 = 13.",
+     "source": "https://gateoverflow.in/333208/gate-2020-cse-question-23"
+    },
+    {
+     "year": 2015,
+     "set": 3,
+     "type": "nat",
+     "q": "Given that hash table T with 25 slots that stores 2000 elements, the load factor α for T is _________.",
+     "options": [],
+     "answer": "80",
+     "explanation": "The load factor is the number of stored elements divided by the number of slots. Here that is 2000 / 25 = 80. A load factor above 1 is possible because this table must be using chaining.",
+     "source": "https://gateoverflow.in/8414/gate-cse-2015-set-3-question-17"
+    },
+    {
+     "year": 2014,
+     "set": 3,
+     "type": "mcq",
+     "q": "Consider a hash table with 100 slots. Collisions are resolved using chaining. Assuming simple uniform hashing, what is the probability that the first 3 slots are unfilled after the first 3 insertions?",
+     "options": [
+      "(97 × 97 × 97) / 100³",
+      "(99 × 98 × 97) / 100³",
+      "(97 × 96 × 95) / 100³",
+      "(97 × 96 × 95) / (3! × 100³)"
+     ],
+     "answer": "A",
+     "explanation": "With chaining, each insertion independently goes to any of the 100 slots with equal probability, and several keys may share a slot. For the first three slots to stay empty, each key must land in one of the other 97 slots, which has probability 97/100. For three independent keys, multiply: (97 × 97 × 97) / 100³.",
+     "source": "https://gateoverflow.in/2074/gate-cse-2014-set-3-question-40"
+    },
+    {
+     "year": 2014,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider a hash table with 9 slots. The hash function is h(k) = k mod 9. The collisions are resolved by chaining. The following 9 keys are inserted in the order: 5, 28, 19, 15, 20, 33, 12, 17, 10. The maximum, minimum, and average chain lengths in the hash table, respectively, are",
+     "options": [
+      "3, 0, and 1",
+      "3, 3, and 3",
+      "4, 0, and 1",
+      "3, 0, and 2"
+     ],
+     "answer": "A",
+     "explanation": "The slots are 5 → 5, 28 → 1, 19 → 1, 15 → 6, 20 → 2, 33 → 6, 12 → 3, 17 → 8, 10 → 1. Slot 1 holds three keys, slot 6 holds two, slots 2, 3, 5 and 8 hold one each, and slots 0, 4 and 7 are empty. So the maximum is 3 and the minimum is 0. The average is 9 keys over 9 slots, which is 1.",
+     "source": "https://gateoverflow.in/1918/gate-cse-2014-set-1-question-40"
+    }
+   ]
+  },
+  {
+   "id": "algo-divide-conquer",
+   "title": "Divide and Conquer",
+   "summary": "Divide and conquer solves a problem by splitting it into smaller copies of itself, solving those recursively, and combining the answers. This topic analyses merge sort, quicksort, binary search, max-min finding, Karatsuba and Strassen multiplication, closest pair and inversion counting.",
+   "syllabusPoints": [
+    "Algorithm design techniques: greedy, dynamic programming and divide-and-conquer.",
+    "Searching, sorting, hashing."
+   ],
+   "sections": [
+    {
+     "heading": "The paradigm",
+     "body": "Every divide-and-conquer algorithm has three steps.\n\n1. **Divide** the problem into a subproblems, each a smaller instance of the same problem, usually of size n/b.\n2. **Conquer** each subproblem recursively. When a subproblem is tiny, solve it directly; this is the base case.\n3. **Combine** the sub-answers into the answer for the whole problem.\n\nIf dividing and combining together cost f(n), the running time satisfies T(n) = a·T(n/b) + f(n), which we solve with the Master theorem or a recursion tree. The art lies in making the combine step cheap, or in reducing the number of subproblems a, because a appears in the exponent n^(log_b a).\n\nDivide and conquer differs from dynamic programming in that its subproblems do not overlap: each piece is solved once and independently."
+    },
+    {
+     "heading": "Binary search and merge sort",
+     "body": "**Binary search** is the simplest case. It divides the sorted range in two, conquers only one half, and has nothing to combine. So T(n) = T(n/2) + 1, which is Θ(log n). The same idea answers \"does some value occur more than n/2 times in a sorted array\": such a value must sit at the middle position, so binary search for its first occurrence, then check one position n/2 further on. That is Θ(log n) comparisons.\n\n**Merge sort** divides the array into two halves, sorts each, and combines them by merging.\n\n```c\nvoid merge(int a[], int lo, int mid, int hi, int tmp[]) {\n    int i = lo, j = mid + 1, k = lo;\n    while (i <= mid && j <= hi)\n        tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];\n    while (i <= mid) tmp[k++] = a[i++];\n    while (j <= hi)  tmp[k++] = a[j++];\n    for (k = lo; k <= hi; k++) a[k] = tmp[k];\n}\n```\n\nMerging n elements makes at most n − 1 comparisons, since each comparison outputs one element and the last element needs none. So the worst-case comparison count satisfies C(n) = 2C(n/2) + (n − 1), with C(1) = 0. Working it out: C(2) = 1, C(4) = 2 + 3 = 5, C(8) = 10 + 7 = 17. In general, for n a power of 2, C(n) = n·log₂ n − n + 1. The running time is Θ(n log n) in every case."
+    },
+    {
+     "heading": "Quicksort as divide and conquer",
+     "body": "Quicksort puts all its work into the divide step. Partitioning around a pivot costs n − 1 comparisons, and afterwards there is nothing to combine, because the pivot is already in place.\n\n- **Best case**, the pivot always splits evenly: T(n) = 2T(n/2) + n, which is Θ(n log n).\n- **Worst case**, the pivot is always the minimum or maximum: T(n) = T(n − 1) + T(1) + cn, which unrolls to c(n + (n − 1) + … ) = Θ(n²). Exactly n(n − 1)/2 comparisons.\n- **Any constant-fraction split** is still fine. If every pivot leaves at least one fifth of the elements on each side, then T(n) ≤ T(n/5) + T(4n/5) + n. The two fractions add up to 1, so each level of the recursion tree costs at most n, and there are about log₍₅/₄₎ n levels. So T(n) = Θ(n log n).\n- **Choosing the median, or the n/4-th smallest, in O(n) time** guarantees such a split, so the worst case becomes Θ(n log n). In practice, a random pivot gives an expected Θ(n log n), about 1.39·n·log₂ n comparisons."
+    },
+    {
+     "heading": "Finding the maximum and minimum with 3n/2 − 2 comparisons",
+     "body": "The obvious method finds the maximum with n − 1 comparisons and then the minimum with another n − 1, a total of 2n − 2. We can do much better.\n\n**The pairing method.** Take the elements two at a time. First compare the two elements of a pair with each other, which costs 1 comparison. Then compare only the larger one with the current maximum and only the smaller one with the current minimum, 2 more comparisons. So each pair costs 3 comparisons instead of 4.\n\nLet us count for even n. Start by comparing the first two elements to set the initial max and min: 1 comparison. The remaining n − 2 elements form (n − 2)/2 pairs, at 3 comparisons each. Total = 1 + 3(n − 2)/2 = 1 + 3n/2 − 3 = 3n/2 − 2.\n\nFor odd n, set both max and min to the first element for free, and process the remaining (n − 1)/2 pairs at 3 each, giving 3(n − 1)/2. Both cases are summarised as ⌈3n/2⌉ − 2.\n\n**The recursive version** splits the array into halves, finds max and min of each half, and combines them with 2 comparisons, one for the max and one for the min. So T(n) = 2T(n/2) + 2, with T(2) = 1 and T(1) = 0. Check: T(4) = 2·1 + 2 = 4 = 3·4/2 − 2, and T(8) = 2·4 + 2 = 10 = 3·8/2 − 2. It gives the same 3n/2 − 2 for n a power of 2.\n\n**Example:** for 100 numbers, 3 × 100 / 2 − 2 = 148 comparisons. This is also a proven lower bound, so it is optimal.\n\nA related fact: the second largest of n elements needs n + ⌈log₂ n⌉ − 2 comparisons, using a knockout tournament and then a search among the elements that lost directly to the winner."
+    },
+    {
+     "heading": "Faster multiplication: Karatsuba and Strassen",
+     "body": "**Karatsuba's integer multiplication.** To multiply two n-digit numbers, split each into a high half and a low half: x = a·10^(n/2) + b and y = c·10^(n/2) + d. Then\n\nx·y = ac·10ⁿ + (ad + bc)·10^(n/2) + bd.\n\nDone directly, that needs four half-size products: ac, ad, bc and bd, giving T(n) = 4T(n/2) + O(n) = Θ(n²), no better than school multiplication. Karatsuba's trick is to notice that ad + bc = (a + b)(c + d) − ac − bd. So three products are enough: ac, bd and (a + b)(c + d). Additions and shifts cost O(n). The recurrence becomes T(n) = 3T(n/2) + O(n). By Master Case 1, T(n) = Θ(n^(log₂ 3)), which is about n^1.585.\n\n**Strassen's matrix multiplication.** Split each n × n matrix into four n/2 × n/2 blocks. The straightforward block method needs 8 block products plus O(n²) work for additions, so T(n) = 8T(n/2) + O(n²) = Θ(n³). Strassen found a clever way to use only 7 block products, at the price of more additions. Now T(n) = 7T(n/2) + O(n²), and by Master Case 1, T(n) = Θ(n^(log₂ 7)), which is about n^2.81.\n\nThe lesson for GATE: cutting the number of subproblems from a to a − 1 changes the exponent log_b a, which matters far more than the extra linear or quadratic combining work."
+    },
+    {
+     "heading": "Closest pair of points and counting inversions",
+     "body": "**Closest pair.** Given n points in the plane, find the two closest ones. Checking every pair is Θ(n²). The divide-and-conquer method sorts points by x-coordinate, splits them with a vertical line into left and right halves, and finds the closest distance δ on each side recursively. The only remaining candidates are pairs that cross the line, and both points of such a pair must lie within distance δ of the line. Inside this strip, sorted by y-coordinate, each point needs to be compared with only a constant number of following points, at most 7. So the combine step is O(n), the recurrence is T(n) = 2T(n/2) + O(n), and the total is O(n log n).\n\n**Counting inversions.** An inversion is a pair of positions i < j with A[i] > A[j]. A sorted array has 0 inversions, and a reverse-sorted array has the maximum, n(n − 1)/2. Counting them by checking every pair is Θ(n²). Instead, modify merge sort: count inversions in the left half, in the right half, and then the inversions that cross between halves during the merge. Whenever the merge takes an element from the right half, every element still waiting in the left half is larger than it, so add the number of remaining left elements. The extra counting costs nothing asymptotically, so the total is Θ(n log n).\n\nExample: in 2, 4, 1, 3, 5 the inversions are (2, 1), (4, 1) and (4, 3), so there are 3.\n\n**Selection.** Finding the k-th smallest element, for example the median, takes O(n) worst-case time with the median-of-medians method, and O(n) expected time with a random pivot."
+    },
+    {
+     "heading": "GATE traps",
+     "body": "- Max and min together: ⌈3n/2⌉ − 2 comparisons, not 2n − 2. For n = 100 it is 148.\n- Quicksort's worst-case recurrence is T(n) = T(n − 1) + T(1) + cn, giving Θ(n²); a guaranteed constant-fraction split, such as one fifth versus four fifths, gives Θ(n log n).\n- Merge sort worst-case comparisons for n = 2ᵏ: n·log₂ n − n + 1.\n- Karatsuba: 3T(n/2) + n gives n^(log₂ 3); Strassen: 7T(n/2) + n² gives n^(log₂ 7).\n- When a question's input itself has size n², as with n arrays of n elements, even reading it costs Θ(n²). Finding each array's median in linear time and then the median of medians costs O(n²) in total.\n- Match the paradigms: merge sort and quicksort are divide and conquer; Prim's and Kruskal's are greedy; Floyd–Warshall is dynamic programming; Hamiltonian circuit search is backtracking."
+    }
+   ],
+   "keyPoints": [
+    "Divide, conquer, combine: T(n) = a·T(n/b) + f(n).",
+    "Binary search T(n) = T(n/2) + 1 → Θ(log n).",
+    "Merge sort T(n) = 2T(n/2) + n → Θ(n log n); worst comparisons n log₂ n − n + 1.",
+    "Quicksort worst T(n) = T(n − 1) + n → Θ(n²); any constant-fraction split → Θ(n log n).",
+    "Max and min of n elements: ⌈3n/2⌉ − 2 comparisons.",
+    "Karatsuba: 3 half-size products → Θ(n^(log₂ 3)) ≈ n^1.585.",
+    "Strassen: 7 half-size products → Θ(n^(log₂ 7)) ≈ n^2.81.",
+    "Closest pair and inversion counting: O(n log n) via merge-sort-like recursion.",
+    "Linear-time selection (median of medians) is O(n) worst case."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Divide-and-conquer algorithm",
+     "url": "https://en.wikipedia.org/wiki/Divide-and-conquer_algorithm"
+    },
+    {
+     "title": "Wikipedia – Karatsuba algorithm",
+     "url": "https://en.wikipedia.org/wiki/Karatsuba_algorithm"
+    },
+    {
+     "title": "Wikipedia – Strassen algorithm",
+     "url": "https://en.wikipedia.org/wiki/Strassen_algorithm"
+    },
+    {
+     "title": "GATE Overflow – questions tagged divide-and-conquer",
+     "url": "https://gateoverflow.in/tag/divide-and-conquer"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "What is the minimum number of comparisons needed in the worst case to find both the maximum and the minimum of 50 numbers?",
+     "options": [],
+     "answer": "73",
+     "explanation": "For even n the pairing method needs 3n/2 − 2 comparisons. With n = 50 that is 75 − 2 = 73: one comparison for the first pair, then 24 more pairs at 3 comparisons each, 1 + 72 = 73."
+    },
+    {
+     "type": "nat",
+     "q": "How many comparisons does merge sort make in the worst case to sort 16 elements, if each merge of a total of m elements makes at most m − 1 comparisons?",
+     "options": [],
+     "answer": "49",
+     "explanation": "C(n) = 2C(n/2) + n − 1 with C(1) = 0. So C(2) = 1, C(4) = 2 + 3 = 5, C(8) = 10 + 7 = 17, C(16) = 34 + 15 = 49. This matches n·log₂ n − n + 1 = 64 − 16 + 1 = 49."
+    },
+    {
+     "type": "mcq",
+     "q": "Karatsuba's algorithm multiplies two n-digit numbers using three multiplications of n/2-digit numbers plus O(n) extra work. Its running time is",
+     "options": [
+      "Θ(n log n)",
+      "Θ(n^(log₂ 3))",
+      "Θ(n²)",
+      "Θ(n^(log₃ 2))"
+     ],
+     "answer": "B",
+     "explanation": "The recurrence is T(n) = 3T(n/2) + O(n). The critical function is n^(log₂ 3), about n^1.585, which is polynomially larger than the linear extra work. By Master Case 1, T(n) = Θ(n^(log₂ 3))."
+    },
+    {
+     "type": "nat",
+     "q": "How many inversions are there in the array 5, 3, 4, 1, 2?",
+     "options": [],
+     "answer": "8",
+     "explanation": "Count, for each element, how many later elements are smaller. 5 is bigger than 3, 4, 1 and 2: four inversions. 3 is bigger than 1 and 2: two. 4 is bigger than 1 and 2: two. 1 is smaller than 2: none. The total is 4 + 2 + 2 = 8."
+    },
+    {
+     "type": "mcq",
+     "q": "Two sorted lists with p and q elements are merged into one sorted list. In the worst case, how many comparisons are needed?",
+     "options": [
+      "p + q",
+      "p + q − 1",
+      "max(p, q)",
+      "min(p, q)"
+     ],
+     "answer": "B",
+     "explanation": "Each comparison moves one element to the output. In the worst case, both lists stay non-empty until only one element remains, and that last element is copied without a comparison. So p + q − 1 comparisons are made."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "Let P be an array containing n integers. Let t be the lowest upper bound on the number of comparisons of the array elements, required to find the minimum and maximum values in an arbitrary array of n elements. Which one of the following choices is correct?",
+     "options": [
+      "t > 2n − 2",
+      "t > 3⌈n/2⌉ and t ≤ 2n − 2",
+      "t > n and t ≤ 3⌈n/2⌉",
+      "t > ⌈log₂(n)⌉ and t ≤ n"
+     ],
+     "answer": "C",
+     "explanation": "The optimal number of comparisons is ⌈3n/2⌉ − 2, using the pairing method: compare the two elements of each pair, then the larger with the current maximum and the smaller with the current minimum. This value is at most 3⌈n/2⌉, and for large n it is clearly more than n. So t > n and t ≤ 3⌈n/2⌉.",
+     "source": "https://gateoverflow.in/357450/gate-cse-2021-set-1-question-2"
+    },
+    {
+     "year": 2019,
+     "set": null,
+     "type": "mcq",
+     "q": "There are n unsorted arrays: A₁, A₂, …, Aₙ. Assume that n is odd. Each of A₁, A₂, …, Aₙ contains n distinct elements. There are no common elements between any two arrays. The worst-case time complexity of computing the median of the medians of A₁, A₂, …, Aₙ is",
+     "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "Ω(n² log n)"
+     ],
+     "answer": "C",
+     "explanation": "The median of one unsorted array of n elements can be found in O(n) worst-case time with the linear-time selection algorithm. Doing this for all n arrays costs n × O(n) = O(n²). Then the median of the n medians takes another O(n). The total is O(n²). We cannot do better in general, because the input has n² elements in total.",
+     "source": "https://gateoverflow.in/302811"
+    },
+    {
+     "year": 2015,
+     "set": 1,
+     "type": "mcq",
+     "q": "Which one of the following is the recurrence equation for the worst case time complexity of the quick sort algorithm for sorting n (≥ 2) numbers? In the recurrence equations given in the options below, c is a constant.",
+     "options": [
+      "T(n) = 2T(n/2) + cn",
+      "T(n) = T(n − 1) + T(1) + cn",
+      "T(n) = 2T(n − 1) + cn",
+      "T(n) = T(n/2) + cn"
+     ],
+     "answer": "B",
+     "explanation": "Partitioning n elements costs about cn. In the worst case the pivot ends up at one end, so one side has n − 1 elements and the other side has just one, or none. That gives T(n) = T(n − 1) + T(1) + cn, which solves to Θ(n²). Option A is the best case, not the worst.",
+     "source": "https://gateoverflow.in/8017/gate-cse-2015-set-1-question-2"
+    },
+    {
+     "year": 2015,
+     "set": 1,
+     "type": "mcq",
+     "q": "Match the following:\n\nP. Prim's algorithm for minimum spanning tree\nQ. Floyd-Warshall algorithm for all pairs shortest path\nR. Merge sort\nS. Hamiltonian circuit\n\ni. Backtracking\nii. Greedy method\niii. Dynamic programming\niv. Divide and conquer",
+     "options": [
+      "P-iii, Q-ii, R-iv, S-i",
+      "P-i, Q-ii, R-iv, S-iii",
+      "P-ii, Q-iii, R-iv, S-i",
+      "P-ii, Q-i, R-iii, S-iv"
+     ],
+     "answer": "C",
+     "explanation": "Prim's algorithm always adds the cheapest edge that grows the tree, which is a greedy choice. Floyd–Warshall builds shortest paths through intermediate vertices 1, 2, … k, reusing earlier answers, which is dynamic programming. Merge sort splits, sorts halves and merges, which is divide and conquer. Searching for a Hamiltonian circuit extends a partial path and undoes choices that fail, which is backtracking. So P-ii, Q-iii, R-iv, S-i.",
+     "source": "https://gateoverflow.in/8088/gate-cse-2015-set-1-question-6"
+    },
+    {
+     "year": 2014,
+     "set": 1,
+     "type": "nat",
+     "q": "The minimum number of comparisons required to find the minimum and the maximum of 100 numbers is ________",
+     "options": [],
+     "answer": "148",
+     "explanation": "Use the pairing method. Compare the first two numbers to set the initial maximum and minimum: 1 comparison. The remaining 98 numbers form 49 pairs. For each pair, compare the two numbers, then the larger with the maximum and the smaller with the minimum: 3 comparisons per pair, 147 in all. Total 1 + 147 = 148, which equals 3n/2 − 2 for n = 100.",
+     "source": "https://gateoverflow.in/1917/gate2014-1-39"
+    },
+    {
+     "year": 2009,
+     "set": null,
+     "type": "mcq",
+     "q": "In quick-sort, for sorting n elements, the (n/4)th smallest element is selected as pivot using an O(n) time algorithm. What is the worst case time complexity of the quick sort?",
+     "options": [
+      "Θ(n)",
+      "Θ(n log n)",
+      "Θ(n²)",
+      "Θ(n² log n)"
+     ],
+     "answer": "B",
+     "explanation": "With the (n/4)-th smallest element as pivot, the two sides always have about n/4 and 3n/4 elements. Selecting the pivot and partitioning cost O(n). So T(n) = T(n/4) + T(3n/4) + cn. The fractions add up to 1, so each level of the recursion tree costs about cn, and there are Θ(log n) levels. That gives Θ(n log n) even in the worst case.",
+     "source": "https://gateoverflow.in/1325/gate-cse-2009-question-39"
+    },
+    {
+     "year": 2008,
+     "set": null,
+     "type": "mcq",
+     "q": "Consider the Quicksort algorithm. Suppose there is a procedure for finding a pivot element which splits the list into two sub-lists each of which contains at least one-fifth of the elements. Let T(n) be the number of comparisons required to sort n elements. Then",
+     "options": [
+      "T(n) ≤ 2T(n/5) + n",
+      "T(n) ≤ T(n/5) + T(4n/5) + n",
+      "T(n) ≤ 2T(4n/5) + n",
+      "T(n) ≤ 2T(n/2) + n"
+     ],
+     "answer": "B",
+     "explanation": "If each side gets at least one fifth of the elements, the most unbalanced split allowed is one fifth versus four fifths. That is the worst case for the bound, so the two recursive calls cost at most T(n/5) + T(4n/5). Partitioning adds about n comparisons. Hence T(n) ≤ T(n/5) + T(4n/5) + n, which still solves to Θ(n log n).",
+     "source": "https://gateoverflow.in/455/gate-cse-2008-question-43"
+    },
+    {
+     "year": 2008,
+     "set": null,
+     "type": "mcq",
+     "q": "The minimum number of comparisons required to determine if an integer appears more than n/2 times in a sorted array of n integers is",
+     "options": [
+      "Θ(n)",
+      "Θ(log n)",
+      "Θ(log* n)",
+      "Θ(1)"
+     ],
+     "answer": "B",
+     "explanation": "In a sorted array, a value that fills more than half the positions must occupy the middle position, so the only candidate is the middle element x. Use binary search to find the first position i where x occurs, in Θ(log n) comparisons. Then x is a majority exactly when position i + n/2 also holds x, which is one more comparison. So Θ(log n) comparisons suffice, and a constant number is not enough in general.",
+     "source": "https://gateoverflow.in/452/gate-cse-2008-question-40"
+    }
+   ]
+  }
+ ]
+}

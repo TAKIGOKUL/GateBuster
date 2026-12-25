@@ -1,0 +1,976 @@
+{
+  "id": "algo",
+  "exam": "CSE",
+  "title": "Algorithms",
+  "topics": [
+    {
+      "id": "algo-greedy",
+      "title": "Greedy Algorithms",
+      "summary": "Greedy algorithms build a solution one step at a time, always taking the choice that looks best right now and never going back. They are fast and simple, but they give the optimal answer only for problems with the right structure.",
+      "syllabusPoints": [
+        "Algorithm design techniques: greedy"
+      ],
+      "sections": [
+        {
+          "heading": "The greedy idea",
+          "body": "A greedy algorithm makes a sequence of choices. At every step it picks the option that looks best at that moment, commits to it, and moves on. It never reconsiders an earlier choice.\n\nThis works only when the problem has two properties.\n\n- **Greedy choice property.** There is always some optimal solution that contains the first greedy choice. So taking that choice can never hurt.\n- **Optimal substructure.** After making the choice, what remains is a smaller problem of the same kind, and an optimal answer to the whole is the greedy choice plus an optimal answer to the rest.\n\nThe usual proof style is an exchange argument. You take any optimal solution, and you show you can swap one of its pieces for the greedy piece without making it worse. If that swap always works, greedy is safe.\n\nMost greedy algorithms begin by sorting, so their running time is usually Θ(n log n), dominated by the sort."
+        },
+        {
+          "heading": "Activity selection and fractional knapsack",
+          "body": "**Activity selection.** You have activities, each with a start time and a finish time, and one room. You want the largest number of activities that do not overlap. The correct greedy rule is: sort by finish time, take the activity that finishes first, throw away everything that overlaps it, and repeat.\n\nTake these activities as (start, finish): (1, 4), (3, 5), (0, 6), (5, 7), (3, 9), (5, 9), (6, 10), (8, 11), (8, 12), (2, 14), (12, 16). They are already sorted by finish time. Pick (1, 4). The next one that starts at or after 4 is (5, 7), so pick it. The next starting at or after 7 is (8, 11). The next starting at or after 11 is (12, 16). That gives 4 activities, which is optimal. Choosing by earliest start or by shortest length can fail; earliest finish is the rule that works.\n\n**Fractional knapsack.** A bag holds weight W. Each item has a weight and a value, and you may take any fraction of an item. Sort items by value per unit weight, highest first, and fill the bag in that order, taking a fraction of the last item if needed.\n\nExample: capacity 50, items (weight 10, value 60), (20, 100), (30, 120). The ratios are 6, 5 and 4. Take all of the first item: weight 10, value 60. Take all of the second: weight 30 so far, value 160. Only 20 units of space remain, so take 20 out of 30 of the third item, which is two thirds of 120, that is 80. The total is 240, and it is optimal."
+        },
+        {
+          "heading": "Huffman coding, worked out",
+          "body": "Huffman coding gives each character a binary code so that no code is a prefix of another, and frequent characters get short codes. The greedy rule: put every character in a min-priority queue keyed by frequency. Repeatedly remove the two smallest, join them under a new node whose weight is their sum, and put that node back. Stop when one tree remains. Going left is 0 and going right is 1, and the code length of a character is its depth in the tree.\n\nTake frequencies a = 5, b = 9, c = 12, d = 13, e = 16, f = 45, out of 100 characters.\n\n1. Join a (5) and b (9) into a node of 14.\n2. The smallest are now c (12) and d (13). Join them into 25.\n3. Now 14 and e (16). Join them into 30.\n4. Now 25 and 30. Join them into 55.\n5. Finally f (45) and 55 make the root, 100.\n\nReading depths: f has length 1. c, d and e have length 3. a and b have length 4.\n\nTotal bits = 45×1 + 12×3 + 13×3 + 16×3 + 5×4 + 9×4 = 45 + 36 + 39 + 48 + 20 + 36 = 224. The average code length is 224 ÷ 100 = 2.24 bits per character. A fixed-length code for 6 characters needs 3 bits each, which is 300 bits, so Huffman saves about a quarter.\n\nA handy shortcut: the total number of bits equals the sum of all the internal node weights. Here that is 14 + 25 + 30 + 55 + 100 = 224, the same answer.\n\nWith a binary heap, Huffman coding of n characters takes O(n log n) time, because there are n − 1 merges and each heap operation costs O(log n). When there are ties, different trees may appear, but the total cost is always the same."
+        },
+        {
+          "heading": "Job sequencing and optimal merge pattern",
+          "body": "**Job sequencing with deadlines.** Each job takes one unit of time and earns its profit only if finished by its deadline. Sort jobs by profit, highest first. Place each job in the latest free time slot on or before its deadline. If no such slot is free, skip it.\n\nExample: J1 (profit 100, deadline 2), J2 (19, 1), J3 (27, 2), J4 (25, 1), J5 (15, 3). In profit order: J1, J3, J4, J2, J5. J1 goes into slot 2. J3 has deadline 2, slot 2 is taken, so it goes into slot 1. J4 needs slot 1, which is full, so skip. J2 is skipped for the same reason. J5 goes into slot 3. Total profit is 100 + 27 + 15 = 142.\n\n**Optimal merge pattern.** You must merge several sorted files, two at a time, and merging files of sizes m and n costs m + n record moves. Always merge the two smallest files first. This is exactly the Huffman idea, with file sizes in place of frequencies.\n\nExample: sizes 20, 30, 10, 5, 30. Sorted: 5, 10, 20, 30, 30. Merge 5 and 10 at cost 15. Now 15, 20, 30, 30: merge 15 and 20 at cost 35. Now 30, 30, 35: merge 30 and 30 at cost 60. Finally merge 35 and 60 at cost 95. Total cost is 15 + 35 + 60 + 95 = 205.\n\nIf a question counts comparisons instead of moves, merging m and n elements takes at most m + n − 1 comparisons in the worst case, so subtract one per merge."
+        },
+        {
+          "heading": "When greedy fails",
+          "body": "Greedy is wrong whenever an early choice can block a better combination later.\n\n- **0/1 knapsack.** Items cannot be split. With capacity 50 and the items above, picking by ratio takes the first two items for value 160, and the third no longer fits. But the second and third together weigh exactly 50 and are worth 220. So 0/1 knapsack needs dynamic programming.\n- **Coin change with odd coin systems.** With coins 1, 3 and 4 and amount 6, greedy takes 4, then 1, then 1, which is three coins. The best is 3 + 3, two coins. Greedy works for systems like Indian or US coins, not for every set.\n- **Shortest paths with negative edges.** Dijkstra's greedy choice breaks when edges can be negative.\n\nGood greedy algorithms you will meet elsewhere in this subject are Kruskal's and Prim's minimum spanning tree algorithms and Dijkstra's shortest path algorithm."
+        },
+        {
+          "heading": "GATE traps",
+          "body": "- Activity selection sorts by **finish time**, not start time and not duration.\n- Fractional knapsack is greedy; 0/1 knapsack is not. A favourite question asks for the gap between the greedy and the optimal 0/1 value.\n- For Huffman questions, total bits equals the sum of internal node weights. Average length is that total divided by the total frequency.\n- In optimal merge questions, check whether they count record moves (m + n) or worst-case comparisons (m + n − 1).\n- In job sequencing, place each job in the **latest** free slot before its deadline, not the earliest.\n- Greedy running time is usually Θ(n log n) because of sorting or a heap."
+        }
+      ],
+      "keyPoints": [
+        "Greedy needs the greedy choice property and optimal substructure.",
+        "Activity selection: sort by finish time and keep picking the earliest-finishing compatible activity.",
+        "Fractional knapsack: sort by value/weight ratio; take a fraction of the last item.",
+        "Huffman: repeatedly merge the two least frequent nodes; total bits = sum of internal node weights.",
+        "Huffman with a heap runs in O(n log n).",
+        "Job sequencing: highest profit first, placed in the latest free slot on or before its deadline.",
+        "Optimal merge: always merge the two smallest files; merging m and n needs at most m + n − 1 comparisons.",
+        "0/1 knapsack and general coin change are NOT solved by greedy."
+      ],
+      "references": [
+        {
+          "title": "Wikipedia – Greedy algorithm",
+          "url": "https://en.wikipedia.org/wiki/Greedy_algorithm"
+        },
+        {
+          "title": "Wikipedia – Activity selection problem",
+          "url": "https://en.wikipedia.org/wiki/Activity_selection_problem"
+        },
+        {
+          "title": "Wikipedia – Continuous (fractional) knapsack problem",
+          "url": "https://en.wikipedia.org/wiki/Continuous_knapsack_problem"
+        },
+        {
+          "title": "Wikipedia – Huffman coding",
+          "url": "https://en.wikipedia.org/wiki/Huffman_coding"
+        }
+      ],
+      "practice": [
+        {
+          "type": "nat",
+          "q": "Characters a, b, c, d, e appear with frequencies 10, 15, 30, 16 and 29 in a file of 100 characters. Using Huffman coding, what is the average code length in bits per character?",
+          "options": [],
+          "answer": "2.25",
+          "explanation": "Merge the two smallest each time. 10 + 15 = 25. Then 16 + 25 = 41. Then 29 + 30 = 59. Then 41 + 59 = 100. The internal node weights add to 25 + 41 + 59 + 100 = 225, so the file needs 225 bits. Dividing by 100 characters gives 2.25 bits per character. As a check, the code lengths are a = 3, b = 3, d = 2, c = 2, e = 2, and 10×3 + 15×3 + 16×2 + 30×2 + 29×2 = 225."
+        },
+        {
+          "type": "mcq",
+          "q": "A knapsack of capacity 20 is to be filled from items (weight 10, value 60), (weight 20, value 100) and (weight 30, value 120). Items may be split. What is the maximum value?",
+          "options": [
+            "100",
+            "110",
+            "120",
+            "160"
+          ],
+          "answer": "B",
+          "explanation": "The ratios are 6, 5 and 4, so take the first item fully: weight 10, value 60. Ten units of space remain, so take half of the second item, worth 50. The total is 60 + 50 = 110."
+        },
+        {
+          "type": "mcq",
+          "q": "For the activity selection problem with one resource, which greedy rule always gives a maximum-size set of non-overlapping activities?",
+          "options": [
+            "Pick the activity that starts earliest",
+            "Pick the shortest activity",
+            "Pick the activity that finishes earliest",
+            "Pick the activity with the fewest overlaps"
+          ],
+          "answer": "C",
+          "explanation": "Picking the earliest-finishing activity leaves the most time for the rest, and an exchange argument shows some optimal solution always contains it. The other three rules have simple counterexamples, for example one long activity that starts first and blocks several short ones."
+        },
+        {
+          "type": "nat",
+          "q": "Four sorted files of sizes 8, 4, 6 and 12 records are merged two at a time. Merging files of sizes m and n costs m + n record moves. What is the minimum total cost?",
+          "options": [],
+          "answer": "58",
+          "explanation": "Sort the sizes: 4, 6, 8, 12. Merge 4 and 6 at cost 10. Now 8, 10, 12: merge 8 and 10 at cost 18. Now 12 and 18: merge at cost 30. The total is 10 + 18 + 30 = 58."
+        }
+      ],
+      "pyqs": [
+        {
+          "year": 2021,
+          "set": 2,
+          "type": "mcq",
+          "q": "Consider the string abbccddeee. Each letter in the string must be assigned a binary code satisfying the following properties:\n\n1. For any two letters, the code assigned to one letter must not be a prefix of the code assigned to the other letter.\n2. For any two letters of the same frequency, the letter which occurs earlier in the dictionary order is assigned a code whose length is at most the length of the code assigned to the other letter.\n\nAmong the set of all binary code assignments which satisfy the above two properties, what is the minimum length of the encoded string?",
+          "options": [
+            "21",
+            "23",
+            "25",
+            "30"
+          ],
+          "answer": "B",
+          "explanation": "The frequencies are a = 1, b = 2, c = 2, d = 2, e = 3. Huffman merges a (1) with one of the 2s to get 3, then the other two 2s to get 4, then the two 3s to get 6, then 4 and 6. The letters in the pair of 2s get length 2, e gets length 2, and a and its partner get length 3. Rule 2 says b's length ≤ c's ≤ d's, so the partner of a must be d. Lengths: a = 3, b = 2, c = 2, d = 3, e = 2. Total = 1×3 + 2×2 + 2×2 + 2×3 + 3×2 = 23.",
+          "source": "https://gateoverflow.in/357514/gate-cse-2021-set-2-question-26"
+        },
+        {
+          "year": 2018,
+          "set": null,
+          "type": "nat",
+          "q": "Consider the weights and values of items listed below. Note that there is only one unit of each item.\n\n| Item number | Weight (in Kgs) | Value (in rupees) |\n|---|---|---|\n| 1 | 10 | 60 |\n| 2 | 7 | 28 |\n| 3 | 4 | 20 |\n| 4 | 2 | 24 |\n\nThe task is to pick a subset of these items such that their total weight is no more than 11 Kgs and their total value is maximized. Moreover, no item may be split. The total value of items picked by an optimal algorithm is denoted by V_opt. A greedy algorithm sorts the items by their value-to-weight ratios in descending order and packs them greedily, starting from the first item in the ordered list. The total value of items picked by the greedy algorithm is denoted by V_greedy. The value of V_opt − V_greedy is ____",
+          "options": [],
+          "answer": "16",
+          "explanation": "The ratios are 6, 4, 5 and 12, so the greedy order is item 4, item 1, item 3, item 2. Greedy takes item 4 (weight 2, value 24), cannot fit item 1 (10 > 9 remaining), takes item 3 (weight 4, value 20), and cannot fit item 2. So V_greedy = 44. The optimum is item 1 alone for 60; other fits such as items 2 and 4 give only 52. So V_opt − V_greedy = 60 − 44 = 16.",
+          "source": "https://gateoverflow.in/204123/gate-cse-2018-question-48"
+        },
+        {
+          "year": 2017,
+          "set": 2,
+          "type": "nat",
+          "q": "A message is made up entirely of characters from the set X = {P, Q, R, S, T}. The table of probabilities for each of the characters is shown below:\n\n| Character | Probability |\n|---|---|\n| P | 0.22 |\n| Q | 0.34 |\n| R | 0.17 |\n| S | 0.19 |\n| T | 0.08 |\n| Total | 1.00 |\n\nIf a message of 100 characters over X is encoded using Huffman coding, then the expected length of the encoded message in bits is ______.",
+          "options": [],
+          "answer": "225",
+          "explanation": "Merge the two smallest each time: T (0.08) + R (0.17) = 0.25; S (0.19) + P (0.22) = 0.41; 0.25 + Q (0.34) = 0.59; 0.41 + 0.59 = 1.00. The internal nodes add to 0.25 + 0.41 + 0.59 + 1.00 = 2.25, so the expected code length is 2.25 bits per character. For 100 characters that is 225 bits.",
+          "source": "https://gateoverflow.in/118395/gate-cse-2017-set-2-question-50"
+        },
+        {
+          "year": 2014,
+          "set": 2,
+          "type": "nat",
+          "q": "Suppose P, Q, R, S, T are sorted sequences having lengths 20, 24, 30, 35, 50 respectively. They are to be merged into a single sequence by merging together two sequences at a time. The number of comparisons that will be needed in the worst case by the optimal algorithm for doing this is ____.",
+          "options": [],
+          "answer": "358",
+          "explanation": "Use the optimal merge pattern: always merge the two shortest. 20 + 24 = 44, costing 43 comparisons in the worst case. 30 + 35 = 65, costing 64. 44 + 50 = 94, costing 93. 65 + 94 = 159, costing 158. The total is 43 + 64 + 93 + 158 = 358.",
+          "source": "https://gateoverflow.in/1997/gate-cse-2014-set-2-question-38"
+        },
+        {
+          "year": 2005,
+          "set": null,
+          "type": "mcq",
+          "q": "We are given 9 tasks T₁, T₂, …, T₉. The execution of each task requires one unit of time. We can execute one task at a time. Each task Tᵢ has a profit Pᵢ and a deadline dᵢ. Profit Pᵢ is earned if the task is completed before the end of the dᵢth unit of time.\n\n| Task | T₁ | T₂ | T₃ | T₄ | T₅ | T₆ | T₇ | T₈ | T₉ |\n|---|---|---|---|---|---|---|---|---|---|\n| Profit | 15 | 20 | 30 | 18 | 18 | 10 | 23 | 16 | 25 |\n| Deadline | 7 | 2 | 5 | 3 | 4 | 5 | 2 | 7 | 3 |\n\nWhat is the maximum profit earned?",
+          "options": [
+            "147",
+            "165",
+            "167",
+            "175"
+          ],
+          "answer": "A",
+          "explanation": "Sort by profit: T3 (30), T9 (25), T7 (23), T2 (20), T4 (18), T5 (18), T8 (16), T1 (15), T6 (10). Put each in the latest free slot on or before its deadline. T3 → slot 5, T9 → 3, T7 → 2, T2 → 1. T4 (deadline 3) finds slots 3, 2, 1 full, so it is dropped. T5 → 4, T8 → 7, T1 → 6. T6 (deadline 5) finds 1 to 5 full, so it is dropped. Profit = 30 + 25 + 23 + 20 + 18 + 16 + 15 = 147.",
+          "source": "https://gateoverflow.in/82514/gate-cse-2005-question-84b"
+        }
+      ]
+    },
+    {
+      "id": "algo-dp",
+      "title": "Dynamic Programming",
+      "summary": "Dynamic programming solves a problem by breaking it into overlapping subproblems, solving each subproblem once, and storing the answers in a table. It turns many exponential recursions into polynomial algorithms.",
+      "syllabusPoints": [
+        "Algorithm design techniques: dynamic programming"
+      ],
+      "sections": [
+        {
+          "heading": "The core idea",
+          "body": "Dynamic programming, or DP, applies when a problem has two features.\n\n- **Optimal substructure.** The best answer to the whole problem is built from best answers to smaller subproblems.\n- **Overlapping subproblems.** A plain recursion would solve the same subproblem again and again.\n\nThe classic example is Fibonacci. The recursion F(n) = F(n − 1) + F(n − 2) recomputes the same values so often that it takes exponential time, roughly 1.6ⁿ calls. If you store each F(i) the first time you compute it, every value is computed once, and the time drops to Θ(n).\n\nThere are two ways to store answers.\n\n- **Memoization (top down).** Write the natural recursion, and keep a table. Before computing, look in the table; after computing, save the result.\n- **Tabulation (bottom up).** Fill the table in an order where every entry's dependencies are already filled, usually with loops.\n\n```c\nlong long fib(int n) {\n    long long f[100];\n    f[0] = 0; f[1] = 1;\n    for (int i = 2; i <= n; i++)\n        f[i] = f[i-1] + f[i-2];   /* each entry uses two earlier ones */\n    return f[n];\n}\n```\n\nThe main skill is to define the subproblem clearly, write the recurrence, and decide a safe filling order. A table can be filled in any order as long as each cell's dependencies come first; for a cell that needs the cell above and the cell to the left, both row by row and diagonal by diagonal work.\n\nGreedy commits to one choice; DP tries every choice and keeps the best. Divide and conquer has independent subproblems; DP has overlapping ones."
+        },
+        {
+          "heading": "0/1 knapsack, worked table",
+          "body": "Items cannot be split. Let K[i][c] be the best value using only the first i items with capacity c. For item i with weight wᵢ and value vᵢ:\n\nK[i][c] = K[i − 1][c] if wᵢ > c, otherwise K[i][c] = max(K[i − 1][c], vᵢ + K[i − 1][c − wᵢ]).\n\nIn words: either skip item i, or take it and use the best answer for the remaining capacity with the earlier items.\n\nExample: capacity 5. Items: I1 (weight 2, value 3), I2 (3, 4), I3 (4, 5), I4 (5, 6).\n\n| i \\ c | 0 | 1 | 2 | 3 | 4 | 5 |\n|---|---|---|---|---|---|---|\n| 0 | 0 | 0 | 0 | 0 | 0 | 0 |\n| 1 | 0 | 0 | 3 | 3 | 3 | 3 |\n| 2 | 0 | 0 | 3 | 4 | 4 | 7 |\n| 3 | 0 | 0 | 3 | 4 | 5 | 7 |\n| 4 | 0 | 0 | 3 | 4 | 5 | 7 |\n\nLook at row 2, capacity 5. Skipping I2 gives 3. Taking I2 gives 4 plus K[1][2], which is 3, so 7. The maximum is 7. Rows 3 and 4 cannot beat it. The answer is 7, using I1 and I2.\n\nThe table has (n + 1)(W + 1) entries and each takes constant time, so the time is Θ(nW). This is called **pseudo-polynomial**, because W is a number, not the input size; 0/1 knapsack is still NP-hard in general. Subset sum works the same way, with a true or false table: S[i][s] is true if some of the first i numbers add up to s."
+        },
+        {
+          "heading": "Longest common subsequence, worked table",
+          "body": "A subsequence keeps order but may skip characters. For strings X and Y, let L[i][j] be the LCS length of the first i characters of X and the first j characters of Y.\n\n- If X[i] = Y[j], then L[i][j] = L[i − 1][j − 1] + 1.\n- Otherwise, L[i][j] = max(L[i − 1][j], L[i][j − 1]).\n- Row 0 and column 0 are all zero.\n\nExample: X = ABCB, Y = BDCB.\n\n| | – | B | D | C | B |\n|---|---|---|---|---|---|\n| – | 0 | 0 | 0 | 0 | 0 |\n| A | 0 | 0 | 0 | 0 | 0 |\n| B | 0 | 1 | 1 | 1 | 1 |\n| C | 0 | 1 | 1 | 2 | 2 |\n| B | 0 | 1 | 1 | 2 | 3 |\n\nThe row for A stays zero because A never appears in Y. In the row for B, the first column matches, giving 1, and that 1 carries to the right. In the row for C, the C column matches, so we take the diagonal value 1 plus 1, giving 2. In the last row, the final B matches, so we take the diagonal value 2 plus 1, giving 3. The LCS length is 3, and tracing back gives BCB.\n\nThe table has (m + 1)(n + 1) cells with constant work each, so the time is Θ(mn), and so is the space, though the length alone needs only two rows."
+        },
+        {
+          "heading": "Matrix chain multiplication, worked",
+          "body": "Multiplying a p × q matrix by a q × r matrix takes p·q·r scalar multiplications. The order of multiplication in a chain does not change the answer, but it changes the cost enormously.\n\nTake A1 of size 10 × 20, A2 of size 20 × 5 and A3 of size 5 × 30.\n\n- (A1A2)A3: first 10·20·5 = 1000, giving a 10 × 5 matrix. Then 10·5·30 = 1500. Total 2500.\n- A1(A2A3): first 20·5·30 = 3000, giving a 20 × 30 matrix. Then 10·20·30 = 6000. Total 9000.\n\nSo the first order is more than three times cheaper.\n\nIn general, with dimensions p₀, p₁, …, pₙ, matrix Aᵢ is pᵢ₋₁ × pᵢ. Let m[i][j] be the minimum cost for Aᵢ through Aⱼ. Then m[i][i] = 0, and\n\nm[i][j] = min over i ≤ k < j of ( m[i][k] + m[k + 1][j] + pᵢ₋₁·pₖ·pⱼ ).\n\nIn words: try every place to make the last split, add the cost of each half and the cost of multiplying the two results.\n\nFill the table by chain length: length 1, then 2, then up to n. There are about n²/2 cells and each tries up to n split points, so the time is Θ(n³) and the space is Θ(n²)."
+        },
+        {
+          "heading": "Edit distance, coin change and Floyd–Warshall",
+          "body": "**Edit distance.** The minimum number of insertions, deletions and substitutions to turn X into Y. With D[i][0] = i and D[0][j] = j,\n\nD[i][j] = min( D[i − 1][j] + 1, D[i][j − 1] + 1, D[i − 1][j − 1] + (0 if X[i] = Y[j], else 1) ).\n\nFor example, KITTEN to SITTING takes 3 edits: change K to S, change E to I, and insert G. The time is Θ(mn).\n\n**Coin change.** To count the ways to make amount n, process coins one at a time: ways[s] += ways[s − c] for each coin c and each s from c up to n, starting from ways[0] = 1. With coins 1, 2 and 5, amount 5 can be made in 4 ways: 5, 2+2+1, 2+1+1+1 and 1+1+1+1+1. For the minimum number of coins, use best[s] = 1 + min over coins c ≤ s of best[s − c]. Both take Θ(n × number of coins).\n\n**Floyd–Warshall** is DP too. dist_k[i][j] is the shortest i to j path that uses only vertices 1 to k in the middle. Either vertex k is not used, or the path goes i to k and then k to j. This gives Θ(V³) time. The details are in the shortest paths topic."
+        },
+        {
+          "heading": "Counting table entries and time",
+          "body": "Almost every DP time bound comes from one simple product:\n\n**time = number of table entries × work per entry.**\n\n| Problem | Entries | Work each | Time |\n|---|---|---|---|\n| Fibonacci | n | O(1) | Θ(n) |\n| 0/1 knapsack | n·W | O(1) | Θ(nW) |\n| LCS, edit distance | m·n | O(1) | Θ(mn) |\n| Matrix chain | about n²/2 | O(n) | Θ(n³) |\n| Floyd–Warshall | V² per stage, V stages | O(1) | Θ(V³) |\n\nWhen a question asks how many entries a memoized recursion fills, count the distinct argument combinations, not the calls."
+        },
+        {
+          "heading": "GATE traps",
+          "body": "- Floyd–Warshall is dynamic programming, not greedy. Dijkstra and Prim are greedy.\n- 0/1 knapsack in Θ(nW) is pseudo-polynomial, not truly polynomial.\n- In matrix chain, the cost of multiplying p × q by q × r is p·q·r, and the result is p × r. Keep track of the result size at each step.\n- For counting LCSs, count distinct strings, not distinct index paths.\n- A table filled row by row or diagonal by diagonal is fine if every cell's dependencies are filled first.\n- Recursive Fibonacci is exponential; with memoization it is linear."
+        }
+      ],
+      "keyPoints": [
+        "DP needs optimal substructure and overlapping subproblems.",
+        "Memoization is top down with a lookup table; tabulation is bottom up with loops.",
+        "0/1 knapsack: K[i][c] = max(K[i−1][c], vᵢ + K[i−1][c−wᵢ]); time Θ(nW), pseudo-polynomial.",
+        "LCS: diagonal + 1 on a match, otherwise max of top and left; time Θ(mn).",
+        "Matrix chain: m[i][j] = min over k of m[i][k] + m[k+1][j] + pᵢ₋₁pₖpⱼ; time Θ(n³).",
+        "Edit distance uses insert, delete and substitute, each cost 1; time Θ(mn).",
+        "Floyd–Warshall is a DP over allowed intermediate vertices; Θ(V³).",
+        "DP time = number of table entries × work per entry."
+      ],
+      "references": [
+        {
+          "title": "Wikipedia – Dynamic programming",
+          "url": "https://en.wikipedia.org/wiki/Dynamic_programming"
+        },
+        {
+          "title": "cp-algorithms – Knapsack problem",
+          "url": "https://cp-algorithms.com/dynamic_programming/knapsack.html"
+        },
+        {
+          "title": "Wikipedia – Longest common subsequence",
+          "url": "https://en.wikipedia.org/wiki/Longest_common_subsequence"
+        },
+        {
+          "title": "Wikipedia – Matrix chain multiplication",
+          "url": "https://en.wikipedia.org/wiki/Matrix_chain_multiplication"
+        }
+      ],
+      "practice": [
+        {
+          "type": "nat",
+          "q": "What is the length of the longest common subsequence of ABCBDAB and BDCABA?",
+          "options": [],
+          "answer": "4",
+          "explanation": "Filling the 8 by 7 LCS table, the bottom-right cell is 4. One LCS is BCBA: B, C, B and A appear in this order in both strings. Others of length 4, such as BDAB, also exist, and no common subsequence of length 5 exists."
+        },
+        {
+          "type": "nat",
+          "q": "Matrices A1, A2, A3, A4 have dimensions 5 × 10, 10 × 3, 3 × 12 and 12 × 5. What is the minimum number of scalar multiplications needed to compute A1A2A3A4?",
+          "options": [],
+          "answer": "405",
+          "explanation": "Try (A1A2)(A3A4). A1A2 costs 5·10·3 = 150 and gives 5 × 3. A3A4 costs 3·12·5 = 180 and gives 3 × 5. Multiplying the two results costs 5·3·5 = 75. Total 150 + 180 + 75 = 405. Other orders cost more, for example ((A1A2)A3)A4 costs 150 + 180 + 300 = 630. The DP table confirms 405 is the minimum."
+        },
+        {
+          "type": "mcq",
+          "q": "The standard DP for 0/1 knapsack with n items and integer capacity W runs in which time?",
+          "options": [
+            "Θ(n log n)",
+            "Θ(2ⁿ)",
+            "Θ(nW)",
+            "Θ(n²)"
+          ],
+          "answer": "C",
+          "explanation": "The table has (n + 1)(W + 1) entries and each is filled in constant time by comparing skip versus take. So the time is Θ(nW). It is pseudo-polynomial, since W can be exponential in the number of bits used to write it."
+        },
+        {
+          "type": "nat",
+          "q": "What is the edit distance (insertions, deletions and substitutions, each costing 1) between SUNDAY and SATURDAY?",
+          "options": [],
+          "answer": "3",
+          "explanation": "Keep the S. Insert A and T after it to get SATUNDAY. Change N to R to get SATURDAY. That is 3 operations. The lengths differ by 2, so at least 2 insertions are needed, and the DP table confirms that 3 is the minimum."
+        }
+      ],
+      "pyqs": [
+        {
+          "year": 2021,
+          "set": 1,
+          "type": "msq",
+          "q": "Define Rₙ to be the maximum amount earned by cutting a rod of length n meters into one or more pieces of integer length and selling them. For i > 0, let p[i] denote the selling price of a rod whose length is i meters. Consider the array of prices:\n\np[1] = 1, p[2] = 5, p[3] = 8, p[4] = 9, p[5] = 10, p[6] = 17, p[7] = 18\n\nWhich of the following statements is/are correct about R₇?",
+          "options": [
+            "R₇ = 18",
+            "R₇ = 19",
+            "R₇ is achieved by three different solutions",
+            "R₇ cannot be achieved by a solution consisting of three pieces"
+          ],
+          "answer": "A;C",
+          "explanation": "Build up best values: R₁ = 1, R₂ = 5, R₃ = 8, R₄ = 10 (2 + 2), R₅ = 13 (2 + 3), R₆ = 17, and R₇ = max over the first cut, which is 18. Three cuttings reach 18: the whole rod (18), 6 + 1 (17 + 1) and 2 + 2 + 3 (5 + 5 + 8). Nothing reaches 19. Since 2 + 2 + 3 uses three pieces, option D is false.",
+          "source": "https://gateoverflow.in/357411/gate-cse-2021-set-1-question-40"
+        },
+        {
+          "year": 2018,
+          "set": null,
+          "type": "mcq",
+          "q": "Assume that multiplying a matrix G₁ of dimension p × q with another matrix G₂ of dimension q × r requires pqr scalar multiplications. Computing the product of n matrices G₁G₂G₃…Gₙ can be done by parenthesizing in different ways. Define GᵢGᵢ₊₁ as an **explicitly computed pair** for a given paranthesization if they are directly multiplied. For example, in the matrix multiplication chain G₁G₂G₃G₄G₅G₆ using parenthesization (G₁(G₂G₃))(G₄(G₅G₆)), G₂G₃ and G₅G₆ are only explicitly computed pairs.\n\nConsider a matrix multiplication chain F₁F₂F₃F₄F₅, where matrices F₁, F₂, F₃, F₄ and F₅ are of dimensions 2 × 25, 25 × 3, 3 × 16, 16 × 1 and 1 × 1000, respectively. In the parenthesization of F₁F₂F₃F₄F₅ that minimizes the total number of scalar multiplications, the explicitly computed pairs is/are",
+          "options": [
+            "F₁F₂ and F₃F₄ only",
+            "F₂F₃ only",
+            "F₃F₄ only",
+            "F₁F₂ and F₄F₅ only"
+          ],
+          "answer": "C",
+          "explanation": "The 1000 column of F₅ is costly, so multiply by F₅ last, when the left part has shrunk to 2 × 1. Compute F₃F₄ first: 3·16·1 = 48, giving 3 × 1. Then F₂ with that: 25·3·1 = 75, giving 25 × 1. Then F₁: 2·25·1 = 50, giving 2 × 1. Finally times F₅: 2·1·1000 = 2000. Total 2173, which the DP table confirms is minimal. The only pair of adjacent original matrices multiplied directly is F₃F₄.",
+          "source": "https://gateoverflow.in/204105/gate-cse-2018-question-31"
+        },
+        {
+          "year": 2016,
+          "set": 2,
+          "type": "nat",
+          "q": "Let A1, A2, A3 and A4 be four matrices of dimensions 10 × 5, 5 × 20, 20 × 10 and 10 × 5, respectively. The minimum number of scalar multiplications required to find the product A1A2A3A4 using the basic matrix multiplication method is _________.",
+          "options": [],
+          "answer": "1500",
+          "explanation": "Try A1((A2A3)A4). A2A3 costs 5·20·10 = 1000 and gives 5 × 10. Times A4 costs 5·10·5 = 250 and gives 5 × 5. Then A1 times that costs 10·5·5 = 250. Total 1000 + 250 + 250 = 1500. The other orders cost more; for example (A1A2)(A3A4) costs 1000 + 1000 + 1000 = 3000.",
+          "source": "https://gateoverflow.in/39587/gate-cse-2016-set-2-question-38"
+        },
+        {
+          "year": 2014,
+          "set": 2,
+          "type": "nat",
+          "q": "Consider two strings A = \"qpqrr\" and B = \"pqprqrp\". Let x be the length of the longest common subsequence (not necessarily contiguous) between A and B and let y be the number of such longest common subsequences between A and B. Then x + 10y = ___.",
+          "options": [],
+          "answer": "34",
+          "explanation": "Filling the LCS table gives length x = 4; A has only 5 characters and no common subsequence of length 5 exists. Listing the distinct LCS strings gives qpqr, qprr and pqrr, so y = 3. Each can be checked as a subsequence of both strings. Therefore x + 10y = 4 + 30 = 34.",
+          "source": "https://gateoverflow.in/1996/gate-cse-2014-set-2-question-37"
+        },
+        {
+          "year": 2014,
+          "set": 3,
+          "type": "nat",
+          "q": "Suppose you want to move from 0 to 100 on the number line. In each step, you either move right by a unit distance or you take a *shortcut*. A shortcut is simply a pre-specified pair of integers i, j with i < j. Given a shortcut (i, j), if you are at position i on the number line, you may directly move to j. Suppose T(k) denotes the smallest number of steps needed to move from k to 100. Suppose further that there is at most 1 shortcut involving any number, and in particular, from 9 there is a shortcut to 15. Let y and z be such that T(9) = 1 + min(T(y), T(z)). Then the value of the product yz is _____.",
+          "options": [],
+          "answer": "150",
+          "explanation": "From position 9 there are exactly two moves: one unit right to 10, or the shortcut to 15. One step is spent, and then the best of the two remaining problems is used. So T(9) = 1 + min(T(10), T(15)), giving y = 10 and z = 15. The product is 150. This is the DP recurrence for a shortest path on a line.",
+          "source": "https://gateoverflow.in/2071/gate-cse-2014-set-3-question-37"
+        },
+        {
+          "year": 2011,
+          "set": null,
+          "type": "mcq",
+          "q": "An algorithm to find the length of the longest monotonically increasing sequence of numbers in an array A[0 : n − 1] is given below. Let Lᵢ denote the length of the longest monotonically increasing sequence starting at index i in the array.\n\nInitialize Lₙ₋₁ = 1.\n\nFor all i such that 0 ≤ i ≤ n − 2:\n\nLᵢ = 1 + Lᵢ₊₁ if A[i] < A[i + 1], and Lᵢ = 1 otherwise.\n\nFinally, the length of the longest monotonically increasing sequence is max(L₀, L₁, …, Lₙ₋₁).\n\nWhich of the following statements is **TRUE**?",
+          "options": [
+            "The algorithm uses dynamic programming paradigm",
+            "The algorithm has a linear complexity and uses branch and bound paradigm",
+            "The algorithm has a non-linear polynomial complexity and uses branch and bound paradigm",
+            "The algorithm uses divide and conquer paradigm"
+          ],
+          "answer": "A",
+          "explanation": "Each Lᵢ is computed from the already stored value Lᵢ₊₁, filling a table from right to left. Storing and reusing subproblem answers is dynamic programming. It runs in linear time, but there is no branching or bounding, and the array is not split into independent halves, so the other options are wrong.",
+          "source": "https://gateoverflow.in/2127/gate-cse-2011-question-25"
+        }
+      ]
+    },
+    {
+      "id": "algo-graph-traversal",
+      "title": "Graph Traversals: BFS, DFS and Their Uses",
+      "summary": "Breadth first search and depth first search visit every vertex and edge of a graph in a systematic way. Many graph algorithms, such as topological sort, connected components, strongly connected components and cycle detection, are built on top of them.",
+      "syllabusPoints": [
+        "Graph traversals"
+      ],
+      "sections": [
+        {
+          "heading": "Breadth first search",
+          "body": "Breadth first search, or BFS, explores a graph in layers. It starts at a source s, visits all neighbours of s, then all their unvisited neighbours, and so on. It uses a **queue**.\n\n```c\n/* adjacency matrix version, n vertices */\nvoid bfs(int s) {\n    int q[MAX], front = 0, rear = 0;\n    visited[s] = 1; dist[s] = 0; q[rear++] = s;\n    while (front < rear) {\n        int u = q[front++];\n        for (int v = 0; v < n; v++)\n            if (adj[u][v] && !visited[v]) {\n                visited[v] = 1; dist[v] = dist[u] + 1;\n                q[rear++] = v;\n            }\n    }\n}\n```\n\nTake the undirected graph with edges A–B, A–C, B–D, C–D and D–E, and start at A. A is at level 0. B and C are at level 1. D is at level 2, and E at level 3. The visit order is A, B, C, D, E.\n\nKey facts:\n\n- In an **unweighted** graph, BFS finds shortest paths from s, counted in edges. The BFS tree is a shortest path tree.\n- In an undirected graph, every non-tree edge joins two vertices whose levels differ by at most 1. Levels can be equal, so the difference can be 0, 1 or −1, but never 2.\n- The height of a BFS tree depends on the root. If the graph's diameter is D, the height is at least ⌈D/2⌉ and at most D.\n- BFS can test whether a graph is bipartite, that is 2-colourable: colour levels alternately, and fail if an edge joins two vertices of the same colour, which means an odd cycle."
+        },
+        {
+          "heading": "Depth first search and discovery times",
+          "body": "Depth first search, or DFS, goes as deep as possible along one path before backing up. It uses a **stack**, usually the recursion stack. Each vertex gets a discovery time d[v] when first reached and a finish time f[v] when all its neighbours are done.\n\n```c\nvoid dfs(int u) {\n    visited[u] = 1; d[u] = ++timer;\n    for (int v = 0; v < n; v++)\n        if (adj[u][v] && !visited[v]) dfs(v);\n    f[u] = ++timer;\n}\n```\n\nUse the same graph, start at A, and take neighbours in alphabetical order. A gets d = 1. Go to B, d = 2. From B go to D, d = 3. From D go to C, d = 4. C's neighbours A and D are visited, so C finishes, f = 5. Back at D, go to E, d = 6, and E finishes, f = 7. Then D finishes at 8, B at 9 and A at 10. The visit order is A, B, D, C, E.\n\n**Parenthesis theorem.** For any two vertices, their intervals [d, f] are either completely nested or completely separate. They never partly overlap. Here C's interval [4, 5] sits inside D's [3, 8], which sits inside B's and A's.\n\n**Running time.** With adjacency lists, both BFS and DFS take Θ(V + E), because each vertex is handled once and each list is scanned once. With an adjacency matrix, finding the neighbours of a vertex costs Θ(V), so the total is Θ(V²)."
+        },
+        {
+          "heading": "Classifying DFS edges",
+          "body": "In a directed graph, DFS sorts every edge (u, v) into one of four kinds. You can read the kind straight from the times.\n\n| Edge type | Meaning | Times |\n|---|---|---|\n| Tree | v was first discovered through this edge | d[u] < d[v] < f[v] < f[u] |\n| Forward | goes to a descendant, but not a tree edge | d[u] < d[v] < f[v] < f[u] |\n| Back | goes to an ancestor, or a self-loop | d[v] < d[u] < f[u] < f[v] |\n| Cross | between vertices in different branches | d[v] < f[v] < d[u] < f[u] |\n\nNotice that a cross edge always points from a later vertex to one that has already finished. The pattern d[u] < d[v] < f[u] < f[v] can never happen, because intervals never partly overlap.\n\nIn an **undirected** graph, DFS produces only tree edges and back edges. There are no forward or cross edges, because any edge to an already discovered vertex must lead to an ancestor or descendant. In our example, the edge A–C is a back edge.\n\nThe most important fact: **a directed graph has a cycle if and only if DFS finds a back edge.** So a DAG has no back edges."
+        },
+        {
+          "heading": "Topological sort",
+          "body": "A topological order of a directed acyclic graph lists the vertices so that every edge goes from earlier to later. It exists only when there is no cycle.\n\n**DFS method.** Run DFS on the whole graph. List vertices in decreasing order of finish time. For every edge (u, v) in a DAG, f[u] > f[v], so u comes first.\n\n**Kahn's method.** Compute every in-degree. Put all in-degree 0 vertices in a queue. Repeatedly remove one, output it, and reduce the in-degree of its out-neighbours, adding any that reach 0. If some vertices are never output, the graph has a cycle.\n\nExample: edges A→B, A→C, B→D, C→D, D→E. In-degrees are A 0, B 1, C 1, D 2, E 1. Start with A. Removing A makes B and C free. Output B, which drops D to 1, then C, which drops D to 0, then D, then E. One order is A, B, C, D, E. Since B and C can swap, this DAG has exactly 2 topological orders.\n\nBoth methods run in Θ(V + E) with adjacency lists."
+        },
+        {
+          "heading": "Components, articulation points and bridges",
+          "body": "**Connected components** of an undirected graph are found by starting a BFS or DFS from every vertex not yet visited. Each new start finds one component. A DFS forest on V vertices with c components has V − c tree edges, so c = V − (number of tree edges).\n\n**Strongly connected components** of a directed graph are maximal groups where every vertex can reach every other. Kosaraju's algorithm runs DFS once to get finish times, reverses all edges, and runs DFS again in decreasing finish order; each tree of the second pass is one SCC. Tarjan's algorithm does it in a single DFS using low-link values. Both are Θ(V + E). For example, with edges 1→2, 2→3, 3→1, 3→4, 4→5 and 5→4, the SCCs are {1, 2, 3} and {4, 5}. Shrinking each SCC to one vertex always gives a DAG.\n\n**Articulation points and bridges.** An articulation point is a vertex whose removal disconnects the graph; a bridge is such an edge. The idea is to compute low[v], the smallest discovery time reachable from v's subtree using at most one back edge. A non-root vertex u is an articulation point if some child v has low[v] ≥ d[u]. The DFS root is an articulation point only if it has two or more children. A tree edge (u, v) is a bridge if low[v] > d[u]. All of this takes one DFS, Θ(V + E).\n\n**Cycle detection.** In an undirected graph, a cycle exists if DFS meets an already visited vertex that is not the parent. In a directed graph, a cycle exists if DFS meets a vertex that is still on the recursion stack, which is a back edge."
+        },
+        {
+          "heading": "GATE traps",
+          "body": "- BFS uses a queue, DFS uses a stack. Only BFS gives shortest paths, and only in unweighted graphs.\n- A DFS tree is not a shortest path tree.\n- Undirected DFS has only tree and back edges. Undirected BFS can have edges within the same level.\n- Adjacency list: Θ(V + E). Adjacency matrix: Θ(V²). Read which representation the question uses.\n- d[u] < d[v] < f[u] < f[v] is impossible in any DFS.\n- In a DAG an edge (u, v) always has f[v] < f[u]; it may be a tree, forward or cross edge, but never a back edge.\n- Number of components = V − number of edges in the DFS forest."
+        }
+      ],
+      "keyPoints": [
+        "BFS uses a queue and explores level by level; it gives shortest paths in unweighted graphs.",
+        "DFS uses a stack or recursion and records discovery and finish times.",
+        "Both run in Θ(V + E) with adjacency lists and Θ(V²) with an adjacency matrix.",
+        "DFS intervals are nested or disjoint, never partly overlapping (parenthesis theorem).",
+        "Directed DFS edges: tree, forward, back, cross. Undirected DFS: only tree and back.",
+        "A directed graph is acyclic if and only if DFS finds no back edge.",
+        "Topological order = vertices in decreasing finish time, or Kahn's in-degree method.",
+        "SCCs: Kosaraju (two DFS passes) or Tarjan (one pass), both Θ(V + E).",
+        "Components of an undirected graph = V − edges in the DFS forest."
+      ],
+      "references": [
+        {
+          "title": "Wikipedia – Breadth-first search",
+          "url": "https://en.wikipedia.org/wiki/Breadth-first_search"
+        },
+        {
+          "title": "Wikipedia – Depth-first search",
+          "url": "https://en.wikipedia.org/wiki/Depth-first_search"
+        },
+        {
+          "title": "Wikipedia – Topological sorting",
+          "url": "https://en.wikipedia.org/wiki/Topological_sorting"
+        },
+        {
+          "title": "cp-algorithms – Strongly connected components",
+          "url": "https://cp-algorithms.com/graph/strongly-connected-components.html"
+        },
+        {
+          "title": "cp-algorithms – Finding bridges",
+          "url": "https://cp-algorithms.com/graph/bridge-searching.html"
+        }
+      ],
+      "practice": [
+        {
+          "type": "mcq",
+          "q": "A graph with n vertices and m edges is stored as an adjacency matrix. What is the tightest bound on the time of a full DFS?",
+          "options": [
+            "Θ(n + m)",
+            "Θ(n²)",
+            "Θ(m log n)",
+            "Θ(nm)"
+          ],
+          "answer": "B",
+          "explanation": "For every vertex, DFS scans its whole row of the matrix to find neighbours, which costs Θ(n) per vertex. Over n vertices that is Θ(n²), whatever the number of edges."
+        },
+        {
+          "type": "nat",
+          "q": "A directed graph has vertices P, Q, R, S, T and edges P→Q, P→R, Q→S, R→S and S→T. How many distinct topological orderings does it have?",
+          "options": [],
+          "answer": "2",
+          "explanation": "P must come first, since it has in-degree 0 and every other vertex depends on it. S needs both Q and R before it, and T needs S. So the order is P, then Q and R in either order, then S, then T. That gives 2 orderings."
+        },
+        {
+          "type": "mcq",
+          "q": "During DFS of a directed graph, an edge (u, v) has d[v] < d[u] < f[u] < f[v]. What kind of edge is it?",
+          "options": [
+            "Tree edge",
+            "Forward edge",
+            "Back edge",
+            "Cross edge"
+          ],
+          "answer": "C",
+          "explanation": "u's interval lies inside v's interval, so u is a descendant of v. An edge from a descendant to its ancestor is a back edge, which also means the graph has a cycle."
+        },
+        {
+          "type": "nat",
+          "q": "An undirected graph has 50 vertices and 3 connected components. How many edges are there in any DFS forest of this graph?",
+          "options": [],
+          "answer": "47",
+          "explanation": "Each component gives one DFS tree. A tree on k vertices has k − 1 edges. Adding over the 3 trees gives 50 − 3 = 47 edges."
+        }
+      ],
+      "pyqs": [
+        {
+          "year": 2026,
+          "set": 1,
+          "type": "msq",
+          "q": "Consider the following pseudocode for depth-first search (DFS) algorithm which takes a directed graph G(V, E) as input, where d[v] and f[v] are the discovery time and finishing time, respectively, of the vertex v ∈ V.\n\n```\nDFS(G):\n  unmark all v ∈ V\n  t ← 0\n  for each v ∈ V\n    if v is unmarked\n      t ← Explore(G, v, t)\n    end if\n  end for\n\nExplore(G, v, t):\n  mark v\n  t ← t + 1\n  d[v] ← t\n  for each (v, w) ∈ E\n    if w is unmarked\n      t ← Explore(G, w, t)\n    end if\n  end for\n  t ← t + 1\n  f[v] ← t\n  return t\n```\n\nSuppose that the input directed graph G(V, E) is a directed acyclic graph (DAG). For an edge (u, v) ∈ E, which of the following options will NEVER be correct?",
+          "options": [
+            "d[u] < d[v] < f[v] < f[u]",
+            "d[v] < d[u] < f[u] < f[v]",
+            "d[v] < f[v] < d[u] < f[u]",
+            "d[u] < d[v] < f[u] < f[v]"
+          ],
+          "answer": "B;D",
+          "explanation": "Option A is a tree or forward edge, which a DAG can have. Option C is a cross edge to an already finished vertex, also possible. Option B puts u inside v's interval, so v is an ancestor of u and (u, v) is a back edge; a back edge means a cycle, which a DAG cannot have. Option D is a partial overlap of intervals, which never happens in any DFS. So B and D are never correct.",
+          "source": "https://gateoverflow.in/523040/gate-cse-2026-set-1-question-40"
+        },
+        {
+          "year": 2026,
+          "set": 1,
+          "type": "msq",
+          "q": "An undirected, unweighted, simple graph G(V, E) is said to be 2-colorable if there exists a function c: V → {0, 1} such that for every (u, v) ∈ E, c(u) ≠ c(v). Which of the following statements about 2-colorable graphs is/are true?",
+          "options": [
+            "If G is 2-colorable, then G may contain cycles of odd length",
+            "If G is 2-colorable, then G may contain cycles of even length",
+            "An optimal algorithm for testing whether G is 2-colorable runs in time Θ(|V| + |E|), if G is represented as an adjacency list",
+            "An optimal algorithm for testing whether G is 2-colorable runs in time Θ(|E| log |V|), if G is represented as an adjacency list"
+          ],
+          "answer": "B;C",
+          "explanation": "2-colorable means bipartite. Going around an odd cycle the colours must alternate an odd number of times, which is impossible, so odd cycles are ruled out and A is false. A 4-cycle can be coloured 0, 1, 0, 1, so B is true. BFS or DFS colours each vertex once and checks each edge once, which is Θ(|V| + |E|) with adjacency lists, and every vertex and edge must be looked at, so C is true and D is false.",
+          "source": "https://gateoverflow.in/523035/gate-cse-2026-set-1-question-45"
+        },
+        {
+          "year": 2025,
+          "set": 2,
+          "type": "msq",
+          "q": "Which of the following statements regarding Breadth First Search (BFS) and Depth First Search (DFS) on an undirected simple graph G is/are TRUE?",
+          "options": [
+            "A DFS tree of G is a Shortest Path tree of G.",
+            "Every non-tree edge of G with respect to a DFS tree is a forward/back edge.",
+            "If (u, v) is a non-tree edge of G with respect to a BFS tree, then the distances from the source vertex s to u and v in the BFS tree are within ±1 of each other.",
+            "Both BFS and DFS can be used to find the connected components of G."
+          ],
+          "answer": "B;C;D",
+          "explanation": "DFS can reach a neighbour of the root by a long path, so the DFS tree need not give shortest paths; A is false. In an undirected graph every non-tree edge of a DFS joins an ancestor and a descendant, so B is true. In BFS, when the first of u and v is dequeued the other is at most one level further, so their levels differ by at most 1; C is true. Restarting either search from an unvisited vertex finds one component each time, so D is true.",
+          "source": "https://gateoverflow.in/460816/gate-cse-2025-set-2-question-19"
+        },
+        {
+          "year": 2025,
+          "set": 1,
+          "type": "mcq",
+          "q": "Let G(V, E) be an undirected and unweighted graph with 100 vertices. Let d(u, v) denote the number of edges in a shortest path between vertices u and v in V. Let the maximum value of d(u, v), u, v ∈ V such that u ≠ v, be 30. Let T be any breadth-first-search tree of G. Which ONE of the given options is CORRECT for every such graph G?",
+          "options": [
+            "The height of T is exactly 15.",
+            "The height of T is exactly 30.",
+            "The height of T is at least 15.",
+            "The height of T is at least 30."
+          ],
+          "answer": "C",
+          "explanation": "The height of a BFS tree rooted at r is the largest distance from r. Take u and v at distance 30. By the triangle inequality d(r, u) + d(r, v) ≥ 30, so one of them is at least 15 away from r, and the height is at least 15. It can be exactly 15 (root at the middle of a 30-edge path) or 30 (root at an end), so A, B and D are not true for every graph.",
+          "source": "https://gateoverflow.in/460047/gate-cse-2025-set-1-question-33"
+        },
+        {
+          "year": 2024,
+          "set": 1,
+          "type": "nat",
+          "q": "The number of edges present in the forest generated by the DFS traversal of an undirected graph G with 100 vertices is 40. The number of connected components in G is __________.",
+          "options": [],
+          "answer": "60",
+          "explanation": "Each connected component becomes one tree of the DFS forest. A forest with V vertices and c trees has V − c edges. So 100 − c = 40, which gives c = 60.",
+          "source": "https://gateoverflow.in/422792/gate-cse-2024-set-1-question-50"
+        },
+        {
+          "year": 2018,
+          "set": null,
+          "type": "mcq",
+          "q": "Let G be a simple undirected graph. Let T_D be a depth first search tree of G. Let T_B be a breadth first search tree of G. Consider the following statements.\n\n(I) No edge of G is a cross edge with respect to T_D. (A cross edge in G is between two nodes neither of which is an ancestor of the other in T_D).\n\n(II) For every edge (u, v) of G, if u is at depth i and v is at depth j in T_B, then |i − j| = 1.\n\nWhich of the statements above must necessarily be true?",
+          "options": [
+            "I only",
+            "II only",
+            "Both I and II",
+            "Neither I nor II"
+          ],
+          "answer": "A",
+          "explanation": "Undirected DFS explores every edge of a vertex before finishing it, so any non-tree edge goes to an ancestor; there are no cross edges and statement I holds. Statement II fails for a triangle s, a, b with BFS from s: a and b are both at depth 1 and joined by an edge, so |i − j| = 0. BFS only guarantees |i − j| ≤ 1.",
+          "source": "https://gateoverflow.in/204104/gate-cse-2018-question-30"
+        },
+        {
+          "year": 2015,
+          "set": 1,
+          "type": "mcq",
+          "q": "Let G = (V, E) be a simple undirected graph, and s be a particular vertex in it called the source. For x ∈ V, let d(x) denote the shortest distance in G from s to x. A breadth first search (BFS) is performed starting at s. Let T be the resultant BFS tree. If (u, v) is an edge of G that is not in T, then which one of the following CANNOT be the value of d(u) − d(v)?",
+          "options": [
+            "−1",
+            "0",
+            "1",
+            "2"
+          ],
+          "answer": "D",
+          "explanation": "Since u and v are adjacent, a shortest path to u plus the edge reaches v, so d(v) ≤ d(u) + 1, and likewise d(u) ≤ d(v) + 1. Hence |d(u) − d(v)| ≤ 1. The values −1, 0 and 1 are all possible for non-tree edges, but 2 is not.",
+          "source": "https://gateoverflow.in/8321/gate-cse-2015-set-1-question-45"
+        }
+      ]
+    },
+    {
+      "id": "algo-mst",
+      "title": "Minimum Spanning Trees",
+      "summary": "A minimum spanning tree connects all vertices of a weighted undirected graph using the least total edge weight. Kruskal's and Prim's greedy algorithms find one, and two simple rules, the cut property and the cycle property, explain why they work.",
+      "syllabusPoints": [
+        "Minimum spanning trees"
+      ],
+      "sections": [
+        {
+          "heading": "Spanning trees and the two key properties",
+          "body": "A **spanning tree** of a connected undirected graph with V vertices is a subset of edges that connects every vertex and has no cycle. It always has exactly V − 1 edges. A **minimum spanning tree**, or MST, is a spanning tree with the smallest total weight. A complete graph on n vertices has nⁿ⁻² spanning trees, which is Cayley's formula, so trying them all is hopeless.\n\nTwo properties drive every MST algorithm. Assume for now that all edge weights are distinct.\n\n- **Cut property.** Split the vertices into two non-empty groups. The lightest edge crossing between the groups is in every MST. A special case: for any single vertex, its lightest incident edge is in the MST.\n- **Cycle property.** In any cycle, the heaviest edge of that cycle is in no MST.\n\nWhy the cut property holds: suppose an MST skips the lightest crossing edge e. Adding e makes a cycle, and that cycle must cross the cut a second time through some heavier edge. Swapping that heavier edge for e gives a cheaper spanning tree, a contradiction. The cycle property is the mirror image of this argument.\n\nBe careful with what these properties do not say. The **lightest** edge of a cycle need not be in the MST, and the **heaviest** edge at a vertex can still be in the MST, for example when it is the only edge to a leaf."
+        },
+        {
+          "heading": "Kruskal's algorithm",
+          "body": "Kruskal's algorithm sorts all edges by weight and scans them from lightest to heaviest. It adds an edge if it joins two different trees, and skips it if it would make a cycle. It stops after V − 1 edges.\n\nTo check quickly whether two endpoints are already connected, it uses a **union–find** structure, also called disjoint sets. Find returns the representative of a vertex's set, and union merges two sets. With union by rank and path compression, each operation takes nearly constant time.\n\nWorked example. Vertices A, B, C, D, E. Edges: A–C 1, B–C 2, D–E 3, A–B 4, B–D 5, C–D 8, C–E 10.\n\n1. A–C (1): different sets, add it.\n2. B–C (2): add it. Now {A, B, C} is one tree.\n3. D–E (3): add it. Now {D, E} is a second tree.\n4. A–B (4): A and B are already together, so this would make a cycle. Skip.\n5. B–D (5): joins the two trees. Add it. We now have 4 edges, which is V − 1, so stop.\n\nThe MST is A–C, B–C, D–E, B–D, with weight 1 + 2 + 3 + 5 = 11.\n\n**Time.** Sorting takes O(E log E). Union–find adds almost nothing. Since E ≤ V², log E ≤ 2 log V, so the total is O(E log E) = O(E log V). If the edges are already sorted, the work is nearly linear in E."
+        },
+        {
+          "heading": "Prim's algorithm",
+          "body": "Prim's algorithm grows one tree from a starting vertex. At every step it adds the lightest edge that joins a tree vertex to a non-tree vertex. Each step is the cut property applied to the cut between the tree and the rest.\n\nSame graph, starting at A.\n\n1. Tree {A}. Candidate edges A–B 4 and A–C 1. Take A–C.\n2. Tree {A, C}. Candidates A–B 4, C–B 2, C–D 8, C–E 10. Take C–B.\n3. Tree {A, B, C}. Candidates B–D 5, C–D 8, C–E 10. Take B–D.\n4. Tree {A, B, C, D}. Candidates D–E 3 and C–E 10. Take D–E.\n\nThe total is again 1 + 2 + 5 + 3 = 11. The edges are the same as Kruskal's, but they were added in a different order.\n\n```c\n/* Prim with adjacency matrix: O(V^2) */\nfor (int i = 0; i < n; i++) { key[i] = INF; inTree[i] = 0; }\nkey[0] = 0;\nfor (int step = 0; step < n; step++) {\n    int u = -1;\n    for (int v = 0; v < n; v++)          /* pick lightest key */\n        if (!inTree[v] && (u == -1 || key[v] < key[u])) u = v;\n    inTree[u] = 1;\n    for (int v = 0; v < n; v++)          /* update neighbours */\n        if (w[u][v] && !inTree[v] && w[u][v] < key[v]) key[v] = w[u][v];\n}\n```\n\n**Time.** With an adjacency matrix and a simple array of keys, Prim takes O(V²), which is best for dense graphs. With adjacency lists and a binary heap, it takes O((V + E) log V) = O(E log V). With a Fibonacci heap it takes O(E + V log V)."
+        },
+        {
+          "heading": "Uniqueness and counting MSTs",
+          "body": "**If all edge weights are distinct, the MST is unique.** Kruskal has no choices to make, because the sorted order is fixed. The converse is false: a graph with repeated weights can still have a unique MST, for example any graph that is already a tree.\n\nA useful exact condition: the MST is unique if every cut has a unique lightest crossing edge.\n\nWith repeated weights, a graph may have several MSTs, all with the same total weight. To count them, run Kruskal and look at each group of equal-weight edges. Within a group, count how many ways you can pick the needed number of edges without making a cycle, and multiply across groups.\n\nExamples:\n\n- A triangle with all three edges of weight 1 has 3 MSTs, since any two edges form one. No single edge appears in all of them, so with ties, a minimum weight edge need not be in every MST.\n- A cycle of n vertices with equal weights has n MSTs: drop any one edge.\n- Distinct weights also give some sure facts: the lightest and the second lightest edges are always in the MST, because two edges can never form a cycle. Of the third and fourth lightest, at least one is in the MST.\n\nFor a complete graph on 4 vertices with weights 1 to 6, the heaviest possible MST is 7: put 1, 2 and 3 on a triangle so that 3 is wasted, and the fourth vertex must then use an edge of weight at least 4."
+        },
+        {
+          "heading": "Effects of changing weights",
+          "body": "GATE likes to ask what happens to an MST when weights change. The guiding rule: **an MST depends only on the order of the edge weights, not on their actual values.**\n\n- **Add the same constant to every edge.** The order does not change, so every MST stays an MST. The total weight rises by (V − 1) times the constant. For example, 100 vertices, MST weight 500, add 5 to every edge: the new MST weight is 500 + 99 × 5 = 995.\n- **Multiply every edge by a positive constant**, or apply any increasing function such as squaring positive weights: the MST stays the same.\n- **Shortest paths behave differently.** Adding a constant to every edge penalises paths with many edges, so a shortest path can change. This contrast is a favourite question.\n- **Add a new edge (u, v).** Look at the unique path from u to v in the current MST. If the new edge is lighter than the heaviest edge on that path, swap them. Finding the path in a tree takes O(V).\n- **Decrease a non-tree edge** in the same way: compare it with the heaviest edge on its tree path.\n- **Increase a tree edge:** removing it splits the tree into two parts; replace it with the lightest edge across that cut if that is now lighter.\n\nFinally, the path between two vertices inside an MST is not necessarily a shortest path in the graph. Since the MST is a subgraph, the tree distance is always greater than or equal to the true shortest distance."
+        },
+        {
+          "heading": "GATE traps",
+          "body": "- An MST has exactly V − 1 edges.\n- Distinct weights mean a unique MST; a unique MST does not require distinct weights.\n- The heaviest edge of a cycle is never in the MST (distinct weights). The lightest edge of a cycle may be left out.\n- The lightest edge incident on each vertex is always in the MST (distinct weights).\n- Adding a constant to all edges keeps the MST but can change shortest paths.\n- Kruskal: O(E log E) = O(E log V). Prim: O(V²) with a matrix, O(E log V) with a binary heap.\n- Kruskal may hold a forest in the middle of the run; Prim always holds one tree."
+        }
+      ],
+      "keyPoints": [
+        "A spanning tree on V vertices has V − 1 edges; K_n has nⁿ⁻² spanning trees.",
+        "Cut property: the lightest edge across any cut is in the MST.",
+        "Cycle property: the heaviest edge on any cycle is in no MST.",
+        "Kruskal: sort edges, add if no cycle (union–find); O(E log E) = O(E log V).",
+        "Prim: grow one tree with the lightest crossing edge; O(V²) with an array, O(E log V) with a binary heap.",
+        "Distinct edge weights give a unique MST.",
+        "Adding a constant to all edges keeps the MST; its weight grows by (V − 1) × constant.",
+        "Tree distance in an MST ≥ true shortest distance in the graph."
+      ],
+      "references": [
+        {
+          "title": "Wikipedia – Minimum spanning tree",
+          "url": "https://en.wikipedia.org/wiki/Minimum_spanning_tree"
+        },
+        {
+          "title": "Wikipedia – Kruskal's algorithm",
+          "url": "https://en.wikipedia.org/wiki/Kruskal%27s_algorithm"
+        },
+        {
+          "title": "Wikipedia – Prim's algorithm",
+          "url": "https://en.wikipedia.org/wiki/Prim%27s_algorithm"
+        },
+        {
+          "title": "cp-algorithms – Kruskal with Disjoint Set Union",
+          "url": "https://cp-algorithms.com/graph/mst_kruskal_with_dsu.html"
+        }
+      ],
+      "practice": [
+        {
+          "type": "nat",
+          "q": "A complete graph on vertices A, B, C, D has edge weights AB = 1, BC = 2, AC = 3, AD = 4, BD = 5, CD = 6. What is the weight of its minimum spanning tree?",
+          "options": [],
+          "answer": "7",
+          "explanation": "Run Kruskal. Take AB (1). Take BC (2). AC (3) would close the triangle A, B, C, so skip it. Take AD (4), which connects D. Now there are 3 edges for 4 vertices, so stop. The weight is 1 + 2 + 4 = 7."
+        },
+        {
+          "type": "mcq",
+          "q": "Kruskal's algorithm with a union–find structure (union by rank and path compression) runs in which time on a graph with V vertices and E edges?",
+          "options": [
+            "O(V²)",
+            "O(E log E)",
+            "O(E + V)",
+            "O(VE)"
+          ],
+          "answer": "B",
+          "explanation": "Sorting the edges dominates and costs O(E log E). The union–find operations are almost constant each. Since log E ≤ 2 log V, this is the same as O(E log V)."
+        },
+        {
+          "type": "nat",
+          "q": "A connected graph has 20 vertices and its minimum spanning tree weighs 100. If 3 is added to the weight of every edge, what does the minimum spanning tree weigh now?",
+          "options": [],
+          "answer": "157",
+          "explanation": "Adding the same amount to every edge keeps the order of weights, so the same tree is still minimum. It has 20 − 1 = 19 edges, each 3 heavier. The new weight is 100 + 19 × 3 = 157."
+        },
+        {
+          "type": "mcq",
+          "q": "Every edge of a cycle graph on 5 vertices has weight 1. How many distinct minimum spanning trees does it have?",
+          "options": [
+            "1",
+            "4",
+            "5",
+            "10"
+          ],
+          "answer": "C",
+          "explanation": "A spanning tree of a 5-cycle keeps 4 of its 5 edges, so it is formed by dropping exactly one edge. There are 5 choices, and all have weight 4, so there are 5 MSTs."
+        }
+      ],
+      "pyqs": [
+        {
+          "year": 2026,
+          "set": 1,
+          "type": "msq",
+          "q": "Let G(V, E) be a simple, undirected, edge-weighted graph with unique edge weights. Which of the following statements about the minimum spanning trees (MST) of G is/are true?",
+          "options": [
+            "In every cycle C of G, the edge with the largest weight in C is not in any MST",
+            "In every cycle C of G, the edge with the smallest weight in C is in every MST",
+            "For every vertex v ∈ V, the edge with the largest weight incident on v is not in any MST",
+            "For every vertex v ∈ V, the edge with the smallest weight incident on v is in every MST"
+          ],
+          "answer": "A;D",
+          "explanation": "A is the cycle property: the heaviest edge of a cycle can always be swapped out for a lighter one. D is the cut property applied to the cut {v} versus the rest. B is false: a cycle's lightest edge can lose to even lighter edges from outside the cycle that connect the same vertices. C is false: if v is a leaf, its only edge is both its heaviest and in every MST.",
+          "source": "https://gateoverflow.in/523041/gate-cse-2026-set-1-question-39"
+        },
+        {
+          "year": 2025,
+          "set": 1,
+          "type": "mcq",
+          "q": "Let G be any undirected graph with positive edge weights, and T be a minimum spanning tree of G. For any two vertices, u and v, let d₁(u, v) and d₂(u, v) be the shortest distances between u and v in G and T, respectively. Which ONE of the options is CORRECT for all possible G, T, u and v?",
+          "options": [
+            "d₁(u, v) = d₂(u, v)",
+            "d₁(u, v) ≤ d₂(u, v)",
+            "d₁(u, v) ≥ d₂(u, v)",
+            "d₁(u, v) ≠ d₂(u, v)"
+          ],
+          "answer": "B",
+          "explanation": "T is a subgraph of G, so the path between u and v in T is also a path in G, and the shortest path in G can only be shorter or equal. Equality can fail: in a triangle with weights 1, 1 and 1.5, the MST drops the 1.5 edge, and the tree distance between its endpoints is 2. Equality also holds sometimes, for example for adjacent tree vertices, so D is false.",
+          "source": "https://gateoverflow.in/460072/gate-cse-2025-set-1-question-8"
+        },
+        {
+          "year": 2024,
+          "set": 2,
+          "type": "msq",
+          "q": "Let G be an undirected connected graph in which every edge has a positive integer weight. Suppose that every spanning tree in G has even weight. Which of the following statements is/are TRUE for every such graph G?",
+          "options": [
+            "All edges in G have even weight",
+            "All edges in G have even weight OR all edges in G have odd weight",
+            "In each cycle C in G, all edges in C have even weight",
+            "In each cycle C in G, either all edges in C have even weight OR all edges in C have odd weight"
+          ],
+          "answer": "D",
+          "explanation": "Take any cycle and two edges e and f on it. There is a spanning tree containing the cycle minus e, and swapping in e for f gives another spanning tree. Both are even, so w(e) and w(f) have the same parity; hence each cycle is all even or all odd, which is D. A and B fail for a path with weights 1, 1 and 2: its only spanning tree weighs 4, yet it has odd edges and mixed parities. C fails for a triangle of three odd edges, whose spanning trees each weigh an even sum of two odd numbers.",
+          "source": "https://gateoverflow.in/422856/gate-cse-2024-set-2-question-41"
+        },
+        {
+          "year": 2022,
+          "set": null,
+          "type": "msq",
+          "q": "Consider a simple undirected weighted graph G, all of whose edge weights are distinct. Which of the following statements about the minimum spanning trees of G is/are TRUE?",
+          "options": [
+            "The edge with the second smallest weight is always part of any minimum spanning tree of G.",
+            "One or both of the edges with the third smallest and the fourth smallest weights are part of any minimum spanning tree of G.",
+            "Suppose S ⊆ V be such that S ≠ ∅ and S ≠ V. Consider the edge with the minimum weight such that one of its vertices is in S and the other in V ∖ S. Such an edge will always be part of any minimum spanning tree of G.",
+            "G can have multiple minimum spanning trees."
+          ],
+          "answer": "A;B;C",
+          "explanation": "Kruskal always accepts the first two edges, since two edges cannot form a cycle, so A holds. The third edge is rejected only if it closes a triangle with the first two; in a simple graph only one edge can do that, so the fourth is then accepted, and B holds. C is the cut property. With distinct weights the MST is unique, so D is false.",
+          "source": "https://gateoverflow.in/371897/gate-cse-2022-question-39"
+        },
+        {
+          "year": 2021,
+          "set": 2,
+          "type": "mcq",
+          "q": "Let G be a connected undirected weighted graph. Consider the following two statements.\n\nS₁: There exists a minimum weight edge in G which is present in every minimum spanning tree of G.\n\nS₂: If every edge in G has distinct weight, then G has a unique minimum spanning tree.\n\nWhich one of the following options is correct?",
+          "options": [
+            "Both S₁ and S₂ are true",
+            "S₁ is true and S₂ is false",
+            "S₁ is false and S₂ is true",
+            "Both S₁ and S₂ are false"
+          ],
+          "answer": "C",
+          "explanation": "For S₁, take a triangle with all three edges of weight 1. Each pair of edges is an MST, so there are three MSTs and no single edge lies in all of them; S₁ is false. For S₂, distinct weights fix the order Kruskal processes edges in, so it has no choices and the MST is unique; S₂ is true.",
+          "source": "https://gateoverflow.in/357539/gate-cse-2021-set-2-question-1"
+        },
+        {
+          "year": 2020,
+          "set": null,
+          "type": "mcq",
+          "q": "Let G = (V, E) be a weighted undirected graph and let T be a Minimum Spanning Tree (MST) of G maintained using adjacency lists. Suppose a new weighed edge (u, v) ∈ V × V is added to G. The worst case time complexity of determining if T is still an MST of the resultant graph is",
+          "options": [
+            "Θ(|E| + |V|)",
+            "Θ(|E||V|)",
+            "Θ(|E| log |V|)",
+            "Θ(|V|)"
+          ],
+          "answer": "D",
+          "explanation": "Adding (u, v) to T creates exactly one cycle: the tree path from u to v plus the new edge. T stays an MST unless the new edge is lighter than the heaviest edge on that path. T has only |V| − 1 edges, so a BFS or DFS in T finds the path and its heaviest edge in Θ(|V|) time.",
+          "source": "https://gateoverflow.in/333200/gate-cse-2020-question-31"
+        },
+        {
+          "year": 2016,
+          "set": 1,
+          "type": "nat",
+          "q": "Let G be a complete undirected graph on 4 vertices, having 6 edges with weights being 1, 2, 3, 4, 5, and 6. The maximum possible weight that a minimum weight spanning tree of G can have is __________",
+          "options": [],
+          "answer": "7",
+          "explanation": "Kruskal always takes the edges of weight 1 and 2. To make the MST heavy, place 1, 2 and 3 on a triangle so that 3 closes a cycle and is wasted. The fourth vertex then joins through its lightest edge, which is at least 4. So the MST weighs 1 + 2 + 4 = 7, and no arrangement can do worse: the two lightest edges are always used, and only the third lightest can ever be rejected before the tree is complete, because once 1, 2 and 3 form a triangle, every remaining edge touches the fourth vertex, so the edge of weight 4 is accepted.",
+          "source": "https://gateoverflow.in/39725/gate-cse-2016-set-1-question-39"
+        },
+        {
+          "year": 2015,
+          "set": 3,
+          "type": "nat",
+          "q": "Let G be a connected undirected graph of 100 vertices and 300 edges. The weight of a minimum spanning tree of G is 500. When the weight of each edge of G is increased by five, the weight of a minimum spanning tree becomes ______.",
+          "options": [],
+          "answer": "995",
+          "explanation": "Adding 5 to every edge keeps the order of edge weights, so the same tree stays minimum. An MST on 100 vertices has 99 edges, and each gains 5. The new weight is 500 + 99 × 5 = 995. The number of edges in G, 300, does not matter.",
+          "source": "https://gateoverflow.in/8499/gate-cse-2015-set-3-question-40"
+        }
+      ]
+    },
+    {
+      "id": "algo-shortest-paths",
+      "title": "Shortest Paths",
+      "summary": "Shortest path algorithms find the cheapest route between vertices of a weighted graph. Dijkstra, Bellman–Ford, Floyd–Warshall, DAG relaxation and BFS each fit a different kind of graph, and GATE tests when each one works and how fast it runs.",
+      "syllabusPoints": [
+        "Shortest paths"
+      ],
+      "sections": [
+        {
+          "heading": "Relaxation, the common building block",
+          "body": "Every single-source algorithm keeps an estimate d[v] of the distance from the source s to each vertex v. At the start, d[s] = 0 and every other d[v] = ∞.\n\nThe basic step is **relaxing** an edge (u, v) with weight w:\n\n```c\nif (d[u] + w < d[v]) {\n    d[v] = d[u] + w;\n    parent[v] = u;\n}\n```\n\nIn words: if going to u and then taking this edge is cheaper than the best route to v known so far, update v. The algorithms differ only in which edges they relax and in what order.\n\nA few general facts. A shortest path never needs to repeat a vertex unless there is a negative cycle, so it has at most V − 1 edges. If a negative-weight cycle is reachable from s, shortest paths are not defined, because you could go round the cycle forever. And any part of a shortest path is itself a shortest path, which is the optimal substructure that makes these algorithms work."
+        },
+        {
+          "heading": "Dijkstra's algorithm, worked table",
+          "body": "Dijkstra's algorithm works when **all edge weights are non-negative**. It is greedy. It keeps a priority queue of vertices keyed by d. It repeatedly removes the vertex with the smallest d, declares that distance final, and relaxes its outgoing edges.\n\nExample: a directed graph with edges S→A 4, S→B 1, B→A 2, A→C 1, B→C 5, C→D 3. Source S.\n\n| Step | Vertex removed | d[S] | d[A] | d[B] | d[C] | d[D] |\n|---|---|---|---|---|---|---|\n| Start | – | 0 | ∞ | ∞ | ∞ | ∞ |\n| 1 | S | 0 | 4 | 1 | ∞ | ∞ |\n| 2 | B | 0 | 3 | 1 | 6 | ∞ |\n| 3 | A | 0 | 3 | 1 | 4 | ∞ |\n| 4 | C | 0 | 3 | 1 | 4 | 7 |\n| 5 | D | 0 | 3 | 1 | 4 | 7 |\n\nStep by step: S is removed first and sets A to 4 and B to 1. B has the smallest estimate, 1, so it is removed next. Through B, A becomes 1 + 2 = 3, better than 4, and C becomes 1 + 5 = 6. Then A, at 3, is removed, and C improves to 3 + 1 = 4. Then C is removed and sets D to 4 + 3 = 7. The final distances are A 3, B 1, C 4, D 7.\n\n**Why negative edges break it.** Dijkstra assumes that once a vertex has the smallest estimate, no later path can beat it. A negative edge can. Take S→A 2, S→B 3 and B→A −2. Dijkstra removes A first and fixes d[A] = 2. But the path S→B→A costs 3 − 2 = 1. The answer for A is wrong, and anything computed from it may be wrong too.\n\n**Running time.** With a binary heap there are V extract-min operations and up to E decrease-key operations, each O(log V), so the total is O((V + E) log V), usually written O(E log V). With a plain array and an adjacency matrix it is O(V²), better for dense graphs. With a Fibonacci heap it is O(E + V log V)."
+        },
+        {
+          "heading": "Bellman–Ford and negative cycles",
+          "body": "Bellman–Ford handles **negative edge weights**. It simply relaxes every edge, V − 1 times over.\n\n```c\nfor (int i = 1; i <= V - 1; i++)\n    for (int j = 0; j < E; j++)\n        relax(edge[j].u, edge[j].v, edge[j].w);\n/* one more pass: if anything still improves, there is a negative cycle */\n```\n\nWhy V − 1 passes are enough: a shortest path has at most V − 1 edges. After pass 1, every vertex whose shortest path uses one edge is correct. After pass 2, those with two edges are correct, and so on. After pass i, d[v] is at most the best weight using at most i edges, so the estimates can only go down from pass to pass.\n\nOn the example S→A 2, S→B 3, B→A −2: in the first pass, relaxing S→A gives A = 2, S→B gives B = 3, and B→A gives A = 3 − 2 = 1. The correct answer appears right away.\n\n**Negative cycle detection.** After V − 1 passes, do one more. If any edge can still be relaxed, a negative cycle is reachable from the source.\n\n**Time.** V − 1 passes over E edges is O(VE). On a complete graph E is about V²/2, so the time becomes Θ(V³). Bellman–Ford is a dynamic programming algorithm, where the stage is the number of edges allowed."
+        },
+        {
+          "heading": "Floyd–Warshall for all pairs",
+          "body": "Floyd–Warshall finds shortest paths between **every pair** of vertices. It allows negative edges but not negative cycles. Number the vertices 1 to n. Let dist_k[i][j] be the shortest path from i to j that uses only vertices 1 to k as intermediate stops. Then\n\ndist_k[i][j] = min( dist_(k−1)[i][j], dist_(k−1)[i][k] + dist_(k−1)[k][j] ).\n\nIn words: the best path either avoids vertex k, or passes through k exactly once, going i to k and then k to j. The table starts as the weight matrix, with 0 on the diagonal and ∞ where there is no edge.\n\n```c\nfor (int k = 0; k < n; k++)\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            if (dist[i][k] + dist[k][j] < dist[i][j])\n                dist[i][j] = dist[i][k] + dist[k][j];\n```\n\nThe loop over k must be the **outermost** loop. The time is Θ(n³), since the innermost statement runs exactly n³ times, and the space is Θ(n²), since one table can be updated in place. A negative value on the diagonal at the end means a negative cycle.\n\nFloyd–Warshall is dynamic programming, not greedy. For all pairs with non-negative weights on a sparse graph, running Dijkstra from every vertex, O(VE log V), can be faster."
+        },
+        {
+          "heading": "DAGs and unweighted graphs",
+          "body": "**Shortest paths in a DAG.** If the graph has no cycles, first find a topological order. Then go through the vertices in that order and relax each vertex's outgoing edges once. When a vertex is processed, every edge into it has already been relaxed, so its distance is final. This takes Θ(V + E) and works even with negative edges, because a DAG cannot have a negative cycle. It is the fastest single-source method for a weighted DAG. Longest paths in a DAG can be found the same way by negating weights or using max.\n\n**Unweighted graphs.** If every edge counts as 1, plain BFS gives shortest paths in Θ(V + E). Dijkstra would also work, but the heap adds an unnecessary log factor; with all weights equal, a simple queue already removes vertices in order of distance.\n\n**Reweighting.** If every edge (u, v) gets a new weight w(u, v) + f(u) − f(v) for some function f on vertices, then every path from s to t changes by the same amount, f(s) − f(t), because the middle terms cancel. So shortest paths stay shortest. Johnson's algorithm uses this trick, with f from one Bellman–Ford run, to make all weights non-negative so that Dijkstra can be used.\n\n**Adding a constant c to every edge is different.** A path with k edges grows by k·c, so paths with fewer edges gain an advantage. Shortest paths can change, even though minimum spanning trees do not."
+        },
+        {
+          "heading": "Quick recap and GATE traps",
+          "body": "| Situation | Algorithm | Time |\n|---|---|---|\n| Unweighted graph | BFS | Θ(V + E) |\n| Weighted DAG, any signs | Topological order + relax | Θ(V + E) |\n| Non-negative weights | Dijkstra, binary heap | O(E log V) |\n| Non-negative weights, dense | Dijkstra, array | O(V²) |\n| Negative edges allowed | Bellman–Ford | O(VE) |\n| All pairs | Floyd–Warshall | Θ(V³) |\n\n**GATE traps**\n\n- Dijkstra may give wrong answers with even one negative edge. Bellman–Ford detects negative cycles; Floyd–Warshall shows them as a negative diagonal entry.\n- Bellman–Ford on a complete graph is Θ(n³).\n- Floyd–Warshall is DP; Dijkstra is greedy.\n- Adding a constant to all edges can change shortest paths. Reweighting with f(u) − f(v) cannot.\n- For a DAG, the fastest single-source method is Θ(V + E), not Dijkstra."
+        }
+      ],
+      "keyPoints": [
+        "Relax (u, v): if d[u] + w < d[v], set d[v] = d[u] + w.",
+        "Dijkstra needs non-negative weights; O(E log V) with a binary heap, O(V²) with an array.",
+        "One negative edge can make Dijkstra finalise a wrong distance.",
+        "Bellman–Ford: V − 1 passes over all edges, O(VE); an extra pass detects negative cycles.",
+        "Floyd–Warshall: DP over allowed intermediate vertices, k loop outermost, Θ(V³) time, Θ(V²) space.",
+        "Weighted DAG: relax in topological order, Θ(V + E), negative edges allowed.",
+        "Unweighted graph: BFS gives shortest paths in Θ(V + E).",
+        "Adding a constant to every edge can change shortest paths; reweighting by f(u) − f(v) cannot."
+      ],
+      "references": [
+        {
+          "title": "Wikipedia – Dijkstra's algorithm",
+          "url": "https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm"
+        },
+        {
+          "title": "Wikipedia – Bellman–Ford algorithm",
+          "url": "https://en.wikipedia.org/wiki/Bellman%E2%80%93Ford_algorithm"
+        },
+        {
+          "title": "Wikipedia – Floyd–Warshall algorithm",
+          "url": "https://en.wikipedia.org/wiki/Floyd%E2%80%93Warshall_algorithm"
+        },
+        {
+          "title": "cp-algorithms – Dijkstra's algorithm",
+          "url": "https://cp-algorithms.com/graph/dijkstra.html"
+        }
+      ],
+      "practice": [
+        {
+          "type": "nat",
+          "q": "A directed graph has edges S→A 7, S→B 2, B→A 3, A→C 1, B→C 8, C→T 2 and A→T 6. What is the shortest distance from S to T?",
+          "options": [],
+          "answer": "8",
+          "explanation": "Run Dijkstra from S. Remove S: A = 7, B = 2. Remove B (2): A improves to 2 + 3 = 5, C becomes 2 + 8 = 10. Remove A (5): C improves to 6, T becomes 5 + 6 = 11. Remove C (6): T improves to 6 + 2 = 8. So the distance to T is 8, along S, B, A, C, T."
+        },
+        {
+          "type": "mcq",
+          "q": "What is the running time of Bellman–Ford on a graph with V vertices and E edges stored as edge lists?",
+          "options": [
+            "O(V + E)",
+            "O(E log V)",
+            "O(VE)",
+            "O(V³) always"
+          ],
+          "answer": "C",
+          "explanation": "It makes V − 1 passes, and each pass relaxes all E edges once, so the time is O(VE). It is Θ(V³) only when E is about V², as in a complete graph."
+        },
+        {
+          "type": "mcq",
+          "q": "A weighted directed acyclic graph has some negative edge weights. Which method finds single-source shortest paths fastest?",
+          "options": [
+            "Dijkstra with a binary heap",
+            "Bellman–Ford",
+            "Relaxing edges in topological order",
+            "Floyd–Warshall"
+          ],
+          "answer": "C",
+          "explanation": "Topological sort takes Θ(V + E), and relaxing each edge once in that order makes every distance final. Negative edges are fine because a DAG has no cycles. Dijkstra may fail with negative edges, and the other two are slower."
+        },
+        {
+          "type": "nat",
+          "q": "Floyd–Warshall is run on a graph with 10 vertices using the standard three nested loops. How many times is the innermost comparison executed?",
+          "options": [],
+          "answer": "1000",
+          "explanation": "The loops over k, i and j each run 10 times, independent of the edges. So the innermost comparison runs 10 × 10 × 10 = 1000 times."
+        }
+      ],
+      "pyqs": [
+        {
+          "year": 2026,
+          "set": 2,
+          "type": "mcq",
+          "q": "Let G be a weighted directed acyclic graph with m edges and n vertices. Given G and a source vertex s in G, which one of the following options gives the worst case time complexity of the fastest algorithm to find the lengths of shortest paths from s to all vertices that are reachable from s in G?",
+          "options": [
+            "Θ(m + n)",
+            "Θ(m + n log(n))",
+            "Θ(nm)",
+            "Θ(n³)"
+          ],
+          "answer": "A",
+          "explanation": "In a DAG, find a topological order in Θ(m + n). Then relax the outgoing edges of each vertex once, in that order, which is another Θ(m + n). Each vertex's distance is final when it is processed, and negative weights do no harm since there are no cycles. Every edge must be read at least once, so Θ(m + n) is the best possible.",
+          "source": "https://gateoverflow.in/523119/gate-cse-2026-set-2-question-27"
+        },
+        {
+          "year": 2026,
+          "set": 1,
+          "type": "mcq",
+          "q": "Let G(V, E) be an undirected, edge-weighted graph with integer weights. The weight of a path is the sum of the weights of the edges in that path. The length of a path is the number of edges in that path. Let s ∈ V be a vertex in G. For every u ∈ V and for every k ≥ 0, let d_k(u) denote the weight of a shortest path (in terms of weight) from s to u of length at most k. If there is no path from s to u of length at most k, then d_k(u) = ∞. Consider the statements:\n\nS1: For every k ≥ 0 and u ∈ V, d_(k+1)(u) ≤ d_k(u).\n\nS2: For every (u, v) ∈ E, if (u, v) is part of a shortest path (in terms of weight) from s to v, then for every k ≥ 0, d_k(u) ≤ d_k(v).\n\nWhich one of the following options is correct?",
+          "options": [
+            "Only S1 is true",
+            "Only S2 is true",
+            "Both S1 and S2 are true",
+            "Neither S1 nor S2 is true"
+          ],
+          "answer": "A",
+          "explanation": "S1 is true: every path with at most k edges also has at most k + 1 edges, so the minimum over the larger set cannot be bigger. This is exactly why Bellman–Ford estimates only decrease. S2 is false because weights may be negative: with s–u of weight 6 and u–v of weight −5, the path through u is shortest to v, yet d₂(u) = 6 while d₂(v) = 1.",
+          "source": "https://gateoverflow.in/523049/gate-cse-2026-set-1-question-31"
+        },
+        {
+          "year": 2025,
+          "set": 2,
+          "type": "mcq",
+          "q": "Let G be an edge-weighted undirected graph with positive edge weights. Suppose a positive constant α is added to the weight of every edge. Which ONE of the following statements is TRUE about the minimum spanning trees (MSTs) and shortest paths (SPs) in G before and after the edge weight update?",
+          "options": [
+            "Every MST remains an MST, and every SP remains an SP.",
+            "MSTs need not remain MSTs, and every SP remains an SP.",
+            "Every MST remains an MST, and SPs need not remain SPs.",
+            "MSTs need not remain MSTs, and SPs need not remain SPs."
+          ],
+          "answer": "C",
+          "explanation": "Every spanning tree has V − 1 edges, so each gains (V − 1)α and their order is unchanged; MSTs stay MSTs. A path with k edges gains kα, so paths with many edges are penalised more. For example, a direct edge of weight 3 versus a two-edge path of weights 1 and 1: before, the path wins with 2 against 3; after adding 2, the path costs 6 and the edge costs 5. So shortest paths can change.",
+          "source": "https://gateoverflow.in/460808/gate-cse-2025-set-2-question-27"
+        },
+        {
+          "year": 2020,
+          "set": null,
+          "type": "mcq",
+          "q": "Let G = (V, E) be a directed, weighted graph with weight function w: E → ℝ. For some function f: V → ℝ, for each edge (u, v) ∈ E, define w′(u, v) as w(u, v) + f(u) − f(v). Which one of the options completes the following sentence so that it is TRUE?\n\n“The shortest paths in G under w are shortest paths under w′ too, _____________”.",
+          "options": [
+            "for every f: V → ℝ",
+            "if and only if ∀u ∈ V, f(u) is positive",
+            "if and only if ∀u ∈ V, f(u) is negative",
+            "if and only if f(u) is the distance from s to u in the graph obtained by adding a new vertex s to G and edges of zero weight from s to every vertex of G"
+          ],
+          "answer": "A",
+          "explanation": "Add up w′ along any path from x to y. The f values of the middle vertices appear once with a plus sign and once with a minus sign, so they cancel. The new weight is the old weight plus f(x) − f(y), the same shift for every x to y path. So the ranking of paths is unchanged for any f at all. Option D describes Johnson's choice of f, which is sufficient but not necessary.",
+          "source": "https://gateoverflow.in/333191/gate-cse-2020-question-40"
+        },
+        {
+          "year": 2016,
+          "set": 1,
+          "type": "nat",
+          "q": "Consider the weighted undirected graph with 4 vertices, where the weight of edge {i, j} is given by the entry Wᵢⱼ in the matrix W.\n\n```\nW = | 0  2  8  5 |\n    | 2  0  5  8 |\n    | 8  5  0  x |\n    | 5  8  x  0 |\n```\n\nThe largest possible integer value of x, for which at least one shortest path between some pair of vertices will contain the edge with weight x is ___________.",
+          "options": [],
+          "answer": "12",
+          "explanation": "The edge of weight x joins vertices 3 and 4. Without it, the cheapest 3 to 4 route is 3–2–1–4 with weight 5 + 2 + 5 = 12; the routes 3–1–4 and 3–2–4 cost 13. If x ≤ 12, the direct edge is a shortest path between 3 and 4 (tied at 12). For x = 13 or more it is never on any shortest path, since every other pair already has a cheaper route. So the answer is 12.",
+          "source": "https://gateoverflow.in/39731/gate-cse-2016-set-1-question-38"
+        },
+        {
+          "year": 2016,
+          "set": 2,
+          "type": "mcq",
+          "q": "The Floyd-Warshall algorithm for all-pair shortest paths computation is based on",
+          "options": [
+            "Greedy paradigm.",
+            "Divide-and-conquer paradigm.",
+            "Dynamic Programming paradigm.",
+            "Neither Greedy nor Divide-and-Conquer nor Dynamic Programming paradigm."
+          ],
+          "answer": "C",
+          "explanation": "Floyd–Warshall fills a table of distances in stages. At stage k it decides, for each pair, whether passing through vertex k improves the best path found using only vertices 1 to k − 1. Each entry is built from stored answers to smaller subproblems, which is dynamic programming.",
+          "source": "https://gateoverflow.in/39570/gate-cse-2016-set-2-question-14"
+        },
+        {
+          "year": 2013,
+          "set": null,
+          "type": "mcq",
+          "q": "What is the time complexity of Bellman-Ford single-source shortest path algorithm on a complete graph of n vertices?",
+          "options": [
+            "Θ(n²)",
+            "Θ(n² log n)",
+            "Θ(n³)",
+            "Θ(n³ log n)"
+          ],
+          "answer": "C",
+          "explanation": "Bellman–Ford makes n − 1 passes and relaxes every edge in each pass, so it costs Θ(VE). A complete graph has n(n − 1)/2 edges, which is Θ(n²). Multiplying, (n − 1) × Θ(n²) = Θ(n³).",
+          "source": "https://gateoverflow.in/1441/gate-cse-2013-question-19"
+        }
+      ]
+    }
+  ]
+}

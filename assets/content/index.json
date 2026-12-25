@@ -1,0 +1,6 @@
+{"subjects":[
+ {"id":"pds","exam":"CSE","title":"Programming and Data Structures","file":"pds_a.json"},
+ {"id":"pds","exam":"CSE","title":"Programming and Data Structures","file":"pds_b.json"},
+ {"id":"algo","exam":"CSE","title":"Algorithms","file":"algo_a.json"},
+ {"id":"algo","exam":"CSE","title":"Algorithms","file":"algo_b.json"}
+]}

@@ -1,0 +1,1098 @@
+{
+  "id": "pds",
+  "exam": "CSE",
+  "title": "Programming and Data Structures",
+  "topics": [
+    {
+      "id": "pds-linked-lists",
+      "title": "Linked Lists",
+      "summary": "A linked list stores items in separate nodes joined by pointers. This topic covers singly, doubly and circular lists, the C code for common operations, and how their costs compare with arrays.",
+      "syllabusPoints": [
+        "linked lists"
+      ],
+      "sections": [
+        {
+          "heading": "What a linked list is",
+          "body": "An array keeps its items side by side in one block of memory. That makes it fast to jump to any position, but slow to insert or delete in the middle, because everything after that point must shift.\n\nA linked list takes the opposite approach. Each item lives in its own small block called a **node**. A node holds the data and a pointer to the next node. The list itself is just a pointer to the first node, usually called **head**. The last node points to NULL, which marks the end.\n\nBecause nodes are joined only by pointers, you can add or remove a node by changing a couple of pointers. Nothing has to move. The price is that you cannot jump to the k-th node. You must start at head and follow the pointers one by one.\n\n```c\nstruct node {\n    int data;\n    struct node *next;\n};\n```"
+        },
+        {
+          "heading": "Inserting and deleting in a singly linked list",
+          "body": "Inserting at the front is the easiest operation. Make a new node, point it at the old head, and make it the new head. This takes constant time, Θ(1).\n\n```c\nstruct node *push_front(struct node *head, int x) {\n    struct node *t = malloc(sizeof(struct node));\n    t->data = x;\n    t->next = head;\n    return t;          /* t is the new head */\n}\n```\n\nInserting after a node p is also Θ(1): set the new node's next to p->next, then set p->next to the new node. The order matters. If you change p->next first, you lose the rest of the list.\n\nDeleting is where singly linked lists get awkward. To remove a node, you must change the next pointer of the node **before** it. A singly linked list has no backward pointer, so finding that predecessor means walking from head, which costs Θ(n) in the worst case. Deleting the first node is Θ(1), but deleting the last node is Θ(n), even if you keep a tail pointer, because the tail pointer must then move back one step.\n\n```c\n/* delete the node after p */\nstruct node *victim = p->next;\np->next = victim->next;\nfree(victim);\n```"
+        },
+        {
+          "heading": "Doubly and circular linked lists",
+          "body": "A **doubly linked list** gives every node two pointers, next and prev. Now each node knows its predecessor, so if you are handed a pointer to a node, you can delete it in Θ(1):\n\n```c\np->prev->next = p->next;\np->next->prev = p->prev;\nfree(p);\n```\n\nThe cost is one extra pointer per node and a little more care, because every insert or delete must fix two links in each direction. At the two ends you must check for NULL before touching prev or next.\n\nA **circular linked list** has no NULL at the end. The last node points back to the first. A neat trick is to keep a single pointer to the **rear** node. Then rear->next is the front. You can insert a new node just after rear and move rear forward, and you can delete the front node by changing rear->next. Both are Θ(1). This is why a circular list with one rear pointer makes a good queue.\n\nWhen you traverse a circular list, stop when you come back to the starting node, not when you hit NULL, because NULL never comes."
+        },
+        {
+          "heading": "Reversing a list",
+          "body": "Reversing a singly linked list in place uses three pointers: prev, curr and next. At each step you save curr->next, turn curr's pointer around to point at prev, and then slide all three pointers forward by one node.\n\n```c\nstruct node *reverse(struct node *head) {\n    struct node *prev = NULL, *curr = head, *next;\n    while (curr != NULL) {\n        next = curr->next;   /* remember the rest */\n        curr->next = prev;   /* turn the link around */\n        prev = curr;         /* move forward */\n        curr = next;\n    }\n    return prev;             /* new head */\n}\n```\n\nEach node is visited once and only a few pointer variables are used. So reversal takes Θ(n) time and O(1) extra space. A recursive version is also Θ(n) time, but it uses Θ(n) stack space for the calls."
+        },
+        {
+          "heading": "Finding the middle and detecting a cycle",
+          "body": "Both problems use two pointers that move at different speeds. A **slow** pointer moves one node per step and a **fast** pointer moves two.\n\nTo find the middle, start both at head and keep going while fast and fast->next are not NULL. When fast reaches the end, slow has covered half the distance, so it sits at the middle. With an even number of nodes, this version stops at the second of the two middle nodes.\n\nTo detect a cycle, use the same two pointers. If the list ends, fast reaches NULL and there is no cycle. If there is a loop, fast enters it and keeps circling. Inside the loop, fast gains one node on slow at every step, so the gap shrinks by one each time and they must meet. This is called **Floyd's cycle detection**, or the tortoise and hare method. It runs in Θ(n) time and O(1) space.\n\n```c\nint has_cycle(struct node *head) {\n    struct node *slow = head, *fast = head;\n    while (fast != NULL && fast->next != NULL) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) return 1;\n    }\n    return 0;\n}\n```"
+        },
+        {
+          "heading": "Costs compared with arrays",
+          "body": "Here is the summary GATE expects you to know. Here n is the number of items.\n\n| Operation | Array | Singly list (head only) | Doubly list |\n|---|---|---|---|\n| Access k-th item | Θ(1) | Θ(k) | Θ(k) |\n| Insert at front | Θ(n) | Θ(1) | Θ(1) |\n| Insert after a given node | Θ(n) | Θ(1) | Θ(1) |\n| Delete a given node | Θ(n) | Θ(n) | Θ(1) |\n| Search for a value | Θ(n), or Θ(log n) if sorted | Θ(n) | Θ(n) |\n\nNotice the last row. Even if a linked list is sorted, binary search does not help, because you cannot jump to the middle in constant time. Keeping a list sorted while inserting n items one at a time therefore costs Θ(n) per insert and Θ(n²) in total."
+        },
+        {
+          "heading": "GATE traps",
+          "body": "- Deleting a node in a singly linked list needs its predecessor. Given only the node and head, the worst case is Θ(n). In a doubly linked list it is Θ(1).\n- A tail pointer makes insert at the end Θ(1), but delete at the end is still Θ(n) in a singly linked list.\n- In a circular queue with one pointer, point it at the **rear** node, not the front.\n- When inserting, set the new node's next before you overwrite the old link, or the rest of the list is lost.\n- Recursive functions on lists usually need a base case on the last node or on NULL. Read carefully which one the question uses, and make sure the recursive call moves to head->next.\n- Union and intersection of two unsorted lists need Θ(n²) comparisons; membership and length need only Θ(n)."
+        }
+      ],
+      "keyPoints": [
+        "A node holds data plus a pointer to the next node; the last node points to NULL.",
+        "Insert at the front of a singly linked list is Θ(1); accessing the k-th node is Θ(k).",
+        "Deleting a node in a singly list needs its predecessor, so it is Θ(n) in the worst case; in a doubly list it is Θ(1).",
+        "With a tail pointer, delete at the end of a singly list is still Θ(n).",
+        "A circular list with one pointer to the rear gives Θ(1) enqueue and dequeue.",
+        "In-place reversal uses prev, curr and next pointers: Θ(n) time, O(1) space.",
+        "Slow and fast pointers find the middle and detect cycles in Θ(n) time and O(1) space.",
+        "Binary search does not speed up a sorted linked list; sorted insertion of n items costs Θ(n²)."
+      ],
+      "references": [
+        {
+          "title": "Wikipedia – Linked list",
+          "url": "https://en.wikipedia.org/wiki/Linked_list"
+        },
+        {
+          "title": "Programiz – Types of linked list",
+          "url": "https://www.programiz.com/dsa/linked-list-types"
+        },
+        {
+          "title": "Programiz – Doubly linked list",
+          "url": "https://www.programiz.com/dsa/doubly-linked-list"
+        },
+        {
+          "title": "Wikipedia – Cycle detection (Floyd's tortoise and hare)",
+          "url": "https://en.wikipedia.org/wiki/Cycle_detection"
+        }
+      ],
+      "practice": [
+        {
+          "type": "mcq",
+          "q": "A singly linked list is accessed only through a pointer to its first node. Which operation can always be done in Θ(1) time?",
+          "options": [
+            "Deleting the last node",
+            "Inserting a node at the end",
+            "Inserting a node at the front",
+            "Finding the middle node"
+          ],
+          "answer": "C",
+          "explanation": "Inserting at the front only needs the new node to point at the old head and then become the head. That is two pointer assignments, so it is Θ(1). The other three operations all need a walk through the list to reach the end or the middle, which is Θ(n)."
+        },
+        {
+          "type": "nat",
+          "q": "A singly linked list has 10 nodes, numbered 1 to 10 from the head. Two pointers slow and fast both start at node 1. The loop below runs:\n\n```c\nwhile (fast != NULL && fast->next != NULL) {\n    slow = slow->next;\n    fast = fast->next->next;\n}\n```\n\nAt the end, slow points to node number ______.",
+          "options": [],
+          "answer": "6",
+          "explanation": "Track the pair (slow, fast). It starts at (1, 1). After step one it is (2, 3), then (3, 5), then (4, 7), then (5, 9). Node 9 has a next node, node 10, so the loop runs again: slow moves to 6 and fast moves to node 11, which does not exist, so fast is NULL. The loop stops with slow at node 6, the second of the two middle nodes."
+        },
+        {
+          "type": "mcq",
+          "q": "p points to a node in the middle of a doubly linked list (it is neither the first nor the last node). Which code correctly removes p from the list?",
+          "options": [
+            "p->prev->next = p->next; p->next->prev = p->prev; free(p);",
+            "p->prev->next = p->prev; p->next->prev = p->next; free(p);",
+            "free(p); p->prev->next = p->next; p->next->prev = p->prev;",
+            "p->next = p->prev; free(p);"
+          ],
+          "answer": "A",
+          "explanation": "The node before p must now point forward to the node after p, and the node after p must point back to the node before p. Option A does exactly that and only then frees p. Option B links each neighbour to itself. Option C uses p after freeing it, which is undefined behaviour. Option D never touches the neighbours, so they still point at freed memory."
+        },
+        {
+          "type": "nat",
+          "q": "A singly linked list holds 1000 integers. Starting with a pointer at the head node, how many times must a next pointer be followed to reach the 500th node?",
+          "options": [],
+          "answer": "499",
+          "explanation": "The head is already the 1st node, so no pointer is followed to reach it. Each next step moves forward by exactly one node. To go from node 1 to node 500 you need 500 − 1 = 499 steps. An array would reach the same item with one index calculation."
+        }
+      ],
+      "pyqs": [
+        {
+          "year": 2026,
+          "set": 1,
+          "type": "mcq",
+          "q": "Consider the following C code that computes the number of nodes in a non-empty singly linked list pointed to by `head`. Choose the correct replacements for E1 and E2.\n\n```c\nstruct node{\n    int elt;\n    struct node *next;\n};\nint getListSize (struct node *head)\n{\n    if( E1 ) return 1;\n    return E2;\n}\n```",
+          "options": [
+            "E1: head == NULL; E2: 1 + getListSize(head)",
+            "E1: head->next == NULL; E2: 1 + getListSize(head->next)",
+            "E1: head == NULL; E2: 1 + getListSize(head->next)",
+            "E1: head->next == NULL; E2: 1 + getListSize(head)"
+          ],
+          "answer": "B",
+          "explanation": "The base case returns 1, so it must fire at the last node, which is the node whose next is NULL. That rules out options A and C, which would return 1 for an empty list and so count one node too many. The recursive case must move forward to head->next, otherwise the call repeats on the same node forever, which rules out A and D. So the answer is B: the last node counts 1, and every earlier node adds 1 to the size of the rest.",
+          "source": "https://gateoverflow.in/523051/gate-cse-2026-set-1-question-29"
+        },
+        {
+          "year": 2023,
+          "set": null,
+          "type": "mcq",
+          "q": "Let SLLdel be a function that deletes a node in a singly-linked list given a pointer to the node and a pointer to the head of the list. Similarly, let DLLdel be another function that deletes a node in a doubly-linked list given a pointer to the node and a pointer to the head of the list.\n\nLet n denote the number of nodes in each of the linked lists. Which one of the following choices is TRUE about the worst-case time complexity of SLLdel and DLLdel?",
+          "options": [
+            "SLLdel is O(1) and DLLdel is O(n)",
+            "Both SLLdel and DLLdel are O(log(n))",
+            "Both SLLdel and DLLdel are O(1)",
+            "SLLdel is O(n) and DLLdel is O(1)"
+          ],
+          "answer": "D",
+          "explanation": "To unlink a node we must update the next pointer of its predecessor. In a singly linked list the node does not know its predecessor, so we walk from head until we find it, which is O(n) in the worst case, for example when the node is last. In a doubly linked list the predecessor is simply p->prev, so we fix two pointers and free the node in O(1). Hence SLLdel is O(n) and DLLdel is O(1).",
+          "source": "https://gateoverflow.in/399309/gate-cse-2023-question-3"
+        },
+        {
+          "year": 2020,
+          "set": null,
+          "type": "mcq",
+          "q": "What is the worst case time complexity of inserting n elements into an empty linked list, if the linked list needs to be maintained in sorted order?",
+          "options": [
+            "Θ(n)",
+            "Θ(n log n)",
+            "Θ(n)²",
+            "Θ(1)"
+          ],
+          "answer": "C",
+          "explanation": "The elements arrive one at a time and the list must stay sorted after each insertion. To insert the i-th element we may have to walk past all i − 1 nodes already in the list to find its place, because a linked list does not allow binary search. The total work is 0 + 1 + 2 + … + (n − 1) = n(n − 1)/2, which is Θ(n²). The official key gives option C.",
+          "source": "https://gateoverflow.in/333215/gate-cse-2020-question-16"
+        },
+        {
+          "year": 2018,
+          "set": null,
+          "type": "mcq",
+          "q": "A queue is implemented using a non-circular singly linked list. The queue has a head pointer and a tail pointer, as shown in the figure. Let n denote the number of nodes in the queue. Let 'enqueue' be implemented by inserting a new node at the head, and 'dequeue' be implemented by deletion of a node from the tail.\n\n(The figure shows a singly linked list with head pointing to the first node and tail pointing to the last node.)\n\nWhich one of the following is the time complexity of the most time-efficient implementation of 'enqueue' and 'dequeue, respectively, for this data structure?",
+          "options": [
+            "Θ(1), Θ(1)",
+            "Θ(1), Θ(n)",
+            "Θ(n), Θ(1)",
+            "Θ(n), Θ(n)"
+          ],
+          "answer": "B",
+          "explanation": "Enqueue puts a new node in front of the current head and moves head to it, which is a constant number of pointer changes, so Θ(1). Dequeue removes the tail node. After removal, tail must point to the second-last node, and in a singly linked list the only way to find it is to walk from head. That walk costs Θ(n). So the answer is Θ(1) for enqueue and Θ(n) for dequeue.",
+          "source": "https://gateoverflow.in/204077/gate-cse-2018-question-3"
+        },
+        {
+          "year": 2017,
+          "set": 2,
+          "type": "mcq",
+          "q": "A circular queue has been implemented using a singly linked list where each node consists of a value and a single pointer pointing to the next node. We maintain exactly two external pointers FRONT and REAR pointing to the front node and the rear node of the queue, respectively. Which of the following statements is/are CORRECT for such a circular queue, so that insertion and deletion operations can be performed in O(1) time?\n\nI. Next pointer of front node points to the rear node.\nII. Next pointer of rear node points to the front node.",
+          "options": [
+            "(I) only.",
+            "(II) only.",
+            "Both (I) and (II).",
+            "Neither (I) nor (II)."
+          ],
+          "answer": "B",
+          "explanation": "In a circular singly linked list the links run from front towards rear, and the rear node closes the circle by pointing back to the front, which is statement II. Insertion adds a node after REAR: the new node points to FRONT, the old rear points to the new node, and REAR moves to it. Deletion moves FRONT one step forward and sets REAR->next to the new front. Both take O(1). Statement I would make the front node skip the rest of the queue, so it is wrong. The official answer is B.",
+          "source": "https://gateoverflow.in/118253/gate-cse-2017-set-2-question-13"
+        },
+        {
+          "year": 2008,
+          "set": null,
+          "type": "mcq",
+          "q": "The following C function takes a single-linked list of integers as a parameter and rearranges the elements of the list. The function is called with the list containing the integers 1, 2, 3, 4, 5, 6, 7 in the given order. What will be the contents of the list after function completes execution?\n\n```c\nstruct node {\n    int value;\n    struct node *next;\n};\nvoid rearrange(struct node *list) {\n    struct node *p, *q;\n    int temp;\n    if (!list || !list -> next) return;\n    p = list; q = list -> next;\n    while(q) {\n        temp = p -> value; p->value =  q -> value;\n        q->value = temp; p = q ->next;\n        q = p? p ->next : 0;\n    }\n}\n```",
+          "options": [
+            "1, 2, 3, 4, 5, 6, 7",
+            "2, 1, 4, 3, 6, 5, 7",
+            "1, 3, 2, 5, 4, 7, 6",
+            "2, 3, 4, 5, 6, 7, 1"
+          ],
+          "answer": "B",
+          "explanation": "p starts at the first node and q at the second. Each loop swaps the values in p and q, then moves p two nodes ahead and q to the node after the new p. So the pairs (1, 2), (3, 4) and (5, 6) are swapped in turn. After the third swap p moves to the node holding 7, and q becomes that node's next, which is NULL, so the loop ends and 7 stays put. The list becomes 2, 1, 4, 3, 6, 5, 7.",
+          "source": "https://gateoverflow.in/485/gate-cse-2008-question-62"
+        },
+        {
+          "year": 2004,
+          "set": null,
+          "type": "mcq",
+          "q": "A circularly linked list is used to represent a Queue. A single variable p is used to access the Queue. To which node should p point such that both the operations enQueue and deQueue can be performed in constant time?",
+          "options": [
+            "rear node",
+            "front node",
+            "not possible with a single pointer",
+            "node next to front"
+          ],
+          "answer": "A",
+          "explanation": "If p points to the rear node, the front node is simply p->next, so both ends are reachable in one step. To enqueue, link a new node between p and p->next and move p to the new node. To dequeue, remove p->next by setting p->next to p->next->next. If p pointed to the front instead, reaching the rear would need a full walk around the circle, which is not constant time.",
+          "source": "https://gateoverflow.in/1033/gate-cse-2004-question-36"
+        },
+        {
+          "year": 2004,
+          "set": null,
+          "type": "mcq",
+          "q": "Suppose each set is represented as a linked list with elements in arbitrary order. Which of the operations among union, intersection, membership, cardinality will be the slowest?",
+          "options": [
+            "union only",
+            "intersection, membership",
+            "membership, cardinality",
+            "union, intersection"
+          ],
+          "answer": "D",
+          "explanation": "Membership needs one pass over one list, so it is linear. Cardinality is just counting the nodes, also linear. For intersection we must check every element of one list against the other list, which is about m × n comparisons. Union is the same, because we must avoid adding duplicates, so each element of one list is searched in the other. With unsorted lists, union and intersection are the quadratic, slowest operations.",
+          "source": "https://gateoverflow.in/1037/gate-cse-2004-question-40"
+        }
+      ]
+    },
+    {
+      "id": "pds-trees",
+      "title": "Binary Trees",
+      "summary": "A binary tree is a structure where each node has at most two children. This topic covers the words and counting facts, the four traversals, rebuilding a tree from traversals, counting distinct trees, and expression trees.",
+      "syllabusPoints": [
+        "trees"
+      ],
+      "sections": [
+        {
+          "heading": "The words you need",
+          "body": "A **binary tree** is either empty, or a root node with a left subtree and a right subtree, each of which is again a binary tree. In C a node looks like this:\n\n```c\nstruct tnode {\n    int key;\n    struct tnode *left, *right;\n};\n```\n\nA node with no children is a **leaf**. A node with at least one child is an **internal node**. The **depth** of a node is the number of edges from the root down to it, so the root has depth 0. The **height** of the tree is the number of edges on the longest path from the root to a leaf.\n\nBe careful here. GATE usually says that a single node has height 0, but some older questions count nodes instead of edges. Always read the convention in the question.\n\nA **full** binary tree, also called a strict or proper binary tree, is one where every node has either zero or two children. A **complete** binary tree has every level filled except possibly the last, and the last level is filled from the left. A **perfect** binary tree has every level completely filled."
+        },
+        {
+          "heading": "Counting facts",
+          "body": "**Nodes per level.** Level 0 has at most 1 node, level 1 at most 2, and level i at most 2ⁱ, because each node can have at most two children.\n\n**Nodes for a given height.** A tree of height h has at most 1 + 2 + 4 + … + 2ʰ nodes. That geometric sum equals 2ʰ⁺¹ − 1. The fewest nodes come from a single chain, which has h + 1 nodes. For height 5, that gives a maximum of 63 and a minimum of 6.\n\n**Height for a given number of nodes.** Turning the same fact around, a tree with n nodes has height at least ⌈log₂(n + 1)⌉ − 1, and at most n − 1.\n\n**Leaves versus nodes with two children.** Let n₀ be the number of leaves, n₁ the number of nodes with one child, and n₂ the number with two children. Count the nodes two ways.\n\n1. Every node is one of the three kinds, so n = n₀ + n₁ + n₂.\n2. Every node except the root has exactly one edge coming down to it from its parent, so there are n − 1 edges. Counting from the parents, these edges number n₁ + 2n₂.\n3. Setting the two counts equal gives n₀ + n₁ + n₂ − 1 = n₁ + 2n₂.\n4. The n₁ terms cancel, leaving **n₀ = n₂ + 1**.\n\nSo a binary tree with 20 leaves has exactly 19 nodes with two children, no matter how many one-child nodes it has. In a full binary tree n₁ = 0, so n = 2n₂ + 1, which means n is odd, there are (n − 1)/2 internal nodes and (n + 1)/2 leaves."
+        },
+        {
+          "heading": "Traversals",
+          "body": "A traversal visits every node once. The three depth-first orders differ only in when the root is visited.\n\n- **Preorder:** root, then left subtree, then right subtree.\n- **Inorder:** left subtree, then root, then right subtree.\n- **Postorder:** left subtree, then right subtree, then root.\n\n```c\nvoid inorder(struct tnode *t) {\n    if (t == NULL) return;\n    inorder(t->left);\n    printf(\"%d \", t->key);\n    inorder(t->right);\n}\n```\n\nMove the printf before the two calls for preorder, or after them for postorder. Each traversal takes Θ(n) time.\n\n**Level order** visits nodes level by level, left to right. It uses a queue: put the root in, then repeatedly take a node out, visit it, and put its children in. This is the breadth-first search of a tree.\n\nA handy memory aid: in preorder the root is the **first** item, and in postorder the root is the **last** item. Inorder puts the root somewhere in the middle, with the whole left subtree before it and the whole right subtree after it."
+        },
+        {
+          "heading": "Building a tree from two traversals",
+          "body": "Inorder together with either preorder or postorder fixes the tree uniquely. Here is the method with postorder.\n\nSay the postorder is 8, 9, 6, 7, 4, 5, 2, 3, 1 and the inorder is 8, 6, 9, 4, 7, 2, 5, 1, 3.\n\n1. The last item of postorder is the root, so the root is 1.\n2. Find 1 in the inorder. Everything to its left, 8, 6, 9, 4, 7, 2, 5, forms the left subtree. Everything to its right, just 3, forms the right subtree.\n3. Repeat on the left part. Its postorder is the first seven items, 8, 9, 6, 7, 4, 5, 2, so its root is 2. In the inorder, 8, 6, 9, 4, 7 lie left of 2 and 5 lies right.\n4. Repeat again. The part 8, 6, 9, 4, 7 has root 4, with 8, 6, 9 on its left and 7 on its right. Finally 8, 6, 9 has root 6 with children 8 and 9.\n\nThe longest path is 1 to 2 to 4 to 6 to 8, which has 4 edges, so the height is 4.\n\nPreorder and postorder together are **not** enough in general. If a node has only one child, you cannot tell whether it is a left or a right child. They are enough when the tree is full."
+        },
+        {
+          "heading": "How many binary trees are there?",
+          "body": "How many differently shaped binary trees can you make with n nodes? Call that number B(n). Choose how many nodes go in the left subtree, say i. Then n − 1 − i go in the right subtree. So\n\nB(n) = B(0)·B(n−1) + B(1)·B(n−2) + … + B(n−1)·B(0), with B(0) = 1.\n\nLet us work it out step by step.\n\n- B(1) = B(0)·B(0) = 1.\n- B(2) = B(0)·B(1) + B(1)·B(0) = 1 + 1 = 2.\n- B(3) = B(0)·B(2) + B(1)·B(1) + B(2)·B(0) = 2 + 1 + 2 = 5.\n- B(4) = B(0)·B(3) + B(1)·B(2) + B(2)·B(1) + B(3)·B(0) = 5 + 2 + 2 + 5 = 14.\n\nThese are the **Catalan numbers**, and there is a closed form: B(n) = (2n)! / ((n + 1)! · n!), which is the binomial coefficient C(2n, n) divided by n + 1. Check it for n = 3: C(6, 3) = 20, and 20 / 4 = 5. For n = 5: C(10, 5) = 252, and 252 / 6 = 42.\n\nIf the nodes carry distinct labels, each shape can be labelled in n! ways, so the count of labelled binary trees is n! times the Catalan number. With 3 labelled nodes that is 6 × 5 = 30."
+        },
+        {
+          "heading": "Expression trees",
+          "body": "An arithmetic expression with binary operators can be stored as a tree. Each leaf holds an operand, and each internal node holds an operator whose two subtrees are its two operands.\n\nFor the expression (a + b) * (c − d), the root is *, its left child is + with leaves a and b, and its right child is − with leaves c and d.\n\nThe three traversals then give the three notations:\n\n- Preorder gives prefix form: * + a b − c d.\n- Inorder gives infix form, a + b * c − d, though you need brackets to keep the meaning.\n- Postorder gives postfix form: a b + c d − *.\n\nTo evaluate the tree, evaluate both subtrees and then apply the operator at the root. That is a postorder walk. An expression tree is always a full binary tree, so if it has k operators it has k + 1 operands."
+        },
+        {
+          "heading": "GATE traps",
+          "body": "- Check whether height counts edges or nodes. A single node has height 0 when counting edges.\n- n₀ = n₂ + 1 holds for every binary tree. Nodes with one child never affect it.\n- In GATE IT style questions where \"degree\" means the number of neighbours, a node with two children has degree 3, not 2. Use the edge count: the degree sum is 2(n − 1).\n- Preorder plus postorder does not fix a general binary tree. Inorder plus either one does.\n- Unlabelled binary trees with n nodes: the Catalan number. Labelled: multiply by n!.\n- A complete binary tree with n nodes has ⌈n/2⌉ leaves."
+        }
+      ],
+      "keyPoints": [
+        "Level i holds at most 2ⁱ nodes; a tree of height h has between h + 1 and 2ʰ⁺¹ − 1 nodes.",
+        "In any binary tree, leaves = (nodes with two children) + 1.",
+        "A full binary tree with n nodes has (n − 1)/2 internal nodes and (n + 1)/2 leaves.",
+        "Preorder lists the root first, postorder lists it last, inorder puts it between the two subtrees.",
+        "Inorder plus preorder, or inorder plus postorder, determines a binary tree uniquely.",
+        "Number of unlabelled binary trees with n nodes is the Catalan number C(2n, n)/(n + 1): 1, 2, 5, 14, 42.",
+        "Labelled binary trees with n nodes: n! times the Catalan number.",
+        "Expression trees: postorder gives postfix, preorder gives prefix."
+      ],
+      "references": [
+        {
+          "title": "Wikipedia – Binary tree",
+          "url": "https://en.wikipedia.org/wiki/Binary_tree"
+        },
+        {
+          "title": "Programiz – Tree traversal (inorder, preorder, postorder)",
+          "url": "https://www.programiz.com/dsa/tree-traversal"
+        },
+        {
+          "title": "Wikipedia – Catalan number",
+          "url": "https://en.wikipedia.org/wiki/Catalan_number"
+        },
+        {
+          "title": "cp-algorithms – Catalan numbers",
+          "url": "https://cp-algorithms.com/combinatorics/catalan-numbers.html"
+        }
+      ],
+      "practice": [
+        {
+          "type": "nat",
+          "q": "How many structurally different binary trees can be formed with 4 unlabelled nodes?",
+          "options": [],
+          "answer": "14",
+          "explanation": "Use B(n) = sum of B(i)·B(n−1−i). With B(0) = 1, B(1) = 1, B(2) = 2 and B(3) = 5, we get B(4) = B(0)B(3) + B(1)B(2) + B(2)B(1) + B(3)B(0) = 5 + 2 + 2 + 5 = 14. The formula C(8, 4)/5 = 70/5 = 14 agrees."
+        },
+        {
+          "type": "nat",
+          "q": "A complete binary tree is stored in an array at positions 1 to 100. How many leaves does it have?",
+          "options": [],
+          "answer": "50",
+          "explanation": "A node at position i has a left child at position 2i, which exists only if 2i ≤ 100, that is, i ≤ 50. So positions 1 to 50 are internal nodes and positions 51 to 100 are leaves. That is 100 − 50 = 50 leaves, which matches the rule ⌈n/2⌉."
+        },
+        {
+          "type": "mcq",
+          "q": "A binary tree has preorder A, B, D, E, C, F and inorder D, B, E, A, F, C. What is its postorder?",
+          "options": [
+            "D, E, B, F, C, A",
+            "D, B, E, F, C, A",
+            "E, D, B, F, C, A",
+            "D, E, B, C, F, A"
+          ],
+          "answer": "A",
+          "explanation": "Preorder starts with A, so A is the root. In the inorder, D, B, E lie to its left and F, C to its right. The left part has preorder B, D, E, so B is its root with D on the left and E on the right. The right part has preorder C, F, so C is its root, and since F comes before C in the inorder, F is C's left child. Postorder visits left, right, root: D, E, B, then F, C, then A."
+        },
+        {
+          "type": "mcq",
+          "q": "Which sequence is the postorder traversal of the expression tree for (a + b) * (c − d)?",
+          "options": [
+            "a b + c d − *",
+            "* + a b − c d",
+            "a + b * c − d",
+            "a b c d + − *"
+          ],
+          "answer": "A",
+          "explanation": "The root is *, with + over a and b on the left, and − over c and d on the right. Postorder does the left subtree, giving a b +, then the right subtree, giving c d −, and finally the root *. Option B is the preorder (prefix form), and option C is the unbracketed inorder."
+        },
+        {
+          "type": "nat",
+          "q": "How many different binary trees can be formed with 3 distinct labelled nodes?",
+          "options": [],
+          "answer": "30",
+          "explanation": "There are 5 possible shapes for 3 nodes, the Catalan number for n = 3. Each shape has 3 positions, and the 3 labels can be placed in them in 3! = 6 ways. So the total is 5 × 6 = 30."
+        }
+      ],
+      "pyqs": [
+        {
+          "year": 2025,
+          "set": 2,
+          "type": "mcq",
+          "q": "Consider a binary tree T in which every node has either zero or two children. Let n > 0 be the number of nodes in T. Which ONE of the following is the number of nodes in T that have exactly two children?",
+          "options": [
+            "(n − 2)/2",
+            "(n − 1)/2",
+            "n/2",
+            "(n + 1)/2"
+          ],
+          "answer": "B",
+          "explanation": "Let i be the number of nodes with two children and l the number of leaves. In every binary tree, leaves equal two-child nodes plus one, so l = i + 1. Here there are no one-child nodes, so n = i + l = i + (i + 1) = 2i + 1. Solving gives i = (n − 1)/2. For example, a root with two leaves has n = 3 and exactly one two-child node.",
+          "source": "https://gateoverflow.in/460832/gate-cse-2025-set-2-question-3"
+        },
+        {
+          "year": 2018,
+          "set": null,
+          "type": "nat",
+          "q": "The postorder traversal of a binary tree is 8, 9, 6, 7, 4, 5, 2, 3, 1. The inorder traversal of the same tree is 8, 6, 9, 4, 7, 2, 5, 1, 3. The height of a tree is the length of the longest path from the root to any leaf. The height of the binary tree above is _____",
+          "options": [],
+          "answer": "4",
+          "explanation": "The last postorder item, 1, is the root. In the inorder, 8, 6, 9, 4, 7, 2, 5 are left of 1 and 3 is right. The left part's postorder ends in 2, so 2 is its root, with 8, 6, 9, 4, 7 on its left and 5 on its right. That part's postorder ends in 4, so 4 is the next root, with 8, 6, 9 on its left and 7 on its right. Finally 6 is the root of 8, 6, 9, with children 8 and 9. The longest path 1 → 2 → 4 → 6 → 8 has 4 edges, so the height is 4.",
+          "source": "https://gateoverflow.in/204094/gate-cse-2018-question-20"
+        },
+        {
+          "year": 2015,
+          "set": 2,
+          "type": "nat",
+          "q": "A binary tree T has 20 leaves. The number of nodes in T having two children is ______.",
+          "options": [],
+          "answer": "19",
+          "explanation": "Let n₀, n₁, n₂ be the numbers of nodes with zero, one and two children. The tree has n₀ + n₁ + n₂ nodes and one fewer edges. Counting edges from the parent side gives n₁ + 2n₂. Equating, n₀ + n₁ + n₂ − 1 = n₁ + 2n₂, so n₀ = n₂ + 1. With n₀ = 20, we get n₂ = 19.",
+          "source": "https://gateoverflow.in/8059/gate-cse-2015-set-2-question-10"
+        },
+        {
+          "year": 2015,
+          "set": 1,
+          "type": "mcq",
+          "q": "The height of a tree is the length of the longest root-to-leaf path in it. The maximum and minimum number of nodes in a binary tree of height 5 are",
+          "options": [
+            "63 and 6, respectively",
+            "64 and 5, respectively",
+            "32 and 6, respectively",
+            "31 and 5, respectively"
+          ],
+          "answer": "A",
+          "explanation": "Height is measured in edges, so a height-5 tree has levels 0 to 5. The most nodes come when every level is full: 1 + 2 + 4 + 8 + 16 + 32 = 2⁶ − 1 = 63. The fewest come from a single chain of 5 edges, which has 6 nodes. So the answer is 63 and 6.",
+          "source": "https://gateoverflow.in/8223/gate-cse-2015-set-1-question-25"
+        },
+        {
+          "year": 2007,
+          "set": null,
+          "type": "mcq",
+          "q": "The maximum number of binary trees that can be formed with three unlabeled nodes is:",
+          "options": [
+            "1",
+            "5",
+            "4",
+            "3"
+          ],
+          "answer": "B",
+          "explanation": "Split the 2 non-root nodes between the left and right subtrees. Two on the left gives 2 shapes, since the lower node can hang left or right. One on each side gives 1 shape. Two on the right gives 2 shapes. That is 2 + 1 + 2 = 5, which is the Catalan number C(6, 3)/4 = 20/4 = 5.",
+          "source": "https://gateoverflow.in/1211/gate-cse-2007-question-13"
+        },
+        {
+          "year": 2006,
+          "set": null,
+          "type": "mcq",
+          "q": "**GATE IT 2006.** In a binary tree, the number of internal nodes of degree 1 is 5, and the number of internal nodes of degree 2 is 10. The number of leaf nodes in the binary tree is",
+          "options": [
+            "10",
+            "11",
+            "12",
+            "15"
+          ],
+          "answer": "B",
+          "explanation": "Here degree means the number of children. In any binary tree, the number of leaves is one more than the number of nodes with two children. Nodes with one child do not change this, because each adds one node and one edge. So the leaves number 10 + 1 = 11.",
+          "source": "https://gateoverflow.in/3548/gate2006-it-9"
+        },
+        {
+          "year": 2008,
+          "set": null,
+          "type": "mcq",
+          "q": "**GATE IT 2008.** A binary tree with n > 1 nodes has n₁, n₂ and n₃ nodes of degree one, two and three respectively. The degree of a node is defined as the number of its neighbours. n₃ can be expressed as",
+          "options": [
+            "n₁ + n₂ − 1",
+            "n₁ − 2",
+            "[((n₁ + n₂)/2)]",
+            "n₂ − 1"
+          ],
+          "answer": "B",
+          "explanation": "Here degree counts neighbours, including the parent. The tree has n = n₁ + n₂ + n₃ nodes and n − 1 edges, and each edge adds 2 to the total degree. So n₁ + 2n₂ + 3n₃ = 2(n₁ + n₂ + n₃) − 2. Expanding the right side gives 2n₁ + 2n₂ + 2n₃ − 2. Subtract and simplify: n₃ = n₁ − 2.",
+          "source": "https://gateoverflow.in/3390/gate2008-it-76"
+        }
+      ]
+    },
+    {
+      "id": "pds-bst",
+      "title": "Binary Search Trees and AVL Trees",
+      "summary": "A binary search tree keeps keys in order so that search, insert and delete follow a single root-to-leaf path. This topic covers BST operations, building trees from insert sequences, counting BSTs, and AVL trees with their rotations and height bound.",
+      "syllabusPoints": [
+        "binary search trees"
+      ],
+      "sections": [
+        {
+          "heading": "The search tree property",
+          "body": "A **binary search tree**, or BST, is a binary tree with one rule at every node: all keys in the left subtree are smaller than the node's key, and all keys in the right subtree are larger. We assume keys are distinct unless told otherwise.\n\nThis rule turns searching into a game of higher or lower. Compare with the root. If the key is smaller go left, if larger go right, and stop when you find it or fall off the tree.\n\n```c\nstruct tnode *search(struct tnode *t, int k) {\n    while (t != NULL && t->key != k)\n        t = (k < t->key) ? t->left : t->right;\n    return t;\n}\n```\n\nThe number of comparisons is at most the height plus one. So every BST operation costs O(h), where h is the height.\n\nThe most important fact about a BST: **an inorder traversal visits the keys in sorted order**. This follows straight from the rule, because inorder visits the smaller left side, then the node, then the larger right side."
+        },
+        {
+          "heading": "Inserting and building from a sequence",
+          "body": "To insert a key, search for it. When the search falls off the tree, attach the new key as a leaf at that spot. Existing nodes never move.\n\nLet us build a tree from 10, 1, 3, 5, 15, 12, 16.\n\n1. 10 becomes the root.\n2. 1 is smaller than 10, so it becomes the left child of 10.\n3. 3 is smaller than 10 and larger than 1, so it becomes the right child of 1.\n4. 5 goes left of 10, right of 1, right of 3.\n5. 15 goes right of 10. 12 goes right of 10 and left of 15. 16 goes right of 10 and right of 15.\n\nThe longest path is 10, 1, 3, 5, which has 3 edges, so the height is 3.\n\nA very common GATE task gives a BST's preorder and asks for its postorder. Since the inorder is just the sorted keys, you have two traversals and can rebuild the tree. A quicker way: the first preorder key is the root. The keys after it that are smaller form the left subtree's preorder, and the larger ones form the right subtree's preorder. Recurse, and write each root after its two subtrees.\n\nNote that the set of keys alone fixes the inorder, but not the root, preorder or postorder. Those depend on the order of insertion."
+        },
+        {
+          "heading": "Deleting a key",
+          "body": "Deletion has three cases.\n\n1. **The node is a leaf.** Just remove it.\n2. **The node has one child.** Let the child take the node's place by linking the parent directly to it.\n3. **The node has two children.** Find its **inorder successor**, the smallest key in its right subtree, found by going right once and then left as far as possible. Copy that key into the node, then delete the successor from the right subtree. The successor has no left child, so that second delete is case 1 or case 2. Using the inorder predecessor, the largest key in the left subtree, works just as well.\n\nAll three cases cost O(h)."
+        },
+        {
+          "heading": "Height, and counting BSTs",
+          "body": "The height decides everything. If keys arrive in random order, the tree stays bushy: the expected height is O(log n). If they arrive in sorted order, each key goes to the right of the last one and the tree becomes a chain of height n − 1. Then search costs Θ(n), no better than a linked list.\n\nHow many insertion orders of 1 to n give a chain of height n − 1? At each step the next key must be either the smallest or the largest of the keys still left, otherwise the tree branches. That is 2 choices for each of the first n − 1 keys, and the last key is forced. So there are 2ⁿ⁻¹ such orders. For n = 7 that is 2⁶ = 64.\n\nHow many different BSTs can hold the keys 1 to n? Pick the root, say key i. Then keys 1 to i − 1 must form the left subtree and keys i + 1 to n the right subtree, in any valid shapes. This is exactly the recurrence for binary tree shapes, so the answer is again the Catalan number: 1, 2, 5, 14, 42 for n = 1 to 5. In fact each shape can be filled with the sorted keys in exactly one way, which is why the counts match."
+        },
+        {
+          "heading": "AVL trees and rotations",
+          "body": "To guarantee O(log n) height, we can keep the tree balanced as we go. An **AVL tree** is a BST in which, at every node, the heights of the left and right subtrees differ by at most 1. The difference is called the **balance factor**, and it must be −1, 0 or +1.\n\nAfter an insert, walk back up from the new leaf. At the first node whose balance factor becomes +2 or −2, fix it with a rotation. There are four cases, named by the path from that node towards the new key.\n\n- **Left-Left:** the new key went into the left subtree of the left child. Do one right rotation at the unbalanced node.\n- **Right-Right:** the mirror image. Do one left rotation.\n- **Left-Right:** the new key went into the right subtree of the left child. First rotate left at the child, then rotate right at the node.\n- **Right-Left:** the mirror image. Rotate right at the child, then left at the node.\n\nA rotation changes a constant number of pointers and keeps the inorder order intact. For example, inserting 10, 20, 30 into an empty AVL tree makes 10 unbalanced with a Right-Right shape. One left rotation makes 20 the root with children 10 and 30.\n\nBecause the height stays O(log n), search, insert and delete all run in O(log n). Inserting m keys one by one into an AVL tree that holds up to N keys costs O(m log N)."
+        },
+        {
+          "heading": "How tall can an AVL tree be?",
+          "body": "Let N(h) be the **fewest** nodes an AVL tree of height h can have, with a single node counting as height 0. To use as few nodes as possible, give the root one subtree of height h − 1 and the other of height h − 2, the most lopsided the balance rule allows. Both subtrees should themselves be as sparse as possible. So\n\nN(h) = N(h − 1) + N(h − 2) + 1, with N(0) = 1 and N(1) = 2.\n\nThe plus one is the root. Now fill in the table step by step.\n\n- N(2) = 2 + 1 + 1 = 4\n- N(3) = 4 + 2 + 1 = 7\n- N(4) = 7 + 4 + 1 = 12\n- N(5) = 12 + 7 + 1 = 20\n- N(6) = 20 + 12 + 1 = 33\n\nRead the table backwards to get the **maximum height** for a given number of nodes. With 7 nodes, height 3 is possible because N(3) = 7, but height 4 needs at least 12 nodes. So the maximum height is 3.\n\nN(h) + 1 follows the Fibonacci numbers, which grow like 1.618ʰ. That is why the height of an AVL tree is at most about 1.44 log₂ n, which is O(log n)."
+        },
+        {
+          "heading": "GATE traps",
+          "body": "- Inorder of a BST is always sorted, so the key set alone fixes it. Root, preorder and postorder depend on insertion order.\n- To convert BST preorder to postorder, split the remaining keys into smaller and larger than the root, and recurse.\n- A BST built from sorted input is a chain; search becomes Θ(n).\n- The number of insertion orders of n keys that produce a chain is 2ⁿ⁻¹.\n- The number of BSTs on n distinct keys is the Catalan number.\n- AVL minimum nodes: N(h) = N(h − 1) + N(h − 2) + 1. Check whether the question counts a single node as height 0 or 1.\n- In an AVL tree, Left-Right and Right-Left cases need two rotations."
+        }
+      ],
+      "keyPoints": [
+        "BST rule: left subtree keys are smaller, right subtree keys are larger, at every node.",
+        "Inorder traversal of a BST gives the keys in sorted order.",
+        "Search, insert and delete in a BST cost O(h); h ranges from about log₂ n up to n − 1.",
+        "Delete with two children: replace by the inorder successor (or predecessor), then delete that node.",
+        "Insertion orders of n keys giving a chain of height n − 1: 2ⁿ⁻¹.",
+        "Number of BSTs with n distinct keys equals the Catalan number C(2n, n)/(n + 1).",
+        "AVL balance factor must be −1, 0 or +1; LL and RR need one rotation, LR and RL need two.",
+        "AVL minimum nodes: N(h) = N(h−1) + N(h−2) + 1, giving 1, 2, 4, 7, 12, 20, 33.",
+        "AVL height is at most about 1.44 log₂ n, so all operations are O(log n)."
+      ],
+      "references": [
+        {
+          "title": "Wikipedia – Binary search tree",
+          "url": "https://en.wikipedia.org/wiki/Binary_search_tree"
+        },
+        {
+          "title": "Programiz – Binary search tree",
+          "url": "https://www.programiz.com/dsa/binary-search-tree"
+        },
+        {
+          "title": "Wikipedia – AVL tree",
+          "url": "https://en.wikipedia.org/wiki/AVL_tree"
+        },
+        {
+          "title": "Programiz – AVL tree",
+          "url": "https://www.programiz.com/dsa/avl-tree"
+        }
+      ],
+      "practice": [
+        {
+          "type": "nat",
+          "q": "The keys 50, 30, 70, 20, 40, 60, 80, 35 are inserted in that order into an empty BST. What is the height of the tree, counting edges (a single node has height 0)?",
+          "options": [],
+          "answer": "3",
+          "explanation": "50 is the root. 30 and 70 become its children. 20 and 40 go under 30, and 60 and 80 go under 70. Finally 35 is less than 50, greater than 30, and less than 40, so it becomes the left child of 40. The longest path is 50 → 30 → 40 → 35, which has 3 edges."
+        },
+        {
+          "type": "mcq",
+          "q": "In the BST built from 50, 30, 70, 20, 40, 60, 80, 35, the root 50 is deleted, and it is replaced by its inorder successor. What is the new root?",
+          "options": [
+            "40",
+            "60",
+            "70",
+            "35"
+          ],
+          "answer": "B",
+          "explanation": "The root has two children, so we use the inorder successor, the smallest key in the right subtree. From 70 we go left as far as possible and reach 60, which has no left child. So 60 is copied into the root and the old 60 leaf is removed. The new root is 60."
+        },
+        {
+          "type": "nat",
+          "q": "How many different binary search trees can store the keys 1, 2, 3, 4, 5?",
+          "options": [],
+          "answer": "42",
+          "explanation": "The number of BSTs on n distinct keys is the Catalan number C(2n, n)/(n + 1). For n = 5 this is C(10, 5)/6 = 252/6 = 42. You can also use the recurrence with values 1, 1, 2, 5, 14: B(5) = 14 + 5 + 4 + 5 + 14 = 42."
+        },
+        {
+          "type": "nat",
+          "q": "What is the minimum number of nodes in an AVL tree of height 5, if a single node has height 0?",
+          "options": [],
+          "answer": "20",
+          "explanation": "Use N(h) = N(h−1) + N(h−2) + 1 with N(0) = 1 and N(1) = 2. Then N(2) = 4, N(3) = 7, N(4) = 12 and N(5) = 12 + 7 + 1 = 20."
+        },
+        {
+          "type": "mcq",
+          "q": "The keys 10, 20, 30 are inserted in that order into an empty AVL tree. What happens on the third insertion?",
+          "options": [
+            "No rotation is needed; the root stays 10",
+            "A single left rotation at 10; the new root is 20",
+            "A single right rotation at 30; the new root is 20",
+            "A double rotation; the new root is 30"
+          ],
+          "answer": "B",
+          "explanation": "After inserting 30, node 10 has an empty left subtree and a right subtree of height 1, so its balance factor is −2. The new key went right and then right again, which is the Right-Right case. One left rotation at 10 lifts 20 to the root, with 10 as its left child and 30 as its right child."
+        }
+      ],
+      "pyqs": [
+        {
+          "year": 2024,
+          "set": 2,
+          "type": "mcq",
+          "q": "You are given a set V of distinct integers. A binary search tree T is created by inserting all elements of V one by one, starting with an empty tree. The tree T follows the convention that, at each node, all values stored in the left subtree of the node are smaller than the value stored at the node. You are not aware of the sequence in which these values were inserted into T, and you do not have access to T.\n\nWhich one of the following statements is TRUE?",
+          "options": [
+            "Inorder traversal of T can be determined from V",
+            "Root node of T can be determined from V",
+            "Preorder traversal of T can be determined from V",
+            "Postorder traversal of T can be determined from V"
+          ],
+          "answer": "A",
+          "explanation": "The inorder traversal of any BST lists its keys in increasing order. So whatever the insertion order was, the inorder of T is simply V sorted, which we can compute. The root is the first key inserted, which we do not know, and the preorder and postorder depend on the shape, which also depends on insertion order. So only A is always true.",
+          "source": "https://gateoverflow.in/422868/gate-cse-2024-set-2-question-29"
+        },
+        {
+          "year": 2020,
+          "set": null,
+          "type": "mcq",
+          "q": "The preorder traversal of a binary search tree is 15, 10, 12, 11, 20, 18, 16, 19. Which one of the following is the postorder traversal of the tree?",
+          "options": [
+            "10, 11, 12, 15, 16, 18, 19, 20",
+            "11, 12, 10, 16, 19, 18, 20, 15",
+            "20, 19, 18, 16, 15, 12, 11, 10",
+            "19, 16, 18, 20, 11, 12, 10, 15"
+          ],
+          "answer": "B",
+          "explanation": "The root is 15. The keys smaller than 15, in order 10, 12, 11, form the left subtree: 10 is its root, 12 is right of 10, and 11 is left of 12, so its postorder is 11, 12, 10. The larger keys 20, 18, 16, 19 form the right subtree: 20 is its root, 18 is its left child, with 16 and 19 under 18, so its postorder is 16, 19, 18, 20. Adding the root last gives 11, 12, 10, 16, 19, 18, 20, 15.",
+          "source": "https://gateoverflow.in/333226/gate-cse-2020-question-5"
+        },
+        {
+          "year": 2020,
+          "set": null,
+          "type": "mcq",
+          "q": "What is the worst case time complexity of inserting n² elements into an AVL-tree with n elements initially?",
+          "options": [
+            "Θ(n⁴)",
+            "Θ(n²)",
+            "Θ(n² log n)",
+            "Θ(n³)"
+          ],
+          "answer": "C",
+          "explanation": "An AVL tree is always balanced, so one insertion costs O(log m) when the tree holds m keys. The tree never holds more than n + n² keys, and log(n + n²) is at most log(2n²) = 1 + 2 log n, which is O(log n). There are n² insertions, so the total is n² × O(log n) = Θ(n² log n) in the worst case.",
+          "source": "https://gateoverflow.in/333225/gate-cse-2020-question-6"
+        },
+        {
+          "year": 2017,
+          "set": 2,
+          "type": "mcq",
+          "q": "The pre-order traversal of a binary search tree is given by 12, 8, 6, 2, 7, 9, 10, 16, 15, 19, 17, 20. Then the post-order traversal of this tree is",
+          "options": [
+            "2, 6, 7, 8, 9, 10, 12, 15, 16, 17, 19, 20",
+            "2, 7, 6, 10, 9, 8, 15, 17, 20, 19, 16, 12",
+            "7, 2, 6, 8, 9, 10, 20, 17, 19, 15, 16, 12",
+            "7, 6, 2, 10, 9, 8, 15, 16, 17, 20, 19, 12"
+          ],
+          "answer": "B",
+          "explanation": "The root is 12. The left subtree has preorder 8, 6, 2, 7, 9, 10: root 8, with 6 (children 2 and 7) on its left and 9 (right child 10) on its right, so its postorder is 2, 7, 6, 10, 9, 8. The right subtree has preorder 16, 15, 19, 17, 20: root 16, left child 15, right child 19 with children 17 and 20, so its postorder is 15, 17, 20, 19, 16. Adding 12 at the end gives option B.",
+          "source": "https://gateoverflow.in/118378/gate-cse-2017-set-2-question-36"
+        },
+        {
+          "year": 2016,
+          "set": 2,
+          "type": "nat",
+          "q": "The number of ways in which the numbers 1, 2, 3, 4, 5, 6, 7 can be inserted in an empty binary search tree, such that the resulting tree has height 6, is _________. Note: The height of a tree with a single node is 0.",
+          "options": [],
+          "answer": "64",
+          "explanation": "Seven nodes with height 6 means the tree is a single chain. For the tree never to branch, each inserted number must be the smallest or the largest of the numbers not yet inserted. That gives 2 choices for each of the first 6 insertions, and the 7th number is then forced. So the count is 2⁶ = 64.",
+          "source": "https://gateoverflow.in/39586/gate-cse-2016-set-2-question-40"
+        },
+        {
+          "year": 2013,
+          "set": null,
+          "type": "mcq",
+          "q": "The preorder traversal sequence of a binary search tree is 30, 20, 10, 15, 25, 23, 39, 35, 42. Which one of the following is the postorder traversal sequence of the same tree?",
+          "options": [
+            "10, 20, 15, 23, 25, 35, 42, 39, 30",
+            "15, 10, 25, 23, 20, 42, 35, 39, 30",
+            "15, 20, 10, 23, 25, 42, 35, 39, 30",
+            "15, 10, 23, 25, 20, 35, 42, 39, 30"
+          ],
+          "answer": "D",
+          "explanation": "The root is 30. The left subtree has preorder 20, 10, 15, 25, 23: root 20, with 10 (right child 15) on its left and 25 (left child 23) on its right, so its postorder is 15, 10, 23, 25, 20. The right subtree has preorder 39, 35, 42: root 39 with children 35 and 42, so its postorder is 35, 42, 39. With 30 at the end, we get option D.",
+          "source": "https://gateoverflow.in/1554/gate-cse-2013-question-43"
+        },
+        {
+          "year": 2009,
+          "set": null,
+          "type": "mcq",
+          "q": "What is the maximum height of any AVL-tree with 7 nodes? Assume that the height of a tree with a single node is 0.",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "answer": "B",
+          "explanation": "Let N(h) be the fewest nodes in an AVL tree of height h. It satisfies N(h) = N(h−1) + N(h−2) + 1, with N(0) = 1 and N(1) = 2. So N(2) = 4, N(3) = 7 and N(4) = 12. Seven nodes are enough for height 3, but height 4 would need at least 12 nodes. The maximum height is 3.",
+          "source": "https://gateoverflow.in/1323/gate-cse-2009-question-37-isro-dec2017-55"
+        },
+        {
+          "year": 2004,
+          "set": null,
+          "type": "mcq",
+          "q": "The following numbers are inserted into an empty binary search tree in the given order: 10, 1, 3, 5, 15, 12, 16. What is the height of the binary search tree (the height is the maximum distance of a leaf node from the root)?",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "6"
+          ],
+          "answer": "B",
+          "explanation": "10 is the root. 1 goes left of 10, 3 goes right of 1, and 5 goes right of 3. Then 15 goes right of 10, with 12 as its left child and 16 as its right child. The deepest leaf is 5, on the path 10 → 1 → 3 → 5, which is 3 edges from the root. So the height is 3.",
+          "source": "https://gateoverflow.in/1001/gate-cse-2004-question-4-isro2009-26"
+        }
+      ]
+    },
+    {
+      "id": "pds-heaps",
+      "title": "Binary Heaps",
+      "summary": "A binary heap is a complete binary tree stored in an array, where each parent is at least as large as its children (max-heap) or at most as large (min-heap). This topic covers index formulas, insert and extract, building a heap in linear time, heap sort and common heap questions.",
+      "syllabusPoints": [
+        "binary heaps"
+      ],
+      "sections": [
+        {
+          "heading": "What a binary heap is",
+          "body": "A **binary heap** has two properties.\n\n1. **Shape:** it is a complete binary tree. Every level is full except possibly the last, which is filled from the left.\n2. **Order:** in a **max-heap**, every node's key is greater than or equal to the keys of its children. In a **min-heap**, it is less than or equal.\n\nSo the root of a max-heap is the largest key, and the root of a min-heap is the smallest. Notice what the order rule does **not** say. It says nothing about left versus right, and nothing about cousins. A heap is only partly sorted, just enough to find the top quickly.\n\nA heap with n nodes has height ⌊log₂ n⌋, because it is complete. That is why its operations are fast."
+        },
+        {
+          "heading": "Storing a heap in an array",
+          "body": "Because the shape is complete, we can store a heap in an array with no pointers and no gaps. Write the nodes level by level, left to right. This is the level-order sequence.\n\nWith **1-based** indexing, for the node at index i:\n\n- the left child is at 2i,\n- the right child is at 2i + 1,\n- the parent is at ⌊i/2⌋.\n\nWith **0-based** indexing, as in C arrays, the left child is at 2i + 1, the right child at 2i + 2, and the parent at ⌊(i − 1)/2⌋.\n\nIn a 1-based heap of n elements, the nodes at indices 1 to ⌊n/2⌋ have children, and the nodes at ⌊n/2⌋ + 1 to n are leaves. So about half the nodes are leaves.\n\nTo check whether an array is a max-heap, go through each index i from 1 to ⌊n/2⌋ and compare a[i] with a[2i] and, if it exists, a[2i + 1]."
+        },
+        {
+          "heading": "Insert and extract",
+          "body": "**Insert (sift up).** Put the new key at the next free position, which is index n + 1. It may be larger than its parent, so compare it with its parent and swap if needed. Keep going up until the parent is larger or you reach the root. This takes O(log n).\n\nFor example, insert 35 into the max-heap 40, 30, 20, 10, 15, 16, 17, 8, 4. The new key lands at index 10, whose parent is index 5, holding 15. 35 is larger, so swap. Now 35 is at index 5, whose parent is index 2, holding 30. Swap again. Now 35 is at index 2, and its parent, 40, is larger, so stop. The heap is 40, 35, 20, 10, 30, 16, 17, 8, 4, 15.\n\n**Extract max (sift down).** Remove the root, move the last element into the root, and shrink the heap by one. Now the root may be too small. Compare it with its larger child and swap if needed, and repeat down the tree. This also takes O(log n).\n\n```c\n/* max-heap in a[1..n]; push a[i] down to its place */\nvoid siftDown(int a[], int n, int i) {\n    while (2 * i <= n) {\n        int c = 2 * i;                        /* left child */\n        if (c + 1 <= n && a[c + 1] > a[c]) c++; /* larger child */\n        if (a[i] >= a[c]) break;\n        int t = a[i]; a[i] = a[c]; a[c] = t;\n        i = c;\n    }\n}\n```"
+        },
+        {
+          "heading": "Building a heap in linear time",
+          "body": "Given an unsorted array, you could insert the n keys one by one, which costs O(n log n). There is a better way, called **build-heap** or heapify. Call siftDown on every internal node, starting from index ⌊n/2⌋ and moving back to index 1. Leaves are already tiny heaps, so they need nothing.\n\nWhy is this only O(n)? Count the work by height. A node at height h can sink at most h levels, so siftDown on it costs about h steps. In a heap of n nodes, there are at most ⌈n/2ʰ⁺¹⌉ nodes at height h. So the total work is at most\n\n∑ (n / 2ʰ⁺¹) · h, summed over h from 0 to log₂ n.\n\nPull out the constant: this is (n/2) · ∑ h / 2ʰ. The series 1/2 + 2/4 + 3/8 + 4/16 + … adds up to 2, even if it went on forever. So the total is at most (n/2) · 2 = n. Build-heap is O(n).\n\nThe intuition: most nodes are near the bottom, where sinking is cheap. Only a few nodes near the top can sink far.\n\nWhen a question asks for the heap after heapifying an array, it means this bottom-up method, not repeated insertion. The two can give different arrays."
+        },
+        {
+          "heading": "Heap sort and other uses",
+          "body": "**Heap sort** builds a max-heap in O(n), then repeatedly swaps the root with the last element of the heap, shrinks the heap by one, and sifts the new root down. Each of the n − 1 extractions costs O(log n), so heap sort runs in O(n log n) in every case and sorts in place. It is not stable.\n\n**Priority queues** are the main use of heaps: insert, find the top, and extract the top, all in O(log n) or better.\n\n**k-th smallest.** In a min-heap of n elements, calling extract-min k times gives the k-th smallest in O(k log n). Building the heap first adds O(n).\n\n**The wrong end.** In a min-heap, the maximum must be at a leaf, since any internal node has a larger child. But it could be any leaf, so finding it takes Θ(n): you scan about n/2 leaves. The same holds for the minimum of a max-heap.\n\n**Counting heaps.** For the keys 1 to 7 in a min-heap, the root must be 1. The other six keys split into two groups of three for the two subtrees, which can be done in C(6, 3) = 20 ways. Each group of three forms a heap in 2 ways, since its smallest key is the root and the other two can go either way. So there are 20 × 2 × 2 = 80 min-heaps."
+        },
+        {
+          "heading": "GATE traps",
+          "body": "- Check whether the array is 1-based or 0-based before using the index formulas.\n- A heap is not sorted. The second largest key is a child of the root, but the third largest could be at depth 1 or 2.\n- Heapify an array means bottom-up build-heap, which is O(n), and its result may differ from inserting the keys one by one.\n- Finding the maximum in a min-heap, or the minimum in a max-heap, is Θ(n).\n- After an insert, compare with the parent only along one path; after an extract, compare with the larger child.\n- To count swaps in build-heap, simulate siftDown from index ⌊n/2⌋ down to 1, carefully, counting each exchange."
+        }
+      ],
+      "keyPoints": [
+        "A binary heap is a complete binary tree with the heap order: parent ≥ children in a max-heap.",
+        "1-based array: children of i are 2i and 2i + 1, parent is ⌊i/2⌋. 0-based: 2i + 1, 2i + 2, ⌊(i − 1)/2⌋.",
+        "Indices ⌊n/2⌋ + 1 to n are leaves.",
+        "Insert sifts up and extract sifts down; both are O(log n).",
+        "Bottom-up build-heap is O(n), because ∑ h/2ʰ converges to 2.",
+        "Heap sort is O(n log n) in all cases, in place, and not stable.",
+        "The maximum of a min-heap is at some leaf; finding it takes Θ(n).",
+        "Number of min-heaps on 7 distinct keys is 80."
+      ],
+      "references": [
+        {
+          "title": "Wikipedia – Binary heap",
+          "url": "https://en.wikipedia.org/wiki/Binary_heap"
+        },
+        {
+          "title": "Programiz – Heap data structure",
+          "url": "https://www.programiz.com/dsa/heap-data-structure"
+        },
+        {
+          "title": "Wikipedia – Heapsort",
+          "url": "https://en.wikipedia.org/wiki/Heapsort"
+        },
+        {
+          "title": "Programiz – Heap sort",
+          "url": "https://www.programiz.com/dsa/heap-sort"
+        }
+      ],
+      "practice": [
+        {
+          "type": "nat",
+          "q": "A heap is stored in a C array with 0-based indexing. What is the index of the parent of the node at index 13?",
+          "options": [],
+          "answer": "6",
+          "explanation": "With 0-based indexing the children of i are 2i + 1 and 2i + 2, so the parent of j is ⌊(j − 1)/2⌋. For j = 13 that is ⌊12/2⌋ = 6. Check: the children of 6 are 2 × 6 + 1 = 13 and 2 × 6 + 2 = 14. Be careful not to mix formulas: the 1-based rule ⌊j/2⌋ happens to give 6 for j = 13, but for j = 14 it gives 7, which is wrong in a 0-based array."
+        },
+        {
+          "type": "mcq",
+          "q": "What is the worst-case time to build a binary heap from an unsorted array of n elements using the bottom-up method?",
+          "options": [
+            "Θ(log n)",
+            "Θ(n)",
+            "Θ(n log n)",
+            "Θ(n²)"
+          ],
+          "answer": "B",
+          "explanation": "Bottom-up build-heap calls siftDown from index ⌊n/2⌋ back to 1. A node at height h costs at most h swaps, and there are at most n/2ʰ⁺¹ such nodes. The total is at most (n/2) · ∑ h/2ʰ ≤ (n/2) · 2 = n, so it is Θ(n)."
+        },
+        {
+          "type": "mcq",
+          "q": "A max-heap has the level-order sequence 50, 30, 40, 10, 20, 35. One extract-max is performed. What is the level-order sequence afterwards?",
+          "options": [
+            "40, 30, 35, 10, 20",
+            "40, 35, 30, 10, 20",
+            "35, 30, 40, 10, 20",
+            "30, 40, 35, 10, 20"
+          ],
+          "answer": "A",
+          "explanation": "Remove 50 and move the last element, 35, to the root, giving 35, 30, 40, 10, 20. The root's children are 30 and 40; the larger is 40, and it beats 35, so swap: 40, 30, 35, 10, 20. Now 35 is at index 3, whose child would be at index 6, which no longer exists. So we stop with 40, 30, 35, 10, 20."
+        },
+        {
+          "type": "nat",
+          "q": "A max-heap holds 31 distinct keys in a 1-based array. In how many different array positions could the smallest key possibly be?",
+          "options": [],
+          "answer": "16",
+          "explanation": "The smallest key can have no children, because any child would have to be smaller than it. So it must be a leaf. In a 1-based heap of 31 elements, the leaves are at positions ⌊31/2⌋ + 1 = 16 through 31. That is 16 positions, and any of them can hold the smallest key."
+        },
+        {
+          "type": "mcq",
+          "q": "To find the k-th smallest element of a min-heap with n elements, you perform extract-min k times. What is the worst-case time of these k operations?",
+          "options": [
+            "Θ(k)",
+            "Θ(k log n)",
+            "Θ(n log k)",
+            "Θ(n²)"
+          ],
+          "answer": "B",
+          "explanation": "Each extract-min moves the last element to the root and sifts it down, which costs O(log n) because the heap height is about log₂ n. Doing this k times costs O(k log n). The k-th value removed is the k-th smallest."
+        }
+      ],
+      "pyqs": [
+        {
+          "year": 2024,
+          "set": 1,
+          "type": "mcq",
+          "q": "An array [82, 101, 90, 11, 111, 75, 33, 131, 44, 93] is heapified. Which one of the following options represents the first three elements in the heapified array?",
+          "options": [
+            "82, 90, 101",
+            "82, 11, 93",
+            "131, 11, 93",
+            "131, 111, 90"
+          ],
+          "answer": "D",
+          "explanation": "Heapify bottom-up into a max-heap, with 1-based indices and n = 10. Index 5 (111) is larger than its child 93, so no change. Index 4 (11) swaps with its larger child 131. Index 3 (90) is larger than 75 and 33. Index 2 (101) swaps with 131, and 101 then stays above 11 and 44. Index 1 (82) swaps with 131, then with 111, then with 93. The array begins 131, 111, 90.",
+          "source": "https://gateoverflow.in/422811/gate-cse-2024-set-1-question-31"
+        },
+        {
+          "year": 2023,
+          "set": null,
+          "type": "mcq",
+          "q": "Which one of the following sequences when stored in an array at locations A[1], …, A[10] forms a max-heap?",
+          "options": [
+            "23, 17, 10, 6, 13, 14, 1, 5, 7, 12",
+            "23, 17, 14, 7, 13, 10, 1, 5, 6, 12",
+            "23, 17, 14, 6, 13, 10, 1, 5, 7, 15",
+            "23, 14, 17, 1, 10, 13, 16, 12, 7, 5"
+          ],
+          "answer": "B",
+          "explanation": "Check each parent i against children 2i and 2i + 1. In A, A[3] = 10 has child A[6] = 14, which is larger, so A fails. In C, A[5] = 13 has child A[10] = 15, so C fails. In D, A[3] = 17 is fine but A[4] = 1 has children 12 and 7, so D fails. In B, every check passes: 23 over 17 and 14, 17 over 7 and 13, 14 over 10 and 1, 7 over 5 and 6, and 13 over 12.",
+          "source": "https://gateoverflow.in/399310/gate-cse-2023-question-2"
+        },
+        {
+          "year": 2021,
+          "set": 2,
+          "type": "mcq",
+          "q": "Let H be a binary min-heap consisting of n elements implemented as an array. What is the worst case time complexity of an optimal algorithm to find the maximum element in H?",
+          "options": [
+            "Θ(1)",
+            "Θ(log n)",
+            "Θ(n)",
+            "Θ(n log n)"
+          ],
+          "answer": "C",
+          "explanation": "In a min-heap every internal node is smaller than its children, so the maximum cannot be an internal node and must be a leaf. But the heap order says nothing about how the leaves compare with each other. There are about n/2 leaves, at indices ⌊n/2⌋ + 1 to n, and any of them could hold the maximum, so we must look at all of them. That is Θ(n).",
+          "source": "https://gateoverflow.in/357538/gate-cse-2021-set-2-question-2"
+        },
+        {
+          "year": 2018,
+          "set": null,
+          "type": "nat",
+          "q": "The number of possible min-heaps containing each value from {1, 2, 3, 4, 5, 6, 7} exactly once is _______",
+          "options": [],
+          "answer": "80",
+          "explanation": "Seven keys form a complete tree with the root, two children, and four leaves, so each subtree of the root has exactly 3 nodes. The root must be 1. Choose which 3 of the remaining 6 keys go to the left subtree: C(6, 3) = 20 ways. Within each 3-node subtree the smallest key is its root and the other two can be swapped, giving 2 ways each. Total: 20 × 2 × 2 = 80.",
+          "source": "https://gateoverflow.in/204121/gate-cse-2018-question-46"
+        },
+        {
+          "year": 2015,
+          "set": 1,
+          "type": "mcq",
+          "q": "Consider a max heap, represented by the array: 40, 30, 20, 10, 15, 16, 17, 8, 4.\n\n| Array index | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |\n|---|---|---|---|---|---|---|---|---|---|\n| Value | 40 | 30 | 20 | 10 | 15 | 16 | 17 | 8 | 4 |\n\nNow consider that a value 35 is inserted into this heap. After insertion, the new heap is",
+          "options": [
+            "40, 30, 20, 10, 15, 16, 17, 8, 4, 35",
+            "40, 35, 20, 10, 30, 16, 17, 8, 4, 15",
+            "40, 30, 20, 10, 35, 16, 17, 8, 4, 15",
+            "40, 35, 20, 10, 15, 16, 17, 8, 4, 30"
+          ],
+          "answer": "B",
+          "explanation": "35 goes to index 10. Its parent is index 5, holding 15, which is smaller, so swap: 35 moves to index 5 and 15 to index 10. The new parent is index 2, holding 30, also smaller, so swap again: 35 moves to index 2 and 30 to index 5. The next parent is the root, 40, which is larger, so we stop. The heap is 40, 35, 20, 10, 30, 16, 17, 8, 4, 15.",
+          "source": "https://gateoverflow.in/8273/gate-cse-2015-set-1-question-32"
+        },
+        {
+          "year": 2015,
+          "set": 3,
+          "type": "mcq",
+          "q": "Consider the following array of elements. ⟨89, 19, 50, 17, 12, 15, 2, 5, 7, 11, 6, 9, 100⟩. The minimum number of interchanges needed to convert it into a max-heap is",
+          "options": [
+            "4",
+            "5",
+            "2",
+            "3"
+          ],
+          "answer": "D",
+          "explanation": "Run bottom-up build-heap with n = 13, starting at index 6. Index 6 holds 15 with child 100 at index 13: swap, count 1. Indices 5 and 4 (12 and 17) are already larger than their children. Index 3 holds 50 with children 100 and 2: swap with 100, count 2, and 50 then sits above 9 and 15, which is fine. Index 2 (19) is above 17 and 12, fine. Index 1 holds 89 with children 19 and 100: swap, count 3, and 89 then sits above 50 and 2. Total: 3 interchanges.",
+          "source": "https://gateoverflow.in/8418/gate-cse-2015-set-3-question-19"
+        },
+        {
+          "year": 2014,
+          "set": 2,
+          "type": "mcq",
+          "q": "A priority queue is implemented as a Max-Heap. Initially, it has 5 elements. The level-order traversal of the heap is: 10, 8, 5, 3, 2. Two new elements 1 and 7 are inserted into the heap in that order. The level-order traversal of the heap after the insertion of the elements is:",
+          "options": [
+            "10, 8, 7, 3, 2, 1, 5",
+            "10, 8, 7, 2, 3, 1, 5",
+            "10, 8, 7, 1, 2, 3, 5",
+            "10, 8, 7, 5, 3, 2, 1"
+          ],
+          "answer": "A",
+          "explanation": "Inserting 1 puts it at index 6, whose parent is index 3, holding 5. Since 1 is smaller, nothing moves: 10, 8, 5, 3, 2, 1. Inserting 7 puts it at index 7, whose parent is again index 3, holding 5. Since 7 is larger, swap them. The parent of index 3 is the root, 10, which is larger, so stop. The result is 10, 8, 7, 3, 2, 1, 5.",
+          "source": "https://gateoverflow.in/1967/gate-cse-2014-set-2-question-12"
+        }
+      ]
+    },
+    {
+      "id": "pds-graphs",
+      "title": "Graphs as a Data Structure",
+      "summary": "A graph is a set of vertices joined by edges. This topic covers the basic vocabulary, how to store a graph as an adjacency matrix or adjacency list, the degree sum rule, counting edges and graphs, and trees as graphs.",
+      "syllabusPoints": [
+        "graphs"
+      ],
+      "sections": [
+        {
+          "heading": "Basic vocabulary",
+          "body": "A **graph** G = (V, E) has a set of **vertices** V and a set of **edges** E, where each edge joins two vertices. We write n for the number of vertices and m for the number of edges.\n\nIn an **undirected** graph an edge {u, v} can be travelled both ways. In a **directed** graph each edge (u, v) goes one way, from u to v.\n\nA **simple** graph has no self-loops, meaning no edge from a vertex to itself, and no parallel edges, meaning at most one edge between any pair. Unless a question says otherwise, assume a simple graph.\n\nThe **degree** of a vertex in an undirected graph is the number of edges touching it. In a directed graph, each vertex has an **in-degree**, counting edges coming in, and an **out-degree**, counting edges going out.\n\nA **path** is a sequence of vertices joined by edges. A **cycle** is a path that returns to its start. A graph is **connected** if there is a path between every pair of vertices. A **weighted** graph attaches a number, such as a distance or a cost, to each edge."
+        },
+        {
+          "heading": "Adjacency matrix versus adjacency list",
+          "body": "There are two standard ways to store a graph.\n\nAn **adjacency matrix** is an n × n array A where A[u][v] is 1 if there is an edge from u to v, and 0 otherwise. For an undirected graph the matrix is symmetric, and for a simple graph the diagonal is all zeros. For a weighted graph you store the weight instead of 1.\n\nAn **adjacency list** keeps, for each vertex, a linked list of its neighbours.\n\n```c\nstruct edge {\n    int to;\n    struct edge *next;\n};\nstruct edge *adj[MAXV];   /* adj[u] is the list of u's neighbours */\n```\n\n| Task | Adjacency matrix | Adjacency list |\n|---|---|---|\n| Space | Θ(n²) | Θ(n + m) |\n| Is there an edge u–v? | Θ(1) | O(degree of u) |\n| List all neighbours of u | Θ(n) | Θ(degree of u) |\n| Visit every edge | Θ(n²) | Θ(n + m) |\n\nIn an undirected adjacency list each edge appears twice, once in each endpoint's list, so the lists hold 2m entries in total. In a directed one each edge appears once.\n\nThe rule of thumb: use a matrix for **dense** graphs, where m is close to n², or when you need constant-time edge checks. Use a list for **sparse** graphs, where m is much smaller than n², which is most real graphs.\n\nA neat fact about the matrix: entry (u, v) of A² counts walks of length 2 from u to v, and in general Aᵏ counts walks of length k. So the diagonal of A² holds the degrees, and the trace of A³ counts each triangle 6 times, once for each starting corner and each direction."
+        },
+        {
+          "heading": "The degree sum rule",
+          "body": "Every edge has two ends, and each end adds 1 to the degree of some vertex. So when you add up all the degrees, every edge is counted exactly twice:\n\n**sum of all degrees = 2m.**\n\nThis is the handshaking lemma, and it has two quick consequences.\n\n1. The degree sum is always even.\n2. The number of vertices with odd degree is always even, because the odd degrees must pair up to make an even total.\n\nIn a directed graph, each edge adds 1 to one out-degree and 1 to one in-degree, so the sum of in-degrees equals the sum of out-degrees, and both equal m.\n\nHere is how GATE uses it. Suppose a graph has 25 edges and every vertex has degree at least 3. Then the degree sum is 50, and it is also at least 3n. So 3n ≤ 50, which gives n ≤ 16.67. Since n is a whole number, n is at most 16. And 16 is reachable, for example with fourteen vertices of degree 3 and two of degree 4, since 42 + 8 = 50."
+        },
+        {
+          "heading": "Counting edges and counting graphs",
+          "body": "**Maximum edges.** In a simple undirected graph, each pair of vertices can have at most one edge. The number of pairs is n(n − 1)/2. So that is the most edges possible, reached by the **complete graph** Kₙ, where every vertex has degree n − 1. For 10 vertices that is 45 edges.\n\nIn a simple directed graph, each ordered pair (u, v) with u ≠ v can have an edge, giving n(n − 1) edges at most.\n\n**Counting graphs.** How many simple undirected graphs can you draw on n labelled vertices? Each of the n(n − 1)/2 possible edges is either present or absent, independently. So the count is 2 raised to the power n(n − 1)/2. For 3 vertices that is 2³ = 8.\n\n**Trees as graphs.** A **tree** is a connected graph with no cycles. A tree on n vertices always has exactly n − 1 edges. Here is why: start with n separate vertices, which form n pieces. Each edge you add without making a cycle joins two pieces into one. To get down to a single connected piece you need exactly n − 1 such edges. A connected graph with n vertices and n − 1 edges must be a tree, and adding any further edge creates a cycle. A forest with k separate trees has n − k edges."
+        },
+        {
+          "heading": "Walking through a graph",
+          "body": "Graph algorithms are covered in detail elsewhere, but you should know how the storage choice affects their cost.\n\n**Breadth-first search (BFS)** explores the graph level by level using a queue. **Depth-first search (DFS)** goes as deep as possible along one path before backing up, using recursion or a stack. Both mark each vertex as visited so they never process it twice.\n\nEach vertex is taken out once, and each time we look at all of its neighbours. With an adjacency list, looking at all neighbours of every vertex touches each list entry once, so BFS and DFS run in **Θ(n + m)**. With an adjacency matrix, looking at the neighbours of one vertex means scanning a whole row of n entries, so the total is **Θ(n²)**, even if the graph has very few edges.\n\nMany simple questions build on this. Checking whether a graph is two-colourable, also called bipartite, is one BFS or DFS, so Θ(n + m) with lists. A graph is two-colourable exactly when it has no cycle of odd length."
+        },
+        {
+          "heading": "Quick recap",
+          "body": "- Sum of degrees = 2m in an undirected graph; the number of odd-degree vertices is even.\n- Simple undirected graph: at most n(n − 1)/2 edges. Simple directed graph: at most n(n − 1).\n- Number of labelled simple undirected graphs on n vertices: 2 to the power n(n − 1)/2.\n- A tree on n vertices has n − 1 edges; a forest with k trees has n − k.\n- Adjacency matrix: Θ(n²) space, Θ(1) edge test. Adjacency list: Θ(n + m) space.\n- BFS and DFS: Θ(n + m) with lists, Θ(n²) with a matrix.\n- Trace of A³ divided by 6 counts the triangles in a simple undirected graph."
+        }
+      ],
+      "keyPoints": [
+        "In an undirected graph, the degrees add up to twice the number of edges.",
+        "The number of vertices with odd degree is always even.",
+        "A simple undirected graph on n vertices has at most n(n − 1)/2 edges; a directed one at most n(n − 1).",
+        "There are 2^(n(n − 1)/2) labelled simple undirected graphs on n vertices.",
+        "A tree with n vertices has exactly n − 1 edges.",
+        "Adjacency matrix uses Θ(n²) space; adjacency list uses Θ(n + m).",
+        "BFS and DFS cost Θ(n + m) with adjacency lists and Θ(n²) with an adjacency matrix.",
+        "A graph is two-colourable (bipartite) exactly when it has no odd cycle."
+      ],
+      "references": [
+        {
+          "title": "Wikipedia – Graph (abstract data type)",
+          "url": "https://en.wikipedia.org/wiki/Graph_(abstract_data_type)"
+        },
+        {
+          "title": "Wikipedia – Adjacency list",
+          "url": "https://en.wikipedia.org/wiki/Adjacency_list"
+        },
+        {
+          "title": "Wikipedia – Adjacency matrix",
+          "url": "https://en.wikipedia.org/wiki/Adjacency_matrix"
+        },
+        {
+          "title": "Programiz – Adjacency list (with C code)",
+          "url": "https://www.programiz.com/dsa/graph-adjacency-list"
+        }
+      ],
+      "practice": [
+        {
+          "type": "nat",
+          "q": "What is the maximum number of edges in a simple undirected graph with 10 vertices?",
+          "options": [],
+          "answer": "45",
+          "explanation": "Each edge joins a different pair of vertices, and there are 10 × 9 / 2 = 45 pairs. The complete graph K₁₀ uses all of them, so 45 is the maximum."
+        },
+        {
+          "type": "nat",
+          "q": "An undirected graph has 12 edges, and every vertex has degree exactly 4. How many vertices does it have?",
+          "options": [],
+          "answer": "6",
+          "explanation": "The degree sum is twice the number of edges, so it is 2 × 12 = 24. Every vertex contributes 4, so 4n = 24, which gives n = 6. The octahedron is one such graph."
+        },
+        {
+          "type": "mcq",
+          "q": "A directed graph has n vertices and m edges and is stored as adjacency lists. How much space does this use?",
+          "options": [
+            "Θ(n)",
+            "Θ(m)",
+            "Θ(n + m)",
+            "Θ(n²)"
+          ],
+          "answer": "C",
+          "explanation": "We need an array of n list heads, which is Θ(n), even for vertices with no edges. Each directed edge then adds one list node, which is Θ(m). Together that is Θ(n + m). Only the adjacency matrix needs Θ(n²)."
+        },
+        {
+          "type": "nat",
+          "q": "What is the maximum number of edges in a simple directed graph with 6 vertices (no self-loops, no parallel edges)?",
+          "options": [],
+          "answer": "30",
+          "explanation": "Each ordered pair (u, v) with u ≠ v can carry one edge. There are 6 choices for u and 5 for v, giving 6 × 5 = 30."
+        },
+        {
+          "type": "nat",
+          "q": "A connected undirected graph has 20 vertices and contains no cycle. How many edges does it have?",
+          "options": [],
+          "answer": "19",
+          "explanation": "A connected graph with no cycle is a tree, and a tree on n vertices has n − 1 edges. So it has 20 − 1 = 19 edges."
+        }
+      ],
+      "pyqs": [
+        {
+          "year": 2026,
+          "set": 1,
+          "type": "msq",
+          "q": "An undirected, unweighted, simple graph G(V, E) is said to be 2-colorable if there exists a function c: V → {0, 1} such that for every (u, v) ∈ E, c(u) ≠ c(v). Which of the following statements about 2-colorable graphs is/are true?",
+          "options": [
+            "If G is 2-colorable, then G may contain cycles of odd length",
+            "If G is 2-colorable, then G may contain cycles of even length",
+            "An optimal algorithm for testing whether G is 2-colorable runs in time Θ(|V| + |E|), if G is represented as an adjacency list",
+            "An optimal algorithm for testing whether G is 2-colorable runs in time Θ(|E| log |V|), if G is represented as an adjacency list"
+          ],
+          "answer": "B;C",
+          "explanation": "Going round a cycle, the colours must alternate 0, 1, 0, 1. To return to the starting colour the cycle must have an even number of vertices, so odd cycles are impossible and even cycles are fine. That makes A false and B true. To test 2-colourability, run BFS or DFS, colour each new vertex opposite to its parent, and check every edge. With adjacency lists that is Θ(|V| + |E|), so C is true and D is not optimal.",
+          "source": "https://gateoverflow.in/523035/gate-cse-2026-set-1-question-45"
+        },
+        {
+          "year": 2022,
+          "set": null,
+          "type": "mcq",
+          "q": "Consider a simple undirected unweighted graph with at least three vertices. If A is the adjacency matrix of the graph, then the number of 3–cycles in the graph is given by the trace of",
+          "options": [
+            "A³",
+            "A³ divided by 2",
+            "A³ divided by 3",
+            "A³ divided by 6"
+          ],
+          "answer": "D",
+          "explanation": "Entry (i, i) of A³ counts closed walks of length 3 that start and end at vertex i. In a simple graph, such a walk must go round a triangle. One triangle on vertices x, y, z produces 6 such walks: 3 choices of starting vertex, times 2 directions. So the trace of A³ counts each triangle 6 times, and dividing by 6 gives the number of 3-cycles.",
+          "source": "https://gateoverflow.in/371909/gate-cse-2022-question-27"
+        },
+        {
+          "year": 2017,
+          "set": 2,
+          "type": "nat",
+          "q": "G is an undirected graph with n vertices and 25 edges such that each vertex of G has degree at least 3. Then the maximum possible value of n is _________ .",
+          "options": [],
+          "answer": "16",
+          "explanation": "The degree sum equals twice the number of edges, so it is 50. Each of the n vertices has degree at least 3, so the sum is at least 3n. Hence 3n ≤ 50, which gives n ≤ 16.67, so n ≤ 16. A graph with 14 vertices of degree 3 and 2 of degree 4 has degree sum 42 + 8 = 50, so 16 is achievable.",
+          "source": "https://gateoverflow.in/118594/gate-cse-2017-set-2-question-23"
+        },
+        {
+          "year": 2016,
+          "set": 2,
+          "type": "mcq",
+          "q": "In an adjacency list representation of an undirected simple graph G = (V, E), each edge (u, v) has two adjacency list entries: [v] in the adjacency list of u, and [u] in the adjacency list of v. These are called twins of each other. A twin pointer is a pointer from an adjacency list entry to its twin. If |E| = m and |V| = n, and the memory size is not a constraint, what is the time complexity of the most efficient algorithm to set the twin pointer in each entry in each adjacency list?",
+          "options": [
+            "Θ(n²)",
+            "Θ(n + m)",
+            "Θ(m²)",
+            "Θ(n⁴)"
+          ],
+          "answer": "B",
+          "explanation": "Since memory is free, keep an n × n table T. In a first pass over all lists, for each entry [v] in u's list, store its address in T[u][v]. In a second pass, the twin of entry [v] in u's list is the entry [u] in v's list, whose address is T[v][u], found in O(1). Every slot we read was written in the first pass, so the table never needs clearing. Each pass touches all 2m entries and all n list heads once, giving Θ(n + m).",
+          "source": "https://gateoverflow.in/39620/gate-cse-2016-set-2-question-41"
+        },
+        {
+          "year": 2014,
+          "set": 1,
+          "type": "mcq",
+          "q": "Let G be a graph with n vertices and m edges. What is the tightest upper bound on the running time of Depth First Search on G, when G is represented as an adjacency matrix?",
+          "options": [
+            "Θ(n)",
+            "Θ(n + m)",
+            "Θ(n²)",
+            "Θ(m²)"
+          ],
+          "answer": "C",
+          "explanation": "DFS visits each vertex once, and at each vertex it looks for unvisited neighbours. With an adjacency matrix, finding the neighbours of one vertex means scanning its entire row of n entries, whether or not they are edges. Doing this for all n vertices costs n × n = Θ(n²). With adjacency lists the same search would be Θ(n + m).",
+          "source": "https://gateoverflow.in/1771/gate-cse-2014-set-1-question-11"
+        },
+        {
+          "year": 2013,
+          "set": null,
+          "type": "mcq",
+          "q": "Which of the following statements is/are TRUE for undirected graphs?\n\nP: Number of odd degree vertices is even.\nQ: Sum of degrees of all vertices is even.",
+          "options": [
+            "P only",
+            "Q only",
+            "Both P and Q",
+            "Neither P nor Q"
+          ],
+          "answer": "C",
+          "explanation": "Each edge has two endpoints and adds 1 to the degree of each, so the degree sum is exactly twice the number of edges. That makes Q true. Now split the sum into even-degree and odd-degree vertices. The even part is even, so the odd part must be even too, and a sum of odd numbers is even only when there is an even count of them. So P is true as well.",
+          "source": "https://gateoverflow.in/1536/gate-cse-2013-question-25"
+        },
+        {
+          "year": 2001,
+          "set": null,
+          "type": "mcq",
+          "q": "How many undirected graphs (not necessarily connected) can be constructed out of a given set V = {v₁, v₂, … vₙ} of n vertices?",
+          "options": [
+            "n(n − 1)/2",
+            "2ⁿ",
+            "n!",
+            "2^(n(n − 1)/2)"
+          ],
+          "answer": "D",
+          "explanation": "With a fixed, labelled vertex set, a simple undirected graph is decided by which edges are present. There are n(n − 1)/2 possible edges, one for each pair of vertices. Each can independently be in or out, giving 2 choices per pair. So the number of graphs is 2 raised to the power n(n − 1)/2.",
+          "source": "https://gateoverflow.in/733/gate-cse-2001-question-2-15"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,971 @@
+{
+ "id": "pds",
+ "exam": "CSE",
+ "title": "Programming and Data Structures",
+ "topics": [
+  {
+   "id": "pds-c-basics",
+   "title": "Programming in C",
+   "summary": "The core of C that GATE tests: data types, operators, control flow, functions, scope and storage classes, pointers, arrays, strings and structures. Most questions ask you to predict what a short C program prints.",
+   "syllabusPoints": [
+    "Programming in C"
+   ],
+   "sections": [
+    {
+     "heading": "Data types, sizes and operators",
+     "body": "C gives you a few basic types. A **char** holds one byte and is really a small integer, so the letter 'A' is just the number 65. An **int** is usually 4 bytes, a **float** 4 bytes, a **double** 8 bytes, and on a typical 64-bit machine every pointer is 8 bytes. GATE questions state the sizes when they matter, so read the question carefully.\n\nInteger division throws away the fractional part and rounds toward zero. So 7 / 2 is 3, and −7 / 2 is −3. The remainder operator % takes the sign of the left operand, so −7 % 2 is −1. A handy check is that (a / b) * b + a % b always gives back a.\n\nOperators bind in a fixed order of precedence. From tightest to loosest, the ones you meet most are:\n\n1. postfix ++ and --, function calls, [ ], . and ->\n2. unary ++ --, ! ~, unary minus, * (dereference), & (address of), sizeof, casts\n3. * / %\n4. + −\n5. shifts << >>\n6. relational < <= > >=, then equality == !=\n7. bitwise & then ^ then |\n8. logical && then ||\n9. the conditional ?:\n10. assignment = += and so on, and last of all the comma operator\n\nTwo more rules save marks. First, && and || **short-circuit**: if the left side already decides the answer, the right side is never evaluated, so any ++ hidden on the right simply does not happen. Second, the order in which function arguments are evaluated is not fixed by the C standard. When GATE cares, it tells you, for example \"assume arguments are evaluated right to left\". Changing the same variable twice in one expression, like i = i++ + ++i, is undefined behaviour, and a good question will not rely on it."
+    },
+    {
+     "heading": "Control flow",
+     "body": "The control statements are if and else, switch, while, do while, for, break, continue and return.\n\nAn else always attaches to the nearest unmatched if. In a switch, execution jumps to the matching case and then keeps falling through the following cases until it meets a break. A do while loop runs its body at least once, because the test comes at the end.\n\nWhen tracing a loop, write down the variables after every pass. Many GATE questions hide an infinite loop. For example, if a loop says while (a < 10) and the body keeps setting a = a / 12 + 1, then a becomes 1 and stays 1 forever, because 1 / 12 is 0 in integer division. Watch for a loop variable that never actually moves toward the exit condition."
+    },
+    {
+     "heading": "Functions and parameter passing",
+     "body": "C passes every argument **by value**. The function receives a copy, so changing the parameter never changes the caller's variable.\n\nTo let a function change a caller's variable, you pass its address and work through the pointer. This is how C simulates call by reference.\n\n```c\nvoid swap(int *a, int *b) {\n    int t = *a;\n    *a = *b;\n    *b = t;\n}\n/* call: swap(&x, &y); */\n```\n\nHere a and b are copies of the two addresses, but *a and *b are the real x and y, so the swap is visible in the caller.\n\nThe classic trap is a function that only swaps the pointer copies, like temp = pa; pa = pb; pb = temp. The pointers inside the function change, but nothing is ever written through them, so the caller sees no change at all. The rule to remember: **writing to *p changes the caller, writing to p does not.**"
+    },
+    {
+     "heading": "Scope and storage classes",
+     "body": "**Scope** says where a name can be seen. A variable declared inside a block, meaning between braces, is visible only inside that block. If an inner block declares a variable with the same name as an outer one, the inner one **shadows** the outer one until the block ends. Declaring the same name twice in the very same block is a compile error, even if the types differ.\n\n**Storage class** says how long a variable lives and where it is kept.\n\n- **auto** is the default for local variables. They live on the stack, are created each time the block is entered, and hold garbage until you assign them.\n- **static** on a local variable makes it live for the whole program. It is initialised only once, to 0 if you give no value, and it keeps its value between calls. This is the single most tested idea in C output questions.\n- **extern** declares a variable that is defined somewhere else, usually another file. It does not create new storage.\n- **register** is a hint to keep the variable in a CPU register. You cannot take its address.\n\nGlobal and static variables sit in the data area and start at 0 by default. Local non-static variables sit on the stack. Memory from malloc comes from the **heap** and stays until you free it.\n\n```c\nint counter(void) {\n    static int n = 0;   /* runs once */\n    n++;\n    return n;\n}\n/* counter() returns 1, then 2, then 3 ... */\n```"
+    },
+    {
+     "heading": "Pointers, arrays and pointer arithmetic",
+     "body": "A pointer holds an address. The & operator gives the address of a variable, and the * operator follows a pointer to the value it points at.\n\nPointer arithmetic is scaled by the size of the pointed-to type. If p is an int pointer, p + 1 moves forward by one whole int, which is 4 bytes, not 1 byte. Subtracting two pointers into the same array gives the number of **elements** between them, not the number of bytes. So for a double array, q − p is 1 when q = p + 1, even though the addresses differ by 8.\n\nIn most expressions an array name turns into a pointer to its first element. That is why a[i] means exactly *(a + i), and you can even write i[a]. An array name is not a variable, though, so you cannot assign to it or do a++ on it.\n\nThere is one useful contrast: sizeof(a) on a real array gives the size of the whole array, but inside a function that received the array as a parameter, the parameter is just a pointer, so sizeof gives the pointer size."
+    },
+    {
+     "heading": "Strings, structures, printf and sizeof traps",
+     "body": "A string in C is a char array that ends with the null character '\\0'. The declaration char s[] = \"GATE\" creates an array of 5 chars, four letters plus the terminator. So sizeof(s) is 5, while strlen(s) is 4, because strlen counts characters up to, but not including, the null.\n\nchar s[] = \"...\" gives you your own modifiable copy. char *p = \"...\" points at a string literal, and changing it is undefined behaviour.\n\nprintf with %s prints characters until it meets a '\\0'. If a copying loop forgets to copy the terminator, the old characters left over at the end of the array get printed too. With %d, a char prints as its number, and with %c, an int prints as the character with that code.\n\nA **structure** groups fields of different types. Use the dot to reach a field of a structure variable, and the arrow -> when you have a pointer to a structure, so p->x means (*p).x. The size of a structure can be larger than the sum of its fields because the compiler may add padding for alignment.\n\nFinally, sizeof is worked out at compile time and does not run its operand. So sizeof(i++) leaves i unchanged."
+    },
+    {
+     "heading": "GATE traps",
+     "body": "- A static local is initialised once and keeps its value across calls, including across recursive calls.\n- An inner block variable shadows the outer one only inside its own braces; after the block, the outer one is back.\n- Changing a pointer parameter does not affect the caller; changing what it points to does.\n- && and || may skip the right side, so a ++ there may never run.\n- Postfix i++ gives the old value, then increments; prefix ++i increments first.\n- p + 1 moves by one element; q − p counts elements.\n- sizeof counts the null terminator of a char array; strlen does not.\n- Integer division truncates, and a char in arithmetic is just its ASCII number.\n- Unless the question tells you an evaluation order, do not assume one."
+    }
+   ],
+   "keyPoints": [
+    "C always passes arguments by value; use pointers to let a function change the caller's variables.",
+    "A static local variable is initialised only once and keeps its value between calls.",
+    "An inner block declaration shadows an outer variable of the same name until the block ends.",
+    "&& and || short-circuit, so the right operand may never be evaluated.",
+    "Pointer arithmetic moves in units of the pointed-to type; pointer difference counts elements.",
+    "a[i] is exactly *(a + i); an array name is not assignable.",
+    "sizeof(char array) includes the '\\0'; strlen does not.",
+    "Integer division truncates toward zero; % takes the sign of the left operand.",
+    "malloc memory lives on the heap; locals live on the stack; globals and statics live in the data area."
+   ],
+   "references": [
+    {
+     "title": "cppreference – C Operator Precedence",
+     "url": "https://en.cppreference.com/w/c/language/operator_precedence"
+    },
+    {
+     "title": "cppreference – Storage-class specifiers",
+     "url": "https://en.cppreference.com/w/c/language/storage_duration"
+    },
+    {
+     "title": "GeeksforGeeks – Storage Classes in C",
+     "url": "https://www.geeksforgeeks.org/c/storage-classes-in-c/"
+    },
+    {
+     "title": "Wikipedia – C data types",
+     "url": "https://en.wikipedia.org/wiki/C_data_types"
+    },
+    {
+     "title": "Programiz – C Pointers (With Examples)",
+     "url": "https://www.programiz.com/c-programming/c-pointers"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "What does this code print? Assume `#include <string.h>` is present.\n\n```c\nchar s[] = \"GATE\";\nprintf(\"%zu %zu\", sizeof(s), strlen(s));\n```",
+     "options": [
+      "4 4",
+      "5 4",
+      "4 5",
+      "5 5"
+     ],
+     "answer": "B",
+     "explanation": "The array holds the four letters plus the null terminator, so it has 5 chars and sizeof(s) is 5. strlen counts only up to the null, so it returns 4. The output is 5 4."
+    },
+    {
+     "type": "nat",
+     "q": "What value does c hold after this code runs?\n\n```c\nint a = 10, b = 3;\nint c = a / b * b + a % b;\n```",
+     "options": [],
+     "answer": "10",
+     "explanation": "/ * and % share the same precedence and group left to right. a / b is 3, then 3 * b is 9. a % b is 1. Adding gives 9 + 1 = 10. This is the identity (a / b) * b + a % b = a."
+    },
+    {
+     "type": "nat",
+     "q": "What does this program print?\n\n```c\n#include <stdio.h>\nint next(void) { static int n = 0; n = n + 2; return n; }\nint main() {\n    int s = 0;\n    for (int i = 0; i < 3; i++) s += next();\n    printf(\"%d\", s);\n    return 0;\n}\n```",
+     "options": [],
+     "answer": "12",
+     "explanation": "n is static, so it is set to 0 only once and keeps its value between calls. The three calls return 2, 4 and 6. Their sum is 2 + 4 + 6 = 12."
+    },
+    {
+     "type": "mcq",
+     "q": "Given `void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }`, what is printed by the following?\n\n```c\nint x = 3, y = 7;\nswap(&x, &y);\nprintf(\"%d %d\", x, y);\n```",
+     "options": [
+      "3 7",
+      "7 3",
+      "7 7",
+      "3 3"
+     ],
+     "answer": "B",
+     "explanation": "The function receives the addresses of x and y. It writes through the pointers, so the real x and y are exchanged. x becomes 7 and y becomes 3, and the output is 7 3."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider the following ANSI-C program.\n\n```c\n#include <stdio.h>\nint main(){\n    int *ptr, a, b, c;\n    a=5; b=11; c=20;\n    ptr=&a; *ptr=c; ptr=&c;\n    a=*(&b); c=*ptr-a;\n    printf(\"%d\",c);\n    return(0);\n}\n```\n\nThe output of this program is ____ . (answer in integer)\n\nNote: Assume that the program compiles and runs successfully.",
+     "options": [],
+     "answer": "9",
+     "explanation": "Start with a = 5, b = 11, c = 20. ptr points at a, and *ptr = c writes 20 into a. Then ptr is moved to point at c. Next, a = *(&b) just copies b, so a becomes 11. Finally c = *ptr − a reads c through the pointer, which is 20, and subtracts 11. So c = 9 and the program prints 9.",
+     "source": "https://gateoverflow.in/523096/gate-cse-2026-set-2-question-50"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the following program in C:\n\n```c\n#include <stdio.h>\nvoid func(int i, int j) {\n    if(i < j) {\n        int i = 0;\n        while (i < 10) {\n            j += 2;\n            i++;\n        }\n    }\n    printf(\"%d\", i);\n}\nint main() {\n    int i = 9, j = 10;\n    func(i, j);\n    return 0;\n}\n```\n\nThe output of the program is ______. (answer in integer)\n\nNote: Assume that the program compiles and runs successfully.",
+     "options": [],
+     "answer": "9",
+     "explanation": "func receives copies i = 9 and j = 10. Since 9 < 10, the if block runs, but it declares a new variable i that shadows the parameter. The loop changes only this inner i and j. When the block ends, the inner i disappears. The printf is outside the block, so it uses the parameter i, which is still 9.",
+     "source": "https://gateoverflow.in/523056/gate-cse-2026-set-1-question-24"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider the following C program:\n\n```c\n#include <stdio.h>\nvoid stringcopy (char *, char *);\nint main() {\nchar a[30] = \"@#Hello World!\";\nstringcopy(a, a+2);\nprintf(\"%s\\n\",a);\nreturn 0;\n}\nvoid stringcopy(char *s, char *t) {\nwhile (*t)\n    *s++=*t++;\n}\n```\n\nWhich one of the following will be the output of the program?",
+     "options": [
+      "@#Hello World!",
+      "Hello World!",
+      "ello World!",
+      "Hello World!d!"
+     ],
+     "answer": "D",
+     "explanation": "t starts at \"Hello World!\", which is 12 characters, and s starts at the beginning of a. The loop copies those 12 characters over positions 0 to 11. It stops when *t is the null, and that null is never copied. The original string had 14 characters, so positions 12 and 13 still hold 'd' and '!', and position 14 still holds the old null. printf therefore prints Hello World!d!",
+     "source": "https://gateoverflow.in/460826/gate-cse-2025-set-2-question-9"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider the following C program. Assume parameters to a function are evaluated from *right to left.*\n\n```c\n#include <stdio.h>\n\nint g(int p) { printf(\"%d\", p); return p; }\nint h(int q) { printf(\"%d\", q); return q; }\n\nvoid f(int x, int y) {\n    g(x);\n    h(y);\n}\n\nint main() {\n    f(g(10), h(20));\n}\n```\n\nWhich one of the following options is the CORRECT output of the above C program?",
+     "options": [
+      "20101020",
+      "10202010",
+      "20102010",
+      "10201020"
+     ],
+     "answer": "A",
+     "explanation": "Arguments are evaluated right to left, so h(20) runs first and prints 20, then g(10) prints 10. Now f is called with x = 10 and y = 20. Inside f, g(x) prints 10 and then h(y) prints 20. Putting the prints together gives 20 10 10 20, that is 20101020.",
+     "source": "https://gateoverflow.in/422894/gate-cse-2024-set-2-question-3"
+    },
+    {
+     "year": 2023,
+     "set": null,
+     "type": "nat",
+     "q": "The integer value printed by the ANSI-C program given below is _______________\n\n```c\n#include<stdio.h>\n\nint funcp(){\n    static int x = 1;\n    x++;\n    return x;\n}\n\nint main(){\n    int x,y;\n    x = funcp();\n    y = funcp()+x;\n    printf(\"%d\\n\", (x+y));\n    return 0;\n}\n```",
+     "options": [],
+     "answer": "7",
+     "explanation": "The static x inside funcp starts at 1 and keeps its value. The first call raises it to 2 and returns 2, so main's x is 2. The second call raises it to 3 and returns 3, so y = 3 + 2 = 5. The program prints x + y = 2 + 5 = 7. The x in main is a different variable from the static x in funcp.",
+     "source": "https://gateoverflow.in/399286/gate-cse-2023-question-25"
+    },
+    {
+     "year": 2022,
+     "set": null,
+     "type": "mcq",
+     "q": "What is printed by the following ANSI C program?\n\n```c\n#include<stdio.h>\n\nint main(int argc, char *argv[]) {\n    char a = 'P';\n    char b = 'x';\n    char c = (a&b) + '*';\n    char d = (a|b) - '-';\n    char e = (a^b) + '+';\n    printf(\"%c %c %c\\n\", c, d, e);\n    return 0;\n}\n```\n\nASCII encoding for relevant characters is given below: A to Z are 65 to 90, a to z are 97 to 122, '*' is 42, '+' is 43, '-' is 45.",
+     "options": [
+      "z K S",
+      "122 75 83",
+      "* - +",
+      "P x +"
+     ],
+     "answer": "A",
+     "explanation": "'P' is 80, which is 0101 0000 in binary, and 'x' is 120, which is 0111 1000. a & b is 0101 0000 = 80, and 80 + 42 = 122, which is 'z'. a | b is 0111 1000 = 120, and 120 − 45 = 75, which is 'K'. a ^ b is 0010 1000 = 40, and 40 + 43 = 83, which is 'S'. Since %c prints characters, the output is z K S.",
+     "source": "https://gateoverflow.in/371902/gate-cse-2022-question-34"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following ANSI C program.\n\n```c\n#include <stdio.h>\nint main()\n{\n    int i, j, count;\n    count=0;\n    i=0;\n    for (j=-3; j<=3; j++)\n    {\n        if (( j >= 0) && (i++))\n            count = count + j;\n    }\n    count = count +i;\n    printf(\"%d\", count);\n    return 0;\n}\n```\n\nWhich one of the following options is correct?",
+     "options": [
+      "The program will not compile successfully",
+      "The program will compile successfully and output 10 when executed",
+      "The program will compile successfully and output 8 when executed",
+      "The program will compile successfully and output 13 when executed"
+     ],
+     "answer": "B",
+     "explanation": "For j = −3, −2, −1 the test j >= 0 is false, so && skips i++ entirely. At j = 0, i++ is evaluated: it yields the old value 0, so the condition is false, but i becomes 1. At j = 1, 2, 3, i++ yields 1, 2, 3, all true, so count becomes 1 + 2 + 3 = 6 and i ends at 4. Finally count = 6 + 4 = 10.",
+     "source": "https://gateoverflow.in/357414/gate-cse-2021-set-1-question-37"
+    },
+    {
+     "year": 2016,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the following C program.\n\n```c\n# include <stdio.h>\nvoid mystery (int *ptra, int *ptrb) {\n     int *temp;\n     temp = ptrb;\n     ptrb =ptra;\n     ptra = temp;\n}\nint main () {\n    int a = 2016, b=0, c= 4, d = 42;\n    mystery (&a, &b);\n    if (a < c)\n          mystery (&c, &a);\n    mystery (&a, &d);\n    printf(\"%d\\n\", a);\n}\n```\n\nThe output of the program is _________.",
+     "options": [],
+     "answer": "2016",
+     "explanation": "mystery only swaps its own local copies of the two pointers. It never writes through them with *, so no variable in main is ever changed. a stays 2016. The test a < c is 2016 < 4, which is false anyway. The program prints 2016.",
+     "source": "https://gateoverflow.in/39642/gate-cse-2016-set-1-question-15"
+    }
+   ]
+  },
+  {
+   "id": "pds-recursion",
+   "title": "Recursion",
+   "summary": "A recursive function solves a problem by calling itself on a smaller version of the same problem, stopping at a base case. GATE asks you to trace such functions, count calls and predict output.",
+   "syllabusPoints": [
+    "Recursion"
+   ],
+   "sections": [
+    {
+     "heading": "What recursion is",
+     "body": "A function is **recursive** when it calls itself. Every correct recursive function has two parts. The **base case** answers the smallest inputs directly, without another call. The **recursive case** reduces the problem to a smaller one and calls itself on that.\n\n```c\nint fact(int n) {\n    if (n <= 1) return 1;      /* base case */\n    return n * fact(n - 1);    /* recursive case */\n}\n```\n\nIf the base case is missing, or the recursive call does not move closer to it, the calls never stop. In a real program this ends in a stack overflow. GATE likes to ask exactly this: does the function terminate for every input? Check that each call shrinks some quantity, like n, toward the base case."
+    },
+    {
+     "heading": "How calls stack up and unwind",
+     "body": "Each call gets its own **activation record** on the call stack. It holds that call's parameters, its local variables and the return address. When fact(3) calls fact(2), the record for fact(3) waits on the stack while fact(2) runs. Calls pile up until a base case returns, and then the stack **unwinds**, one call finishing at a time, in reverse order.\n\nWhere a statement sits relative to the recursive call decides when it runs.\n\n```c\nvoid p(int n) {\n    if (n == 0) return;\n    printf(\"%d\", n);   /* runs on the way down */\n    p(n - 1);\n    printf(\"%d\", n);   /* runs on the way back up */\n}\n```\n\nFor p(3), the first printf runs as calls go deeper, giving 3 2 1. The second printf runs as the stack unwinds, giving 1 2 3. So the output is 321123. A print placed after the call reverses the order. That is the trick behind reading characters recursively and printing them backwards.\n\nThe maximum depth of the stack equals the longest chain of calls that are open at the same time. For fact(n), that is n records."
+    },
+    {
+     "heading": "Tracing with a recursion tree",
+     "body": "When a function makes more than one recursive call, draw a **recursion tree**. Each node is one call, and its children are the calls it makes. The total number of calls is the number of nodes in the tree.\n\nTake the Fibonacci-style function below and count its calls.\n\n```c\nint f(int n) {\n    if (n <= 1) return 1;\n    return f(n - 1) + f(n - 2);\n}\n```\n\nLet C(n) be the number of calls made when we start with f(n), counting that first call too. A base case makes just one call, so C(0) = 1 and C(1) = 1. For a bigger n, there is the call itself plus all the calls of f(n − 1) plus all the calls of f(n − 2). So C(n) = 1 + C(n − 1) + C(n − 2).\n\nNow fill in step by step. C(2) = 1 + 1 + 1 = 3. C(3) = 1 + 3 + 1 = 5. C(4) = 1 + 5 + 3 = 9. C(5) = 1 + 9 + 5 = 15. So f(5) makes 15 calls in total.\n\nFor a chain with only one call per level, such as calc(a, b) calling calc(a, b / 3), there is no branching. You simply count the levels: from b = 81 you go to 27, then 9, then 3, which is four calls in all.\n\nFor nested loops of recursion, think in rounds. If each round prints a fixed number of times and then starts the next round, the total is rounds multiplied by prints per round."
+    },
+    {
+     "heading": "Static and global variables inside recursion",
+     "body": "A local non-static variable is fresh in every call, because every call has its own activation record. A **static** local or a global variable is shared by **all** calls. So when one call changes it, every other call, deeper or shallower, sees the new value.\n\nThis is why tracing a recursive function with a static variable needs care. Consider a function that prints n, then prints a static d, then does d++, then recurses, and then prints d again after the call returns. On the way down, d takes the values 1, 2, 3. By the time the stack unwinds, d has already reached its final value, so every print on the way back shows that same final value.\n\nA second trap: a static counter keeps growing across separate top-level calls too. If fun1 uses a static i, then fun1(5) followed later by fun1(4) does not restart i from 0. It continues from where it stopped. Always keep a running table of the static variable as you trace."
+    },
+    {
+     "heading": "Tail recursion, and recursion versus iteration",
+     "body": "A call is a **tail call** when it is the very last thing the function does, with nothing left to compute after it returns. A function whose recursive call is a tail call is **tail recursive**.\n\n```c\nint sumTo(int n, int acc) {\n    if (n == 0) return acc;\n    return sumTo(n - 1, acc + n);   /* tail call */\n}\n```\n\nCompare this with fact above. There, return n * fact(n − 1) still has a multiplication to do after the call returns, so it is **not** tail recursive. A compiler can turn a tail recursive function into a simple loop that reuses one stack frame, so it needs only constant extra space.\n\nAny recursive function can be rewritten with a loop and, if needed, an explicit stack. Recursion is often shorter and clearer, especially for trees and divide and conquer. Its costs are the call overhead and stack space proportional to the depth. Plain recursion can also repeat work, as the Fibonacci tree shows: f(n) makes an exponential number of calls, while a simple loop computes the same value in n steps."
+    },
+    {
+     "heading": "Quick recap",
+     "body": "- Check the base case first, then check that every call moves toward it.\n- Statements before the recursive call run on the way down; statements after it run on the way back up, in reverse order.\n- To count calls, write a recurrence such as C(n) = 1 + C(n − 1) + C(n − 2) and fill it in from the bottom.\n- A static or global variable is shared by every call and keeps its value across top-level calls.\n- A tail call is the last action of the function; return n * f(n − 1) is not a tail call.\n- Stack space used equals the maximum depth of open calls."
+    }
+   ],
+   "keyPoints": [
+    "Every recursive function needs a base case and a recursive step that moves toward it.",
+    "Each call has its own activation record holding parameters, locals and the return address.",
+    "Code after the recursive call runs during unwinding, in reverse order of the calls.",
+    "Count calls with a recurrence, for example C(n) = 1 + C(n − 1) + C(n − 2).",
+    "Static and global variables are shared by all recursive calls and are not reset between top-level calls.",
+    "A tail recursive function does nothing after its recursive call and can run in constant stack space.",
+    "Stack depth equals the longest chain of simultaneously open calls."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Recursion (computer science)",
+     "url": "https://en.wikipedia.org/wiki/Recursion_(computer_science)"
+    },
+    {
+     "title": "GeeksforGeeks – Introduction to Recursion",
+     "url": "https://www.geeksforgeeks.org/dsa/introduction-to-recursion-2/"
+    },
+    {
+     "title": "Programiz – C Recursion",
+     "url": "https://www.programiz.com/c-programming/c-recursion"
+    },
+    {
+     "title": "Wikipedia – Tail call",
+     "url": "https://en.wikipedia.org/wiki/Tail_call"
+    },
+    {
+     "title": "Wikipedia – Call stack",
+     "url": "https://en.wikipedia.org/wiki/Call_stack"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "How many times in total is f called (including the first call) when f(5) is evaluated?\n\n```c\nint f(int n) {\n    if (n <= 1) return 1;\n    return f(n - 1) + f(n - 2);\n}\n```",
+     "options": [],
+     "answer": "15",
+     "explanation": "Let C(n) be the number of calls. C(0) = C(1) = 1. For n ≥ 2, C(n) = 1 + C(n − 1) + C(n − 2). So C(2) = 3, C(3) = 5, C(4) = 9 and C(5) = 1 + 9 + 5 = 15."
+    },
+    {
+     "type": "mcq",
+     "q": "What does p(3) print?\n\n```c\nvoid p(int n) {\n    if (n == 0) return;\n    printf(\"%d\", n);\n    p(n - 1);\n    printf(\"%d\", n);\n}\n```",
+     "options": [
+      "321321",
+      "123321",
+      "321123",
+      "123123"
+     ],
+     "answer": "C",
+     "explanation": "The first printf runs before the recursive call, so going down it prints 3, 2, 1. The second printf runs after the call returns, so while unwinding it prints 1, 2, 3. Together the output is 321123."
+    },
+    {
+     "type": "nat",
+     "q": "What value does s(4096) return?\n\n```c\nint s(int n) {\n    if (n == 0) return 0;\n    return n % 10 + s(n / 10);\n}\n```",
+     "options": [],
+     "answer": "19",
+     "explanation": "Each call adds the last digit and recurses on the number without that digit. s(4096) = 6 + s(409) = 6 + 9 + s(40) = 6 + 9 + 0 + s(4) = 6 + 9 + 0 + 4 + s(0). s(0) is 0, so the total is 19, the sum of the digits."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these functions is tail recursive?",
+     "options": [
+      "int a(int n){ if(n==0) return 0; return n + a(n-1); }",
+      "int b(int n, int acc){ if(n==0) return acc; return b(n-1, acc*2); }",
+      "int c(int n){ if(n<=1) return 1; return c(n-1) + c(n-2); }",
+      "int d(int n){ if(n==0) return 1; return 2 * d(n-1); }"
+     ],
+     "answer": "B",
+     "explanation": "In a tail recursive function the recursive call must be the last action, with nothing left to do after it returns. In b, the value of the call is returned directly. In a and d, an addition or multiplication still happens after the call, and c makes two calls and adds them, so none of those is tail recursive."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider the following ANSI-C function.\n\n```c\nint func(int start, int end){\n        int length=end+1-start;\n        if((length<1)||(start<0)||(end<0)){ return(0); }\n        if(length%3==0){\n            return(func(start+1, end));\n        }else if(length%3==1){\n            return(1+func(start, end-1));\n        }else {\n            return(func(start+2, end));\n        }\n}\n```\n\nThe maximum possible value that can be returned from this function is ______. (answer in integer)\n\nNote: Ignore syntax errors (if any) in the function.",
+     "options": [],
+     "answer": "1",
+     "explanation": "Track only length mod 3. If the remainder is 0, the call shortens the range by 1, so the next remainder is 2. If it is 2, the call shortens the range by 2, so the next remainder is 0. So once you are at 0 or 2, you bounce between 0 and 2 without ever adding anything, until the length drops below 1 and 0 is returned. Only remainder 1 adds 1, and it shortens the range by 1, which leads to remainder 0, so it can happen at most once. The maximum return value is therefore 1, for example func(0, 0) returns 1.",
+     "source": "https://gateoverflow.in/523095/gate-cse-2026-set-2-question-51"
+    },
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "nat",
+     "q": "```c\n#include <stdio.h>\nint foo(int S[],int size) {\n    if(size == 0) return 0;\n    if(size == 1) return 1;\n    if(S[0] != S[1]) return 1+foo(S+1,size-1);\n    return foo(S+1,size-1);\n}\nint main() {\n    int A[]={0,1,2,2,2,0,0,1,1};\n    printf(\"%d\",foo(A,9));\n    return 0;\n}\n```\n\nThe value printed by the given C program is ___________. (Answer in integer)",
+     "options": [],
+     "answer": "5",
+     "explanation": "foo walks along the array one element at a time and adds 1 whenever two neighbours differ. The neighbour pairs are (0,1), (1,2), (2,2), (2,2), (2,0), (0,0), (0,1), (1,1). Four of them differ, giving 4. When only one element is left, size is 1 and the function returns 1. The total is 4 + 1 = 5, which is the number of runs of equal values.",
+     "source": "https://gateoverflow.in/460029/gate-cse-2025-set-1-question-51"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following C program:\n\n```c\n#include <stdio.h>\nvoid fX();\nint main(){\n    fX();\n    return 0;\n}\nvoid fX() {\n    char a;\n    if ((a=getchar()) != '\\n')\n        fX();\n    if (a != '\\n')\n        putchar(a);\n}\n```\n\nAssume that the input to the program from the command line is 1234 followed by a newline character. Which one of the following statements is CORRECT?",
+     "options": [
+      "The program will not terminate",
+      "The program will terminate with no output",
+      "The program will terminate with 4321 as output",
+      "The program will terminate with 1234 as output"
+     ],
+     "answer": "C",
+     "explanation": "Each call reads one character into its own local a. For '1', '2', '3' and '4' the character is not a newline, so the function recurses before printing. The fifth call reads the newline, does not recurse, and prints nothing. The stack then unwinds, and each earlier call prints its own a, in reverse order: 4, 3, 2, 1. So the output is 4321 and the program terminates.",
+     "source": "https://gateoverflow.in/422833/gate-cse-2024-set-1-question-9"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider the following ANSI C program:\n\n```c\n#include <stdio.h>\nint foo(int x, int y, int q)\n    {\n        if ((x<=0) && (y<=0))\n        return q;\n        if (x<=0)\n        return foo(x, y-q, q);\n        if (y<=0)\n        return foo(x-q, y, q);\n        return foo(x, y-q, q) + foo(x-q, y, q);\n    }\nint main( )\n{\n    int r = foo(15, 15, 10);\n    printf(\"%d\", r);\n    return 0;\n}\n```\n\nThe output of the program upon execution is _________",
+     "options": [],
+     "answer": "60",
+     "explanation": "First, foo(−5, −5) returns 10, and foo(5, −5) and foo(−5, 5) each make one more step to reach it, so each also returns 10. Next, foo(5, 5) = foo(5, −5) + foo(−5, 5) = 10 + 10 = 20. Then foo(15, 5) = foo(15, −5) + foo(5, 5). foo(15, −5) steps x down to 5 and then to −5, returning 10, so foo(15, 5) = 10 + 20 = 30. By symmetry foo(5, 15) is also 30. Finally foo(15, 15) = 30 + 30 = 60.",
+     "source": "https://gateoverflow.in/357488/gate-cse-2021-set-2-question-49"
+    },
+    {
+     "year": 2020,
+     "set": null,
+     "type": "nat",
+     "q": "Consider the following C functions.\n\n```c\nint fun1(int n) {\nstatic int i= 0;\n    if (n > 0) {\n       ++i;\n      fun1(n-1);\n   }\n  return (i);\n}\n\nint fun2(int n) {\n   static int i= 0;\n   if (n>0) {\ni = i+ fun1 (n) ;\n      fun2(n-1) ;\n  }\nreturn (i);\n}\n```\n\nThe return value of fun2(5) is _________",
+     "options": [],
+     "answer": "55",
+     "explanation": "Each function has its own static i, and neither is ever reset. fun1(n) adds n to its static i and returns the running total. fun2(5) calls fun1(5), which returns 5, so fun2's i is 5. Then fun2(4) calls fun1(4), whose i grows to 9, so fun2's i becomes 14. Continuing, fun1(3) returns 12, making 26, fun1(2) returns 14, making 40, and fun1(1) returns 15, making 55. Every call returns the shared static value, so fun2(5) returns 55.",
+     "source": "https://gateoverflow.in/333185/gate-cse-2020-question-46"
+    },
+    {
+     "year": 2018,
+     "set": null,
+     "type": "nat",
+     "q": "Consider the following C program:\n\n```c\n#include<stdio.h>\n\nint counter=0;\n\nint calc (int a, int b) {\n        int c;\n        counter++;\n        if(b==3) return (a*a*a);\n        else {\n                c = calc(a, b/3);\n                return (c*c*c);\n        }\n}\n\nint main() {\n        calc(4, 81);\n        printf(\"%d\", counter);\n}\n```\n\nThe output of this program is ______.",
+     "options": [],
+     "answer": "4",
+     "explanation": "counter goes up by one on every call. Each call makes at most one recursive call, dividing b by 3. The chain of calls is calc(4, 81), calc(4, 27), calc(4, 9) and calc(4, 3), and the last one stops because b is 3. That is four calls, so the program prints 4. The huge return value does not matter, because only counter is printed.",
+     "source": "https://gateoverflow.in/204095/gate-cse-2018-question-21"
+    },
+    {
+     "year": 2018,
+     "set": null,
+     "type": "nat",
+     "q": "Consider the following program written in pseudo-code. Assume that x and y are integers.\n\n```\nCount (x, y) {\n    if (y !=1 ) {\n        if (x !=1) {\n            print(\"*\");\n            Count (x/2, y);\n        }\n        else {\n            y=y-1;\n            Count (1024, y);\n        }\n    }\n}\n```\n\nThe number of times that the print statement is executed by the call Count(1024, 1024) is _____",
+     "options": [],
+     "answer": "10230",
+     "explanation": "Think in rounds. In one round y is fixed and x halves from 1024 down to 1. Halving 1024 to reach 1 takes 10 steps, since 1024 = 2¹⁰, and each step prints once, so each round prints 10 stars. When x reaches 1, y drops by one and a new round starts with x = 1024. Rounds run for y = 1024, 1023, and so on down to 2, which is 1023 rounds, and nothing happens once y is 1. Total prints = 1023 × 10 = 10230.",
+     "source": "https://gateoverflow.in/204120/gate-cse-2018-question-45"
+    },
+    {
+     "year": 2016,
+     "set": 1,
+     "type": "mcq",
+     "q": "What will be the output of the following C program?\n\n```c\nvoid count (int n) {\n    static int d=1;\n\n    printf (\"%d\",n);\n    printf (\"%d\",d);\n    d++;\n    if (n>1) count (n-1);\n    printf (\"%d\",d);\n}\n\nvoid main(){\n    count (3);\n}\n```",
+     "options": [
+      "3 1 2 2 1 3 4 4 4",
+      "3 1 2 1 1 1 2 2 2",
+      "3 1 2 2 1 3 4",
+      "3 1 2 1 1 1 2"
+     ],
+     "answer": "A",
+     "explanation": "d is static, so all calls share it. count(3) prints 3 and 1, then d becomes 2. count(2) prints 2 and 2, then d becomes 3. count(1) prints 1 and 3, then d becomes 4, and since n is 1 it does not recurse. Now each of the three calls prints d after its recursive part, and d is 4 every time, giving 4 4 4. The full output is 3 1 2 2 1 3 4 4 4.",
+     "source": "https://gateoverflow.in/39730/gate-cse-2016-set-1-question-35"
+    }
+   ]
+  },
+  {
+   "id": "pds-arrays",
+   "title": "Arrays",
+   "summary": "An array stores elements of one type in consecutive memory locations, so any element can be reached directly from its index. GATE tests address calculation in row-major and column-major order, the pointer view of arrays in C, and compact storage of special matrices.",
+   "syllabusPoints": [
+    "Arrays"
+   ],
+   "sections": [
+    {
+     "heading": "One-dimensional arrays",
+     "body": "An array is a block of equal-sized slots placed one after another in memory. Because every slot has the same width, the address of any element can be computed directly, which is why reading a[i] takes constant time.\n\nIf the array starts at base address B, each element takes w bytes, and indexing starts at 0, then\n\naddress of a[i] = B + i × w\n\nIf the index starts at some lower bound L instead, as in Pascal-style arrays a[L..U], you first find how many elements come before a[i], which is i − L, so the address is B + (i − L) × w. The number of elements is U − L + 1.\n\nIn C, indexing always starts at 0, the size is fixed when the array is declared, and nothing checks that an index is in range. Reading past the end is undefined behaviour."
+    },
+    {
+     "heading": "Two-dimensional arrays: row-major order",
+     "body": "Memory is one long line, so a table with rows and columns has to be flattened. C uses **row-major order**: all of row 0 first, then all of row 1, and so on.\n\nLet the array have M rows and N columns, start at B, use w bytes per element, and index from 0. To reach A[i][j], count how many elements are stored before it. There are i complete rows before row i, each holding N elements, which gives i × N. Inside row i, there are j more elements before column j. So the count is i × N + j, and\n\naddress of A[i][j] = B + (i × N + j) × w\n\nNotice that the number of rows M does not appear. Only the row length N matters.\n\n**Worked example.** Take int A[10][20], with B = 1000 and 4-byte ints. For A[5][7], the elements before it number 5 × 20 + 7 = 107. Multiply by 4 to get 428 bytes, then add the base: 1000 + 428 = 1428.\n\n**With lower bounds.** If rows run from Lr and columns from Lc, replace i by i − Lr and j by j − Lc. For example, for A[1..10][1..15] with one memory location per element starting at 100, the address of A[i][j] is 100 + (i − 1) × 15 + (j − 1), which simplifies to 15i + j + 84."
+    },
+    {
+     "heading": "Column-major order",
+     "body": "In **column-major order**, used by Fortran and MATLAB, all of column 0 is stored first, then column 1, and so on. The reasoning is the same with the roles swapped. Before column j there are j complete columns, each holding M elements, and inside column j there are i elements above row i. So\n\naddress of A[i][j] = B + (j × M + i) × w\n\nThis time it is the column length M that matters.\n\nUsing the same int A[10][20] at base 1000, now stored column-major, the element A[5][7] has 7 × 10 + 5 = 75 elements before it. That is 300 bytes, giving address 1300.\n\nA practical consequence: in C, walking along a row, A[0][0], A[0][1], A[0][2], touches consecutive addresses, which is friendly to caches and pages. Walking down a column jumps N elements each step, so those elements are not contiguous."
+    },
+    {
+     "heading": "The pointer view of arrays in C",
+     "body": "In C, a 2D array is an array of rows. For int a[4][5], a is an array of 4 rows, and each row is an array of 5 ints.\n\n- a[i] is row i. In an expression it becomes a pointer to the first int of that row.\n- a + i points to row i, so adding 1 to a jumps a whole row, 5 ints.\n- *(a + i) is the same as a[i], and *(*(a + i) + j) is the same as a[i][j].\n- **a is a[0][0], the first element.\n\nBecause rows are stored back to back, a[1] + 9 is simply 5 + 9 = 14 ints from the start, which is a[2][4]. The same logic covers 3D arrays: in int a[3][3][3], a[i][j][k] sits at position i × 9 + j × 3 + k.\n\nPointer arithmetic counts elements, not bytes. For a double pointer p, p + 1 is 8 bytes ahead, yet (p + 1) − p is 1."
+    },
+    {
+     "heading": "Triangular and sparse matrices",
+     "body": "Some matrices have many guaranteed zeros, so storing every entry wastes space.\n\nA **lower triangular** matrix has zeros above the diagonal, so only entries with i ≥ j matter. Row 0 has 1 such entry, row 1 has 2, and row n − 1 has n. The total is 1 + 2 + … + n = n(n + 1) / 2. For a 100 × 100 matrix that is 5050 instead of 10000.\n\nTo store it row by row in a 1D array, starting at index 0, find the position of entry (i, j). Rows 0 to i − 1 hold 1 + 2 + … + i = i(i + 1) / 2 entries. Inside row i, j entries come before column j. So the index is i(i + 1) / 2 + j. For example, (10, 4) goes to 55 + 4 = 59.\n\nAn **upper triangular** matrix, with i ≤ j, also has n(n + 1) / 2 useful entries. Stored row by row, row r holds n − r entries, so the index of (i, j) is i × n − i(i − 1) / 2 + (j − i).\n\nA **sparse** matrix is one where most entries are zero but in no fixed pattern. A common representation keeps only the non-zero entries as triples (row, column, value). With t non-zeros, this uses about 3t numbers instead of m × n, so it pays off when t is small."
+    },
+    {
+     "heading": "Common array tricks",
+     "body": "- **Two pointers.** Keep one index at each end and move them toward each other. This reverses an array, or finds the maximum by always discarding the smaller end, stopping when the two indices meet.\n- **Minimum and maximum together.** Compare elements in pairs: the smaller of each pair competes for the minimum and the larger for the maximum. That needs about 3n / 2 comparisons instead of 2n − 2.\n- **Prefix sums.** Store s[i] = a[0] + … + a[i]. Then any range sum a[l] + … + a[r] is s[r] − s[l − 1] in constant time.\n- **Counting array.** When values come from a small range, such as 0 to 100, an array of counters indexed by value records frequencies in one pass.\n- **Binary search** works only on a sorted array and finds an element in O(log n) comparisons."
+    },
+    {
+     "heading": "GATE traps",
+     "body": "- Row-major uses the number of columns; column-major uses the number of rows.\n- Subtract the lower bounds before multiplying when indices do not start at 0.\n- Multiply the element count by the element size only at the end, then add the base.\n- In C, a + 1 on a 2D array skips a whole row, but a[0] + 1 skips one element.\n- A partially initialised C array fills the remaining elements with 0.\n- A lower or upper triangular n × n matrix needs n(n + 1) / 2 cells.\n- Row-wise traversal in C is contiguous; column-wise is not."
+    }
+   ],
+   "keyPoints": [
+    "Row-major address: B + (i × N + j) × w, where N is the number of columns.",
+    "Column-major address: B + (j × M + i) × w, where M is the number of rows.",
+    "With lower bounds, use (i − Lr) and (j − Lc) in place of i and j.",
+    "C stores multi-dimensional arrays in row-major order; a[i][j] equals *(*(a + i) + j).",
+    "A triangular n × n matrix has n(n + 1) / 2 useful entries; lower triangular index is i(i + 1) / 2 + j.",
+    "Sparse matrices are stored as (row, column, value) triples.",
+    "Finding both minimum and maximum needs about 3n / 2 comparisons using pairs.",
+    "Uninitialised elements in a partially initialised C array are set to 0."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Row- and column-major order",
+     "url": "https://en.wikipedia.org/wiki/Row-_and_column-major_order"
+    },
+    {
+     "title": "cppreference – Array declaration (C)",
+     "url": "https://en.cppreference.com/w/c/language/array"
+    },
+    {
+     "title": "Wikipedia – Triangular matrix",
+     "url": "https://en.wikipedia.org/wiki/Triangular_matrix"
+    },
+    {
+     "title": "Wikipedia – Sparse matrix",
+     "url": "https://en.wikipedia.org/wiki/Sparse_matrix"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "An array int A[10][20] is stored in row-major order starting at address 1000, and each int takes 4 bytes. Indices start at 0. What is the address of A[5][7]?",
+     "options": [],
+     "answer": "1428",
+     "explanation": "Elements before A[5][7] are 5 full rows of 20 plus 7 more, so 5 × 20 + 7 = 107. That is 107 × 4 = 428 bytes. The address is 1000 + 428 = 1428."
+    },
+    {
+     "type": "nat",
+     "q": "The same array int A[10][20] is now stored in column-major order starting at address 1000, with 4-byte ints and indices from 0. What is the address of A[5][7]?",
+     "options": [],
+     "answer": "1300",
+     "explanation": "In column-major order, 7 full columns of 10 elements come first, then 5 elements of column 7. That is 7 × 10 + 5 = 75 elements, or 300 bytes. The address is 1000 + 300 = 1300."
+    },
+    {
+     "type": "nat",
+     "q": "A 100 × 100 lower triangular matrix (including the diagonal) is stored row by row in a one-dimensional array, keeping only entries with i ≥ j. How many array cells are needed?",
+     "options": [],
+     "answer": "5050",
+     "explanation": "Row i keeps i + 1 entries when rows are numbered from 0. So the total is 1 + 2 + … + 100 = 100 × 101 / 2 = 5050."
+    },
+    {
+     "type": "mcq",
+     "q": "Given `int a[3][4];` and 4-byte ints, what is the value of `sizeof(a) / sizeof(a[0])`?",
+     "options": [
+      "3",
+      "4",
+      "12",
+      "48"
+     ],
+     "answer": "A",
+     "explanation": "sizeof(a) is the whole array, 3 × 4 × 4 = 48 bytes. a[0] is one row of 4 ints, which is 16 bytes. 48 / 16 = 3, the number of rows."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider the following C program:\n\n```c\n#include<stdio.h>\nint main(){\n     int a;\n     int arr[5] = {30,50,10};\n     int *ptr;\n     ptr = &arr[0] + 1;\n     a = *ptr;\n     (*ptr)++;\n     ptr++;\n     printf(\"%d\", a + (*ptr) + arr[1]);\n     return 0;\n}\n```\n\nThe output of the above program is _________. (Answer in integer)",
+     "options": [],
+     "answer": "111",
+     "explanation": "The array is 30, 50, 10, 0, 0, since missing initialisers become 0. ptr starts at arr[1], so a = 50. Then (*ptr)++ changes arr[1] to 51. ptr++ moves the pointer to arr[2], which holds 10. The printed sum is a + *ptr + arr[1] = 50 + 10 + 51 = 111.",
+     "source": "https://gateoverflow.in/460841/gate-cse-2025-set-2-question-52"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "What is the output of the following C program?\n\n```c\n#include <stdio.h>\nint main()  {\ndouble a[2]={20.0,25.0},* p,* q;\np=a ;\nq=p+1 ;\nprintf(\"%d,%d\", (int) (q-p),( int)(* q- * p));\nreturn 0;}\n```",
+     "options": [
+      "4,8",
+      "1,5",
+      "8,5",
+      "1,8"
+     ],
+     "answer": "B",
+     "explanation": "p points to a[0] and q = p + 1 points to a[1]. Subtracting two pointers gives the number of elements between them, not bytes, so q − p is 1. The values are 25.0 and 20.0, so *q − *p is 5.0, which becomes 5 after the cast. The output is 1,5.",
+     "source": "https://gateoverflow.in/422871/gate-cse-2024-set-2-question-26"
+    },
+    {
+     "year": 2022,
+     "set": null,
+     "type": "mcq",
+     "q": "What is printed by the following ANSI C program?\n\n```c\n#include<stdio.h>\nint main (int argc, char *argv[])\n{\n    int a[3][3][3] =\n        {{1, 2, 3, 4, 5, 6, 7, 8, 9},\n         {10, 11, 12, 13, 14, 15, 16, 17, 18},\n         {19, 20, 21, 22, 23, 24, 25, 26, 27}};\n    int i = 0, j = 0, k = 0;\n    for ( i = 0; i < 3; i ++) {\n        for ( k = 0; k < 3; k++)\n            printf(\"%d\", a[i][j][k]);\n        printf (\"\\n\");\n    }\n    return 0;\n}\n```\n\n(In the options, / marks a new line.)",
+     "options": [
+      "1 2 3 / 10 11 12 / 19 20 21",
+      "1 4 7 / 10 13 16 / 19 22 25",
+      "1 2 3 / 4 5 6 / 7 8 9",
+      "1 2 3 / 13 14 15 / 25 26 27"
+     ],
+     "answer": "A",
+     "explanation": "Each inner brace fills one 3 × 3 block a[i] in row-major order, so a[i][j][k] is the value at position j × 3 + k of block i. j stays 0 throughout, so for each i the program prints the first row of block i. Block 0 gives 1 2 3, block 1 gives 10 11 12 and block 2 gives 19 20 21.",
+     "source": "https://gateoverflow.in/371903/gate-cse-2022-question-33"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider the following ANSI C program.\n\n```c\n#include <stdio.h>\nint main()\n{\n    int arr[4][5];\n    int  i, j;\n    for (i=0; i<4; i++)\n    {\n        for (j=0; j<5; j++)\n        {\n            arr[i][j] = 10 * i + j;\n        }\n    }\n    printf(\"%d\", *(arr[1]+9));\n    return 0;\n}\n```\n\nWhat is the output of the above program?",
+     "options": [
+      "14",
+      "20",
+      "24",
+      "30"
+     ],
+     "answer": "C",
+     "explanation": "arr[1] points to the first int of row 1, which is element number 5 counting from the start in row-major order. Adding 9 moves to element number 14. With 5 columns, element 14 is in row 14 / 5 = 2, column 14 % 5 = 4, that is arr[2][4]. Its value is 10 × 2 + 4 = 24.",
+     "source": "https://gateoverflow.in/357530/gate-cse-2021-set-2-question-10"
+    },
+    {
+     "year": 2020,
+     "set": null,
+     "type": "nat",
+     "q": "Consider the following C program.\n\n```c\n#include <stdio.h>\nint main ()  {\n    int  a[4] [5] = {{1, 2, 3, 4, 5},\n                    {6, 7,8, 9, 10},\n                    {11, 12, 13, 14, 15},\n                    {16, 17,18, 19, 20}};\n    printf(\"%d\\n\", *(*(a+**a+2)+3));\n    return(0);\n}\n```\n\nThe output of the program is _______.",
+     "options": [],
+     "answer": "19",
+     "explanation": "**a is the very first element, a[0][0], which is 1. So a + **a + 2 is a + 3, a pointer to row 3. Dereferencing gives row 3 itself, and adding 3 moves to column 3. So the expression is a[3][3], which is 19.",
+     "source": "https://gateoverflow.in/333209/gate-cse-2020-question-22"
+    },
+    {
+     "year": 2016,
+     "set": 1,
+     "type": "mcq",
+     "q": "The following function computes the maximum value contained in an integer array p[ ] of size n (n >= 1).\n\n```c\nint max (int *p,int n) {\n    int a = 0, b=n-1;\n\n    while (__________) {\n        if (p[a]<= p[b]) {a = a+1;}\n        else             {b = b-1;}\n    }\n    return p[a];\n}\n```\n\nThe missing loop condition is:",
+     "options": [
+      "a != n",
+      "b != 0",
+      "b > (a+1)",
+      "b != a"
+     ],
+     "answer": "D",
+     "explanation": "This is the two-pointer trick. a starts at the left end and b at the right end. Each step throws away whichever end holds the smaller value, and that value cannot be the maximum. The maximum is always kept between a and b. When a and b meet, only one candidate is left, and that is the maximum, so the loop must run while b != a. Option C stops one step too early, leaving two candidates.",
+     "source": "https://gateoverflow.in/39704/gate-cse-2016-set-1-question-34"
+    },
+    {
+     "year": 2015,
+     "set": 3,
+     "type": "mcq",
+     "q": "Consider the following two C code segments. Y and X are one and two dimensional arrays of size n and n × n respectively, where 2 ≤ n ≤ 10. Assume that in both code segments, elements of Y are initialized to 0 and each element X[i][j] of array X is initialized to i+j. Further assume that when stored in main memory all elements of X are in same main memory page frame.\n\nCode segment 1:\n\n```c\n// initialize elements of Y to 0\n// initialize elements of X[i][j] of X to i+j\nfor (i=0; i<n; i++)\n    Y[i] += X[0][i];\n```\n\nCode segment 2:\n\n```c\n// initialize elements of Y to 0\n// initialize elements of X[i][j] of X to i+j\nfor (i=0; i<n; i++)\n    Y[i] += X[i][0];\n```\n\nWhich of the following statements is/are correct?\n\nS1: Final contents of array Y will be same in both code segments\n\nS2: Elements of array X accessed inside the for loop shown in code segment 1 are contiguous in main memory\n\nS3: Elements of array X accessed inside the for loop shown in code segment 2 are contiguous in main memory",
+     "options": [
+      "Only S2 is correct",
+      "Only S3 is correct",
+      "Only S1 and S2 are correct",
+      "Only S1 and S3 are correct"
+     ],
+     "answer": "C",
+     "explanation": "Segment 1 adds X[0][i] = 0 + i = i, and segment 2 adds X[i][0] = i + 0 = i, so Y ends up the same, and S1 is true. C stores arrays in row-major order, so X[0][0], X[0][1], and so on are next to each other, and S2 is true. Segment 2 walks down a column, jumping n elements each time, so those elements are not contiguous, and S3 is false.",
+     "source": "https://gateoverflow.in/8486/gate-cse-2015-set-3-question-30"
+    }
+   ]
+  },
+  {
+   "id": "pds-stacks",
+   "title": "Stacks",
+   "summary": "A stack is a last-in, first-out list where items are added and removed only at the top. GATE tests stack operations, expression conversion and evaluation, valid pop sequences, and the role of the stack in function calls.",
+   "syllabusPoints": [
+    "Stacks"
+   ],
+   "sections": [
+    {
+     "heading": "What a stack is",
+     "body": "Picture a pile of plates. You put a new plate on top, and you take a plate from the top. The last plate placed is the first one removed. This rule is called **LIFO**, last in, first out.\n\nThe operations are:\n\n- **push(x)** puts x on top.\n- **pop()** removes and returns the top item.\n- **peek()** or **top()** returns the top item without removing it.\n- **isEmpty()** tells whether the stack has no items.\n\nAll of these take O(1) time. Popping an empty stack is called **underflow**, and pushing onto a full fixed-size stack is called **overflow**.\n\nWhen a question gives a mix of pushes and pops, simply keep the stack written left to right, bottom to top, and update it line by line."
+    },
+    {
+     "heading": "Array and linked-list implementations",
+     "body": "With an **array**, keep an index top. A common convention starts top at −1 for an empty stack.\n\n```c\nint st[100], top = -1;\nvoid push(int x) { if (top < 99) st[++top] = x; }\nint pop(void)    { return (top >= 0) ? st[top--] : -1; }\n```\n\npush first moves top up and then stores. pop first reads and then moves top down. Getting this order wrong is a classic bug, so read GATE code carefully: st[top++] = x with top starting at 0 is another valid convention, and then pop must use st[--top].\n\nWith a **linked list**, the head of the list is the top. push inserts a new node at the head, and pop removes the head node. Both are O(1), and the stack never becomes full until memory runs out.\n\nTwo stacks can share one array by growing from the two ends toward each other. Overflow happens only when the two tops meet."
+    },
+    {
+     "heading": "Infix, prefix and postfix",
+     "body": "In **infix** notation the operator sits between operands, as in A + B. In **prefix**, also called Polish notation, it comes first, as in + A B. In **postfix**, or reverse Polish notation, it comes last, as in A B +. Prefix and postfix never need brackets, which makes them easy for a machine to evaluate.\n\nTo convert infix to postfix, scan left to right with an operator stack:\n\n1. An operand goes straight to the output.\n2. An opening bracket is pushed.\n3. A closing bracket pops operators to the output until the matching opening bracket, which is discarded.\n4. An operator first pops every operator on the stack with higher precedence, or with equal precedence if it is left associative. Then it is pushed. The power operator ^ is right associative, so an equal ^ is not popped.\n5. At the end, pop everything that is left.\n\nHere is A + B * C − D / E.\n\n| Symbol | Stack | Output |\n|---|---|---|\n| A | empty | A |\n| + | + | A |\n| B | + | A B |\n| * | + * | A B |\n| C | + * | A B C |\n| − | − | A B C * + |\n| D | − | A B C * + D |\n| / | − / | A B C * + D |\n| E | − / | A B C * + D E |\n| end | empty | A B C * + D E / − |\n\nAt the minus sign, * has higher precedence and + has equal precedence, so both are popped before − is pushed. The final postfix form is A B C * + D E / −.\n\nTo get prefix instead, one simple way is to reverse the infix string, swap the brackets, convert, and reverse the result, taking care with associativity."
+    },
+    {
+     "heading": "Evaluating postfix and prefix",
+     "body": "To evaluate **postfix**, scan left to right with an operand stack. Push each number. At an operator, pop the top item as the **right** operand, pop the next as the **left** operand, apply the operator, and push the result. At the end, the single item left is the answer.\n\nEvaluate 5 3 2 * + 4 −.\n\n| Symbol | Action | Stack after |\n|---|---|---|\n| 5 | push | 5 |\n| 3 | push | 5 3 |\n| 2 | push | 5 3 2 |\n| * | 3 * 2 = 6 | 5 6 |\n| + | 5 + 6 = 11 | 11 |\n| 4 | push | 11 4 |\n| − | 11 − 4 = 7 | 7 |\n\nThe answer is 7. Order matters for minus and divide: the item that was pushed earlier is the left operand.\n\nTo evaluate **prefix**, scan from **right to left**. Push numbers. At an operator, the first item popped is now the **left** operand and the second is the right operand. For example, * + 2 3 4 read right to left pushes 4, 3, 2. The + pops 2 and 3 and pushes 5. The * pops 5 and 4 and pushes 20."
+    },
+    {
+     "heading": "Balanced brackets and stack permutations",
+     "body": "To check **balanced brackets**, scan the string. Push every opening bracket. At a closing bracket, the stack must not be empty and its top must be the matching opener, which you pop. At the end the stack must be empty. Any failure means the brackets are unbalanced.\n\nA **stack permutation** question gives the numbers 1, 2, …, n arriving in order. You may pop at any time. Which output orders are possible?\n\nA quick test: once a number k is popped, every smaller number still waiting inside the stack must come out later in **decreasing** order, because they are stacked with the larger ones on top. For example, with 1, 2, 3, 4, the output 4 2 3 1 is impossible. After 4 is popped, the stack holds 1, 2, 3 with 3 on top, so 3 must come before 2.\n\nThe number of possible output orders for n items is the **Catalan number** (2n)! / ((n + 1)! × n!). For n = 3, that is 720 / (24 × 6) = 5. For n = 4, it is 40320 / (120 × 24) = 14."
+    },
+    {
+     "heading": "The function-call stack",
+     "body": "Every running C program uses a stack to manage function calls. When a function is called, an **activation record**, also called a stack frame, is pushed. It holds the arguments, the local variables and the return address. When the function returns, its frame is popped and control goes back to the saved address.\n\nThis is why recursion works: each recursive call gets its own frame with its own copy of the locals. It is also why very deep recursion can cause a **stack overflow**.\n\nOther common uses of stacks are undo in editors, the back button in a browser, depth-first search, and backtracking."
+    },
+    {
+     "heading": "GATE traps",
+     "body": "- In postfix evaluation, the first item popped is the right operand; in prefix evaluation, it is the left operand.\n- Equal-precedence left-associative operators are popped before pushing; ^ is right associative and is not.\n- Check the top-index convention in array code: st[++top] pairs with st[top--], and st[top++] pairs with st[--top].\n- Valid pop sequences for 1 to n: after popping k, the smaller numbers still inside must leave in decreasing order.\n- The count of valid pop sequences is the Catalan number: 5 for three items, 14 for four.\n- A static or global variable with the same name as a local is a different variable; read declarations carefully in stack code."
+    }
+   ],
+   "keyPoints": [
+    "A stack is LIFO; push, pop and peek are all O(1).",
+    "Array stack: top starts at −1, push uses st[++top], pop uses st[top--].",
+    "Linked stack: push and pop both happen at the head.",
+    "Infix to postfix uses an operator stack; pop higher or equal precedence (left associative) before pushing.",
+    "Postfix is evaluated left to right; the first popped value is the right operand.",
+    "Prefix is evaluated right to left; the first popped value is the left operand.",
+    "The number of valid stack permutations of n items is the Catalan number (2n)! / ((n + 1)! × n!).",
+    "Function calls use a stack of activation records holding arguments, locals and the return address."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Stack (abstract data type)",
+     "url": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)"
+    },
+    {
+     "title": "GeeksforGeeks – Stack Data Structure",
+     "url": "https://www.geeksforgeeks.org/dsa/stack-data-structure/"
+    },
+    {
+     "title": "Wikipedia – Shunting yard algorithm",
+     "url": "https://en.wikipedia.org/wiki/Shunting_yard_algorithm"
+    },
+    {
+     "title": "Wikipedia – Reverse Polish notation",
+     "url": "https://en.wikipedia.org/wiki/Reverse_Polish_notation"
+    },
+    {
+     "title": "Wikipedia – Call stack",
+     "url": "https://en.wikipedia.org/wiki/Call_stack"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "What is the postfix form of the infix expression A + B * C − D / E?",
+     "options": [
+      "A B + C * D E / −",
+      "A B C * + D E / −",
+      "A B C + * D E − /",
+      "A B C * D E / + −"
+     ],
+     "answer": "B",
+     "explanation": "B * C is grouped first, then added to A, giving A B C * +. D / E gives D E /. Finally the subtraction comes last, giving A B C * + D E / −."
+    },
+    {
+     "type": "nat",
+     "q": "Evaluate the postfix expression 6 2 3 + − 3 8 2 / + *.",
+     "options": [],
+     "answer": "7",
+     "explanation": "Push 6, 2, 3. The + gives 2 + 3 = 5, so the stack is 6 5. The − gives 6 − 5 = 1. Push 3, 8, 2. The / gives 8 / 2 = 4, so the stack is 1 3 4. The + gives 3 + 4 = 7, so the stack is 1 7. The * gives 1 × 7 = 7."
+    },
+    {
+     "type": "mcq",
+     "q": "The numbers 1, 2, 3, 4 are pushed onto a stack in that order, and pops may happen at any time. Which output sequence is NOT possible?",
+     "options": [
+      "1 2 3 4",
+      "4 3 2 1",
+      "2 1 4 3",
+      "4 2 3 1"
+     ],
+     "answer": "D",
+     "explanation": "To output 4 first, all of 1, 2 and 3 must already be in the stack, with 3 on top. So after 4, the next pop must be 3, not 2. The other three orders can all be produced: push and pop each in turn, push all then pop all, and push 1, 2, pop 2, 1, push 3, 4, pop 4, 3."
+    },
+    {
+     "type": "nat",
+     "q": "How many different output sequences are possible when the numbers 1, 2, 3, 4 are pushed onto an initially empty stack in that order, with pops allowed at any time, until all four have been popped?",
+     "options": [],
+     "answer": "14",
+     "explanation": "The count is the Catalan number for n = 4: (2n)! / ((n + 1)! × n!) = 8! / (5! × 4!) = 40320 / (120 × 24) = 14."
+    },
+    {
+     "type": "nat",
+     "q": "Evaluate the prefix expression − + 8 / 6 3 2.",
+     "options": [],
+     "answer": "8",
+     "explanation": "Scan right to left. Push 2, 3, 6. At /, pop 6 as the left operand and 3 as the right: 6 / 3 = 2, so the stack holds 2 and 2. Push 8. At +, pop 8 as left and 2 as right: 10. At −, pop 10 as left and 2 as right: 10 − 2 = 8."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "msq",
+     "q": "Consider a stack S and a queue Q. Both of them are initially empty and have the capacity to store ten elements each. The elements 1, 2, 3, 4, and 5 arrive one by one, in that order. When an element arrives, it is assigned either to S (pushed on S) or to Q (enqueued to Q). Once all the five elements are stored, the output is generated in two steps. First, stack S is emptied by popping all elements. Then queue Q is emptied by dequeueing all elements. The output obtained by following this process is 43125. Given the output, the objective is to predict whether an element was assigned to S or Q. Which of the following options is/are possible valid assignment(s) of the elements?\n\nNote: In the options, the notation xS denotes that element x was assigned to S and yQ denotes that element y was assigned to Q.",
+     "options": [
+      "1S, 2Q, 3S, 4S, 5Q",
+      "1Q, 2Q, 3S, 4S, 5Q",
+      "1Q, 2Q, 3Q, 4S, 5S",
+      "1S, 2S, 3S, 4Q, 5Q"
+     ],
+     "answer": "A;B",
+     "explanation": "The stack comes out in reverse order of arrival and the queue in the same order, with all of the stack first. In option A, S holds 1, 3, 4 and pops as 4 3 1, then Q gives 2 5, so the output is 43125. In option B, S holds 3, 4 and pops as 4 3, then Q gives 1 2 5, again 43125. Option C gives 5 4 then 1 2 3, which is 54123. Option D gives 3 2 1 then 4 5, which is 32145. So A and B are valid.",
+     "source": "https://gateoverflow.in/523106/gate-cse-2026-set-2-question-40"
+    },
+    {
+     "year": 2023,
+     "set": null,
+     "type": "nat",
+     "q": "Consider a sequence a of elements a₀ = 1, a₁ = 5, a₂ = 7, a₃ = 8, a₄ = 9, and a₅ = 2. The following operations are performed on a stack S and a queue Q, both of which are initially empty.\n\n1. push the elements of a from a₀ to a₅ in that order into S.\n2. enqueue the elements of a from a₀ to a₅ in that order into Q.\n3. pop an element from S.\n4. dequeue an element from Q.\n5. pop an element from S.\n6. dequeue an element from Q.\n7. dequeue an element from Q and push the same element into S.\n8. Repeat operation VII three times.\n9. pop an element from S.\n10. pop an element from S.\n\nThe top element of S after executing the above operations is ______________.",
+     "options": [],
+     "answer": "8",
+     "explanation": "After steps 1 and 2, S is 1 5 7 8 9 2 from bottom to top, and Q is 1 5 7 8 9 2 from front to rear. Steps 3 to 6 pop 2 and 9 from S and dequeue 1 and 5 from Q, leaving S as 1 5 7 8 and Q as 7 8 9 2. Step 7 moves 7 onto S, and repeating it three times moves 8, 9 and 2, so S is 1 5 7 8 7 8 9 2. Steps 9 and 10 pop 2 and 9. The top of S is now 8.",
+     "source": "https://gateoverflow.in/399262/gate-cse-2023-question-49"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the following sequence of operations on an empty stack.\n\n```c\npush(54);\npush(52);\npop();\npush(55);\npush(62);\ns = pop();\n```\n\nConsider the following sequence of operations on an empty queue.\n\n```c\nenqueue(21);\nenqueue(24);\ndequeue();\nenqueue(28);\nenqueue(32);\nq = dequeue();\n```\n\nThe value of s + q is ___________.",
+     "options": [],
+     "answer": "86",
+     "explanation": "Stack: push 54 and 52, pop removes 52, then push 55 and 62. The top is 62, so s = 62. Queue: enqueue 21 and 24, dequeue removes 21, then enqueue 28 and 32. The front is now 24, so q = 24. The sum is 62 + 24 = 86.",
+     "source": "https://gateoverflow.in/357430/gate-cse-2021-set-1-question-21"
+    },
+    {
+     "year": 2015,
+     "set": 3,
+     "type": "mcq",
+     "q": "The result evaluating the postfix expression 10 5 + 60 6 / * 8 − is",
+     "options": [
+      "284",
+      "213",
+      "142",
+      "71"
+     ],
+     "answer": "C",
+     "explanation": "Push 10 and 5. The + gives 15. Push 60 and 6. The / pops 6 as the right operand and 60 as the left, giving 10, so the stack holds 15 and 10. The * gives 150. Push 8. The − gives 150 − 8 = 142.",
+     "source": "https://gateoverflow.in/8408/gate-cse-2015-set-3-question-12"
+    },
+    {
+     "year": 2015,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider the C program below\n\n```c\n#include <stdio.h>\nint *A, stkTop;\nint stkFunc (int opcode, int val)\n{\n    static int size=0, stkTop=0;\n    switch (opcode) {\n        case -1: size = val; break;\n        case 0: if (stkTop < size ) A[stkTop++]=val; break;\n        default: if (stkTop) return A[--stkTop];\n    }\n    return -1;\n}\nint main()\n{\n    int B[20]; A=B; stkTop = -1;\n    stkFunc (-1, 10);\n    stkFunc (0, 5);\n    stkFunc (0, 10);\n    printf (\"%d\\n\", stkFunc(1, 0)+ stkFunc(1, 0));\n}\n```\n\nThe value printed by the above program is ________.",
+     "options": [],
+     "answer": "15",
+     "explanation": "Inside stkFunc, the static stkTop hides the global stkTop, so setting the global to −1 in main has no effect on the stack. Opcode −1 sets size to 10. Opcode 0 pushes 5 and then 10, using A[stkTop++], so the stack holds 5 and 10. Each call with opcode 1 pops with A[--stkTop], returning 10 and then 5, in whichever order the two calls run. The sum is 15.",
+     "source": "https://gateoverflow.in/8164/gate-cse-2015-set-2-question-38"
+    }
+   ]
+  },
+  {
+   "id": "pds-queues",
+   "title": "Queues",
+   "summary": "A queue is a first-in, first-out list: items join at the rear and leave from the front. GATE tests circular queue conditions, linked and array implementations, deques, priority queues, and building queues from stacks.",
+   "syllabusPoints": [
+    "Queues"
+   ],
+   "sections": [
+    {
+     "heading": "What a queue is",
+     "body": "A queue works like a line at a ticket counter. People join at the back and are served from the front, so the first to arrive is the first to leave. This rule is called **FIFO**, first in, first out.\n\nThe operations are:\n\n- **enqueue(x)** adds x at the rear.\n- **dequeue()** removes and returns the item at the front.\n- **front()** looks at the front item without removing it.\n- **isEmpty()** and, for a fixed-size queue, **isFull()**.\n\nWith a good implementation, enqueue and dequeue both take O(1) time."
+    },
+    {
+     "heading": "Simple array queue and its problem",
+     "body": "The simplest idea uses an array with two indices. front marks the next item to remove and rear marks the next free slot. Enqueue writes at rear and moves rear forward. Dequeue reads at front and moves front forward.\n\nThe trouble is that both indices only ever move right. After many operations, rear reaches the end of the array even though the slots at the start, already dequeued, are empty again. The queue looks full while most of the array is free. Shifting every element left on each dequeue fixes this, but makes dequeue O(n). The real fix is to let the indices wrap around."
+    },
+    {
+     "heading": "Circular queue",
+     "body": "In a **circular queue**, the array is treated as a ring of n slots. After the last slot comes slot 0 again, so indices move with\n\nrear = (rear + 1) mod n, and front = (front + 1) mod n.\n\nUse the convention where front points to the first item, rear points to the next free slot, and both start at 0. Then:\n\n- **Empty** when front == rear.\n- **Full** when (rear + 1) mod n == front.\n\nWhy waste one slot? If we filled all n slots, rear would come all the way round and equal front again, and we could not tell full from empty. Keeping one slot unused means a queue built on n slots holds at most n − 1 items. Another fix is to keep a separate count of items.\n\nThe number of items at any moment is (rear − front + n) mod n. For example, with n = 8, front = 5 and rear = 2, the count is (2 − 5 + 8) mod 8 = 5. You can check by listing the occupied slots: 5, 6, 7, 0, 1, which is five slots.\n\n```c\n#define N 8\nint q[N], front = 0, rear = 0;\nint enqueue(int x) {\n    if ((rear + 1) % N == front) return 0;   /* full */\n    q[rear] = x; rear = (rear + 1) % N; return 1;\n}\nint dequeue(void) {\n    if (front == rear) return -1;            /* empty */\n    int x = q[front]; front = (front + 1) % N; return x;\n}\n```"
+    },
+    {
+     "heading": "Linked-list queue",
+     "body": "A queue can also be a singly linked list with two pointers, front for the first node and rear for the last node. Enqueue adds a new node after rear and moves rear to it. Dequeue removes the node at front and moves front to the next node. Both are O(1).\n\nThe direction matters. Inserting at the tail and deleting at the head is O(1). Deleting at the tail would be O(n) in a singly linked list, because you would have to walk from the head to find the node before the tail.\n\nIn a **circular linked list** version, the last node's next pointer points back to the first node. Then a single pointer to the rear node is enough, since rear->next is the front. Enqueue links the new node after rear, and dequeue removes rear->next. Both stay O(1)."
+    },
+    {
+     "heading": "Deque and priority queue",
+     "body": "A **deque**, short for double-ended queue, allows insertion and deletion at both ends. Two restricted forms appear in questions. An **input-restricted** deque allows insertion at one end only, but deletion at both ends. An **output-restricted** deque allows deletion at one end only, but insertion at both ends. A deque can act as both a stack and a queue.\n\nA **priority queue** removes the item with the highest priority first, not the oldest. With an unsorted array, insertion is O(1) but finding the maximum is O(n). With a sorted array, removal is fast but insertion is O(n). A **binary heap** gives O(log n) for both insert and delete, and is the standard choice."
+    },
+    {
+     "heading": "Queue from stacks, and stack from queues",
+     "body": "**Queue using two stacks.** Keep an in-stack and an out-stack. Enqueue always pushes onto the in-stack. Dequeue pops from the out-stack, but if the out-stack is empty, first pop every item from the in-stack and push it onto the out-stack. This reverses their order, so the oldest item ends up on top.\n\nOne dequeue can cost O(n) when a transfer happens. But each item is pushed onto the in-stack once, moved to the out-stack once, and popped once. So any sequence of m operations costs O(m) in total, which is O(1) **amortised** per operation.\n\n**Stack using queues.** With two queues, push can enqueue into an empty queue and then move all items of the other queue behind it, so the newest item is at the front. Pop is then a single dequeue. This makes push O(n) and pop O(1). The opposite design makes push cheap and pop costly.\n\n**Reversing with queues.** A single queue can be rotated by dequeuing an item and enqueuing it again. Rotating after each new arrival brings the newest item to the front, which is a way to build a reversed queue using only queue operations."
+    },
+    {
+     "heading": "Queues in breadth-first search, and a recap",
+     "body": "**Breadth-first search** of a graph or tree uses a queue. Start by enqueuing the source. Repeatedly dequeue a vertex, visit it, and enqueue its unvisited neighbours. Because the queue is FIFO, all vertices at distance 1 are handled before any at distance 2, and so on, level by level. Swapping the queue for a stack turns the same loop into a depth-first search.\n\nQuick recap:\n\n- FIFO: enqueue at the rear, dequeue at the front.\n- Circular queue with n slots, front and rear starting at 0: empty when front == rear, full when (rear + 1) mod n == front, holding at most n − 1 items.\n- Count of items is (rear − front + n) mod n.\n- Linked queue: insert at the tail, delete at the head, both O(1).\n- Queue from two stacks is O(1) amortised per operation.\n- BFS uses a queue; DFS uses a stack."
+    }
+   ],
+   "keyPoints": [
+    "A queue is FIFO: enqueue at the rear, dequeue at the front, both O(1) with a proper implementation.",
+    "Circular queue on n slots: empty when front == rear; full when (rear + 1) mod n == front.",
+    "With one slot kept empty, a circular array of n slots holds at most n − 1 items.",
+    "Items in a circular queue = (rear − front + n) mod n.",
+    "In a singly linked queue, insert at the tail and delete at the head; a circular list needs only a rear pointer.",
+    "Input-restricted deque: insert at one end only; output-restricted deque: delete at one end only.",
+    "A queue built from two stacks costs O(1) amortised per operation.",
+    "Breadth-first search uses a queue; a binary heap is the usual priority queue."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Queue (abstract data type)",
+     "url": "https://en.wikipedia.org/wiki/Queue_(abstract_data_type)"
+    },
+    {
+     "title": "Wikipedia – Circular buffer",
+     "url": "https://en.wikipedia.org/wiki/Circular_buffer"
+    },
+    {
+     "title": "Wikipedia – Double-ended queue",
+     "url": "https://en.wikipedia.org/wiki/Double-ended_queue"
+    },
+    {
+     "title": "Wikipedia – Priority queue",
+     "url": "https://en.wikipedia.org/wiki/Priority_queue"
+    },
+    {
+     "title": "GeeksforGeeks – Implement Queue using Stacks",
+     "url": "https://www.geeksforgeeks.org/dsa/queue-using-stacks/"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A circular queue uses an array of 8 slots (indices 0 to 7). front points to the first item and rear points to the next free slot. At some moment front = 5 and rear = 2. How many items are in the queue?",
+     "options": [],
+     "answer": "5",
+     "explanation": "The count is (rear − front + n) mod n = (2 − 5 + 8) mod 8 = 5. Listing the occupied slots confirms it: 5, 6, 7, 0 and 1."
+    },
+    {
+     "type": "mcq",
+     "q": "A queue is implemented with two stacks: enqueue pushes onto stack IN, and dequeue pops from stack OUT, first moving all of IN into OUT whenever OUT is empty. What is the amortised cost per operation over a long sequence of operations?",
+     "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n²)"
+     ],
+     "answer": "A",
+     "explanation": "Each item is pushed onto IN once, moved from IN to OUT at most once, and popped from OUT once. That is a constant amount of work per item, so m operations cost O(m) in total and O(1) each on average, even though a single dequeue can take O(n)."
+    },
+    {
+     "type": "mcq",
+     "q": "A deque that allows insertion at only one end but deletion at both ends is called:",
+     "options": [
+      "An output-restricted deque",
+      "An input-restricted deque",
+      "A priority queue",
+      "A circular queue"
+     ],
+     "answer": "B",
+     "explanation": "The restriction is on input, meaning insertion, so it is an input-restricted deque. An output-restricted deque is the opposite: deletion at one end only, insertion at both."
+    },
+    {
+     "type": "nat",
+     "q": "Starting from an empty queue, the values 1, 2, 3, 4, 5 are enqueued in order. Then two dequeues are done, then 6 is enqueued, then one more dequeue is done. What is the sum of all values returned by the three dequeues?",
+     "options": [],
+     "answer": "6",
+     "explanation": "The queue is 1 2 3 4 5. The first two dequeues return 1 and 2. Enqueuing 6 gives 3 4 5 6. The next dequeue returns 3. The sum is 1 + 2 + 3 = 6."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2022,
+     "set": null,
+     "type": "nat",
+     "q": "Consider the queues Q₁ containing four elements and Q₂ containing none (shown as the Initial State in the figure). The only operations allowed on these two queues are Enqueue (Q, element) and Dequeue (Q). The minimum number of Enqueue operations on Q₁ required to place the elements of Q₁ in Q₂ in reverse order (shown as the Final State in the figure) without using any additional storage is________________.\n\n(The figure only shows the initial state, Q₁ holding four elements and Q₂ empty, and the final state, Q₂ holding the same four elements in reverse order.)",
+     "options": [],
+     "answer": "0",
+     "explanation": "Q₁ never needs to receive anything. Call its elements a, b, c, d from front to rear. Dequeue a from Q₁ and enqueue it in Q₂. Dequeue b, enqueue it in Q₂, and then rotate Q₂ once by dequeuing a and enqueuing it again, giving b a. Move c into Q₂ and rotate twice, giving c b a. Move d into Q₂ and rotate three times, giving d c b a. Q₂ now holds the reverse order, and no Enqueue on Q₁ was used, so the answer is 0.",
+     "source": "https://gateoverflow.in/371884/gate-cse-2022-question-52"
+    },
+    {
+     "year": 2017,
+     "set": 2,
+     "type": "mcq",
+     "q": "A circular queue has been implemented using a singly linked list where each node consists of a value and a single pointer pointing to the next node. We maintain exactly two external pointers FRONT and REAR pointing to the front node and the rear node of the queue, respectively. Which of the following statements is/are CORRECT for such a circular queue, so that insertion and deletion operations can be performed in O(1) time?\n\nI. Next pointer of front node points to the rear node.\n\nII. Next pointer of rear node points to the front node.",
+     "options": [
+      "(I) only.",
+      "(II) only.",
+      "Both (I) and (II).",
+      "Neither (I) nor (II)."
+     ],
+     "answer": "B",
+     "explanation": "In a circular linked list the last node links back to the first, so the rear node's next pointer points to the front node, which is statement II. Insertion then creates a node after REAR, points it to FRONT and moves REAR to it, in O(1). Deletion moves FRONT to its next node and updates REAR's next pointer, also O(1). Statement I is wrong, because the front node's next pointer leads to the second item in the queue, not to the rear.",
+     "source": "https://gateoverflow.in/118253/gate-cse-2017-set-2-question-13"
+    },
+    {
+     "year": 2016,
+     "set": 1,
+     "type": "nat",
+     "q": "Let Q denote a queue containing sixteen numbers and S be an empty stack. Head(Q) returns the element at the head of the queue Q without removing it from Q. Similarly Top(S) returns the element at the top of S without removing it from S. Consider the algorithm given below.\n\n```\nwhile Q is not Empty do\n  if S is Empty OR Top(S) ≤ Head (Q) then\n     x:= Dequeue (Q);\n     Push (S, x);\n  else\n     x:= Pop(S);\n     Enqueue (Q, x);\n  end\n end\n```\n\nThe maximum possible number of iterations of the while loop in the algorithm is _______.",
+     "options": [],
+     "answer": "256",
+     "explanation": "Each iteration either moves one number from Q to S, or moves one number back from S to Q. Every number that goes back must later be pushed again, so the number of iterations equals 16 + 2 × (number of pops). A pop happens only when a larger number on top of S faces a smaller number at the head of Q, and in the worst case every one of the 16 × 15 / 2 = 120 pairs causes one such pop. So the maximum is 16 + 2 × 120 = 256, which is 16². The order 1, 2, …, 15 followed by 0, smallest last, reaches this, as a quick trace for small sizes shows n² iterations.",
+     "source": "https://gateoverflow.in/39684/gate-cse-2016-set-1-question-41"
+    },
+    {
+     "year": 2016,
+     "set": 1,
+     "type": "mcq",
+     "q": "A queue is implemented using an array such that ENQUEUE and DEQUEUE operations are performed efficiently. Which one of the following statements is CORRECT (n refers to the number of items in the queue)?",
+     "options": [
+      "Both operations can be performed in O(1) time.",
+      "At most one operation can be performed in O(1) time but the worst case time for the operation will be Ω(n).",
+      "The worst case time complexity for both operations will be Ω(n).",
+      "Worst case time complexity for both operations will be Ω(log n)"
+     ],
+     "answer": "A",
+     "explanation": "Treat the array as circular. Keep front and rear indices and advance them with mod n. Enqueue writes at rear and advances it, and dequeue reads at front and advances it. Neither needs to shift elements, so both run in O(1) time.",
+     "source": "https://gateoverflow.in/39667/gate-cse-2016-set-1-question-10"
+    },
+    {
+     "year": 2012,
+     "set": null,
+     "type": "mcq",
+     "q": "Suppose a circular queue of capacity (n − 1) elements is implemented with an array of n elements. Assume that the insertion and deletion operations are carried out using REAR and FRONT as array index variables, respectively. Initially, REAR = FRONT = 0. The conditions to detect queue full and queue empty are:",
+     "options": [
+      "full: (REAR+1) mod n == FRONT; empty: REAR == FRONT",
+      "full: (REAR+1) mod n == FRONT; empty: (FRONT+1) mod n == REAR",
+      "full: REAR == FRONT; empty: (REAR+1) mod n == FRONT",
+      "full: (FRONT+1) mod n == REAR; empty: REAR == FRONT"
+     ],
+     "answer": "A",
+     "explanation": "At the start REAR = FRONT = 0 and the queue is empty, so empty must be REAR == FRONT. That rules out options B and C. Capacity is n − 1, so one slot always stays free. The queue is full when moving REAR one step forward would land on FRONT, that is (REAR + 1) mod n == FRONT. That is option A.",
+     "source": "https://gateoverflow.in/1756/gate-cse-2012-question-35"
+    }
+   ]
+  }
+ ]
+}
