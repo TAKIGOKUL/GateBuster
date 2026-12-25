@@ -50,4 +50,11 @@ class NativeBridge {
   }
 
   static Future<void> downloadCancel(int id) => _call<void>('downloadCancel', {'id': id});
+
+  /// Build number of the installed app.
+  static Future<int?> appBuild() => _call<int>('appBuild');
+
+  /// Opens Android's installer for a downloaded APK. False when the learner
+  /// must first allow installs; the system page for that is opened instead.
+  static Future<bool> installApk(String path) async => await _call<bool>('installApk', {'path': path}) ?? false;
 }

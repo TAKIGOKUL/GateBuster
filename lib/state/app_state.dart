@@ -52,7 +52,8 @@ class Settings {
         daExamDate: DateTime.tryParse((j['examDA'] ?? '').toString()),
         pyqMinutes: (j['pyqMin'] as num?)?.toInt() == 10 ? 10 : 5,
         speed: ((j['speed'] as num?)?.toDouble() ?? 0.9).clamp(0.5, 2.0),
-        voiceName: j['voice'] as String?,
+        // Kokoro voices are gone: those readers get the new natural voice.
+        voiceName: '${j['voice']}'.startsWith('kokoro:') ? null : j['voice'] as String?,
         voiceLocale: j['voiceLocale'] as String?,
         textScale: ((j['scale'] as num?)?.toDouble() ?? 1.0).clamp(0.8, 2.0),
         // Build 3 briefly defaulted to Ember glow; settings saved before the

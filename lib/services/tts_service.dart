@@ -8,7 +8,7 @@ import 'web_bridge.dart' show webSpeechSupported;
 import '../state/app_state.dart';
 import '../utils/sentences.dart';
 import 'net_probe.dart';
-import 'kokoro/kokoro_engine.dart';
+import 'natural_voice/natural_voice.dart';
 
 class TtsVoice {
   final String name;
@@ -41,6 +41,9 @@ class SpeechItem {
   final int section;
   final int chars;
   const SpeechItem(this.chunks, {this.section = 0, required this.chars});
+
+  /// The whole sentence, up to its full stop.
+  String get text => chunks.join(' ');
 }
 
 /// Reads a list of sentences aloud, one at a time, and reports which one is
@@ -50,8 +53,8 @@ class SpeechItem {
 class TtsService extends ChangeNotifier {
   final FlutterTts _tts = FlutterTts();
 
-  /// On-device Kokoro voice (Android). The browser voice is used on the web.
-  final KokoroEngine kokoro = KokoroEngine();
+  /// On-device natural voice (Android). The browser voice is used on the web.
+  final NaturalVoice natural = NaturalVoice();
   AppState? _app;
 
   List<TtsVoice> voices = [];
@@ -101,8 +104,8 @@ class TtsService extends ChangeNotifier {
   bool get isActive => state != SpeakState.idle;
 
   Future<void> _init() async {
-    kokoro.addListener(_kokoroChanged);
-    unawaited(kokoro.init());
+    natural.addListener(_naturalChanged);
+    unawaited(natural.init());
     if (kIsWeb && !webSpeechSupported) {
       noVoice = _noVoiceText;
       voicesLoaded = true;
@@ -127,41 +130,53 @@ class TtsService extends ChangeNotifier {
     await _loadVoices();
   }
 
-  void _kokoroChanged() {
+  NaturalVoiceState? _lastNaturalState;
+
+  void _naturalChanged() {
+    final s = natural.state;
+    // Just downloaded: load the model now so the first read starts quickly.
+    if (s == NaturalVoiceState.ready && _lastNaturalState == NaturalVoiceState.downloading) warmUp();
+    _lastNaturalState = s;
     if (!_disposed) notifyListeners();
   }
 
-  static const kokoroPrefix = 'kokoro:';
-
-  /// True when sentences are spoken by Kokoro: it is downloaded and either
-  /// chosen, or the voice is on Automatic.
-  bool get usingKokoro {
-    if (!kokoro.ready) return false;
-    final n = _app?.settings.voiceName;
-    return n == null || n.startsWith(kokoroPrefix);
+  /// Loads the natural voice ahead of time (called when a topic opens), so
+  /// pressing play doesn't wait for the model to load.
+  void warmUp() {
+    if (usingNatural) unawaited(natural.warmUp());
   }
 
-  bool get kokoroChosen => (_app?.settings.voiceName ?? '').startsWith(kokoroPrefix);
+  static const naturalPrefix = 'natural:';
 
-  KokoroVoice get kokoroVoice {
+  /// True when sentences are spoken by the natural voice: it is downloaded and either
+  /// chosen, or the voice is on Automatic.
+  bool get usingNatural {
+    if (!natural.ready) return false;
     final n = _app?.settings.voiceName;
-    return kokoroVoiceById(n != null && n.startsWith(kokoroPrefix) ? n.substring(kokoroPrefix.length) : null);
+    return n == null || n.startsWith(naturalPrefix);
+  }
+
+  bool get naturalChosen => (_app?.settings.voiceName ?? '').startsWith(naturalPrefix);
+
+  NaturalSpeaker get naturalSpeaker {
+    final n = _app?.settings.voiceName;
+    return naturalSpeakerById(n != null && n.startsWith(naturalPrefix) ? n.substring(naturalPrefix.length) : null);
   }
 
   /// Short name of the voice that will read, for settings and the reader.
   String get voiceLabel {
-    if (usingKokoro) return 'Kokoro · ${kokoroVoice.name} (${kokoroVoice.accent})';
-    if (_app?.settings.voiceName == null || kokoroChosen) {
+    if (usingNatural) return 'Natural · ${naturalSpeaker.name}';
+    if (_app?.settings.voiceName == null || naturalChosen) {
       return bestVoice?.label ?? (voicesLoaded ? 'system default' : 'loading…');
     }
     return voice?.label ?? _app!.settings.voiceName!;
   }
 
-  Future<void> setKokoroVoice(KokoroVoice v) async {
+  Future<void> setNaturalSpeaker(NaturalSpeaker v) async {
     final app = _app;
     if (app == null) return;
     app.updateSettings((s) {
-      s.voiceName = '$kokoroPrefix${v.id}';
+      s.voiceName = '$naturalPrefix${v.id}';
       s.voiceLocale = null;
     });
     notifyListeners();
@@ -339,7 +354,7 @@ class TtsService extends ChangeNotifier {
     if (state == SpeakState.playing) _restartCurrent();
   }
 
-  /// True while a Kokoro sample is being made (a few seconds the first time).
+  /// True while a voice sample is being made (a few seconds the first time).
   bool get preparingPreview => _preparing;
   bool _preparing = false;
   int _previews = 0;
@@ -352,14 +367,14 @@ class TtsService extends ChangeNotifier {
 
   Future<void> preview() async {
     final mine = ++_previews;
-    if (usingKokoro) _setPreparing(true);
+    if (usingNatural) _setPreparing(true);
     await stop();
     if (mine != _previews) return; // a newer tap took over
     const sample = 'Hello, this is how your notes will sound.';
-    if (usingKokoro) {
+    if (usingNatural) {
       final gen = ++_gen;
       _setPreparing(true);
-      final spoken = await kokoro.speak(sample, sid: kokoroVoice.sid, speed: speed, sample: true, onStart: () {
+      final spoken = await natural.speakSample(sample, sid: naturalSpeaker.sid, speed: speed, onStart: () {
         if (gen == _gen) _setPreparing(false);
       });
       if (gen != _gen) return;
@@ -471,7 +486,7 @@ class TtsService extends ChangeNotifier {
     _clock.stop();
     _complete();
     try {
-      await kokoro.stop();
+      await natural.stop();
     } catch (_) {}
     try {
       await _tts.stop();
@@ -485,23 +500,21 @@ class TtsService extends ChangeNotifier {
     state = SpeakState.playing;
     _clock.start();
     notifyListeners();
+    var naturalFailed = false;
     while (gen == _gen && sentence >= 0 && sentence < _items.length) {
+      if (usingNatural && !naturalFailed) {
+        final spoken = await _runNatural(gen);
+        if (gen != _gen) return;
+        if (sentence >= _items.length) break;
+        // It could not make this sentence: the system voice reads it.
+        naturalFailed = !spoken;
+        continue;
+      }
+      naturalFailed = false;
       final item = _items[sentence];
       if (_chunk == 0) timeline.start(sentence, _clock.elapsed);
       while (gen == _gen && _chunk < item.chunks.length) {
         final text = item.chunks[_chunk];
-        if (usingKokoro) {
-          final upcoming = _chunk + 1 < item.chunks.length
-              ? item.chunks[_chunk + 1]
-              : (sentence + 1 < _items.length && _items[sentence + 1].chunks.isNotEmpty ? _items[sentence + 1].chunks.first : null);
-          final spoken = await kokoro.speak(text, sid: kokoroVoice.sid, speed: speed, upcoming: upcoming);
-          if (gen != _gen) return;
-          if (spoken) {
-            _chunk++;
-            continue;
-          }
-          // Kokoro failed on this sentence: read it with the system voice.
-        }
         var ok = await _speakChunk(text, gen);
         if (gen != _gen) return;
         if (!ok) {
@@ -522,7 +535,7 @@ class TtsService extends ChangeNotifier {
         }
         if (ok) {
           _fails = 0;
-        } else if (++_fails >= 2 && !usingKokoro) {
+        } else if (++_fails >= 2 && !usingNatural) {
           // Speech never started twice in a row: stop instead of moving the
           // highlight along in silence, and say why.
           _fails = 0;
@@ -559,6 +572,31 @@ class TtsService extends ChangeNotifier {
     }
   }
 
+  /// Reads on with the natural voice from the current sentence, moving the
+  /// highlight as each is heard. Leaves [sentence] at the first one not read;
+  /// false when it failed on it.
+  Future<bool> _runNatural(int gen) async {
+    final at = [
+      for (var i = sentence; i < _items.length; i++)
+        if (_items[i].text.trim().isNotEmpty) i,
+    ];
+    final spoken = await natural.speakAll([for (final i in at) _items[i].text], sid: naturalSpeaker.sid, speed: speed, onSentence: (k) {
+      if (gen != _gen) return;
+      if (k > 0) timeline.finish(at[k - 1], _clock.elapsed);
+      timeline.start(at[k], _clock.elapsed);
+      if (sentence != at[k]) {
+        sentence = at[k];
+        notifyListeners();
+      }
+    });
+    if (gen != _gen) return true;
+    if (spoken > 0) timeline.finish(at[spoken - 1], _clock.elapsed);
+    sentence = spoken < at.length ? at[spoken] : _items.length;
+    _chunk = 0;
+    if (sentence < _items.length) notifyListeners();
+    return spoken == at.length;
+  }
+
   /// Speaks one chunk and waits for it to finish. Returns false when the
   /// engine never started speaking.
   Future<bool> _speakChunk(String text, int gen) async {
@@ -592,8 +630,8 @@ class TtsService extends ChangeNotifier {
     try {
       _tts.stop();
     } catch (_) {}
-    kokoro.removeListener(_kokoroChanged);
-    kokoro.dispose();
+    natural.removeListener(_naturalChanged);
+    natural.dispose();
     super.dispose();
   }
 }

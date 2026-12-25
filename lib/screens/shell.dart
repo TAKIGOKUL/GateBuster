@@ -1,4 +1,4 @@
-import '../services/kokoro/kokoro_engine.dart';
+import '../services/natural_voice/natural_voice.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -34,18 +34,18 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
-    // Android: offer the Kokoro voice download straight away. It runs in the
+    // Android: offer the natural voice download straight away. It runs in the
     // background (Android's own downloader), so nothing waits for it.
-    Future<void>.delayed(const Duration(milliseconds: 1500), _offerKokoro);
+    Future<void>.delayed(const Duration(milliseconds: 1500), _offerVoice);
   }
 
-  Future<void> _offerKokoro() async {
+  Future<void> _offerVoice() async {
     if (!mounted) return;
-    final k = AppScope.read(context).tts.kokoro;
-    if (!k.supported || k.state == KokoroState.ready || k.state == KokoroState.downloading) return;
+    final k = AppScope.read(context).tts.natural;
+    if (!k.supported || k.state == NaturalVoiceState.ready || k.state == NaturalVoiceState.downloading) return;
     final go = await showModalBottomSheet<bool>(
       context: context,
-      builder: (ctx) => const _KokoroOffer(),
+      builder: (ctx) => const _VoiceOffer(),
     );
     if (go == true) await k.download();
   }
@@ -99,9 +99,9 @@ class PracticeTab extends StatelessWidget {
   Widget build(BuildContext context) => const PracticeHub();
 }
 
-/// First launch on Android: get the soft Kokoro voice before reading.
-class _KokoroOffer extends StatelessWidget {
-  const _KokoroOffer();
+/// First launch on Android: get the soft natural voice before reading.
+class _VoiceOffer extends StatelessWidget {
+  const _VoiceOffer();
 
   @override
   Widget build(BuildContext context) {
@@ -117,11 +117,11 @@ class _KokoroOffer extends StatelessWidget {
             Row(children: [
               Icon(Icons.graphic_eq_rounded, color: c.warm),
               const SizedBox(width: 10),
-              Expanded(child: Text('Get the Kokoro reading voice', style: t.titleMedium)),
+              Expanded(child: Text('Get the natural reading voice', style: t.titleMedium)),
             ]),
             const SizedBox(height: 10),
             Text(
-              'A soft, natural voice for read-aloud. About ${KokoroEngine.downloadMb} MB, once, and it works offline after that. '
+              'A soft, natural voice for read-aloud. About ${NaturalVoice.downloadMb} MB, once, and it works offline after that. '
               'It downloads in the background, so you can keep studying or leave the app.',
               style: TextStyle(color: c.muted, height: 1.4),
             ),

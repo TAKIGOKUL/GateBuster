@@ -1,7 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// The one permanent signing key lives only on the owner's laptop, outside the
+// repository. Phones accept an update only when it is signed with this same key.
+val keyPropertiesFile =
+    file("${System.getProperty("user.home")}/keystores/gate-blaster/key.properties")
+val keyProperties = Properties().apply {
+    if (keyPropertiesFile.exists()) keyPropertiesFile.inputStream().use { load(it) }
 }
 
 android {
@@ -33,12 +43,31 @@ android {
         multiDexEnabled = true
     }
 
+    signingConfigs {
+        if (keyPropertiesFile.exists()) {
+            create("release") {
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the key the APK stays unsigned and will not install, rather
+            // than being signed with a different key that could never update.
+            signingConfig = signingConfigs.findByName("release")
         }
+    }
+}
+
+// Phones are ARM. Plugins still bring x86 copies of their libraries (about
+// 31 MB), which could never run without Flutter's own x86 build.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { v ->
+        v.packaging.jniLibs.excludes.addAll(listOf("lib/x86_64/**", "lib/x86/**"))
     }
 }
 

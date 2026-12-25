@@ -5,6 +5,7 @@ import '../widgets/accuracy_chart.dart' show shortDate;
 import '../widgets/common.dart';
 import '../widgets/platform_settings.dart';
 import '../widgets/practice_widgets.dart';
+import '../widgets/update_tile.dart';
 import '../widgets/voice_picker.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -177,6 +178,7 @@ class SettingsScreen extends StatelessWidget {
                             children: [for (final w in app.content.warnings) Text('• $w', style: TextStyle(color: c.wrong, fontSize: 13))],
                           ),
                   ),
+                  if (UpdateTile.supported) const UpdateTile(),
                 ]),
               ],
             ),

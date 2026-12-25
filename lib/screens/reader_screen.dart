@@ -129,6 +129,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     _onTts();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       app.openTopic(t.id);
+      tts.warmUp(); // load the voice now so play starts quickly
       if (widget.section != null) {
         _restored = true;
         _openAtTarget();
@@ -1099,8 +1100,8 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
       final n = t.sections.length;
       return '${paused ? 'Paused' : 'Reading'} · section ${tts.section + 1} of $n · sentence ${tts.sentence + 1} of ${tts.sentenceCount}';
     }
-    if (tts.noVoice != null && !tts.usingKokoro) return tts.noVoice!;
-    if (!tts.usingKokoro && tts.voicesLoaded && tts.voice == null && tts.voices.isEmpty) return 'Using the system voice';
+    if (tts.noVoice != null && !tts.usingNatural) return tts.noVoice!;
+    if (!tts.usingNatural && tts.voicesLoaded && tts.voice == null && tts.voices.isEmpty) return 'Using the system voice';
     return 'Read aloud · ${tts.voiceLabel}';
   }
 
@@ -1445,7 +1446,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
             child: Text('${app.settings.speed.toStringAsFixed(2)}×', style: const TextStyle(fontWeight: FontWeight.w600)),
           ),
         );
-        final noVoice = tts.noVoice != null && !tts.usingKokoro
+        final noVoice = tts.noVoice != null && !tts.usingNatural
             ? Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                 child: Container(

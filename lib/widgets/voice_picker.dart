@@ -1,4 +1,4 @@
-import '../services/kokoro/kokoro_engine.dart';
+import '../services/natural_voice/natural_voice.dart';
 import '../services/tts_service.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
@@ -46,7 +46,7 @@ class _VoiceSheet extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                if (!tts.voicesLoaded && !tts.kokoro.supported)
+                if (!tts.voicesLoaded && !tts.natural.supported)
                   const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
                 else
                   Flexible(
@@ -54,10 +54,10 @@ class _VoiceSheet extends StatelessWidget {
                       shrinkWrap: true,
                       padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
                       children: [
-                        if (tts.kokoro.supported) ..._kokoro(context, tts),
-                        if (tts.kokoro.supported) _heading(context, 'Device voices · English (India)'),
+                        if (tts.natural.supported) ..._natural(context, tts),
+                        if (tts.natural.supported) _heading(context, 'Device voices · English (India)'),
                         _tile(context, null, auto, 'Automatic',
-                            tts.usingKokoro ? 'Kokoro when downloaded' : (tts.bestVoice == null ? 'System default voice' : tts.bestVoice!.label)),
+                            tts.usingNatural ? 'The natural voice' : (tts.bestVoice == null ? 'System default voice' : tts.bestVoice!.label)),
                         if (tts.voices.isEmpty)
                           Padding(
                             padding: const EdgeInsets.all(16),
@@ -68,7 +68,7 @@ class _VoiceSheet extends StatelessWidget {
                             ),
                           ),
                         for (final v in tts.voices)
-                          _tile(context, v, !auto && !tts.kokoroChosen && tts.voice?.name == v.name && tts.voice?.locale == v.locale, v.label, null),
+                          _tile(context, v, !auto && !tts.naturalChosen && tts.voice?.name == v.name && tts.voice?.locale == v.locale, v.label, null),
                       ],
                     ),
                   ),
@@ -85,16 +85,16 @@ class _VoiceSheet extends StatelessWidget {
         child: Text(text, style: TextStyle(color: AppColors.of(context).muted, fontSize: 13, fontWeight: FontWeight.w600)),
       );
 
-  /// Kokoro section (Android): download once, then pick one of its voices.
-  List<Widget> _kokoro(BuildContext context, TtsService tts) {
-    final k = tts.kokoro;
+  /// Natural voice section (Android): download once, then pick one of its voices.
+  List<Widget> _natural(BuildContext context, TtsService tts) {
+    final k = tts.natural;
     final c = AppColors.of(context);
-    final out = <Widget>[_heading(context, 'Kokoro natural voices')];
+    final out = <Widget>[_heading(context, 'Natural voices · computer-generated, by Supertonic')];
     switch (k.state) {
-      case KokoroState.ready:
+      case NaturalVoiceState.ready:
         final auto = AppScope.read(context).settings.voiceName == null;
-        for (final v in kokoroVoices) {
-          final sel = tts.kokoroChosen && tts.kokoroVoice.id == v.id || auto && v == kokoroVoices.first;
+        for (final v in naturalSpeakers) {
+          final sel = tts.naturalChosen && tts.naturalSpeaker.id == v.id || auto && v == naturalSpeakers.first;
           out.add(ListTile(
             selected: sel,
             selectedTileColor: Theme.of(context).colorScheme.primaryContainer,
@@ -103,18 +103,17 @@ class _VoiceSheet extends StatelessWidget {
                 ? const _Spinner(24)
                 : Icon(sel ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded),
             title: Text(v.name),
-            subtitle: Text('${v.accent} English'),
-            onTap: () => tts.setKokoroVoice(v),
+            onTap: () => tts.setNaturalSpeaker(v),
           ));
         }
         out.add(Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
             onPressed: () => k.deleteModel(),
-            child: Text('Remove Kokoro (frees about ${KokoroEngine.downloadMb} MB)', style: TextStyle(color: c.muted)),
+            child: Text('Remove natural voices (frees about ${NaturalVoice.downloadMb} MB)', style: TextStyle(color: c.muted)),
           ),
         ));
-      case KokoroState.downloading:
+      case NaturalVoiceState.downloading:
         out.add(Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
           child: Row(children: [
@@ -134,15 +133,15 @@ class _VoiceSheet extends StatelessWidget {
             TextButton(onPressed: k.cancelDownload, child: const Text('Cancel')),
           ]),
         ));
-      case KokoroState.missing:
-      case KokoroState.failed:
+      case NaturalVoiceState.missing:
+      case NaturalVoiceState.failed:
         out.add(ListTile(
           leading: Icon(Icons.download_rounded, color: c.warm),
-          title: Text(k.state == KokoroState.failed ? 'Try the download again' : 'Download Kokoro voices'),
-          subtitle: Text(k.error ?? 'About ${KokoroEngine.downloadMb} MB, once. Works offline after that.'),
+          title: Text(k.state == NaturalVoiceState.failed ? 'Try the download again' : 'Download natural voices'),
+          subtitle: Text(k.error ?? 'About ${NaturalVoice.downloadMb} MB, once. Works offline after that.'),
           onTap: k.download,
         ));
-      case KokoroState.unsupported:
+      case NaturalVoiceState.unsupported:
         break;
     }
     return out;
