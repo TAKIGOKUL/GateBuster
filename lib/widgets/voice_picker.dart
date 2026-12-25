@@ -55,7 +55,7 @@ class _VoiceSheet extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
                       children: [
                         if (tts.kokoro.supported) ..._kokoro(context, tts),
-                        if (tts.kokoro.supported) _heading(context, 'Device voices'),
+                        if (tts.kokoro.supported) _heading(context, 'Device voices · English (India)'),
                         _tile(context, null, auto, 'Automatic',
                             tts.usingKokoro ? 'Kokoro when downloaded' : (tts.bestVoice == null ? 'System default voice' : tts.bestVoice!.label)),
                         if (tts.voices.isEmpty)
@@ -120,9 +120,15 @@ class _VoiceSheet extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(k.progress >= 0.99 ? 'Unpacking…' : 'Downloading · ${(k.progress * 100).round()}%'),
+                Text(k.progress >= 0.99
+                    ? 'Unpacking…'
+                    : k.waitingForNetwork
+                        ? 'Waiting for a connection · ${(k.progress * 100).round()}%'
+                        : 'Downloading · ${(k.progress * 100).round()}%'),
                 const SizedBox(height: 8),
                 LinearProgressIndicator(value: k.progress >= 0.99 ? null : k.progress, minHeight: 4),
+                const SizedBox(height: 6),
+                Text('Keeps going if you leave the app.', style: TextStyle(color: c.muted, fontSize: 12.5)),
               ]),
             ),
             TextButton(onPressed: k.cancelDownload, child: const Text('Cancel')),

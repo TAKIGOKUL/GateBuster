@@ -1,0 +1,1299 @@
+{
+ "id": "db",
+ "exam": "CSE",
+ "title": "Databases",
+ "topics": [
+  {
+   "id": "db-er-model",
+   "title": "ER Model and Mapping to Tables",
+   "summary": "How we draw a database design with entities, attributes and relationships, what cardinality and participation mean, and how many tables an ER diagram turns into. GATE asks for the minimum number of tables, keys of relationship tables, and weak entity rules.",
+   "syllabusPoints": [
+    "ER-model."
+   ],
+   "sections": [
+    {
+     "heading": "Entities, attributes and keys",
+     "body": "The entity–relationship model, or ER model, is a way to sketch a database before we build tables. It has three building blocks.\n\nAn **entity** is a real thing we want to store facts about, like a student or a course. A set of similar entities is an **entity set**, drawn as a rectangle.\n\nAn **attribute** is one fact about an entity, drawn as an oval. Attributes come in a few kinds:\n\n- **Simple** attributes cannot be split, like age.\n- **Composite** attributes have parts, like name made of first name and last name.\n- **Multivalued** attributes can hold several values for one entity, like phone numbers. They are drawn as a double oval.\n- **Derived** attributes can be computed from others, like age from date of birth. They are drawn as a dashed oval.\n\nA **key** is a set of attributes whose values identify each entity uniquely. In the diagram the key attribute is underlined. A **super key** is any set that identifies uniquely. A **candidate key** is a minimal super key, meaning no attribute can be removed. The **primary key** is the candidate key the designer picks."
+    },
+    {
+     "heading": "Relationships, cardinality and participation",
+     "body": "A **relationship** links entities, like a student enrolls in a course. A relationship set is drawn as a diamond. The number of entity sets it connects is its **degree**: two for binary, three for ternary. A relationship can also carry its own attributes, like the grade in an enrollment.\n\n**Cardinality ratio** says how many entities on one side can link to one entity on the other side.\n\n- **One to one (1:1):** each person has at most one passport, and each passport belongs to at most one person.\n- **One to many (1:N):** one department has many employees, but each employee works in one department.\n- **Many to many (M:N):** a student takes many courses, and a course has many students.\n\n**Participation** says whether every entity must take part.\n\n- **Total participation**, drawn as a double line, means every entity of that set appears in at least one relationship. Every employee must work in some department.\n- **Partial participation**, a single line, means some entities may not take part.\n\nSome books write a pair (min, max) on each line instead. For example (1, 1) means exactly one, and (0, N) means any number including zero. Always check which side the numbers are written on, because books differ."
+    },
+    {
+     "heading": "Weak entities and special features",
+     "body": "A **weak entity set** has no key of its own. Its entities can only be identified together with an owner entity. A classic example is the dependants of an employee: two employees may each have a child named Ravi, so the dependant name alone is not unique.\n\n- The weak entity is drawn as a double rectangle, and the identifying relationship as a double diamond.\n- It always has **total participation** in the identifying relationship, because a dependant cannot exist without an employee.\n- The identifying relationship is one to many from owner to weak entity.\n- Its **partial key**, or discriminator, is underlined with a dashed line. The full key of a weak entity is the owner's primary key plus the partial key.\n\n**Specialisation and generalisation.** An entity set can be split into sub-classes, like employee into engineer and manager. Each sub-class inherits the attributes of the parent. The split can be disjoint or overlapping, and total or partial.\n\n**Aggregation** treats a whole relationship as if it were an entity, so that it can take part in another relationship."
+    },
+    {
+     "heading": "Turning an ER diagram into tables",
+     "body": "GATE often asks for the **minimum number of tables** needed. Use these rules.\n\n1. **Strong entity:** one table, with its simple attributes. A composite attribute is replaced by its parts. The primary key stays the same.\n2. **Multivalued attribute:** a separate table holding the entity key and the attribute. Its key is both columns together. This is needed for first normal form.\n3. **Weak entity:** one table holding its own attributes plus the owner's primary key. Its key is the owner key plus the partial key. The identifying relationship needs no table of its own.\n4. **M:N relationship:** always a separate table. Its columns are the primary keys of both sides plus the relationship's own attributes. Its key is the combination of both foreign keys.\n5. **1:N relationship:** no new table. Put the key of the \"one\" side as a foreign key in the table of the \"many\" side, along with any relationship attributes.\n6. **1:1 relationship:** no new table. Put either key into the other table. If one side has total participation, put the foreign key on that side, so it is never null. If both sides are total, the two entities and the relationship can be merged into a single table.\n7. **Ternary or n-ary relationship:** one table holding the keys of all participating entities.\n\nThe key of a relationship table depends on the cardinality. For M:N it is both keys together. For 1:N it is the key of the many side alone. For 1:1 either key alone is a candidate key."
+    },
+    {
+     "heading": "Worked example: counting tables",
+     "body": "Suppose we have these entity sets and relationships.\n\n- Entity sets E1, E2, E3 and E4, each with a simple key and no multivalued attributes.\n- R1 is a 1:N relationship from E1 to E2.\n- R2 is an M:N relationship between E2 and E3.\n- R3 is a 1:1 relationship between E3 and E4 with total participation of E4.\n\nStep 1. Each strong entity needs a table. That gives 4 tables.\n\nStep 2. R1 is 1:N, so we add the key of E1 to the table of E2. No new table.\n\nStep 3. R2 is M:N, so it needs its own table with the keys of E2 and E3. That makes 5 tables.\n\nStep 4. R3 is 1:1, so we add the key of E3 to the table of E4. No new table.\n\nSo the minimum number of tables is **5**.\n\nNow suppose E2 also had a multivalued attribute, phones. We would add one more table holding the key of E2 and a phone number, giving 6 tables.\n\nA second example: entity sets A and B joined by an M:N relationship R, where A has key a and B has key b. The table for R has columns a and b, and its primary key is the pair (a, b). If R were instead 1:N from A to B, the key of R would be b alone, and R would simply fold into the table of B."
+    },
+    {
+     "heading": "Integrity constraints from ER",
+     "body": "When the ER design becomes tables, its rules become integrity constraints.\n\n- **Domain constraint:** each value must come from the attribute's type and range.\n- **Key constraint:** no two rows can share the same primary key value.\n- **Entity integrity:** a primary key value can never be null.\n- **Referential integrity:** a foreign key value must either be null or match an existing primary key value in the table it refers to.\n\nTotal participation in a 1:N relationship becomes a NOT NULL foreign key on the many side.\n\n**When can referential integrity be broken?** Say table S has a foreign key that refers to table R.\n\n- Inserting a row into R, the referenced table, is always safe.\n- Deleting a row from S, the referencing table, is always safe.\n- Inserting into S can break the rule if the new foreign key value does not exist in R.\n- Deleting from R, or changing its key, can break the rule if some row of S still refers to it.\n\nSQL lets us choose what happens on a delete from R: reject it, cascade the delete to S, or set the foreign key to null."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- A 1:N relationship does **not** need its own table. Only M:N and n-ary relationships always do.\n- A weak entity table needs the owner's key. Its key is owner key plus partial key, never the partial key alone.\n- The identifying relationship of a weak entity needs no separate table.\n- Every multivalued attribute adds one table. Composite attributes add none.\n- In a 1:1 relationship with total participation on both sides, everything can merge into one table, so the count drops.\n- Read carefully whether the question wants the **minimum** number of tables. The minimum always folds 1:1 and 1:N relationships into an entity table.\n- Inserting into the referenced table or deleting from the referencing table never violates a foreign key."
+    }
+   ],
+   "keyPoints": [
+    "Weak entity: double rectangle, total participation, key = owner key + partial key.",
+    "Multivalued attribute needs its own table; composite attribute is flattened into parts.",
+    "M:N relationship always gets its own table, keyed by both entity keys.",
+    "1:N relationship folds into the many side as a foreign key; no new table.",
+    "1:1 relationship folds into either side; put the foreign key on the total side.",
+    "Key of a relationship table: both keys for M:N, many-side key for 1:N, either key for 1:1.",
+    "Entity integrity: primary key never null. Referential integrity: foreign key is null or matches a key.",
+    "Inserting into the referenced table or deleting from the referencing table never breaks a foreign key."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Entity–relationship model",
+     "url": "https://en.wikipedia.org/wiki/Entity%E2%80%93relationship_model"
+    },
+    {
+     "title": "Wikipedia – Weak entity",
+     "url": "https://en.wikipedia.org/wiki/Weak_entity"
+    },
+    {
+     "title": "Wikipedia – Referential integrity",
+     "url": "https://en.wikipedia.org/wiki/Referential_integrity"
+    },
+    {
+     "title": "ExamSide – GATE CSE ER diagram questions",
+     "url": "https://questions.examside.com/past-years/gate/gate-cse/database-management-system/er-diagrams"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "An ER diagram has strong entity sets A, B, C and D. A has one multivalued attribute. R1 is an M:N relationship between A and B. R2 is a 1:N relationship from B to C. R3 is a 1:1 relationship between C and D. What is the minimum number of tables needed?",
+     "options": [],
+     "answer": "6",
+     "explanation": "Each of the four strong entity sets needs a table, which gives 4. The multivalued attribute of A needs its own table, which gives 5. R1 is M:N, so it needs its own table, which gives 6. R2 is 1:N, so the key of B goes into the table of C with no new table. R3 is 1:1, so one key goes into the other table with no new table. The minimum is 6."
+    },
+    {
+     "type": "mcq",
+     "q": "Entity set E1 has key a, and entity set E2 has key b. They are linked by a relationship R that is one-to-many from E1 to E2 (one E1 entity relates to many E2 entities). If R is stored as a separate table with columns a and b, what is its primary key?",
+     "options": [
+      "a",
+      "b",
+      "(a, b)",
+      "R has no key"
+     ],
+     "answer": "B",
+     "explanation": "Each E2 entity is linked to at most one E1 entity. So a value of b appears in at most one row of R. That means b alone identifies each row. The value of a can repeat, because one E1 entity links to many E2 entities. So the key is b."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following are true about a weak entity set?",
+     "options": [
+      "It has total participation in its identifying relationship.",
+      "Its primary key is its partial key alone.",
+      "Its table must include the primary key of its owner entity set.",
+      "The identifying relationship is many-to-many."
+     ],
+     "answer": "A;C",
+     "explanation": "A weak entity cannot exist without its owner, so its participation in the identifying relationship is total, and A is true. Its partial key is not unique on its own, so B is false. Its table includes the owner's key, which combines with the partial key to form the full key, so C is true. The identifying relationship is one owner to many weak entities, not many-to-many, so D is false."
+    },
+    {
+     "type": "mcq",
+     "q": "Table S has a foreign key that refers to the primary key of table R. Which operation can never violate this referential integrity constraint?",
+     "options": [
+      "Inserting a row into S",
+      "Deleting a row from R",
+      "Updating the primary key of a row in R",
+      "Inserting a row into R"
+     ],
+     "answer": "D",
+     "explanation": "Inserting into S may bring a foreign key value that does not exist in R. Deleting from R or changing a key in R may leave rows of S pointing at nothing. Inserting a new row into R only adds a new key value, and no existing row of S can be harmed by that. So D is the safe operation."
+    },
+    {
+     "type": "nat",
+     "q": "Entity sets P and Q are connected by a 1:1 relationship R. Both P and Q have total participation in R, and neither has multivalued attributes. What is the minimum number of tables needed to represent P, Q and R?",
+     "options": [],
+     "answer": "1",
+     "explanation": "Total participation on both sides means every P entity is paired with exactly one Q entity, and every Q entity with exactly one P entity. So each pair can be stored as one row holding the attributes of both. There are no nulls and no repetition. So one table is enough."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "nat",
+     "q": "Consider an ER model with the entities E1(A11, A12, A13) and E2(A21, A22, A23), where, A11, A12, A13 are the attributes of E1, and A21, A22, A23 are the attributes of E2. Let A22 be a multi-valued attribute. A11 and A21 are the primary keys of E1 and E2, respectively. Let R12 be a many-to-many relationship between E1 and E2. Participation of both E1 and E2 in R12 is total. The minimum number of relations required to convert the ER model into relational model (assuming there is no other functional dependency) where each relation is in third normal form (3NF) is ______.",
+     "options": [],
+     "answer": "4",
+     "explanation": "E1 becomes one relation, E1(A11, A12, A13). E2 becomes E2(A21, A23), and the multivalued attribute A22 needs its own relation (A21, A22), because a relation cannot hold a list in one cell. R12 is many-to-many, so it needs its own relation (A11, A21), and total participation does not let us fold it into either side. Each of these is in 3NF. The total is 1 + 2 + 1 = 4.",
+     "source": "https://db.gateoverflow.in/523163/gate-da-2026-question-51"
+    },
+    {
+     "year": 2026,
+     "type": "msq",
+     "q": "Consider two relations r and s defined on the relational schemas R(A, B) and S(E, C), respectively. A is the primary key of R and E is a foreign key of S referencing A in R. Which of the following operations will NEVER violate the foreign key constraint?",
+     "options": [
+      "Inserting records into relation r",
+      "Deleting records from relation s",
+      "Deleting records from relation r",
+      "Inserting records into relation s"
+     ],
+     "answer": "A;B",
+     "explanation": "R is the referenced table and S is the referencing table. Inserting into r only adds new key values, so no row of s can be left dangling, and A is safe. Deleting from s removes references, and removing a reference can never break one, so B is safe. Deleting from r can remove a key that some row of s still refers to, so C can violate the constraint. Inserting into s can bring an E value that does not exist in r, so D can violate it. The answer is A and B.",
+     "source": "https://db.gateoverflow.in/523199/gate-da-2026-question-16"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "In the context of DBMS, consider the two sets T and S given below.\n\n| T | S |\n|---|---|\n| I: Logical schema | L: Views |\n| II: Physical schema | M: File organization and indexes |\n| III: External schema | N: Relations |\n\nWhich one of the following is the correct match from T to S?",
+     "options": [
+      "I – L, II – M, III – N",
+      "I – M, II – L, III – N",
+      "I – N, II – M, III – L",
+      "I – N, II – L, III – M"
+     ],
+     "answer": "C",
+     "explanation": "The logical schema describes the data as relations, with their attributes and constraints, so I goes with N. The physical schema describes how the data is stored, including file organization and indexes, so II goes with M. The external schema is what each user group sees, which is a set of views, so III goes with L. That is option C.",
+     "source": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/CS2.pdf"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "In the context of owner and weak entity sets in the ER (Entity-Relationship) data model, which one of the following statements is TRUE?",
+     "options": [
+      "The weak entity set MUST have total participation in the identifying relationship",
+      "The owner entity set MUST have total participation in the identifying relationship",
+      "Both weak and owner entity sets MUST have total participation in the identifying relationship",
+      "Neither weak entity set nor owner entity set MUST have total participation in the identifying relationship"
+     ],
+     "answer": "A",
+     "explanation": "A weak entity has no key of its own and can only be identified through its owner. So every weak entity must be linked to some owner, which means its participation in the identifying relationship is total. An owner, on the other hand, may have no weak entities at all, like an employee with no dependants, so the owner's participation can be partial. The answer is A.",
+     "source": "https://questions.examside.com/past-years/gate/question/pin-the-context-of-owner-and-weak-entity-sets-in-the-er-e-gate-cse-theory-of-computation-c6tdko5ba6fc7gzv"
+    },
+    {
+     "year": 2020,
+     "type": "mcq",
+     "q": "Which one of the following is used to represent the supporting many-one relationships of a weak entity set in an entity-relationship diagram?",
+     "options": [
+      "Rectangles with double/bold border",
+      "Diamonds with double/bold border",
+      "Ovals that contain underlined identifiers",
+      "Ovals with double/bold border"
+     ],
+     "answer": "B",
+     "explanation": "Relationships are drawn as diamonds in an ER diagram. The supporting, or identifying, relationship that links a weak entity to its owner is marked with a double or bold border. A double rectangle is the weak entity set itself, and a double oval is a multivalued attribute. So the answer is B.",
+     "source": "https://questions.examside.com/past-years/gate/question/which-one-of-the-following-is-used-to-represent-the-supporti-gate-cse-database-management-system-er-diagrams-jndd6zylpkt3kbct"
+    },
+    {
+     "year": 2017,
+     "set": 2,
+     "type": "mcq",
+     "q": "An ER model of a database consists of entity types A and B. These are connected by a relationship R which does not have its own attribute. Under which one of the following conditions, can the relational table for R be merged with that of A?",
+     "options": [
+      "Relationship R is one-to-many and the participation of A in R is total.",
+      "Relationship R is one-to-many and the participation of A in R is partial.",
+      "Relationship R is many-to-one and the participation of A in R is total.",
+      "Relationship R is many-to-one and the participation of A in R is partial."
+     ],
+     "answer": "C",
+     "explanation": "Merging R into A means adding B's key as a column of A's table. That column can hold only one value per row of A, so each A entity must relate to at most one B entity, which is many-to-one from A to B. If R were one-to-many, an A entity could relate to many B entities and would need many values in one cell. Total participation of A means every A row has a B value, so the merged column never needs a null. That is option C.",
+     "source": "https://questions.examside.com/past-years/gate/question/pan-er-model-of-a-database-consists-of-entity-types-a-and-gate-cse-database-management-system-stj0uyvsaiz6jmtd"
+    },
+    {
+     "year": 2015,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider an Entity-Relationship (ER) model in which entity sets E1 and E2 are connected by an m : n relationship R12. E1 and E3 are connected by a 1 : n (1 on the side of E1 and n on the side of E3) relationship R13. E1 has two single-valued attributes a11 and a12 of which a11 is the key attribute. E2 has two single-valued attributes a21 and a22 of which a21 is the key attribute. E3 has two single-valued attributes a31 and a32 of which a31 is the key attribute. The relationships do not have any attributes. If a relational model is derived from the above ER model, then the minimum number of relations that would be generated if all the relations are in 3NF is ______.",
+     "options": [],
+     "answer": "4",
+     "explanation": "Each of the three entity sets needs its own relation, which gives 3. R13 is 1 : n with the n side on E3, so the key a11 of E1 can be added to E3's relation as a foreign key, with no new relation. R12 is m : n, so it needs its own relation with key (a11, a21). Each of these relations has a single key and no other dependencies, so all are in 3NF. The minimum is 3 + 1 = 4.",
+     "source": "https://questions.examside.com/past-years/gate/question/consider-an-entity-relationship-er-model-in-which-entity-s-2015-set-1-marks-2-gzhmis0zjheu3csm.htm"
+    }
+   ]
+  },
+  {
+   "id": "db-relational-algebra",
+   "title": "Relational Algebra and Tuple Calculus",
+   "summary": "The formal query languages behind SQL: the relational algebra operators (select, project, joins, set operations, division) and tuple relational calculus. GATE asks you to evaluate an expression on given tables, count result rows, or pick the query that answers a question.",
+   "syllabusPoints": [
+    "Relational model: relational algebra, tuple calculus, SQL."
+   ],
+   "sections": [
+    {
+     "heading": "The relational model in one page",
+     "body": "In the relational model, data lives in **relations**, which we usually call tables.\n\n- A relation has a **schema**, which is its name and list of attributes, like Student(roll, name, dept).\n- Each row is a **tuple**. A relation is a **set** of tuples, so in pure relational algebra there are no duplicate rows and no order.\n- The number of attributes is the **degree** or arity. The number of tuples is the **cardinality**.\n\nRelational algebra is a **procedural** language. Each operator takes one or two relations and returns a new relation, so operators can be chained like arithmetic. Tuple relational calculus is **declarative**: it describes what the answer looks like, not how to compute it. Both have the same power for safe queries, and SQL is built on them."
+    },
+    {
+     "heading": "Basic operators",
+     "body": "There are six basic operators. Everything else can be built from them.\n\n1. **Selection σ** picks rows. σ with condition dept = 'CS' applied to Student keeps only CS students. The degree stays the same, and the number of rows can drop.\n2. **Projection π** picks columns. π of name applied to Student gives just the names. Because a relation is a set, duplicate rows that appear after projecting are removed. So the result can have fewer rows than the input.\n3. **Union ∪** keeps tuples in either relation.\n4. **Set difference −** keeps tuples in the first but not the second.\n5. **Cartesian product ×** pairs every row of the first with every row of the second. If R has m rows and degree a, and S has n rows and degree b, then R × S has m·n rows and degree a + b.\n6. **Rename ρ** gives a relation or its attributes a new name, which we need when joining a table with itself.\n\nUnion and difference need the two relations to be **union compatible**: same number of attributes, with matching domains, in the same order.\n\n**Intersection** is derived: R ∩ S = R − (R − S)."
+    },
+    {
+     "heading": "Joins",
+     "body": "A **join** is a Cartesian product followed by a selection.\n\n- **Theta join** R ⋈ with condition θ is σθ(R × S).\n- **Equi join** is a theta join where the condition uses only equality.\n- **Natural join** R ⋈ S joins on **all** attributes with the same name, keeps only rows where they are equal, and keeps one copy of each common column. If there are no common attributes, the natural join becomes the Cartesian product.\n\n**Row count bounds for a natural join.** Let R have m rows and S have n rows.\n\n- The result has at least 0 and at most m·n rows.\n- If the common attribute is the primary key of S and a foreign key in R that is never null, every row of R matches exactly one row of S. Then the result has exactly m rows.\n\n**Outer joins** keep unmatched rows too.\n\n- Left outer join keeps every row of R, filling the S columns with null where there is no match.\n- Right outer join keeps every row of S.\n- Full outer join keeps unmatched rows from both.\n\nA **semi join** returns the rows of R that have at least one match in S, using only the columns of R."
+    },
+    {
+     "heading": "Division",
+     "body": "**Division** answers \"for all\" questions, like \"find students who have taken **every** course\".\n\nLet R(A, B) be Enrolled(student, course) and S(B) be the list of all courses. Then R ÷ S returns those values of A that appear in R paired with **every** value of B in S.\n\nDivision can be written with basic operators:\n\nR ÷ S = π_A(R) − π_A( (π_A(R) × S) − R )\n\nRead it in steps.\n\n1. π_A(R) × S lists every pair that would exist if each student took every course.\n2. Subtracting R leaves the pairs that are missing.\n3. π_A of that gives students who missed at least one course.\n4. Subtracting them from all students leaves those who missed nothing.\n\n**Worked example.** Enrolled has rows (s1, c1), (s1, c2), (s2, c1) and (s3, c2). Courses has c1 and c2.\n\n- All possible pairs: (s1, c1), (s1, c2), (s2, c1), (s2, c2), (s3, c1), (s3, c2).\n- Missing pairs after removing Enrolled: (s2, c2) and (s3, c1).\n- Students with a missing course: s2 and s3.\n- Answer: s1, the only student who took both courses."
+    },
+    {
+     "heading": "Tuple relational calculus",
+     "body": "Tuple relational calculus writes a query as a set: { t | P(t) }, which means \"all tuples t for which the condition P is true\".\n\nFor example, CS students are { t | t ∈ Student ∧ t.dept = 'CS' }.\n\nConditions can use ∧ (and), ∨ (or), ¬ (not), comparisons, and two quantifiers.\n\n- **∃ s (…)** means \"there exists a tuple s such that …\".\n- **∀ s (…)** means \"for every tuple s, …\".\n\nNames of students enrolled in course c1:\n\n{ t | ∃ s ∈ Student ( ∃ e ∈ Enrolled ( s.roll = e.roll ∧ e.course = 'c1' ∧ t.name = s.name ) ) }\n\nStudents enrolled in every course use ∀, matching division:\n\n{ t | t ∈ Student ∧ ∀ c ∈ Course ( ∃ e ∈ Enrolled ( e.roll = t.roll ∧ e.course = c.cid ) ) }\n\n**Safety.** A query like { t | ¬ (t ∈ Student) } describes infinitely many tuples, because anything that is not a student qualifies. Such queries are **unsafe**. A safe query only returns values that appear in the database. Safe tuple calculus, safe domain calculus and relational algebra all have the same expressive power. This is called **relational completeness**.\n\nA useful translation: ∀ x P(x) is the same as ¬ ∃ x ¬ P(x). \"Every course is taken\" is the same as \"there is no course that is not taken\"."
+    },
+    {
+     "heading": "Worked example: evaluating an expression",
+     "body": "Let R(A, B) have rows (1, 2), (2, 3), (3, 2) and S(B, C) have rows (2, 5), (3, 6), (4, 7).\n\n**Question:** how many rows does π_A(σ_{C > 5}(R ⋈ S)) have?\n\nStep 1. The natural join matches on B.\n- (1, 2) matches (2, 5), giving (1, 2, 5).\n- (2, 3) matches (3, 6), giving (2, 3, 6).\n- (3, 2) matches (2, 5), giving (3, 2, 5).\n- The row (4, 7) of S matches nothing.\n\nStep 2. Select C > 5. Only (2, 3, 6) remains.\n\nStep 3. Project A. The result is {2}, so there is **1** row.\n\n**A second check: projection removes duplicates.** π_B(R) gives 2, 3, 2, which becomes {2, 3} with **2** rows, not 3.\n\n**Self join example.** To find pairs of employees in the same department, rename the table: ρ_E2(Emp), then join Emp with E2 on Emp.dept = E2.dept and Emp.id < E2.id. The condition id < id avoids pairing a row with itself and listing each pair twice."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Projection removes duplicates in relational algebra, but SQL SELECT does not unless you write DISTINCT.\n- Natural join with no common attribute is a Cartesian product, so the row count is m·n.\n- Natural join matches on **every** shared attribute name, not just the one you expect. Count the common columns carefully.\n- σ can be pushed inside a join, and selections can be combined: σ_{p}(σ_{q}(R)) = σ_{p ∧ q}(R).\n- π_A(π_{A,B}(R)) = π_A(R), but π_{A,B}(π_A(R)) is not valid because B is gone.\n- Difference and division are not commutative.\n- \"For all\" queries need division in algebra and ∀ (or ¬∃ ¬) in calculus.\n- In calculus, a condition that never ties t to a relation is usually unsafe."
+    }
+   ],
+   "keyPoints": [
+    "Six basic operators: σ, π, ∪, −, ×, ρ. Intersection, join and division are derived.",
+    "π removes duplicate tuples in relational algebra.",
+    "R × S has m·n rows and degree a + b.",
+    "Natural join on no common attributes equals the Cartesian product.",
+    "Natural join on a non-null foreign key referencing the other table's key gives exactly as many rows as the referencing table.",
+    "R ÷ S = π_A(R) − π_A((π_A(R) × S) − R): values paired with every tuple of S.",
+    "Tuple calculus: { t | P(t) }, with ∃ and ∀; ∀ x P ≡ ¬∃ x ¬P.",
+    "Safe TRC, safe DRC and relational algebra are equally expressive."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Relational algebra",
+     "url": "https://en.wikipedia.org/wiki/Relational_algebra"
+    },
+    {
+     "title": "Wikipedia – Tuple relational calculus",
+     "url": "https://en.wikipedia.org/wiki/Tuple_relational_calculus"
+    },
+    {
+     "title": "Wikipedia – Relational model",
+     "url": "https://en.wikipedia.org/wiki/Relational_model"
+    },
+    {
+     "title": "GATE Overflow – questions tagged relational-algebra",
+     "url": "https://db.gateoverflow.in/tag/relational-algebra"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Relation R(A, B) has 6 tuples and relation S(C, D) has 4 tuples. How many tuples does the natural join R ⋈ S have?",
+     "options": [],
+     "answer": "24",
+     "explanation": "R and S share no attribute names. A natural join with no common attributes is just the Cartesian product. So the result has 6 × 4 = 24 tuples."
+    },
+    {
+     "type": "nat",
+     "q": "Enrolled(student, course) has the tuples (s1, c1), (s1, c2), (s1, c3), (s2, c1), (s2, c3), (s3, c1), (s3, c2), (s3, c3). Course(course) has c1, c2 and c3. How many tuples are in Enrolled ÷ Course?",
+     "options": [],
+     "answer": "2",
+     "explanation": "Division returns students who appear with every course. s1 has c1, c2 and c3, so s1 qualifies. s2 has only c1 and c3, so s2 misses c2. s3 has all three, so s3 qualifies. The answer is {s1, s3}, which is 2 tuples."
+    },
+    {
+     "type": "mcq",
+     "q": "Relation Emp(eid, dept) has 10 tuples, and eid is its primary key. There are 3 distinct dept values. How many tuples does π_dept(Emp) have?",
+     "options": [
+      "1",
+      "3",
+      "10",
+      "30"
+     ],
+     "answer": "B",
+     "explanation": "Projection keeps only the dept column. In relational algebra the result is a set, so repeated dept values are kept once. There are 3 distinct departments, so the result has 3 tuples."
+    },
+    {
+     "type": "mcq",
+     "q": "Which tuple relational calculus expression is unsafe?",
+     "options": [
+      "{ t | t ∈ R ∧ t.A > 5 }",
+      "{ t | ¬ (t ∈ R) }",
+      "{ t | t ∈ R ∧ ¬ (t ∈ S) }",
+      "{ t | ∃ s ∈ R ( t.A = s.A ) ∧ t ∈ S }"
+     ],
+     "answer": "B",
+     "explanation": "Option B asks for every tuple that is not in R. Nothing ties t to a finite relation, so infinitely many tuples qualify, and the query is unsafe. In A, C and D, t is always required to be in R or S, so the answer is a finite set of stored tuples."
+    },
+    {
+     "type": "nat",
+     "q": "R(A, B) has tuples (1, x), (2, y), (3, x). S(B, C) has tuples (x, 10), (x, 20), (z, 30). How many tuples are in R ⋈ S?",
+     "options": [],
+     "answer": "4",
+     "explanation": "The join is on B. The tuple (1, x) matches both (x, 10) and (x, 20), giving 2 rows. The tuple (2, y) matches nothing. The tuple (3, x) again matches both x rows, giving 2 more. The total is 4."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Consider the given relations X, Y and Z. The relation X has three columns P, Q and R. The relation Y has three columns P, Q and S. The relation Z has two columns P and T.\n\nX:\n\n| P | Q | R |\n|---|---|---|\n| P1 | Q1 | R1 |\n| P2 | Q2 | R2 |\n| P3 | Q3 | R2 |\n\nY:\n\n| P | Q | S |\n|---|---|---|\n| P1 | Q1 | 2 |\n| P1 | Q2 | 5 |\n| P2 | Q1 | 6 |\n| P3 | Q3 | 1 |\n\nZ:\n\n| P | T |\n|---|---|\n| P1 | T1 |\n| P3 | T2 |\n| P4 | T3 |\n| P4 | NULL |\n\nConsider the relational algebra expression\n\nΠ_PRS [ (σ_(Q = Q3 ∨ R = R2) [X ⋈ Y]) ⋈ (σ_(S > 1) [Y ⋈ Z]) ]\n\nWhich of the following options is the correct output for the given expression?",
+     "options": [
+      "Two rows (P1, R1, 2) and (P1, R1, 5)",
+      "Three rows (P1, R1, 2), (P1, R1, 5) and (P2, R2, 6)",
+      "One row (P1, R1, 2)",
+      "Zero rows"
+     ],
+     "answer": "D",
+     "explanation": "First X ⋈ Y joins on P and Q. (P1, Q1, R1) meets (P1, Q1, 2), and (P3, Q3, R2) meets (P3, Q3, 1). (P2, Q2) has no partner in Y. The condition Q = Q3 or R = R2 keeps only (P3, Q3, R2, 1). Next Y ⋈ Z joins on P, giving (P1, Q1, 2, T1), (P1, Q2, 5, T1) and (P3, Q3, 1, T2). The condition S > 1 keeps only the two P1 rows. The final natural join matches on P, Q and S. The left side has only P3 and the right side has only P1, so nothing matches. The result is empty, option D.",
+     "source": "https://db.gateoverflow.in/523183/gate-da-2026-question-32"
+    },
+    {
+     "year": 2026,
+     "type": "nat",
+     "q": "Let there be two relations X and Y as shown. X has three columns P, Q and R. Y has two columns P and S.\n\nX:\n\n| P | Q | R |\n|---|---|---|\n| P1 | Q1 | R1 |\n| P2 | Q2 | R2 |\n| P3 | Q3 | R2 |\n\nY:\n\n| P | S |\n|---|---|\n| P1 | 10 |\n| P1 | 15 |\n| P2 | 20 |\n| P3 | 1 |\n\nConsider that the following tuple relational calculus expression is evaluated.\n\n{ t ∣ t ∈ X ∧ ∃z ∈ X (t[P] = z[P]) ∧ ∃m ∈ Y (m[P] = t[P] ∧ m[S] > 1) }\n\nThe number of tuples that will be returned is ____. (Answer in integer)",
+     "options": [],
+     "answer": "2 to 3",
+     "explanation": "The part ∃z ∈ X with t[P] = z[P] is always true, because z can be t itself. So the real test is whether some tuple of Y has the same P as t and S greater than 1. For P1, the Y tuples (P1, 10) and (P1, 15) qualify. For P2, (P2, 20) qualifies. For P3, the only tuple has S = 1, so it fails. The result is the set {(P1, Q1, R1), (P2, Q2, R2)}, which has 2 tuples. The official key accepts 2 to 3, since counting the two P1 matches separately would give 3, but as a set the answer is 2.",
+     "source": "https://db.gateoverflow.in/523165/gate-da-2026-question-49"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider a relational database schema with two relations R(P, Q) and S(X, Y). Let E = {⟨u⟩ ∣ ∃v ∃w ⟨u, v⟩ ∈ R ∧ ⟨v, w⟩ ∈ S} be a tuple relational calculus expression. Which one of the following relational algebraic expressions is equivalent to E?",
+     "options": [
+      "Π_P (R ⋈_{R.P = S.X} S)",
+      "Π_P (S ⋈_{S.X = R.Q} R)",
+      "Π_P (R ⋈_{R.P = S.Y} S)",
+      "Π_P (S ⋈_{S.Y = R.Q} R)"
+     ],
+     "answer": "B",
+     "explanation": "The pair ⟨u, v⟩ is a tuple of R, so u plays the role of P and v plays the role of Q. The pair ⟨v, w⟩ is a tuple of S, so the same v is the X value of some S tuple. So we need R tuples whose Q value equals some S.X value, and we output their P. That is a join on R.Q = S.X followed by projecting P, which is option B.",
+     "source": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/CS1.pdf"
+    },
+    {
+     "year": 2025,
+     "type": "nat",
+     "q": "Consider the following tables, Loan and Borrower, of a bank.\n\nLoan:\n\n| loan_num | branch_name | amount |\n|---|---|---|\n| L11 | Banjara Hills | 90000 |\n| L14 | Kondapur | 50000 |\n| L15 | SR Nagar | 40000 |\n| L22 | SR Nagar | 25000 |\n| L23 | Balanagar | 80000 |\n| L25 | Kondapur | 70000 |\n| L19 | SR Nagar | 65000 |\n\nBorrower:\n\n| customer_name | loan_num |\n|---|---|\n| Anand | L11 |\n| Karteek | L11 |\n| Karteek | L14 |\n| Ankita | L15 |\n| Gopal | L19 |\n| Karteek | L22 |\n| Karteek | L23 |\n| Sunil | L23 |\n| Sunil | L25 |\n\nQuery: π_(branch_name, customer_name) (Loan ⋈ Borrower) ÷ π_branch_name (Loan)\n\nwhere ⋈ denotes natural join.\n\nThe number of tuples returned by the above relational algebra query is ______",
+     "options": [],
+     "answer": "1",
+     "explanation": "First join on loan_num and keep branch and customer. Banjara Hills has Anand and Karteek. Kondapur has Karteek (L14) and Sunil (L25). SR Nagar has Ankita, Karteek (L22) and Gopal. Balanagar has Karteek and Sunil. The divisor is the set of all four branches. Division keeps customers who appear with every branch. Karteek appears with all four. Sunil misses Banjara Hills and SR Nagar, and the others appear with only one branch. So the result has 1 tuple.",
+     "source": "https://questions.examside.com/past-years/gate/question/pconsider-the-following-tables-loan-and-borrower-of-a-ba-gate-da-data-structures-arrays-cip9rvfnmclfaukj"
+    },
+    {
+     "year": 2025,
+     "type": "mcq",
+     "q": "Consider the following three relations:\n\nCar (model, year, serial, color)\nMake (maker, model)\nOwn (owner, serial)\n\nA tuple in Car represents a specific car of a given model, made in a given year, with a serial number and a color. A tuple in Make specifies that a maker company makes cars of a certain model. A tuple in Own specifies that an owner owns the car with a given serial number. Keys are underlined; (owner, serial) together form key for Own. (⋈ denotes natural join)\n\nπ_owner ( Own ⋈ ( σ_color=\"red\" ( Car ⋈ ( σ_maker=\"ABC\" (Make) ) ) ) )\n\nWhich one of the following options describes what the above expression computes?",
+     "options": [
+      "All owners of a red car, a car made by ABC, or a red car made by ABC",
+      "All owners of more than one car, where at least one car is red and made by ABC",
+      "All owners of a red car made by ABC",
+      "All red cars made by ABC"
+     ],
+     "answer": "C",
+     "explanation": "Read from the inside out. σ maker = ABC keeps the models made by ABC. Joining with Car on model keeps the cars of those models. σ color = red keeps only the red ones among them. Joining with Own on serial finds who owns those cars, and π owner lists the owners. So the result is all owners of a red car made by ABC, which is option C.",
+     "source": "https://questions.examside.com/past-years/gate/question/pconsider-the-following-three-relationsp-pcar-model-gate-da-data-structures-arrays-410fzl5quikgbtki"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "Consider a database that includes the following relations:\n\nDefender(name, rating, side, goals)\nForward(name, rating, assists, goals)\nTeam(name, club, price)\n\nWhich ONE of the following relational algebra expressions checks that every name occurring in Team appears in either Defender or Forward, where ϕ denotes the empty set?",
+     "options": [
+      "Π_name(Team) ∖ (Π_name(Defender) ∩ Π_name(Forward)) = ϕ",
+      "(Π_name(Defender) ∩ Π_name(Forward)) ∖ Π_name(Team) = ϕ",
+      "Π_name(Team) ∖ (Π_name(Defender) ∪ Π_name(Forward)) = ϕ",
+      "(Π_name(Defender) ∪ Π_name(Forward)) ∖ Π_name(Team) = ϕ"
+     ],
+     "answer": "C",
+     "explanation": "Appearing in either Defender or Forward means belonging to the union of their names. Every Team name must lie inside that union. A set A lies inside a set B exactly when A minus B is empty. So we need Π_name(Team) minus the union to be empty. Option A uses intersection, which would demand both tables. Options B and D subtract in the wrong direction. The answer is C.",
+     "source": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf"
+    }
+   ]
+  },
+  {
+   "id": "db-sql",
+   "title": "SQL Queries",
+   "summary": "Writing and reading SQL: SELECT with WHERE, joins, GROUP BY and HAVING, aggregates and NULLs, nested and correlated subqueries, set operations, and constraints. GATE gives a query on small tables and asks for the output or the row count.",
+   "syllabusPoints": [
+    "Relational model: relational algebra, tuple calculus, SQL.",
+    "Integrity constraints, normal forms."
+   ],
+   "sections": [
+    {
+     "heading": "The shape of a query and the order it runs",
+     "body": "A full SQL query looks like this.\n\n```sql\nSELECT   dept, COUNT(*) AS n\nFROM     Emp\nWHERE    salary > 50000\nGROUP BY dept\nHAVING   COUNT(*) >= 2\nORDER BY n DESC;\n```\n\nThe clauses are written in that order, but they are **evaluated** in a different order. Knowing the real order solves most output questions.\n\n1. **FROM** builds the input rows, including any joins.\n2. **WHERE** keeps only rows that satisfy the condition. It works on single rows and cannot use aggregates.\n3. **GROUP BY** puts rows with the same grouping values into one group.\n4. **HAVING** keeps only groups that satisfy its condition. It can use aggregates.\n5. **SELECT** computes the output columns.\n6. **DISTINCT** removes duplicate output rows, if asked.\n7. **ORDER BY** sorts the final result.\n\nTwo important facts. SQL tables are **multisets**, so SELECT keeps duplicates unless you write DISTINCT. And with GROUP BY, every column in SELECT must either be a grouping column or sit inside an aggregate."
+    },
+    {
+     "heading": "NULL and three-valued logic",
+     "body": "**NULL** means the value is unknown or missing. It is not zero and not an empty string.\n\n- Any arithmetic with NULL gives NULL. So 5 + NULL is NULL.\n- Any comparison with NULL, even NULL = NULL, gives **UNKNOWN**, not true or false.\n- WHERE and HAVING keep a row only if the condition is **TRUE**. Rows where it is UNKNOWN are dropped.\n- To test for null, write **IS NULL** or **IS NOT NULL**.\n\nLogic with UNKNOWN works like this: TRUE AND UNKNOWN is UNKNOWN, FALSE AND UNKNOWN is FALSE, TRUE OR UNKNOWN is TRUE, FALSE OR UNKNOWN is UNKNOWN, and NOT UNKNOWN is UNKNOWN.\n\n**Aggregates and NULL.**\n\n- COUNT(*) counts all rows, including rows full of nulls.\n- COUNT(col), SUM, AVG, MAX and MIN **ignore** nulls.\n- So AVG(col) = SUM(col) / COUNT(col), which can differ from SUM(col) / COUNT(*).\n- On an empty input, COUNT gives 0 and the others give NULL.\n\n**NOT IN with a NULL is a famous trap.** If the subquery returns a NULL, then x NOT IN (…) is never TRUE. It is either FALSE or UNKNOWN. So the outer query returns no rows at all."
+    },
+    {
+     "heading": "Joins in SQL",
+     "body": "There are two ways to join. The old way lists tables in FROM and puts the condition in WHERE.\n\n```sql\nSELECT e.name, d.dname\nFROM   Emp e, Dept d\nWHERE  e.dno = d.dno;\n```\n\nThe modern way uses JOIN … ON.\n\n```sql\nSELECT e.name, d.dname\nFROM   Emp e JOIN Dept d ON e.dno = d.dno;\n```\n\n- **INNER JOIN** keeps only matching pairs.\n- **LEFT OUTER JOIN** keeps every left row, with nulls where there is no match. RIGHT and FULL work as in relational algebra.\n- **NATURAL JOIN** joins on all columns with the same name.\n- Listing two tables in FROM without a condition is a **Cartesian product**. If Emp has 5 rows and Dept has 3, it gives 15 rows.\n\nA **self join** uses two aliases for the same table. To find employees who earn more than their manager:\n\n```sql\nSELECT e.name\nFROM   Emp e, Emp m\nWHERE  e.mgr = m.eid AND e.salary > m.salary;\n```"
+    },
+    {
+     "heading": "Subqueries: IN, EXISTS, ANY and ALL",
+     "body": "A **subquery** is a query inside another query.\n\n- **x IN (subquery)** is true if x equals some value returned.\n- **EXISTS (subquery)** is true if the subquery returns at least one row. NOT EXISTS is true if it returns none.\n- **x > ANY (subquery)** (also written SOME) is true if x is bigger than at least one value. It is the same as x > the minimum.\n- **x > ALL (subquery)** is true if x is bigger than every value. It is the same as x > the maximum. If the subquery returns no rows, ALL is **true** and ANY is **false**.\n\nA **correlated subquery** refers to a column of the outer query, so it is re-run for each outer row.\n\n```sql\nSELECT e.name\nFROM   Emp e\nWHERE  e.salary > (SELECT AVG(salary) FROM Emp x WHERE x.dno = e.dno);\n```\n\nThis finds people who earn more than the average **of their own department**.\n\n**\"For all\" with double NOT EXISTS.** Students who took every course:\n\n```sql\nSELECT s.sid FROM Student s\nWHERE NOT EXISTS (\n  SELECT * FROM Course c\n  WHERE NOT EXISTS (\n    SELECT * FROM Enrolled e\n    WHERE e.sid = s.sid AND e.cid = c.cid));\n```\n\nRead it as: there is no course that this student has not taken.\n\n**Counting with a correlated subquery.** A query like \"WHERE (SELECT COUNT(*) FROM T t2 WHERE t2.v > t1.v) < 3\" keeps rows that have fewer than 3 rows above them. That returns the top 3 values, with ties."
+    },
+    {
+     "heading": "Set operations, ordering and constraints",
+     "body": "**Set operations.** UNION, INTERSECT and EXCEPT combine two queries with compatible columns. By default they **remove duplicates**. UNION ALL, INTERSECT ALL and EXCEPT ALL keep them, counting copies. For example, if a value appears 3 times on the left and once on the right, EXCEPT ALL keeps 2 copies.\n\n**Defining tables and constraints.**\n\n```sql\nCREATE TABLE Emp (\n  eid    INT PRIMARY KEY,\n  name   VARCHAR(30) NOT NULL,\n  salary INT CHECK (salary > 0),\n  dno    INT REFERENCES Dept(dno) ON DELETE CASCADE,\n  email  VARCHAR(40) UNIQUE\n);\n```\n\n- **PRIMARY KEY** means unique and not null.\n- **UNIQUE** means no two rows share a value, but nulls are allowed.\n- **CHECK** tests a condition on each row.\n- **REFERENCES** declares a foreign key. ON DELETE CASCADE deletes referencing rows when the referenced row is deleted. ON DELETE SET NULL sets the foreign key to null instead.\n\n**Cascading example.** If Emp(eid, mgr) has mgr referencing eid with ON DELETE CASCADE, then deleting one employee also deletes everyone who reports to them, then everyone who reports to those people, and so on down the tree."
+    },
+    {
+     "heading": "Worked example: GROUP BY and HAVING",
+     "body": "Take this table.\n\n| name | dept | salary |\n|---|---|---|\n| A | CS | 60 |\n| B | CS | 40 |\n| C | EE | 70 |\n| D | EE | 50 |\n| E | ME | 30 |\n| F | CS | 80 |\n\n**Query:**\n\n```sql\nSELECT dept, AVG(salary)\nFROM   Emp\nWHERE  salary > 35\nGROUP BY dept\nHAVING COUNT(*) >= 2;\n```\n\nStep 1. WHERE removes E, because 30 is not above 35. Five rows remain.\n\nStep 2. GROUP BY makes groups. CS has A, B and F. EE has C and D. ME has nobody left.\n\nStep 3. HAVING keeps groups with at least 2 rows. CS has 3 and EE has 2, so both stay.\n\nStep 4. SELECT computes averages. CS is (60 + 40 + 80) / 3 = 60. EE is (70 + 50) / 2 = 60.\n\nThe output has **2 rows**: (CS, 60) and (EE, 60).\n\nIf the WHERE were moved into HAVING as HAVING MIN(salary) > 35, the ME group would be formed and then rejected, and CS would still be kept because its minimum is 40. Same answer here, but the meaning is different: WHERE filters rows, HAVING filters groups."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- SELECT keeps duplicates. Only DISTINCT, UNION, INTERSECT and EXCEPT remove them.\n- WHERE cannot use aggregates. Use HAVING for conditions on groups.\n- Comparisons with NULL are UNKNOWN, and those rows are dropped by WHERE.\n- NOT IN against a list containing NULL returns nothing.\n- COUNT(*) counts nulls; COUNT(col) and AVG(col) skip them.\n- > ALL of an empty set is true; > ANY of an empty set is false.\n- A Cartesian product in FROM multiplies row counts. A join on a non-key column can repeat rows.\n- In an output-counting question, trace FROM, WHERE, GROUP BY, HAVING, SELECT in that order, row by row."
+    }
+   ],
+   "keyPoints": [
+    "Evaluation order: FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY.",
+    "SQL keeps duplicate rows unless DISTINCT or a set operation removes them.",
+    "Any comparison with NULL is UNKNOWN; WHERE keeps only TRUE rows.",
+    "COUNT(*) counts every row; other aggregates ignore nulls.",
+    "x NOT IN (list with NULL) is never true.",
+    "> ALL means greater than the maximum; > ANY means greater than the minimum.",
+    "Double NOT EXISTS expresses 'for all', like relational division.",
+    "PRIMARY KEY = UNIQUE + NOT NULL; ON DELETE CASCADE removes referencing rows too."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – SQL",
+     "url": "https://en.wikipedia.org/wiki/SQL"
+    },
+    {
+     "title": "Wikipedia – Null (SQL)",
+     "url": "https://en.wikipedia.org/wiki/Null_(SQL)"
+    },
+    {
+     "title": "Wikipedia – Having (SQL)",
+     "url": "https://en.wikipedia.org/wiki/Having_(SQL)"
+    },
+    {
+     "title": "Wikipedia – Join (SQL)",
+     "url": "https://en.wikipedia.org/wiki/Join_(SQL)"
+    },
+    {
+     "title": "ExamSide – GATE CSE SQL questions",
+     "url": "https://questions.examside.com/past-years/gate/gate-cse/database-management-system/structured-query-language"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Table T(x) has the values 4, NULL, 6, NULL, 8. What does SELECT AVG(x) FROM T return?",
+     "options": [],
+     "answer": "6",
+     "explanation": "AVG ignores nulls. The non-null values are 4, 6 and 8. Their sum is 18 and their count is 3. So the average is 18 / 3 = 6."
+    },
+    {
+     "type": "nat",
+     "q": "Table A(v) has the values 1, 2, 3. Table B(v) has the values 2 and NULL. How many rows does this query return?\n\n```sql\nSELECT v FROM A WHERE v NOT IN (SELECT v FROM B);\n```",
+     "options": [],
+     "answer": "0",
+     "explanation": "For v = 2, the value is in B, so NOT IN is false. For v = 1, the test becomes 1 ≠ 2 AND 1 ≠ NULL. The second part is UNKNOWN, so the whole condition is UNKNOWN and the row is dropped. The same happens for v = 3. So no row is returned."
+    },
+    {
+     "type": "nat",
+     "q": "Emp(name, dept, salary) has rows (A, X, 10), (B, X, 20), (C, Y, 30), (D, Y, 40), (E, Y, 50), (F, Z, 60). How many rows does this query return?\n\n```sql\nSELECT dept FROM Emp GROUP BY dept HAVING SUM(salary) > 50;\n```",
+     "options": [],
+     "answer": "2",
+     "explanation": "Group X has salaries 10 and 20, with sum 30. Group Y has 30, 40 and 50, with sum 120. Group Z has 60, with sum 60. Only groups with sum above 50 are kept, which are Y and Z. So 2 rows are returned."
+    },
+    {
+     "type": "mcq",
+     "q": "Emp(eid, salary). Which query returns the employees whose salary is greater than every salary in department 5, and also returns all employees when department 5 has no employees?",
+     "options": [
+      "WHERE salary > ANY (SELECT salary FROM Emp WHERE dno = 5)",
+      "WHERE salary > ALL (SELECT salary FROM Emp WHERE dno = 5)",
+      "WHERE salary > (SELECT MAX(salary) FROM Emp WHERE dno = 5)",
+      "WHERE salary IN (SELECT salary FROM Emp WHERE dno = 5)"
+     ],
+     "answer": "B",
+     "explanation": "We need 'greater than every salary', which is ALL. When the subquery is empty, > ALL is true for every row, so all employees come back. Option C looks the same, but MAX of an empty set is NULL, and salary > NULL is UNKNOWN, so it returns nothing. ANY and IN do not mean 'every'."
+    },
+    {
+     "type": "nat",
+     "q": "R(a) has the values 1, 1, 2, 3. S(a) has the values 1, 3, 3. How many rows does R EXCEPT ALL S return?",
+     "options": [],
+     "answer": "2",
+     "explanation": "EXCEPT ALL subtracts copies. The value 1 appears twice in R and once in S, so one copy of 1 remains. The value 2 appears once in R and not in S, so it remains. The value 3 appears once in R and twice in S, so none remains. That leaves 1 and 2, which is 2 rows."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "msq",
+     "q": "Consider a table Employee(EmpID, TeamID), where the column EmpID (ID of an employee) is the primary key. The column TeamID denotes the team ID of the team of which the employee is a member. TeamID is a NOT NULL column. We want to display the size of the team (denoted as TeamSize) in which each employee is a member by using SQL. As an example, the desired output for the given Employee table is also shown in tabular form.\n\nEmployee:\n\n| EmpID | TeamID |\n|---|---|\n| 1 | 8 |\n| 2 | 8 |\n| 3 | 8 |\n| 4 | 7 |\n| 5 | 7 |\n| 6 | 9 |\n\nDesired output:\n\n| EmpID | TeamSize |\n|---|---|\n| 1 | 3 |\n| 2 | 3 |\n| 3 | 3 |\n| 4 | 2 |\n| 5 | 2 |\n| 6 | 1 |\n\nWhich of the following is/are correct?",
+     "options": [
+      "```sql\nSELECT E.EmpID, B.TeamSize\nFROM Employee AS E, (SELECT TeamID, COUNT(TeamID) AS\nTeamSize FROM Employee GROUP BY TeamID) AS B\nWHERE E.TeamID = B.TeamID\n```",
+      "```sql\nSELECT A.EmpID, COUNT(B.TeamID) AS TeamSize\nFROM Employee AS A, Employee AS B\nWHERE A.TeamID = B.TeamID AND A.EmpID = B.EmpID\nGROUP BY A.EmpID\n```",
+      "```sql\nSELECT B.EmpID, B.TeamSize\nFROM (SELECT EmpID, COUNT(TeamID) AS TeamSize\nFROM Employee GROUP BY EmpID) AS B\n```",
+      "```sql\nSELECT A.EmpID, B.TeamSize\nFROM Employee AS A, (SELECT COUNT(TeamID) AS TeamSize FROM\nEmployee GROUP BY TeamID) AS B\nWHERE A.TeamID = B.TeamID\n```"
+     ],
+     "answer": "A",
+     "explanation": "In option A, the inner query groups by TeamID and gives (8, 3), (7, 2) and (9, 1). Joining each employee to the row for their team attaches the right size, so A is correct. In option B, the extra condition A.EmpID = B.EmpID pairs each employee only with themselves, so every count is 1. In option C, grouping by EmpID, which is unique, also makes every count 1. In option D, the inner query does not output TeamID, so B.TeamID does not exist and the query is invalid. Only A works.",
+     "source": "https://db.gateoverflow.in/523173/gate-da-2026-question-41"
+    },
+    {
+     "year": 2026,
+     "type": "nat",
+     "q": "Let Account be a relation as shown.\n\n| AccNo | Balance |\n|---|---|\n| A1 | 5000 |\n| A2 | 5000 |\n| A3 | 10000 |\n| A4 | 15000 |\n| A5 | 18000 |\n\n```sql\nSELECT AccNo FROM Account AS A\nWHERE (SELECT COUNT(*) FROM Account AS B\nWHERE A.Balance < B.Balance) >= (SELECT COUNT(*)\nFROM Account AS C WHERE A.Balance > C.Balance)\n```\n\nThe number of rows returned by the SQL query is ____. (Answer in integer)",
+     "options": [],
+     "answer": "3",
+     "explanation": "For each account, the first subquery counts balances strictly higher and the second counts balances strictly lower. A1 has balance 5000, with 3 higher and 0 lower, so 3 ≥ 0 holds. A2 is the same as A1, so it holds. A3 has 10000, with 2 higher and 2 lower, so 2 ≥ 2 holds. A4 has 15000, with 1 higher and 3 lower, so it fails. A5 has 18000, with 0 higher and 4 lower, so it fails. Three rows are returned.",
+     "source": "https://db.gateoverflow.in/523164/gate-da-2026-question-50"
+    },
+    {
+     "year": 2025,
+     "type": "msq",
+     "q": "Consider the following two relations, named Customer and Person, in a database:\n\n```sql\nPerson (\n  aadhaar CHAR(12) PRIMARY KEY, name VARCHAR(32));\nCustomer (\n  name VARCHAR(32), email VARCHAR(32) PRIMARY KEY, phone CHAR(10), aadhaar CHAR(12),\n  FOREIGN KEY (aadhaar) REFERENCES Person(aadhaar));\n```\n\nWhich of the following statements is/are correct?",
+     "options": [
+      "aadhaar is a candidate key in the Customer relation",
+      "phone can be NULL in the Customer relation",
+      "aadhaar is a candidate key in the Person relation",
+      "aadhaar can be NULL in the Person relation"
+     ],
+     "answer": "B;C",
+     "explanation": "In Customer, aadhaar is only a foreign key. Nothing makes it unique, so two customers may share one aadhaar, and it is not a candidate key, so A is false. phone has no NOT NULL or key constraint, so it may be NULL, and B is true. In Person, aadhaar is the primary key, so it is a candidate key, and C is true. A primary key can never be NULL, so D is false. The answer is B and C.",
+     "source": "https://questions.examside.com/past-years/gate/gate-da/database-management-system-and-warehousing/structured-query-language/marks-2"
+    },
+    {
+     "year": 2025,
+     "type": "nat",
+     "q": "On a relation named Loan of a bank:\n\n| Loan_number | Branch_name | Amount |\n|---|---|---|\n| L11 | Banjra Hills | 90000 |\n| L14 | Kondapur | 50000 |\n| L15 | SR Nagar | 4000 |\n| L22 | SR Nagar | 25000 |\n| L23 | Balanagar | 80000 |\n| L25 | Kondapur | 70000 |\n| L19 | SR Nagar | 65000 |\n\nThe following SQL query is executed\n\n```sql\nSELECT L1.loan_number FROM Loan L1\nWHERE L1.amount > (SELECT MAX (L2.amount) FROM Loan L2\n                   WHERE L2.branch_name = 'SR Nagar');\n```\n\nThe number of rows returned by the query is ______",
+     "options": [],
+     "answer": "3",
+     "explanation": "The subquery looks only at SR Nagar loans, whose amounts are 4000, 25000 and 65000, and returns their maximum, 65000. The outer query keeps loans whose amount is strictly greater than 65000. Those are L11 with 90000, L23 with 80000 and L25 with 70000. L19 itself equals 65000, so it is not greater. The query returns 3 rows.",
+     "source": "https://questions.examside.com/past-years/gate/question/p-text--on-a-relation-named-loan-of-a-bank--p--gate-da-data-structures-arrays-grwh5mawh3babr1v"
+    },
+    {
+     "year": 2024,
+     "type": "nat",
+     "q": "Consider the following two tables named Raider and Team in a relational database maintained by a Kabaddi league. The attribute ID in table Team references the primary key of the Raider table, ID.\n\nRaider:\n\n| ID | Name | Raids | RaidPoints |\n|---|---|---|---|\n| 1 | Arjun | 200 | 250 |\n| 2 | Ankush | 190 | 219 |\n| 3 | Sunil | 150 | 200 |\n| 4 | Reza | 150 | 190 |\n| 5 | Pratham | 175 | 220 |\n| 6 | Gopal | 193 | 215 |\n\nTeam:\n\n| City | ID | BidPoints |\n|---|---|---|\n| Jaipur | 2 | 200 |\n| Patna | 3 | 195 |\n| Hyderabad | 5 | 175 |\n| Jaipur | 1 | 250 |\n| Patna | 4 | 200 |\n| Jaipur | 6 | 200 |\n\nThe SQL query described below is executed on this database:\n\n```sql\nSELECT *\nFROM Raider, Team\nWHERE Raider.ID=Team.ID AND City=\"Jaipur\" AND\nRaidPoints > 200;\n```\n\nThe number of rows returned by this query is ______.",
+     "options": [],
+     "answer": "3",
+     "explanation": "The join condition pairs each Team row with the raider of the same ID. The Jaipur rows are for IDs 2, 1 and 6. Ankush, ID 2, has 219 raid points, which is above 200. Arjun, ID 1, has 250, above 200. Gopal, ID 6, has 215, above 200. All three pass, so 3 rows are returned.",
+     "source": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf"
+    },
+    {
+     "year": 2023,
+     "type": "nat",
+     "q": "Consider the following table named Student in a relational database. The primary key of this table is rollNum.\n\n| rollNum | name | gender | marks |\n|---|---|---|---|\n| 1 | Naman | M | 62 |\n| 2 | Aliya | F | 70 |\n| 3 | Aliya | F | 80 |\n| 4 | James | M | 82 |\n| 5 | Swati | F | 65 |\n\nThe SQL query below is executed on this database.\n\n```sql\nSELECT *\nFROM Student\nWHERE gender = 'F' AND\nmarks > 65;\n```\n\nThe number of rows returned by the query is ______.",
+     "options": [],
+     "answer": "2",
+     "explanation": "Check each row against both conditions. Naman and James are male, so they fail. Aliya with roll number 2 is female with 70 marks, which is above 65, so she passes. Aliya with roll number 3 is female with 80 marks, so she passes too; the repeated name does not matter because these are different rows. Swati is female but has exactly 65, and 65 is not greater than 65, so she fails. The query returns 2 rows.",
+     "source": "https://questions.examside.com/past-years/gate/question/pconsider-the-following-table-named-student-in-a-relationa-gate-cse-theory-of-computation-finite-automata-and-regular-language-psf5auv6ush2nnlp"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "mcq",
+     "q": "The relation scheme given below is used to store information about the employees of a company, where empId is the key and deptId indicates the department to which the employee is assigned. Each employee is assigned to exactly one department.\n\nemp(empId, name, gender, salary, deptId)\n\nConsider the following SQL query:\n\n```sql\nselect deptId, count(*)\nfrom emp\nwhere gender = \"female\" and salary > (select avg(salary) from emp)\ngroup by deptId;\n```\n\nThe above query gives, for each department in the company, the number of female employees whose salary is greater than the average salary of",
+     "options": [
+      "female employees in the department.",
+      "employees in the department.",
+      "employees in the company.",
+      "female employees in the company."
+     ],
+     "answer": "C",
+     "explanation": "The subquery select avg(salary) from emp has no WHERE clause and is not correlated with the outer row. So it computes one number: the average salary of all employees in the whole company. The outer WHERE keeps female employees earning more than that number. GROUP BY deptId then counts those employees per department. So the comparison is with the average salary of employees in the company, option C.",
+     "source": "https://questions.examside.com/past-years/gate/question/pthe-relation-scheme-given-below-is-used-to-store-informat-gate-cse-theory-of-computation-finite-automata-and-regular-language-hezw4rersjpjgzwi"
+    }
+   ]
+  },
+  {
+   "id": "db-normalization",
+   "title": "Functional Dependencies and Normal Forms",
+   "summary": "Keys and functional dependencies, attribute closure, minimal cover, the normal forms 1NF, 2NF, 3NF and BCNF, and the two properties of a good decomposition: lossless join and dependency preservation. This is the most asked database topic in GATE.",
+   "syllabusPoints": [
+    "Integrity constraints, normal forms."
+   ],
+   "sections": [
+    {
+     "heading": "Functional dependencies and closure",
+     "body": "A **functional dependency** X → Y says: whenever two rows agree on X, they must also agree on Y. We read it as \"X determines Y\". For example, roll → name means one roll number never has two different names.\n\nSome dependencies always hold. If Y is a subset of X, then X → Y is **trivial**, like AB → A.\n\n**Armstrong's axioms** let us derive new dependencies.\n\n1. **Reflexivity:** if Y ⊆ X then X → Y.\n2. **Augmentation:** if X → Y then XZ → YZ.\n3. **Transitivity:** if X → Y and Y → Z then X → Z.\n\nUseful derived rules: **union** (X → Y and X → Z give X → YZ), **decomposition** (X → YZ gives X → Y and X → Z), and **pseudo-transitivity** (X → Y and WY → Z give WX → Z). Note there is no rule that splits the left side: AB → C does not give A → C.\n\n**Attribute closure X⁺** is the set of all attributes X determines. To compute it:\n\n1. Start with X⁺ = X.\n2. For each dependency L → R, if L is inside X⁺, add R to X⁺.\n3. Repeat until nothing changes.\n\n**Example.** R(A, B, C, D, E) with F = { A → B, B → C, CD → E }. Find (AD)⁺.\n\n- Start: {A, D}.\n- A → B adds B: {A, B, D}.\n- B → C adds C: {A, B, C, D}.\n- CD → E adds E: {A, B, C, D, E}.\n\nSo (AD)⁺ is every attribute, and AD is a super key."
+    },
+    {
+     "heading": "Finding candidate keys",
+     "body": "A **super key** is a set whose closure is all attributes. A **candidate key** is a minimal super key: drop any attribute and it stops being a super key. A **prime attribute** belongs to at least one candidate key.\n\nA fast method:\n\n1. Attributes that never appear on any right side **must** be in every key. Call them the core.\n2. Attributes that appear only on right sides are never in any key.\n3. Compute the closure of the core. If it is everything, the core is the only key.\n4. Otherwise, add other attributes one at a time, then two at a time, and keep the minimal sets that give everything.\n\n**Example.** R(A, B, C, D, E) with F = { A → BC, CD → E, E → A }.\n\n- D never appears on a right side, so D is in every key.\n- D⁺ = {D}, not enough.\n- (AD)⁺: A gives B and C, then CD gives E. All five, so AD is a key.\n- (ED)⁺: E gives A, A gives B and C. All five, so ED is a key.\n- (CD)⁺: CD gives E, E gives A, A gives B. All five, so CD is a key.\n- (BD)⁺ = {B, D}, not a key.\n\nThe candidate keys are AD, ED and CD. Notice the cycle A → C, CD → E, E → A, which lets several attributes take turns in the key.\n\n**Counting super keys.** If the only candidate key is A in R(A, B, C, D), every super key contains A, and the other 3 attributes are free. So there are 2³ = 8 super keys. With two keys, use inclusion and exclusion: count sets containing key 1, plus sets containing key 2, minus sets containing both."
+    },
+    {
+     "heading": "Minimal cover and equivalence",
+     "body": "A **minimal cover** (canonical cover) is a simplest set of dependencies equivalent to F. Build it in three steps.\n\n1. Split every right side into single attributes. A → BC becomes A → B and A → C.\n2. Remove **extraneous** attributes from left sides. In AB → C, B is extraneous if C is already in A⁺ using the original set.\n3. Remove **redundant** dependencies. X → Y is redundant if Y is still in X⁺ after removing that dependency.\n\n**Example.** F = { A → BC, B → C, AB → C }.\n\n- Split: A → B, A → C, B → C, AB → C.\n- In AB → C, A⁺ already has C, so B is extraneous. It becomes A → C, a repeat.\n- A → C is redundant because A → B and B → C give it.\n- Minimal cover: { A → B, B → C }.\n\nTwo sets F and G are **equivalent** if every dependency of F follows from G and every dependency of G follows from F. Check each one with closures."
+    },
+    {
+     "heading": "Normal forms: 1NF to BCNF",
+     "body": "Normal forms remove redundancy step by step.\n\n**1NF:** every attribute holds a single atomic value. No lists or repeating groups.\n\n**2NF:** 1NF, and no **partial dependency**. A partial dependency is a non-prime attribute depending on a proper part of a candidate key. If every key is a single attribute, the relation is automatically in 2NF.\n\n**3NF:** for every non-trivial X → A, either X is a super key, or A is a prime attribute. This forbids transitive dependencies of non-prime attributes on keys.\n\n**BCNF:** for every non-trivial X → A, X is a super key. No exception for prime attributes.\n\nEach form includes the ones before: BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF. A relation with only two attributes is always in BCNF.\n\n**How to find the highest normal form.**\n\n1. Find all candidate keys and the prime attributes.\n2. For each dependency, check if its left side is a super key. If all are, it is BCNF.\n3. Otherwise check if each failing dependency has a prime right side. If all do, it is 3NF.\n4. Otherwise check for a partial dependency. If none, it is 2NF, else 1NF.\n\n**Example.** R(A, B, C, D) with F = { AB → C, C → D }. The only key is AB. C → D has a left side that is not a super key, and D is not prime, so it is not 3NF. But C is not a part of the key, so there is no partial dependency. The highest form is **2NF**.\n\n**Example.** R(A, B, C) with F = { AB → C, C → B }. Keys are AB and AC, so all attributes are prime. C → B fails BCNF because C is not a super key, but B is prime, so it is in **3NF**."
+    },
+    {
+     "heading": "Lossless join and dependency preservation",
+     "body": "When we split R into smaller relations we want two properties.\n\n**Lossless join.** Joining the pieces back must give exactly R, with no extra fake rows. For two pieces R1 and R2, the split is lossless if and only if the common attributes form a key of at least one piece:\n\n(R1 ∩ R2) → R1, or (R1 ∩ R2) → R2.\n\nIf the pieces share no attributes at all, the join is a Cartesian product, and the split is lossy.\n\n**Example.** R(A, B, C) with A → B. Split into (A, B) and (A, C). The common attribute A determines B, so A is a key of (A, B), and the split is lossless. Splitting instead into (A, B) and (B, C) shares B, but B determines nothing, so it is lossy.\n\nFor more than two pieces, merge two lossless pieces at a time, or use the chase test with a table of symbols.\n\n**Dependency preservation.** Every original dependency should be checkable inside a single piece, or follow from the dependencies that are. Formally, the union of the projected dependencies must be equivalent to F.\n\n**Example.** R(A, B, C) with A → B and B → C, split into (A, B) and (A, C). A → B lives in the first piece. In the second piece we get A → C by transitivity. But B → C is lost, because no piece has both B and C, and it cannot be derived from A → B and A → C. So the split is lossless but **not** dependency preserving.\n\n**The big trade-off:** a lossless, dependency preserving decomposition into **3NF** always exists. Into **BCNF** a lossless split always exists, but it may lose a dependency. The classic case is R(A, B, C) with AB → C and C → B."
+    },
+    {
+     "heading": "3NF synthesis and BCNF decomposition",
+     "body": "**3NF synthesis** gives a lossless, dependency preserving result.\n\n1. Find a minimal cover.\n2. Make one relation for each dependency X → A, grouping those with the same left side.\n3. If no relation contains a candidate key, add one relation that is just a key.\n4. Remove any relation contained in another.\n\n**BCNF decomposition** gives a lossless result.\n\n1. Find a dependency X → Y that breaks BCNF.\n2. Split R into R1 = X⁺ restricted to R, and R2 = R minus (X⁺ minus X).\n3. Repeat on each piece until all are in BCNF.\n\n**Worked example.** R(A, B, C, D) with F = { A → B, B → C }. The only key is AD.\n\n- A → B breaks BCNF. A⁺ = {A, B, C}. Split into R1(A, B, C) and R2(A, D).\n- In R1, the key is A. B → C breaks BCNF. Split R1 into (B, C) and (A, B).\n- Final pieces: (B, C), (A, B) and (A, D). All are in BCNF, the split is lossless, and here both dependencies are kept.\n\n**Multivalued dependencies and 4NF.** X →→ Y means the set of Y values for an X does not depend on the other attributes. A relation is in 4NF if every non-trivial multivalued dependency has a super key on the left. Every functional dependency is also a multivalued dependency."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Never split a left side: AB → C does not give A → C.\n- An attribute missing from every right side is in every candidate key.\n- 3NF allows X → A with a non-super-key X only when A is prime. BCNF never allows it.\n- 2NF only looks at non-prime attributes depending on part of a key. With single-attribute keys, 2NF is automatic.\n- Lossless test: the common attributes must be a key of one piece, not just shared.\n- A decomposition can be lossless and still lose dependencies. Check both properties separately.\n- BCNF cannot always preserve dependencies; 3NF always can, together with losslessness.\n- Any two-attribute relation is in BCNF."
+    }
+   ],
+   "keyPoints": [
+    "X⁺: repeatedly add right sides whose left sides are already inside.",
+    "Attributes never on a right side belong to every candidate key.",
+    "2NF: no non-prime attribute depends on part of a key.",
+    "3NF: for every X → A, X is a super key or A is prime.",
+    "BCNF: for every non-trivial X → A, X is a super key.",
+    "Two-piece split is lossless iff R1 ∩ R2 is a key of R1 or of R2.",
+    "Dependency preserving: union of projected FDs is equivalent to F.",
+    "3NF: lossless and dependency preserving always possible; BCNF: lossless always, preservation not guaranteed.",
+    "Every two-attribute relation is in BCNF."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Functional dependency",
+     "url": "https://en.wikipedia.org/wiki/Functional_dependency"
+    },
+    {
+     "title": "Wikipedia – Third normal form",
+     "url": "https://en.wikipedia.org/wiki/Third_normal_form"
+    },
+    {
+     "title": "Wikipedia – Boyce–Codd normal form",
+     "url": "https://en.wikipedia.org/wiki/Boyce%E2%80%93Codd_normal_form"
+    },
+    {
+     "title": "Wikipedia – Lossless join decomposition",
+     "url": "https://en.wikipedia.org/wiki/Lossless_join_decomposition"
+    },
+    {
+     "title": "ExamSide – GATE DA functional dependencies and normalization",
+     "url": "https://questions.examside.com/past-years/gate/gate-da/database-management-system-and-warehousing/functional-dependencies-and-normalization"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "R(A, B, C, D, E, F) has the functional dependencies { AB → C, C → D, D → E, E → A }. How many candidate keys does R have?",
+     "options": [],
+     "answer": "4",
+     "explanation": "B and F never appear on any right side, so every key contains both. (BF)⁺ is just {B, F}, so we need more. Adding A: AB gives C, then D, then E, so ABF gives everything and is a key. Adding C: C gives D, E, then A, and AB gives C, so CBF is a key. Adding D: D gives E and A, then AB gives C, so DBF is a key. Adding E: E gives A, AB gives C, C gives D, so EBF is a key. Each is minimal, because BF alone is not a key. So there are 4 candidate keys: ABF, BCF, BDF and BEF."
+    },
+    {
+     "type": "mcq",
+     "q": "R(A, B, C, D) has the dependencies { A → B, B → C, C → D, D → A }. What is the highest normal form of R?",
+     "options": [
+      "1NF",
+      "2NF",
+      "3NF",
+      "BCNF"
+     ],
+     "answer": "D",
+     "explanation": "Each single attribute determines all the others through the cycle. For example, A gives B, B gives C, C gives D. So A, B, C and D are each candidate keys. Every dependency has a single attribute on the left, which is a key, so every left side is a super key. That is the BCNF condition."
+    },
+    {
+     "type": "mcq",
+     "q": "R(A, B, C) has F = { A → B }. Which decomposition is lossless?",
+     "options": [
+      "(A, B) and (B, C)",
+      "(A, B) and (A, C)",
+      "(A, C) and (B, C)",
+      "(A) and (B, C)"
+     ],
+     "answer": "B",
+     "explanation": "A two-way split is lossless when the common attributes are a key of one piece. In B the common attribute is A, and A → B makes A a key of (A, B), so it is lossless. In A and C the common attribute is B or C, which determine nothing. In D there is no common attribute at all, so the join is a Cartesian product."
+    },
+    {
+     "type": "msq",
+     "q": "R(A, B, C, D) has F = { AB → C, C → D, D → B }. Which of the following are true?",
+     "options": [
+      "AB is a candidate key.",
+      "AD is a candidate key.",
+      "R is in 3NF.",
+      "R is in BCNF."
+     ],
+     "answer": "A;B;C",
+     "explanation": "A never appears on a right side, so it is in every key. (AB)⁺ gives C, then D, so AB is a key. (AD)⁺: D gives B, then AB gives C, so AD is a key. (AC)⁺: C gives D, D gives B, so AC is also a key. So the prime attributes are A, B, C and D, which is all of them. Every dependency then has a prime right side, so R is in 3NF. But C → D has C as its left side, and C alone is not a super key, so R is not in BCNF."
+    },
+    {
+     "type": "nat",
+     "q": "R(A, B, C, D, E) has exactly one candidate key, AB. How many super keys does R have?",
+     "options": [],
+     "answer": "8",
+     "explanation": "Every super key must contain the candidate key AB. The remaining attributes C, D and E can each be in or out freely. That gives 2 × 2 × 2 = 8 super keys."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Let R(A, B, C, D, E) be a relational schema with functional dependency set F = {A → BC, CD → E, E → A}.\n\nWhich of the following statements is correct?",
+     "options": [
+      "AD, ED and CD are the only candidate keys of R.",
+      "AD and ED are the only candidate keys of R.",
+      "A, E and CD are the only candidate keys of R.",
+      "A and CD are the only candidate keys of R."
+     ],
+     "answer": "A",
+     "explanation": "D never appears on the right side of any dependency, so D must be in every candidate key. That rules out options C and D, which have keys without D. (AD)⁺: A gives B and C, then CD gives E, so AD is a key. (ED)⁺: E gives A, then A gives B and C, so ED is a key. (CD)⁺: CD gives E, E gives A, A gives B, so CD is a key. None of these can lose an attribute, since D alone gives nothing. (BD)⁺ is only {B, D}, so no other two-attribute key exists. The keys are AD, ED and CD, option A.",
+     "source": "https://db.gateoverflow.in/523208/gate-da-2026-question-7"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "msq",
+     "q": "Let P, Q, R and S be the attributes of a relation in a relational schema. Let X ⟶ Y indicate functional dependency in the context of a relational database, where X, Y ⊆ {P, Q, R, S}. Which of the following options is/are always true?",
+     "options": [
+      "If ( {P,Q} ⟶ {R} and {P} ⟶ {R} ), then {Q} ⟶ {R}",
+      "If {P,Q} ⟶ {R}, then ( {P} ⟶ {R} or {Q} ⟶ {R} )",
+      "If ( {P} ⟶ {R} and {Q} ⟶ {S} ), then {P,Q} ⟶ {R, S}",
+      "If {P} ⟶ {R}, then {P, Q} ⟶ {R}"
+     ],
+     "answer": "C;D",
+     "explanation": "Option A is false: P alone already gives R, which says nothing about Q, so Q may map to many R values. Option B is false: a dependency on a pair need not hold on either part, for example (course, roll) → grade with neither part alone fixing the grade. Option C is true: two rows that agree on P and Q agree on P, so they agree on R, and they agree on Q, so they agree on S. Option D is true by augmentation: rows that agree on P and Q certainly agree on P, so they agree on R. The answer is C and D.",
+     "source": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/CS1.pdf"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "msq",
+     "q": "In the context of relational database normalization, which of the following statements is/are true?",
+     "options": [
+      "It is always possible to obtain a dependency-preserving 3NF decomposition of a relation",
+      "It is always possible to obtain a dependency-preserving 1NF decomposition of a relation",
+      "It is not always possible to obtain a dependency-preserving BCNF decomposition of a relation",
+      "It is not always possible to obtain a dependency-preserving 2NF decomposition of a relation"
+     ],
+     "answer": "A;B;C",
+     "explanation": "The 3NF synthesis algorithm always gives a lossless, dependency-preserving 3NF decomposition, so A is true. A relation in 1NF needs no split at all, and keeping it whole trivially preserves every dependency, so B is true. BCNF sometimes forces a dependency to be lost, as in R(A, B, C) with AB → C and C → B, so C is true. Every 3NF relation is also in 2NF, so the 3NF result is a dependency-preserving 2NF decomposition, which means D is false. The answer is A, B and C.",
+     "source": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/CS1.pdf"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider a relational database schema with a relation R(A, B, C, D). If {A, B} and {A, C} are the only two candidate keys of the relation R, then the number of superkeys of relation R is ______.",
+     "options": [],
+     "answer": "6",
+     "explanation": "Superkeys that contain AB: the remaining attributes C and D are free, so there are 2² = 4 of them. Superkeys that contain AC: B and D are free, so again 4. Superkeys that contain both AB and AC contain ABC, and only D is free, so there are 2. By inclusion and exclusion the count is 4 + 4 − 2 = 6.",
+     "source": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/CS1.pdf"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "In the context of schema normalization in relational DBMS, consider a set F of functional dependencies. The set of all functional dependencies implied by F is called the closure of F. To compute the closure of F, Armstrong's Axioms can be applied. Consider X, Y, and Z as sets of attributes over a relational schema.\n\nReflexivity: If Y ⊆ X, then X → Y\nAugmentation: If X → Y, then XZ → YZ for any Z\nTransitivity: If X → Y and Y → Z, then X → Z\n\nThe additional rule of Union is defined as follows.\n\nUnion: If X → Y and X → Z, then X → YZ\n\nIt can be proved that the additional rule of Union is also implied by the three rules of Armstrong's Axioms. Listed below are four combinations of these three rules. Which one of these combinations is both necessary and sufficient for the proof?",
+     "options": [
+      "Reflexivity, Augmentation, and Transitivity",
+      "Reflexivity and Augmentation",
+      "Transitivity",
+      "Augmentation and Transitivity"
+     ],
+     "answer": "D",
+     "explanation": "Start from X → Y and augment it with X to get X → XY, since XX is just X. Next augment X → Z with Y to get XY → YZ. Now apply transitivity to X → XY and XY → YZ to get X → YZ. Only augmentation and transitivity were used, and neither alone is enough, because transitivity cannot combine two right sides and augmentation alone cannot chain them. So the answer is D.",
+     "source": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/CS2.pdf"
+    },
+    {
+     "year": 2025,
+     "type": "msq",
+     "q": "Consider a database relation R with attributes ABCDEFG, and having the following functional dependencies:\n\nA → BCEF    E → DG    BC → A\n\nWhich of the following statements is/are correct?",
+     "options": [
+      "A is the only candidate key of R",
+      "A, BC are the candidate keys of R",
+      "A, BC, E are the candidate keys of R",
+      "Relation R is not in Boyce-Codd Normal Form (BCNF)"
+     ],
+     "answer": "B;D",
+     "explanation": "A⁺: A gives B, C, E and F, then E gives D and G, so A⁺ is all seven attributes and A is a key. BC⁺: BC gives A, and A gives everything, so BC is a key too, and it is minimal because B⁺ and C⁺ are just themselves. E⁺ is only {E, D, G}, so E is not a key. This makes B true and A and C false. E → DG has a left side E that is not a super key, so R breaks BCNF, and D is true. The answer is B and D.",
+     "source": "https://questions.examside.com/past-years/gate/question/pconsider-a-database-relation-r-with-attributes-abcdefg-gate-da-data-structures-arrays-y9yfprs6vzeeiudn"
+    },
+    {
+     "year": 2025,
+     "type": "mcq",
+     "q": "If a relational decomposition is not dependency-preserving, which one of the following relational operators will be executed more frequently in order to maintain the dependencies?",
+     "options": [
+      "Selection",
+      "Projection",
+      "Join",
+      "Set union"
+     ],
+     "answer": "C",
+     "explanation": "If a decomposition is not dependency preserving, some dependency has its attributes spread over two or more of the new relations. It cannot be checked inside any one relation. To check it after an update, the system has to put those relations back together. Combining relations on their common attributes is a join. So joins run more often, option C.",
+     "source": "https://questions.examside.com/past-years/gate/question/pif-a-relational-decomposition-is-not-dependency-preservin-gate-da-data-structures-arrays-p8onjeac8fdjjezk"
+    },
+    {
+     "year": 2024,
+     "type": "msq",
+     "q": "Given the relational schema R = (U, V, W, X, Y, Z) and the set of functional dependencies:\n\n{U → V, U → W, WX → Y, WX → Z, V → X}\n\nWhich of the following functional dependencies can be derived from the above set?",
+     "options": [
+      "VW → YZ",
+      "WX → YZ",
+      "VW → U",
+      "VW → Y"
+     ],
+     "answer": "A;B;D",
+     "explanation": "Compute the closure of VW. V gives X, so we have V, W, X. Then WX gives Y and Z. So (VW)⁺ = {V, W, X, Y, Z}. This contains Y and Z, so VW → YZ and VW → Y both hold, which makes A and D true. WX → Y and WX → Z combine by the union rule into WX → YZ, so B is true. U is not in (VW)⁺, so VW → U cannot be derived, and C is false. The answer is A, B and D.",
+     "source": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf"
+    }
+   ]
+  },
+  {
+   "id": "db-transactions",
+   "title": "Transactions and Concurrency Control",
+   "summary": "What a transaction is, the ACID properties, schedules and serializability (conflict and view), recoverable and cascadeless schedules, two-phase locking, timestamp ordering, and deadlock handling. GATE gives a schedule and asks which properties it has.",
+   "syllabusPoints": [
+    "Transactions and concurrency control."
+   ],
+   "sections": [
+    {
+     "heading": "Transactions and ACID",
+     "body": "A **transaction** is a group of reads and writes that must behave as one unit, like moving money from account A to account B. It ends with **commit** (make the changes permanent) or **abort** (undo everything).\n\nThe four **ACID** properties:\n\n- **Atomicity:** all of the transaction happens or none of it. The recovery system ensures this by undoing a failed transaction using the log.\n- **Consistency:** a transaction that starts in a valid state leaves the database in a valid state. This is mainly the programmer's job, helped by integrity constraints.\n- **Isolation:** concurrent transactions do not see each other's half-done work. The result is as if they ran one after another. The concurrency control system ensures this.\n- **Durability:** once committed, changes survive crashes. The recovery system ensures this by writing the log to stable storage, then redoing committed work after a crash.\n\n**Log-based recovery in brief.** Before changing data, the system writes a log record with the old and new values. This is **write-ahead logging**. After a crash, transactions with a commit record are **redone**, and those without are **undone**. A **checkpoint** limits how far back the log must be scanned."
+    },
+    {
+     "heading": "Schedules and conflict serializability",
+     "body": "A **schedule** is the order in which the operations of several transactions are interleaved. A **serial** schedule runs transactions one after another with no interleaving. A schedule is **serializable** if its result equals the result of some serial schedule.\n\nTwo operations **conflict** if all three hold:\n\n1. They belong to different transactions.\n2. They touch the same data item.\n3. At least one of them is a write.\n\nSo read–read never conflicts, but read–write, write–read and write–write do.\n\nA schedule is **conflict serializable** if we can reach a serial schedule by swapping adjacent non-conflicting operations. The test uses a **precedence graph**:\n\n1. Make one node per transaction.\n2. For each conflicting pair where Ti's operation comes before Tj's, draw an edge Ti → Tj.\n3. The schedule is conflict serializable if and only if the graph has **no cycle**.\n4. Any topological order of the graph gives an equivalent serial order.\n\n**Example.** S: r1(A), r2(A), w1(A), w2(A).\n\n- r2(A) comes before w1(A), so T2 → T1.\n- r1(A) comes before w2(A), so T1 → T2.\n- There is a cycle, so S is **not** conflict serializable. In fact this is the lost update problem."
+    },
+    {
+     "heading": "View serializability",
+     "body": "**View serializability** is a weaker, more permissive test. Two schedules are view equivalent if:\n\n1. Each transaction reads the **initial** value of an item in both, or in neither.\n2. Each read gets its value from the **same write** in both.\n3. The **final write** of each item is done by the same transaction in both.\n\nA schedule is view serializable if it is view equivalent to some serial schedule.\n\n- Every conflict serializable schedule is view serializable.\n- A view serializable schedule that is not conflict serializable always contains a **blind write**, which is a write with no earlier read of that item by the same transaction.\n\n**Example.** S: r1(A), w2(A), w1(A), w3(A).\n\n- The precedence graph has T1 → T2 (r1 before w2) and T2 → T1 (w2 before w1), so it is not conflict serializable.\n- Compare with the serial order T1, T2, T3. T1 reads the initial A in both. The final write is by T3 in both. No other reads exist.\n- So S is view serializable, thanks to the blind writes of T2 and T3.\n\nTesting view serializability in general is NP-complete, so real systems use conflict serializability."
+    },
+    {
+     "heading": "Recoverability",
+     "body": "Serializability is about the right result. Recoverability is about surviving aborts.\n\n- **Dirty read:** Tj reads a value written by Ti before Ti commits.\n- **Recoverable schedule:** if Tj reads a value written by Ti, then Ti commits **before** Tj commits. Otherwise, if Ti later aborts, Tj has already committed using a value that never existed, and we cannot undo it.\n- **Cascadeless schedule** (avoids cascading aborts): transactions read only **committed** values. Then one abort never forces others to abort.\n- **Strict schedule:** no transaction reads **or writes** an item until the last transaction that wrote it has committed or aborted. Undo is then just restoring the old value.\n\nThe sets nest: strict ⊂ cascadeless ⊂ recoverable.\n\n**Example.** S: w1(A), r2(A), c2, c1.\n\n- T2 reads A written by T1, a dirty read.\n- T2 commits before T1. If T1 now aborts, T2 cannot be undone.\n- So S is **not recoverable**. Swapping to c1 then c2 makes it recoverable, but still not cascadeless, because the read was dirty.\n\nSerializability and recoverability are independent: a schedule can be serializable but not recoverable, and the other way round."
+    },
+    {
+     "heading": "Two-phase locking",
+     "body": "Locks control access. A **shared (S) lock** lets a transaction read; many can hold it together. An **exclusive (X) lock** lets a transaction write; nobody else can hold any lock on that item at the same time.\n\n**Two-phase locking (2PL)** says each transaction has two phases.\n\n1. **Growing phase:** it may acquire locks but not release any.\n2. **Shrinking phase:** once it releases one lock, it may not acquire any more.\n\nThe moment of the last lock acquired is the **lock point**. Transactions are serialized in the order of their lock points.\n\nKey facts:\n\n- 2PL guarantees **conflict serializability**.\n- Basic 2PL does **not** prevent deadlock.\n- Basic 2PL does **not** prevent cascading aborts, because a lock may be released before commit.\n- **Strict 2PL** holds all X locks until commit or abort. This gives strict, cascadeless schedules.\n- **Rigorous 2PL** holds all locks, shared and exclusive, until commit. Transactions are then serialized in commit order.\n- **Conservative (static) 2PL** takes every lock it needs before starting. It avoids deadlock, but is hard to use in practice.\n\nNot every conflict serializable schedule can be produced by 2PL. 2PL allows a subset."
+    },
+    {
+     "heading": "Timestamps and deadlocks",
+     "body": "**Timestamp ordering.** Each transaction gets a timestamp TS when it starts; older means smaller. Each item keeps R-TS (largest timestamp that read it) and W-TS (largest that wrote it). The goal is to make the schedule equal to the serial order of timestamps.\n\n- When T reads X: if TS(T) < W-TS(X), a younger transaction already wrote X, so T is rolled back. Otherwise read and update R-TS.\n- When T writes X: if TS(T) < R-TS(X) or TS(T) < W-TS(X), roll T back. Otherwise write and update W-TS.\n- **Thomas write rule:** if TS(T) < W-TS(X) but not less than R-TS(X), the write is outdated and can simply be **ignored** instead of rolling back. This allows some view serializable schedules.\n\nTimestamp ordering is conflict serializable and **deadlock free**, because nobody waits, but it can cause starvation and cascading rollbacks.\n\n**Deadlock prevention with timestamps.** When Ti requests a lock held by Tj:\n\n- **Wait–die** (non-preemptive): if Ti is older, Ti waits. If Ti is younger, Ti dies (aborts) and restarts with the **same** timestamp.\n- **Wound–wait** (preemptive): if Ti is older, Ti wounds Tj, forcing Tj to abort. If Ti is younger, Ti waits.\n\nIn both schemes the older transaction is never killed, so there is no starvation. **Deadlock detection** instead builds a **wait-for graph** with an edge Ti → Tj when Ti waits for Tj; a cycle means deadlock, and a victim is rolled back."
+    },
+    {
+     "heading": "Worked example: checking a schedule",
+     "body": "Schedule S: r1(X), r2(Y), w2(X), r3(Y), w1(Y), c1, c2, c3.\n\n**Step 1: list conflicts.**\n\n- r1(X) before w2(X): T1 → T2.\n- r2(Y) before w1(Y): T2 → T1.\n- r3(Y) before w1(Y): T3 → T1.\n\n**Step 2: look for a cycle.** T1 → T2 and T2 → T1 form a cycle. So S is **not conflict serializable**.\n\n**Step 3: is it view serializable?** T1 never reads Y, so w1(Y) is a blind write, and view serializability is worth checking. We need a serial order that keeps every read the same. T2 and T3 read the initial Y, so both must come before T1, because T1 writes Y. T1 reads the initial X, so T1 must come before T2, because T2 writes X. T2 before T1 and T1 before T2 cannot both hold, so S is **not view serializable** either.\n\n**Step 4: recoverability.** No transaction reads a value written by another uncommitted transaction. So there are no dirty reads, and S is **recoverable and cascadeless**.\n\n**Could 2PL produce it?** T1 must give up its lock on X so that T2 can write X, and later T1 needs a lock on Y. That would be acquiring after releasing, which breaks 2PL. So no."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Read–read never conflicts. Only pairs with at least one write on the same item, from different transactions, conflict.\n- No cycle in the precedence graph means conflict serializable; the serial order is any topological order.\n- View serializable but not conflict serializable always involves a blind write.\n- Recoverable means the writer commits before the reader commits. Cascadeless means no dirty reads at all.\n- Basic 2PL ensures conflict serializability, not freedom from deadlock or cascading aborts.\n- Strict 2PL avoids cascading aborts but can still deadlock.\n- In wait–die the younger requester dies; in wound–wait the older requester wounds the holder. The older one always survives.\n- Timestamp ordering never deadlocks, because no transaction waits."
+    }
+   ],
+   "keyPoints": [
+    "ACID: atomicity and durability by recovery, isolation by concurrency control, consistency by the programmer.",
+    "Conflict: different transactions, same item, at least one write.",
+    "Conflict serializable iff the precedence graph is acyclic.",
+    "Conflict serializable ⊂ view serializable; the extra schedules have blind writes.",
+    "Recoverable: if Tj reads from Ti, Ti commits first. Cascadeless: read only committed data.",
+    "Strict ⊂ cascadeless ⊂ recoverable.",
+    "2PL guarantees conflict serializability but not deadlock freedom; strict 2PL also avoids cascading aborts.",
+    "Wait–die: younger requester aborts. Wound–wait: older requester aborts the holder.",
+    "Basic timestamp ordering is deadlock free; Thomas write rule ignores obsolete writes."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – ACID",
+     "url": "https://en.wikipedia.org/wiki/ACID"
+    },
+    {
+     "title": "Wikipedia – Serializability",
+     "url": "https://en.wikipedia.org/wiki/Serializability"
+    },
+    {
+     "title": "Wikipedia – Two-phase locking",
+     "url": "https://en.wikipedia.org/wiki/Two-phase_locking"
+    },
+    {
+     "title": "Wikipedia – Timestamp-based concurrency control",
+     "url": "https://en.wikipedia.org/wiki/Timestamp-based_concurrency_control"
+    },
+    {
+     "title": "ExamSide – GATE CSE transactions and concurrency",
+     "url": "https://questions.examside.com/past-years/gate/gate-cse/database-management-system/transactions-and-concurrency"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "Consider the schedule S: r1(A), r2(B), w1(B), w2(A). Which statement is true?",
+     "options": [
+      "S is conflict serializable with order T1, T2.",
+      "S is conflict serializable with order T2, T1.",
+      "S is not conflict serializable.",
+      "S has no conflicting operations."
+     ],
+     "answer": "C",
+     "explanation": "r1(A) comes before w2(A), both on A and one is a write, so T1 → T2. r2(B) comes before w1(B), so T2 → T1. The precedence graph has a cycle between T1 and T2. So S is not conflict serializable."
+    },
+    {
+     "type": "mcq",
+     "q": "Schedule S: w1(X), r2(X), w2(Y), c2, c1. Which is correct?",
+     "options": [
+      "S is strict.",
+      "S is cascadeless but not strict.",
+      "S is recoverable but not cascadeless.",
+      "S is not recoverable."
+     ],
+     "answer": "D",
+     "explanation": "T2 reads X after T1 wrote it and before T1 commits, which is a dirty read. For recoverability, T1 would have to commit before T2 commits. Here T2 commits first. If T1 then aborts, T2's committed work rests on a value that never existed. So S is not recoverable, and therefore not cascadeless or strict either."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following are guaranteed by strict two-phase locking?",
+     "options": [
+      "Conflict serializability",
+      "Freedom from deadlock",
+      "Freedom from cascading aborts",
+      "Freedom from starvation"
+     ],
+     "answer": "A;C",
+     "explanation": "Strict 2PL is still 2PL, so it guarantees conflict serializability. Holding exclusive locks until commit means no one reads uncommitted data, so cascading aborts cannot happen. But two transactions can still wait for each other's locks, so deadlock is possible. Nothing in the protocol prevents a transaction from being chosen as victim again and again, so starvation is not ruled out."
+    },
+    {
+     "type": "mcq",
+     "q": "Under the wait–die scheme, transaction T5 (timestamp 5) requests a lock held by T9 (timestamp 9). What happens?",
+     "options": [
+      "T5 waits.",
+      "T5 is aborted.",
+      "T9 is aborted.",
+      "Both are aborted."
+     ],
+     "answer": "A",
+     "explanation": "A smaller timestamp means older, so T5 is older than T9. In wait–die, an older requester is allowed to wait for a younger holder. Only a younger requester dies. So T5 waits."
+    },
+    {
+     "type": "mcq",
+     "q": "Schedule S: r1(A), w2(A), w1(A), w3(A). Which statement is true?",
+     "options": [
+      "S is conflict serializable.",
+      "S is view serializable but not conflict serializable.",
+      "S is neither view nor conflict serializable.",
+      "S is serial."
+     ],
+     "answer": "B",
+     "explanation": "r1(A) before w2(A) gives T1 → T2, and w2(A) before w1(A) gives T2 → T1, so there is a cycle and S is not conflict serializable. Compare with the serial order T1, T2, T3. In both, T1 reads the initial value of A, and T3 makes the final write. There are no other reads. So S is view equivalent to T1, T2, T3, and is view serializable. The blind writes by T2 and T3 make this possible."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider concurrent execution of two transactions T1 and T2 in a DBMS, both of which access a data object A. For these two transactions to not conflict on A, which one of the following statements must be true?",
+     "options": [
+      "Both T1 and T2 only read A",
+      "T1 reads A and T2 writes A",
+      "T1 writes A and T2 reads A",
+      "Both T1 and T2 write A"
+     ],
+     "answer": "A",
+     "explanation": "Two operations on the same item from different transactions conflict when at least one of them is a write. Read and write, write and read, and write and write all conflict. Only two reads leave the value unchanged whatever the order. So the transactions avoid conflict only if both only read A, option A.",
+     "source": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/CS2.pdf"
+    },
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "mcq",
+     "q": "A schedule of three database transactions T1, T2, and T3 is shown. Ri(A) and Wi(A) denote read and write of data item A by transaction Ti, i = 1, 2, 3. The transaction T1 aborts at the end. Which other transaction(s) will be required to be rolled back?\n\nR1(X) W1(Y) R2(X) R2(Y) R3(Y) ABORT(T1)",
+     "options": [
+      "Only T2",
+      "Only T3",
+      "Both T2 and T3",
+      "Neither T2 nor T3"
+     ],
+     "answer": "C",
+     "explanation": "T1 writes Y and has not committed. T2 then reads Y, so T2 has read a dirty value written by T1. T3 also reads Y after T1's write, so it too has read T1's uncommitted value. The reads of X do not matter, because T1 only read X and never wrote it. When T1 aborts, its write of Y is undone, so every transaction that read it must also roll back. That is both T2 and T3, a cascading rollback.",
+     "source": "https://questions.examside.com/past-years/gate/question/pa-schedule-of-three-database-transactions-t1-t2-and-gate-cse-theory-of-computation-finite-automata-and-regular-language-ffwvp5o7b3cx2chk"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider the following read-write schedule S over three transactions T1, T2, and T3, where the subscripts in the schedule indicate transaction IDs:\n\nS: r1(z); w1(z); r2(x); r3(y); w3(y); r2(y); w2(x); w2(y);\n\nWhich of the following transaction schedules is/are conflict equivalent to S?",
+     "options": [
+      "T1 T2 T3",
+      "T1 T3 T2",
+      "T3 T2 T1",
+      "T3 T1 T2"
+     ],
+     "answer": "B;C;D",
+     "explanation": "T1 touches only z, which no other transaction uses, so T1 has no conflicts and can go anywhere. On x, only T2 reads and writes, so there is no conflict. On y, T3 reads and writes y before T2 reads and writes it, and these pairs conflict, so we get the edge T3 → T2. A serial order is conflict equivalent to S exactly when T3 comes before T2. Options B, C and D satisfy this, and option A does not.",
+     "source": "https://questions.examside.com/past-years/gate/question/pconsider-the-following-read-write-schedule-s-over-three-gate-cse-algorithms-4nn3elvi94nb0i0o"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "Once the DBMS informs the user that a transaction has been successfully completed, its effect should persist even if the system crashes before all its changes are reflected on disk. This property is called",
+     "options": [
+      "durability",
+      "atomicity",
+      "consistency",
+      "isolation"
+     ],
+     "answer": "A",
+     "explanation": "The property described is about committed changes surviving a crash. Atomicity is about all or nothing, consistency is about valid states, and isolation is about concurrent transactions not interfering. Keeping committed effects permanent, even across failures, is durability. The answer is A.",
+     "source": "https://questions.examside.com/past-years/gate/question/ponce-the-dbms-informs-the-user-that-a-transaction-has-bee-gate-cse-theory-of-computation-vwjsnio0cb4gwfcx"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "msq",
+     "q": "Which of the following statements about the Two Phase Locking (2PL) protocol is/are TRUE?",
+     "options": [
+      "2PL permits only serializable schedules",
+      "With 2PL, a transaction always locks the data item being read or written just before every operation and always releases the lock just after the operation",
+      "With 2PL, once a lock is released on any data item inside a transaction, no more locks on any data item can be obtained inside that transaction",
+      "A deadlock is possible with 2PL"
+     ],
+     "answer": "A;C;D",
+     "explanation": "2PL guarantees conflict serializability, so every schedule it allows is serializable, and A is true. Releasing each lock right after the operation would mean acquiring locks after releasing others, which breaks the two-phase rule, so B is false. Once a transaction releases any lock it enters the shrinking phase and cannot acquire any new lock, which is exactly C. Two transactions can each hold a lock the other wants, so deadlock is possible, and D is true. The answer is A, C and D.",
+     "source": "https://questions.examside.com/past-years/gate/question/pwhich-of-the-following-statements-about-the-two-phase-loc-gate-cse-theory-of-computation-ioyxtqixuwivtgce"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "Let Ri(z) and Wi(z) denote read and write operations on a data element z by a transaction Ti, respectively. Consider the schedule S with four transactions.\n\nS : R4(x), R2(x), R3(x), R1(y), W1(y), W2(x), W3(y), R4(y)\n\nWhich one of the following serial schedules is conflict equivalent to S?",
+     "options": [
+      "T1 → T3 → T4 → T2",
+      "T1 → T4 → T3 → T2",
+      "T4 → T1 → T3 → T2",
+      "T3 → T1 → T4 → T2"
+     ],
+     "answer": "A",
+     "explanation": "List the conflicting pairs in order. On x, R4(x) and R3(x) come before W2(x), giving T4 → T2 and T3 → T2. On y, R1(y) and W1(y) come before W3(y), giving T1 → T3. W1(y) comes before R4(y), giving T1 → T4. W3(y) comes before R4(y), giving T3 → T4. The graph is acyclic, and its only topological order is T1, T3, T4, T2. That is option A.",
+     "source": "https://questions.examside.com/past-years/gate/question/plet-rsubisubz-and-wsubisubz-denote-reac-and-gate-cse-theory-of-computation-finite-automata-and-regular-language-pnwzt8o0d3tc8oox"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "Let ri(z) and wi(z) denote read and write operations respectively on a data item z by a transaction Ti. Consider the following two schedules.\n\nS1 : r1(x) r1(y) r2(x) r2(y) w2(y) w1(x)\nS2 : r1(x) r2(x) r2(y) w2(y) r1(y) w1(x)\n\nWhich one of the following options is correct?",
+     "options": [
+      "S1 is conflict serializable, and S2 is not conflict serializable.",
+      "S1 is not conflict serializable, and S2 is conflict serializable.",
+      "Both S1 and S2 are conflict serializable.",
+      "Neither S1 nor S2 is conflict serializable."
+     ],
+     "answer": "B",
+     "explanation": "In S1, r1(y) comes before w2(y), giving T1 → T2, and r2(x) comes before w1(x), giving T2 → T1. That is a cycle, so S1 is not conflict serializable. In S2, r2(x) comes before w1(x), giving T2 → T1, and w2(y) comes before r1(y), giving T2 → T1 again. The reads of x by both are not a conflict. All edges point from T2 to T1, so there is no cycle and S2 is conflict serializable. The answer is B.",
+     "source": "https://questions.examside.com/past-years/gate/question/plet-rsubisubz-and-wsubisubz-denote-read-and-gate-cse-theory-of-computation-finite-automata-and-regular-language-vayoctreqtyxw8yl"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "mcq",
+     "q": "Let S be the following schedule of operations of three transactions T1, T2 and T3 in a relational database system:\n\nR2(Y), R1(X), R3(Z), R1(Y), W1(X), R2(Z), W2(Y), R3(X), W3(Z)\n\nConsider the statements P and Q below:\n\nP: S is conflict-serializable.\nQ: If T3 commits before T1 finishes, then S is recoverable.\n\nWhich one of the following choices is correct?",
+     "options": [
+      "P is true and Q is false.",
+      "Both P and Q are true.",
+      "P is false and Q is true.",
+      "Both P and Q are false."
+     ],
+     "answer": "A",
+     "explanation": "Find the conflicts. R1(Y) comes before W2(Y), so T1 → T2. W1(X) comes before R3(X), so T1 → T3. R2(Z) comes before W3(Z), so T2 → T3. These edges form no cycle, so S is conflict serializable and P is true. T3 reads X after T1 wrote it, so T3 depends on T1. If T3 commits before T1 finishes and T1 then aborts, T3 cannot be undone, so S would not be recoverable, and Q is false. The answer is A.",
+     "source": "https://questions.examside.com/past-years/gate/question/plet-s-be-the-following-schedule-of-operations-of-three-tr-gate-cse-theory-of-computation-finite-automata-and-regular-language-efkjprnsfv4dcwdl"
+    }
+   ]
+  },
+  {
+   "id": "db-indexing",
+   "title": "File Organization and Indexing (B and B+ Trees)",
+   "summary": "How records are stored in disk blocks, how indexes (primary, clustering, secondary, dense and sparse, multilevel) cut down block accesses, and how B and B+ trees are built, searched and split. GATE asks for block counts, tree order from block size, the number of levels, and the result of insertions.",
+   "syllabusPoints": [
+    "File organization, indexing (e.g., B and B+ trees)."
+   ],
+   "sections": [
+    {
+     "heading": "Records, blocks and blocking factor",
+     "body": "Data on disk is read in whole **blocks** (pages), not single records. Reading one block costs one disk access, and disk access time dominates everything else. So the cost of a query is the number of blocks read.\n\nThe **blocking factor** is the number of records that fit in a block:\n\nbfr = ⌊ block size / record size ⌋\n\nThe floor is used because a record usually cannot span two blocks (this is called **unspanned** organisation). The number of blocks needed for r records is ⌈ r / bfr ⌉.\n\n**Example.** Block size 1024 bytes, record size 100 bytes, 30,000 records.\n\n- bfr = ⌊1024 / 100⌋ = 10 records per block.\n- Blocks = ⌈30000 / 10⌉ = 3000 blocks.\n\n**File organisations.**\n\n- **Heap (unordered) file:** new records go at the end. Insert is cheap. Searching on any field needs a linear scan: on average b/2 block reads if the key exists, and b if it does not.\n- **Sorted (sequential) file:** records ordered on a field. Searching on that field uses binary search, about ⌈log₂ b⌉ block reads. Inserts are costly because order must be kept.\n- **Hashed file:** a hash function on a field gives the bucket. Equality search takes about one block access, but range queries do not benefit."
+    },
+    {
+     "heading": "Kinds of index",
+     "body": "An **index** is a small sorted file of (key, pointer) entries. Because index entries are much smaller than records, many fit in a block, so searching the index is fast.\n\n- **Primary index:** on the ordering key field of a sorted file. It is **sparse**: one entry per data block, holding the first key in that block (the anchor).\n- **Clustering index:** on an ordering field that is **not** a key, so values repeat. One entry per **distinct value**, pointing to the first block holding it. It is sparse.\n- **Secondary index:** on a field that is not the ordering field. The file is not sorted on it, so the index must be **dense**: one entry per record (or per distinct value, with a list of pointers).\n\nA file can have at most **one** primary or clustering index, because it can be physically sorted in only one way, but it can have **many** secondary indexes.\n\n**Dense versus sparse.** A dense index has an entry for every search key value in the file. A sparse index has entries for only some values, and only works when the file is sorted on that field.\n\n**Example.** Continue with 3000 data blocks of 30,000 records. Each index entry is 9 bytes of key plus 6 bytes of pointer, which is 15 bytes. Index bfr = ⌊1024 / 15⌋ = 68.\n\n- Primary index: 3000 entries, so ⌈3000 / 68⌉ = 45 index blocks. Binary search on it costs ⌈log₂ 45⌉ = 6 accesses, plus 1 for the data block, which is 7. Compare with ⌈log₂ 3000⌉ = 12 without the index.\n- Secondary index on another key: 30,000 entries, so ⌈30000 / 68⌉ = 442 index blocks. Binary search costs ⌈log₂ 442⌉ = 9, plus 1, which is 10, compared with a linear scan of 1500 blocks on average."
+    },
+    {
+     "heading": "Multilevel indexes",
+     "body": "If the index itself is large, we can index the index. Each level is a sparse index on the level below. We keep adding levels until the top level fits in one block.\n\nThe **fan-out** fo is the index blocking factor. Each level divides the number of blocks by fo.\n\n**Example.** The secondary index above has 442 blocks, with fo = 68.\n\n- Level 1: 442 blocks.\n- Level 2: ⌈442 / 68⌉ = 7 blocks.\n- Level 3: ⌈7 / 68⌉ = 1 block. Stop.\n\nSo there are 3 levels, and a lookup costs 3 index block reads plus 1 data block read, which is **4** accesses.\n\nIn general, with r₁ first-level entries, the number of levels is ⌈ log_fo (r₁) ⌉ when counting the level-one blocks as well. A B+ tree is simply a multilevel index that stays balanced as records are inserted and deleted."
+    },
+    {
+     "heading": "B trees and B+ trees",
+     "body": "A **B tree of order p** (maximum p children per node) has these rules.\n\n- Every node except the root has between ⌈p/2⌉ and p children. The root has at least 2 children unless it is a leaf.\n- A node with k children has k − 1 keys, kept in sorted order.\n- All leaves are at the same depth.\n- In a B tree, **every node holds data pointers** next to its keys. A search can stop at an internal node.\n\nA **B+ tree** changes two things.\n\n- **Internal nodes hold only keys and child pointers**, used for routing. All data pointers live in the **leaves**.\n- **Leaves are linked** left to right, so a range query finds the first key and then walks along the leaves.\n\nBecause internal B+ tree nodes hold no data pointers, more keys fit per node. So a B+ tree has a **higher fan-out and fewer levels** than a B tree for the same block size. Every key appears in a leaf, and some keys are copied up into internal nodes.\n\n**Searching** a B+ tree always goes from root to leaf, so it costs exactly the height in node accesses, plus one more to fetch the record."
+    },
+    {
+     "heading": "Order from block size: worked examples",
+     "body": "**B+ tree internal node.** It holds p child pointers and p − 1 keys. It must fit in a block:\n\np·(pointer size) + (p − 1)·(key size) ≤ block size.\n\nExample: block 512 bytes, key 8 bytes, child pointer 6 bytes.\n\n- 6p + 8(p − 1) ≤ 512.\n- 14p − 8 ≤ 512, so 14p ≤ 520, and p ≤ 37.1.\n- So p = **37** child pointers, and 36 keys.\n\n**B+ tree leaf node.** It holds q (key, data pointer) pairs plus one pointer to the next leaf:\n\nq·(key size + data pointer size) + (block pointer size) ≤ block size.\n\nExample: same block, key 8, data pointer 7, next-leaf pointer 6.\n\n- 15q + 6 ≤ 512, so 15q ≤ 506, and q ≤ 33.7.\n- So q = **33** keys per leaf.\n\n**B tree node.** Each key carries a data pointer too:\n\np·(child pointer) + (p − 1)·(key + data pointer) ≤ block size.\n\nWith child pointer 6, key 8, data pointer 7: 6p + 15(p − 1) ≤ 512, so 21p ≤ 527, and p = **25**. Smaller than 37, as expected.\n\n**Minimum and maximum keys at a given height.** For a B tree of order p, the maximum number of keys with height h (levels 1 to h) is pʰ − 1, because a full tree has 1 + p + p² + … nodes, each with p − 1 keys. For the minimum, the root has 2 children and every other node has ⌈p/2⌉ children with ⌈p/2⌉ − 1 keys."
+    },
+    {
+     "heading": "Insertion and node splitting",
+     "body": "New keys always go into the correct **leaf**. If the leaf overflows, it **splits**.\n\n**B+ tree leaf split.** Suppose leaves hold at most 3 keys. Inserting into a full leaf gives 4 keys. Split them into two leaves of 2 and 2. The first key of the right leaf is **copied** up into the parent. It stays in the leaf too, because every key must appear in a leaf.\n\n**Internal node split.** If the parent now overflows, it splits as well, but the middle key is **moved** up, not copied. If the root splits, a new root is made, and the tree grows by one level. Trees grow at the root, which is why all leaves stay at the same depth.\n\n**Worked example.** B+ tree, leaves hold at most 2 keys, internal nodes at most 3 pointers (2 keys). Insert 10, 20, 30, 40 in order, splitting a full leaf of 3 keys as 1 on the left and 2 on the right.\n\n1. Insert 10, 20: one leaf [10, 20], which is also the root.\n2. Insert 30: the leaf would be [10, 20, 30], too many. Split into [10] and [20, 30]. Copy 20 up. The new root is [20].\n3. Insert 40: it goes to [20, 30], giving [20, 30, 40], too many. Split into [20] and [30, 40]. Copy 30 up. The root becomes [20, 30], with three leaves [10], [20] and [30, 40].\n\nQuestions usually say how to split when the count is odd (left-biased or right-biased). Always follow the rule given.\n\n**Deletion** removes the key from its leaf. If the leaf falls below half full, it borrows a key from a sibling, or merges with it, and the parent loses a key. Merges can travel up and shrink the root."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Blocking factor uses the floor; the number of blocks uses the ceiling.\n- A primary index is sparse with one entry per data block. A secondary index on a key is dense with one entry per record.\n- A file can have only one primary or clustering index but many secondary indexes.\n- In a B+ tree internal node, count p pointers and p − 1 keys. Leaves also need one next-leaf pointer.\n- B tree nodes carry data pointers in every node, so their order is smaller than a B+ tree's for the same block.\n- B+ tree leaf split copies the separator up; internal split moves the middle key up.\n- Height grows only when the root splits.\n- Search cost in a B+ tree is always the full height, plus one data block access."
+    }
+   ],
+   "keyPoints": [
+    "bfr = ⌊block size / record size⌋; blocks = ⌈records / bfr⌉.",
+    "Binary search on b sorted blocks costs ⌈log₂ b⌉ block accesses.",
+    "Primary and clustering indexes are sparse; a secondary index is dense.",
+    "Only one primary or clustering index per file; many secondary indexes allowed.",
+    "Multilevel index: divide by the fan-out until one block remains; cost = levels + 1.",
+    "B+ internal node: p·Pptr + (p − 1)·K ≤ block size.",
+    "B+ leaf: q·(K + Pdata) + Pnext ≤ block size.",
+    "B+ trees keep data pointers only in leaves, which are linked for range queries.",
+    "Leaf split copies the separator up; internal split moves it up; the tree grows at the root."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – B+ tree",
+     "url": "https://en.wikipedia.org/wiki/B%2B_tree"
+    },
+    {
+     "title": "Wikipedia – B-tree",
+     "url": "https://en.wikipedia.org/wiki/B-tree"
+    },
+    {
+     "title": "Wikipedia – Database index",
+     "url": "https://en.wikipedia.org/wiki/Database_index"
+    },
+    {
+     "title": "Wikipedia – Block (data storage)",
+     "url": "https://en.wikipedia.org/wiki/Block_(data_storage)"
+    },
+    {
+     "title": "ExamSide – GATE CSE file structures and indexing",
+     "url": "https://questions.examside.com/past-years/gate/gate-cse/database-management-system/file-structures-and-indexing"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A B+ tree is built with block size 1024 bytes, search key size 12 bytes and child pointer size 8 bytes. What is the maximum number of child pointers in an internal node?",
+     "options": [],
+     "answer": "51",
+     "explanation": "An internal node with p pointers holds p − 1 keys. So 8p + 12(p − 1) ≤ 1024. That gives 20p − 12 ≤ 1024, so 20p ≤ 1036, and p ≤ 51.8. Taking the floor, p = 51."
+    },
+    {
+     "type": "nat",
+     "q": "A file has 50,000 records of 200 bytes each, stored unspanned in blocks of 4096 bytes. How many blocks does the file need?",
+     "options": [],
+     "answer": "2500",
+     "explanation": "The blocking factor is ⌊4096 / 200⌋ = 20 records per block. The number of blocks is ⌈50000 / 20⌉ = 2500."
+    },
+    {
+     "type": "nat",
+     "q": "A dense single-level index has 20,000 entries, and 100 entries fit in one block. A multilevel index is built on it until the top level is one block. A lookup reads one block per index level plus one data block. How many block accesses does a lookup need?",
+     "options": [],
+     "answer": "4",
+     "explanation": "Level 1 has ⌈20000 / 100⌉ = 200 blocks. Level 2 indexes those 200 blocks, so it has ⌈200 / 100⌉ = 2 blocks. Level 3 indexes those 2 blocks in 1 block, so we stop. That is 3 index levels, plus 1 data block, which gives 4 accesses."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following are true?",
+     "options": [
+      "A B+ tree stores data pointers only in its leaf nodes.",
+      "A file can have several clustering indexes on different fields.",
+      "A secondary index on a non-ordering key field is dense.",
+      "For the same block size, a B tree usually has a larger fan-out than a B+ tree."
+     ],
+     "answer": "A;C",
+     "explanation": "In a B+ tree, internal nodes route searches and only leaves hold data pointers, so A is true. A clustering index needs the file sorted on its field, and a file can be sorted only one way, so B is false. A secondary index cannot rely on the file order, so it needs an entry for every record, so C is true. B tree nodes also carry data pointers, which take space, so their fan-out is smaller, not larger, so D is false."
+    },
+    {
+     "type": "nat",
+     "q": "In a B+ tree, leaf nodes hold at most 3 keys and internal nodes hold at most 4 child pointers. Starting from an empty tree, the keys 1, 2, 3, 4, 5, 6, 7 are inserted in order. When a leaf overflows to 4 keys, it splits into two leaves of 2 keys each, and the first key of the right leaf is copied to the parent. How many leaf nodes does the final tree have?",
+     "options": [],
+     "answer": "3",
+     "explanation": "Insert 1, 2, 3 into one leaf. Inserting 4 overflows it, so it splits into [1, 2] and [3, 4], and 3 goes to a new root. Insert 5 into [3, 4], giving [3, 4, 5]. Inserting 6 overflows it to [3, 4, 5, 6], so it splits into [3, 4] and [5, 6], and 5 goes up. The root is now [3, 5] with three pointers. Insert 7 into [5, 6], giving [5, 6, 7], which fits. So there are 3 leaves: [1, 2], [3, 4] and [5, 6, 7]."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "nat",
+     "q": "In a relational database, a B+ Tree Index is to be constructed for a relation on a key field. In a B+ Tree, a Node Pointer points to a sub-tree and a Data Record Pointer points to a block of database records. Let, Node size = 4096 bytes, Node Pointer size = 10 bytes, Search Key Field size = 11 bytes and Data Record Pointer size = 12 bytes. The maximum number of Node Pointers that can be present in a non-leaf node of the B+ Tree is ____. (Answer in integer)",
+     "options": [],
+     "answer": "195",
+     "explanation": "A non-leaf node of a B+ tree holds only node pointers and keys, with one fewer key than pointers. With p node pointers, the node needs 10p + 11(p − 1) bytes. This must be at most 4096, so 21p − 11 ≤ 4096. That gives 21p ≤ 4107, so p ≤ 195.57. Taking the floor, p = 195. The data record pointer size is not used, because data pointers live only in leaves.",
+     "source": "https://db.gateoverflow.in/523193/gate-da-2026-question-22"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "An index in a DBMS is said to be dense if an index entry appears for every search-key value in the indexed file. Otherwise it is called a sparse index. Consider the following two statements.\n\nS1: A hash index must be a dense index\nS2: A B+ tree index can be a sparse index\n\nWhich one of the following options is correct?",
+     "options": [
+      "Both S1 and S2 are true",
+      "Both S1 and S2 are false",
+      "S1 is true and S2 is false",
+      "S1 is false and S2 is true"
+     ],
+     "answer": "A",
+     "explanation": "A sparse index works only because the file is sorted, so a missing key can be found by scanning from the nearest smaller entry. A hash index scatters keys with no order, so every search key value needs its own entry, and S1 is true. A B+ tree on the ordering key of a sorted file can keep one entry per data block, which is a sparse index, so S2 is true. The answer is A.",
+     "source": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/CS2.pdf"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "nat",
+     "q": "In a B+ tree where each node can hold at most four key values, a root to leaf path consists of the following nodes:\n\nA = (49, 77, 83, −), B = (7, 19, 33, 44), C = (20*, 22*, 25*, 26*)\n\nThe *-marked keys signify that these are data entries in a leaf. Assume that a pointer between keys k1 and k2 points to a subtree containing keys in [k1, k2], and that when a leaf is created, the smallest key in it is copied up into its parent. A record with key value 23 is inserted into the B+ tree. The smallest key value in the parent of the leaf that contains 25* is ______. (Answer in integer)",
+     "options": [],
+     "answer": "33",
+     "explanation": "Key 23 belongs in leaf C, which is full, so C overflows to 20, 22, 23, 25, 26 and must split. Whichever way the five keys are divided, the new right leaf starts with 23 or 25, and that smallest key is copied up into B. B already holds four keys, so it now has five, for example 7, 19, 23, 33, 44 or 7, 19, 25, 33, 44, and it must split too. An internal split moves the middle key up to A and leaves 7, 19 in the left node and 33, 44 in the right node. The leaf holding 25* covers keys below 33 and at least the middle key, so it hangs from the left pointer of the right node (33, 44). The smallest key in that parent is 33.",
+     "source": "https://questions.examside.com/past-years/gate/question/pin-a-mathrmb-tree-where-each-node-can-hold-at-m-gate-cse-theory-of-computation-finite-automata-and-regular-language-khapv2trdfwcipqs"
+    },
+    {
+     "year": 2024,
+     "type": "msq",
+     "q": "An OTT company is maintaining a large disk-based relational database of different movies with the following schema:\n\nMovie(ID, CustomerRating)\nGenre(ID, Name)\nMovie_Genre(MovieID, GenreID)\n\nConsider the following SQL query on the relation database above:\n\n```sql\nSELECT *\nFROM Movie, Genre, Movie_Genre\nWHERE\n  Movie.CustomerRating > 3.4 AND\n  Genre.Name = \"Comedy\" AND\n  Movie_Genre.MovieID = Movie.ID AND\n  Movie_Genre.GenreID = Genre.ID;\n```\n\nThis SQL query can be sped up using which of the following indexing options?",
+     "options": [
+      "A B+ tree on all the attributes.",
+      "Hash index on Genre.Name and B+ tree on the remaining attributes.",
+      "Hash index on Movie.CustomerRating and B+ tree on the remaining attributes.",
+      "Hash index on all the attributes."
+     ],
+     "answer": "A;B",
+     "explanation": "Look at each condition. Genre.Name = \"Comedy\" is an equality test, which both a hash index and a B+ tree can serve. Movie.CustomerRating > 3.4 is a range test, which a B+ tree serves but a hash index cannot. The join conditions are equalities, which both kinds can serve. Option A puts B+ trees everywhere, so every condition is helped. Option B uses a hash only for the equality on Name and B+ trees for the rest, so it also works. Options C and D put a hash index on CustomerRating, which is useless for the range condition. The answer is A and B.",
+     "source": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "nat",
+     "q": "A data file consisting of 1,50,000 student-records is stored on a hard disk with block size of 4096 bytes. The data file is sorted on the primary key RollNo. The size of a record pointer for this disk is 7 bytes. Each student-record has a candidate key attribute called ANum of size 12 bytes. Suppose an index file with records consisting of two fields, ANum value and the record pointer to the corresponding student record, is built and stored on the same disk. Assume that the records of data file and index file are not split across disk blocks. The number of blocks in the index file is ______",
+     "options": [],
+     "answer": "698",
+     "explanation": "The file is sorted on RollNo, not on ANum, so an index on ANum is a secondary index and needs one entry for every record, which is 1,50,000 entries. Each entry holds a 12-byte ANum and a 7-byte pointer, so it is 19 bytes. Entries cannot be split across blocks, so one block holds ⌊4096 / 19⌋ = 215 entries. The number of blocks is ⌈150000 / 215⌉ = ⌈697.67⌉ = 698.",
+     "source": "https://questions.examside.com/past-years/gate/question/a-data-file-consisting-of-150000-student-records-is-stored-gate-cse-theory-of-computation-finite-automata-and-regular-language-32jac67w06gi52yp"
+    },
+    {
+     "year": 2020,
+     "type": "nat",
+     "q": "Consider a database implemented using B+ tree for file indexing and installed on a disk drive with block size of 4 KB. The size of search key is 12 bytes and the size of tree/disk pointer is 8 bytes. Assume that the database has one million records. Also assume that no node of the B+ tree and no records are present initially in main memory. Consider that each record fits into one disk block. The minimum number of disk accesses required to retrieve any record in the database is ______.",
+     "options": [],
+     "answer": "4",
+     "explanation": "An internal node with p pointers needs 8p + 12(p − 1) ≤ 4096 bytes, so 20p ≤ 4108 and p = 205. A leaf with q keys and pointers plus one next-leaf pointer needs 20q + 8 ≤ 4096, so q = 204. One million records need ⌈1000000 / 204⌉ = 4902 leaves. Those need ⌈4902 / 205⌉ = 24 nodes above them, and those 24 fit under a single root. So the tree has 3 levels: root, internal and leaf. Reading the 3 nodes and then the record's own block takes 4 disk accesses.",
+     "source": "https://questions.examside.com/past-years/gate/question/consider-a-database-implemented-using-b-tree-for-file-index-gate-cse-database-management-system-file-structures-and-indexing-nns7teicsa8tvzz6"
+    },
+    {
+     "year": 2017,
+     "set": 2,
+     "type": "nat",
+     "q": "In a B+ tree, if the search-key value is 8 bytes long, the block size is 512 bytes and the block pointer size is 2 bytes, then the maximum order of the B+ tree is ______.",
+     "options": [],
+     "answer": "52",
+     "explanation": "Take the order p as the largest number of block pointers in an internal node. Such a node holds p pointers and p − 1 keys, and it must fit in one block. So 2p + 8(p − 1) ≤ 512. That gives 10p − 8 ≤ 512, so 10p ≤ 520, and p ≤ 52. The maximum order is 52.",
+     "source": "https://questions.examside.com/past-years/gate/question/pin-a-b-tree-if-the-search-key-value-is-8-bytes-long-th-gate-cse-database-management-system-zbiyamiid7xgodnc"
+    },
+    {
+     "year": 2015,
+     "set": 3,
+     "type": "nat",
+     "q": "Consider a B+ tree in which the search key is 12 bytes long, block size is 1024 bytes, record pointer is 10 bytes long and block pointer is 8 bytes long. The maximum number of keys that can be accommodated in each non-leaf node of the tree is ______.",
+     "options": [],
+     "answer": "50",
+     "explanation": "A non-leaf node of a B+ tree holds only block pointers and keys; record pointers live in the leaves, so the 10-byte size is not used. With n block pointers and n − 1 keys, the node needs 8n + 12(n − 1) ≤ 1024. That gives 20n ≤ 1036, so n ≤ 51.8, and n = 51 pointers. The number of keys is one less, which is 50.",
+     "source": "https://questions.examside.com/past-years/gate/question/consider-a-b-tree-in-which-the-search-key-is-12-bytes-long-b-gate-cse-2015-set-3-marks-2-eqcr4i2qoz8wp1sp.htm"
+    }
+   ]
+  }
+ ]
+}

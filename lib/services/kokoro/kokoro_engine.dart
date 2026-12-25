@@ -48,6 +48,9 @@ abstract class KokoroEngine extends ChangeNotifier {
   bool get supported => state != KokoroState.unsupported;
   bool get ready => state == KokoroState.ready;
 
+  /// True while the download waits for a connection (it resumes by itself).
+  bool get waitingForNetwork => false;
+
   /// Checks whether the model is already on the device.
   Future<void> init();
 

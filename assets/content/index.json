@@ -1,6 +1,24 @@
 {"subjects":[
- {"id":"pds","exam":"CSE","title":"Programming and Data Structures","file":"pds_a.json"},
- {"id":"pds","exam":"CSE","title":"Programming and Data Structures","file":"pds_b.json"},
- {"id":"algo","exam":"CSE","title":"Algorithms","file":"algo_a.json"},
- {"id":"algo","exam":"CSE","title":"Algorithms","file":"algo_b.json"}
+ {"id": "dm", "exam": "CSE", "title": "Discrete Mathematics", "file": "dm_a.json"},
+ {"id": "dm", "exam": "CSE", "title": "Discrete Mathematics", "file": "dm_b.json"},
+ {"id": "dl", "exam": "CSE", "title": "Digital Logic", "file": "dl.json"},
+ {"id": "coa", "exam": "CSE", "title": "Computer Organization and Architecture", "file": "coa.json"},
+ {"id": "pds", "exam": "CSE", "title": "Programming and Data Structures", "file": "pds_a.json"},
+ {"id": "pds", "exam": "CSE", "title": "Programming and Data Structures", "file": "pds_b.json"},
+ {"id": "algo", "exam": "CSE", "title": "Algorithms", "file": "algo_a.json"},
+ {"id": "algo", "exam": "CSE", "title": "Algorithms", "file": "algo_b.json"},
+ {"id": "toc", "exam": "CSE", "title": "Theory of Computation", "file": "toc.json"},
+ {"id": "cd", "exam": "CSE", "title": "Compiler Design", "file": "cd.json"},
+ {"id": "os", "exam": "CSE", "title": "Operating System", "file": "os_a.json"},
+ {"id": "os", "exam": "CSE", "title": "Operating System", "file": "os_b.json"},
+ {"id": "db", "exam": "CSE", "title": "Databases", "file": "db.json"},
+ {"id": "cn", "exam": "CSE", "title": "Computer Networks", "file": "cn.json"},
+ {"id": "prob", "exam": "DA", "title": "Probability and Statistics", "file": "prob.json"},
+ {"id": "la", "exam": "DA", "title": "Linear Algebra", "file": "la.json"},
+ {"id": "calc", "exam": "DA", "title": "Calculus and Optimization", "file": "calc.json"},
+ {"id": "python", "exam": "DA", "title": "Programming in Python", "file": "python.json"},
+ {"id": "dw", "exam": "DA", "title": "Data Transformation and Warehousing", "file": "dw.json"},
+ {"id": "ml", "exam": "DA", "title": "Machine Learning", "file": "ml.json"},
+ {"id": "ai", "exam": "DA", "title": "Artificial Intelligence", "file": "ai.json"},
+ {"id": "ga", "exam": "GA", "title": "General Aptitude", "file": "ga.json"}
 ]}

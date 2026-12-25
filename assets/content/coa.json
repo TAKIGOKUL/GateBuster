@@ -1,0 +1,944 @@
+{
+ "id": "coa",
+ "exam": "CSE",
+ "title": "Computer Organization and Architecture",
+ "topics": [
+  {
+   "id": "coa-isa-addressing",
+   "title": "Instruction Set Architecture and Addressing Modes",
+   "summary": "What an instruction set is, instruction formats and opcode encoding, register and memory operands, load-store versus register-memory machines, RISC and CISC, and the addressing modes used to find operands. GATE asks opcode-counting numericals, matching addressing modes to uses, and tracing short assembly programs.",
+   "syllabusPoints": [
+    "Instruction set and addressing modes."
+   ],
+   "sections": [
+    {
+     "heading": "What an instruction set architecture is",
+     "body": "The **instruction set architecture** (ISA) is the contract between software and hardware. It says which instructions exist, what registers the programmer can see, how memory is addressed, and how each instruction is encoded in bits. Two processors with the same ISA can run the same machine code, even if they are built very differently inside.\n\nInstructions fall into a few families.\n\n- **Data transfer:** load, store, move.\n- **Arithmetic and logic:** add, subtract, AND, OR, shift, compare.\n- **Control transfer:** jump, conditional branch, call and return.\n- **System and I/O:** interrupts, halt, input and output.\n\n**Machines by where operands live.**\n\n- A **stack machine** takes operands from the top of a stack, so ADD has no explicit operands.\n- An **accumulator machine** has one special register; ADD X means ACC = ACC + memory[X].\n- A **register-memory machine** lets arithmetic use one memory operand directly.\n- A **load-store machine** allows arithmetic only on registers. Memory is touched only by LOAD and STORE. Most RISC processors work this way.\n\nSo on a load-store machine, Z = X + Y with X, Y and Z in memory must be written as two loads, one register add and one store."
+    },
+    {
+     "heading": "Instruction formats and counting opcodes",
+     "body": "An instruction is a fixed or variable number of bits split into fields: an **opcode** that says what to do, and operand fields such as register numbers, immediate constants, addresses or an addressing mode.\n\nThe field sizes follow simple rules.\n\n- With R registers, a register field needs ⌈log₂ R⌉ bits. Sixteen registers need 4 bits; 64 registers need 6.\n- With M addressing modes, a mode field needs ⌈log₂ M⌉ bits.\n- Whatever is left over in the instruction word is available for the opcode.\n\n**Worked example (fixed opcode).** A 32-bit instruction has an opcode, a mode field for 8 modes, two register fields for 16 registers, and a 16-bit constant.\n\n- Mode field: log₂ 8 = 3 bits.\n- Two register fields: 2 × 4 = 8 bits.\n- Constant: 16 bits.\n- Opcode: 32 − 3 − 8 − 16 = 5 bits, so 2⁵ = 32 opcodes.\n\n**Expanding opcodes.** When different instruction types have different numbers of operand bits, the short-operand types can have longer opcodes. The trick is to reserve some codes of the shortest opcode as prefixes for the longer ones.\n\n**Worked example (expanding opcode).** A 16-bit instruction set has 64 registers. I-type has an opcode, one register and a 4-bit immediate. R-type has an opcode and two registers. There are 8 I-type opcodes. Find the maximum number of R-type opcodes.\n\n- R-type operands use 2 × 6 = 12 bits, leaving a 4-bit opcode, so 16 codes in total.\n- I-type operands use 6 + 4 = 10 bits, leaving a 6-bit opcode.\n- Each unused 4-bit R-type code, used as a prefix, gives 2² = 4 six-bit I-type codes.\n- Eight I-type opcodes need 8 ÷ 4 = 2 prefixes.\n- So R-type can use at most 16 − 2 = 14 codes.\n\nThe general method: start with the type that has the shortest opcode, subtract the codes it uses, and multiply what is left by 2^(extra bits) for the next type."
+    },
+    {
+     "heading": "Addressing modes",
+     "body": "An addressing mode says how to find an operand. Let EA mean the effective address, the memory address finally used.\n\n| Mode | How the operand is found | Typical use |\n|---|---|---|\n| Immediate | The operand is inside the instruction | Constants |\n| Register | The operand is in a register | Fast temporary values |\n| Direct (absolute) | EA = address field | Global variables |\n| Indirect | EA = memory[address field] | Pointers |\n| Register indirect | EA = register | Pointers held in registers |\n| Base plus displacement | EA = base register + constant offset | Fields of a record or structure, local variables |\n| Indexed (base plus index) | EA = base + index register | Array elements |\n| PC-relative | EA = PC + offset | Branches, position-independent code |\n| Auto-increment / auto-decrement | Use the register as the address, then add or subtract the operand size | Walking through arrays, stack push and pop |\n\nThe matching questions in GATE follow this logic.\n\n- A constant like 5 is known at compile time, so it fits in the instruction: **immediate**.\n- A pointer holds an address, so we must go to memory once to get the real address: **indirect**.\n- An array element a[i] needs a base plus a changing index: **indexed**.\n- A record field r.f sits at a fixed offset from the record's start: **base plus displacement**.\n\n**Counting memory accesses.** Immediate needs no extra memory access for the operand. Direct needs one. Indirect needs two: one for the pointer and one for the operand."
+    },
+    {
+     "heading": "RISC and CISC",
+     "body": "**CISC** (complex instruction set computer) machines such as x86 have many instructions, many addressing modes and variable-length instructions. One instruction can do a lot, for example add a memory operand to a register and update an index. They are often implemented with microprogrammed control.\n\n**RISC** (reduced instruction set computer) machines such as ARM, MIPS and RISC-V take the opposite approach.\n\n- Few, simple instructions, each doing one small job.\n- Fixed-length instructions, which makes decoding easy.\n- A load-store architecture: only loads and stores touch memory.\n- Many general-purpose registers.\n- Few addressing modes.\n- Designed so that most instructions finish in one clock cycle in a pipeline, usually with hardwired control.\n\nRISC programs need more instructions, but each one is simpler and faster, and the regular format makes pipelining much easier. Modern CISC processors actually translate their instructions into RISC-like micro-operations inside."
+    },
+    {
+     "heading": "Reading assembly and tracing instructions",
+     "body": "GATE often gives a short loop in assembly and asks you to fill in missing operands. The approach is to match each high-level step with its instruction.\n\n**Worked example.** The C loop is:\n\n```c\nint a[10], b[10], i;   // int is 4 bytes\nfor (i = 0; i < 10; i++)\n    a[i] = b[i] * 8;\n```\n\nThe assembly keeps i in r1, the limit 10 in r2, and walks pointers r3 and r4 through a and b.\n\n- Multiplying by 8 is the same as shifting left by 3, since 8 = 2³. So the shift amount is 3.\n- Each int is 4 bytes and memory is byte-addressed, so both pointers must advance by 4 each time.\n- i itself advances by 1.\n- The jump at the bottom must go back to the instruction that tests whether i equals 10; otherwise the loop would never stop.\n\n**Counting cycles or memory references.** When a question gives a sequence of instructions and the cost of each step, write one line per instruction: fetch accesses, operand reads, operand writes. Then add up. Remember that the instruction fetch itself is a memory access, and that a two-word instruction needs two fetches.\n\n**Stack and subroutine facts.** A call pushes the return address; a return pops it. If the stack grows downwards, a push is decrement-then-store and a pop is load-then-increment."
+    },
+    {
+     "heading": "Instruction cycle and simple performance numbers",
+     "body": "Every instruction goes through the same basic cycle.\n\n1. **Fetch:** send the PC to memory, read the instruction into the instruction register, and increment the PC.\n2. **Decode:** work out the opcode and read the register operands.\n3. **Effective address:** compute the operand address if needed.\n4. **Execute:** do the ALU operation, or the memory access.\n5. **Write back:** store the result.\n\nPerformance is usually measured by the time to run a program:\n\nCPU time = instruction count × CPI × clock period.\n\nHere **CPI** is the average number of clock cycles per instruction. If a program mixes instruction types, the average CPI is the weighted sum: ∑ (fraction of type i × cycles of type i).\n\n**Worked example.** A program is 50% ALU instructions at 4 cycles, 30% loads and stores at 5 cycles, and 20% branches at 3 cycles. Average CPI = 0.5 × 4 + 0.3 × 5 + 0.2 × 3 = 2 + 1.5 + 0.6 = 4.1. On a 1 GHz clock, each instruction takes 4.1 ns on average.\n\n**MIPS** (millions of instructions per second) equals clock rate in MHz divided by CPI. It is a rough measure, because different ISAs do different amounts of work per instruction."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Register field width is ⌈log₂ R⌉, not R. Sixty-four registers need 6 bits.\n- In expanding-opcode questions, each free short code gives 2^(extra bits) long codes. Do the subtraction at each level in order.\n- Immediate means the value is in the instruction; direct means the address is in the instruction. Indirect needs one extra memory access.\n- On a load-store machine, an arithmetic instruction can never name a memory operand.\n- When pointers walk through an array, add the element size in bytes, not 1, if memory is byte-addressable.\n- Multiplying by 2ᵏ is a left shift by k, not by 2ᵏ.\n- The fetch of each instruction word is itself a memory reference; count it when asked for total memory accesses."
+    }
+   ],
+   "keyPoints": [
+    "Register field = ⌈log₂(number of registers)⌉ bits; mode field = ⌈log₂(number of modes)⌉ bits.",
+    "Opcode bits = instruction length − all operand and mode fields.",
+    "Expanding opcodes: free short codes × 2^(extra bits) = available longer codes.",
+    "Immediate: constant; indirect: pointer; indexed: array element; base plus displacement: record field.",
+    "Indirect addressing needs two memory accesses for the operand; direct needs one; immediate needs none.",
+    "Load-store (RISC) machines do arithmetic only on registers.",
+    "RISC: fixed-length instructions, few modes, many registers, easy pipelining; CISC: many complex instructions.",
+    "CPU time = instruction count × CPI × clock period.",
+    "Average CPI = ∑ (fraction of each instruction type × its cycles)."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Addressing mode",
+     "url": "https://en.wikipedia.org/wiki/Addressing_mode"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2026 Set 1 Question 4 (addressing modes)",
+     "url": "https://gateoverflow.in/523076/gate-cse-2026-set-1-question-4"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2026 Set 1 questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2026-set1"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A processor has 32 registers and 24-bit instructions. One instruction type has an opcode, two register fields and an 8-bit immediate. What is the maximum number of distinct opcodes for this type?",
+     "options": [],
+     "answer": "64",
+     "explanation": "Thirty-two registers need log₂ 32 = 5 bits per register field. Two register fields use 10 bits, and the immediate uses 8 bits, so operands take 18 bits. That leaves 24 − 18 = 6 bits for the opcode. Six bits give 2⁶ = 64 opcodes."
+    },
+    {
+     "type": "mcq",
+     "q": "A C program accesses p->next, where p is a pointer variable kept in memory and next is a field at a fixed offset inside the structure. Which pair of addressing modes best matches the two steps: first getting the address held in p, then reaching the field?",
+     "options": [
+      "Immediate, then indexed",
+      "Direct, then base plus displacement",
+      "Register, then immediate",
+      "PC-relative, then auto-increment"
+     ],
+     "answer": "B",
+     "explanation": "The pointer p is a variable at a known memory address, so reading it is a direct access. Once its value is in a register, it serves as the base address of the structure. The field next is at a fixed offset from that base, which is base plus displacement addressing. So the answer is B."
+    },
+    {
+     "type": "nat",
+     "q": "A program executes 40% ALU instructions taking 4 cycles each, 40% load/store instructions taking 6 cycles each, and 20% branch instructions taking 2 cycles each. What is the average CPI?",
+     "options": [],
+     "answer": "4.4",
+     "explanation": "Average CPI is the weighted sum of the cycle counts. ALU: 0.4 × 4 = 1.6. Load and store: 0.4 × 6 = 2.4. Branch: 0.2 × 2 = 0.4. Adding gives 1.6 + 2.4 + 0.4 = 4.4."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following are typical features of a RISC instruction set?",
+     "options": [
+      "Fixed-length instructions",
+      "Arithmetic instructions that operate directly on memory operands",
+      "A large number of general-purpose registers",
+      "Only load and store instructions access memory"
+     ],
+     "answer": "A;C;D",
+     "explanation": "RISC machines use fixed-length instructions to make decoding and pipelining simple, so A is a feature. They provide many registers so that data stays in the processor, so C is a feature. They follow a load-store design, so only loads and stores access memory, which makes D a feature and B the opposite of RISC. So the answer is A, C and D."
+    },
+    {
+     "type": "nat",
+     "q": "An instruction uses memory indirect addressing for its single operand and is one word long. Counting the instruction fetch, how many memory accesses are needed to fetch the instruction and read its operand?",
+     "options": [],
+     "answer": "3",
+     "explanation": "First, one access fetches the instruction word. Second, the address field points to a memory word that holds the operand's address, so one access reads that pointer. Third, one more access reads the operand itself. That is 3 accesses in total."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "Match the addressing modes in List I with the data elements or data structure elements (in a high-level language) in List II.\n\n| List I | List II |\n|---|---|\n| P. Immediate | 1. Element of an array |\n| Q. Indirect | 2. Pointer |\n| R. Base with index | 3. Element of a record |\n| S. Base with offset/displacement | 4. Constant |",
+     "options": [
+      "P-4, Q-3, R-1, S-2",
+      "P-4, Q-2, R-1, S-3",
+      "P-1, Q-4, R-3, S-2",
+      "P-2, Q-3, R-1, S-4"
+     ],
+     "answer": "B",
+     "explanation": "An immediate operand is a value written inside the instruction, which suits a constant, so P matches 4. Indirect addressing reads an address from memory and then follows it, which is what dereferencing a pointer does, so Q matches 2. Base with index adds a changing index to a starting address, which is how an array element is reached, so R matches 1. Base with a fixed displacement reaches a field at a fixed offset from the start of a structure, which is a record element, so S matches 3. That is option B.",
+     "source": "https://gateoverflow.in/523076/gate-cse-2026-set-1-question-4"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider a processor P whose instruction set architecture is the load-store architecture. The instruction format is such that the first operand of any instruction is the destination operand. Which one of the following sequences of instructions corresponds to the high-level language statement Z = X + Y?\n\nNote: X, Y, and Z are memory operands. R0, R1, and R2 are registers.",
+     "options": [
+      "ADD Z, X, Y",
+      "LOAD R0, X; ADD Z, R0, Y",
+      "ADD R0, X, Y; STORE Z, R0",
+      "LOAD R0, X; LOAD R1, Y; ADD R2, R0, R1; STORE Z, R2"
+     ],
+     "answer": "D",
+     "explanation": "In a load-store architecture, arithmetic instructions may use only registers. Memory is reached only through LOAD and STORE. Options A, B and C all have ADD naming a memory operand, so they are not allowed. Option D loads X and Y into registers, adds the registers, and stores the result into Z. So the answer is D.",
+     "source": "https://gateoverflow.in/523075/gate-cse-2026-set-1-question-5"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "A processor has 16 general purpose registers and uses 2-byte (16-bit) instructions; variable-sized opcodes are permitted. It supports three types of instructions: M-type instructions have 2 register operands and a 6-bit immediate value; R-type instructions have 3 register operands; C-type instructions have 1 register operand and a 6-bit offset. If there are 2 unique M-type opcodes and 7 unique R-type opcodes, the maximum number of unique C-type opcodes possible is",
+     "options": [
+      "8",
+      "4",
+      "64",
+      "16"
+     ],
+     "answer": "B",
+     "explanation": "Sixteen registers need 4 bits per register field. M-type operands use 4 + 4 + 6 = 14 bits, leaving a 2-bit opcode, so there are 4 two-bit codes. Two are used by M-type, leaving 2 free prefixes. R-type operands use 3 × 4 = 12 bits, leaving a 4-bit opcode. Each free 2-bit prefix gives 2² = 4 four-bit codes, so there are 2 × 4 = 8 R-type codes. Seven are used, leaving 1 free four-bit prefix. C-type operands use 4 + 6 = 10 bits, leaving a 6-bit opcode. The one free prefix gives 2² = 4 six-bit codes. So the maximum is 4.",
+     "source": "https://gateoverflow.in/523112/gate-cse-2026-set-2-question-34"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "nat",
+     "q": "A processor with 16 general purpose registers uses a 32-bit instruction format. The instruction format consists of an opcode field, an addressing mode field, two register operand fields, and a 16-bit scalar field. If 8 addressing modes are to be supported, the maximum number of unique opcodes possible for every addressing mode is ______.",
+     "options": [],
+     "answer": "32",
+     "explanation": "Sixteen registers need 4 bits each, so two register fields use 8 bits. Eight addressing modes need log₂ 8 = 3 bits. The scalar field uses 16 bits. Together that is 8 + 3 + 16 = 27 bits. The opcode gets the remaining 32 − 27 = 5 bits. Five bits give 2⁵ = 32 opcodes.",
+     "source": "https://gateoverflow.in/422850/gate-cse-2024-set-2-question-47"
+    },
+    {
+     "year": 2023,
+     "type": "mcq",
+     "q": "Consider the given C-code and its corresponding assembly code, with a few operands U1–U4 being unknown. Some useful information as well as the semantics of each unique assembly instruction is annotated as inline comments in the code. The memory is byte-addressable.\n\n```c\nint a[10], b[10], i;   // int is 32 bit\nfor (i = 0; i < 10; i++)\n    a[i] = b[i] * 8;\n```\n\n```\n;r1-r5 are 32-bit integer registers\n;initialize r1=0, r2=10\n;initialize r3, r4 with base address of a, b\nL01: jeq r1, r2, end   ;if(r1==r2) goto end\nL02: lw r5, 0(r4)      ;r5 <- Memory[r4+0]\nL03: shl r5, r5, U1    ;r5 <- r5 << U1\nL04: sw r5, 0(r3)      ;Memory[r3+0] <- r5\nL05: add r3, r3, U2    ;r3 <- r3+U2\nL06: add r4, r4, U3\nL07: add r1, r1, 1\nL08: jmp U4            ;goto U4\nL09: end\n```\n\nWhich one of the following options is a CORRECT replacement for operands in the position (U1, U2, U3, U4) in the above assembly code?",
+     "options": [
+      "(8, 4, 1, L02)",
+      "(3, 4, 4, L01)",
+      "(8, 1, 1, L02)",
+      "(3, 1, 1, L01)"
+     ],
+     "answer": "B",
+     "explanation": "Multiplying by 8 equals shifting left by 3, because 8 = 2³, so U1 = 3. Each int is 32 bits, which is 4 bytes, and memory is byte-addressable, so the pointer to a must advance by 4 each time, giving U2 = 4. The pointer to b must also advance by 4, giving U3 = 4. The jump must return to L01, where the loop condition is tested; jumping to L02 would skip the test and never end the loop. So U4 = L01, and the answer is (3, 4, 4, L01).",
+     "source": "https://gateoverflow.in/399280/gate-cse-2023-question-31"
+    },
+    {
+     "year": 2020,
+     "type": "nat",
+     "q": "A processor has 64 registers and uses 16-bit instruction format. It has two types of instructions: I-type and R-type. Each I-type instruction contains an opcode, a register name, and a 4-bit immediate value. Each R-type instruction contains an opcode and two register names. If there are 8 distinct I-type opcodes, then the maximum number of distinct R-type opcodes is ______.",
+     "options": [],
+     "answer": "14",
+     "explanation": "Sixty-four registers need 6 bits per register name. An R-type instruction uses 2 × 6 = 12 bits for registers, leaving a 4-bit opcode, so there are 16 four-bit codes in all. An I-type instruction uses 6 + 4 = 10 bits for operands, leaving a 6-bit opcode. Each four-bit code reserved as a prefix gives 2² = 4 six-bit I-type codes. Eight I-type opcodes therefore need 8 ÷ 4 = 2 prefixes. That leaves 16 − 2 = 14 codes for R-type.",
+     "source": "https://gateoverflow.in/333187/gate-cse-2020-question-44"
+    },
+    {
+     "year": 2018,
+     "type": "nat",
+     "q": "A processor has 16 integer registers (R0, R1, …, R15) and 64 floating point registers (F0, F1, …, F63). It uses a 2-byte instruction format. There are four categories of instructions: Type-1, Type-2, Type-3 and Type-4. Type-1 category consists of four instructions, each with 3 integer register operands (3Rs). Type-2 category consists of eight instructions, each with 2 floating point register operands (2Fs). Type-3 category consists of fourteen instructions, each with one integer register operand and one floating point register operand (1R+1F). Type-4 category consists of N instructions, each with a floating point register operand (1F). The maximum value of N is ______.",
+     "options": [],
+     "answer": "32",
+     "explanation": "An integer register needs 4 bits and a floating point register needs 6 bits, and the instruction has 16 bits. Type-1 uses 3 × 4 = 12 operand bits, leaving a 4-bit opcode with 16 codes; 4 are used, so 12 are free. Type-2 also uses 2 × 6 = 12 operand bits and a 4-bit opcode, so it takes 8 of the 12 free codes, leaving 4. Type-3 uses 4 + 6 = 10 operand bits, so it has a 6-bit opcode; the 4 free codes, each extended by 2 bits, give 4 × 4 = 16 codes, and 14 are used, leaving 2. Type-4 uses 6 operand bits, so it has a 10-bit opcode; each of the 2 free codes extends by 4 bits, giving 2 × 16 = 32. So N can be at most 32.",
+     "source": "https://gateoverflow.in/204126/gate-cse-2018-question-51"
+    },
+    {
+     "year": 2017,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the C struct defined below:\n\n```c\nstruct data {\n    int marks[100];\n    char grade;\n    int cnumber;\n};\nstruct data student;\n```\n\nThe base address of student is available in register R1. The field student.grade can be accessed efficiently using:",
+     "options": [
+      "Post-increment addressing mode, (R1)+",
+      "Pre-decrement addressing mode, −(R1)",
+      "Register direct addressing mode, R1",
+      "Index addressing mode, X(R1), where X is an offset represented in 2's complement 16-bit representation"
+     ],
+     "answer": "D",
+     "explanation": "The field grade sits at a fixed distance from the start of the structure, right after the 100 integers of marks. So its address is the base address in R1 plus a constant offset. Index (displacement) addressing X(R1) computes exactly that in one step. Post-increment and pre-decrement would change R1 and point to the wrong place, and register direct would use R1 itself as the data. So the answer is D.",
+     "source": "https://gateoverflow.in/118291/gate-cse-2017-set-1-question-11"
+    },
+    {
+     "year": 2017,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider a RISC machine where each instruction is exactly 4 bytes long. Conditional and unconditional branch instructions use PC-relative addressing mode with Offset specified in bytes to the target location of the branch instruction. Further the Offset is always with respect to the address of the next instruction in the program sequence. Consider the following instruction sequence\n\n```\ni:    add R2, R3, R4\ni+1:  sub R5, R6, R7\ni+2:  cmp R1, R9, R10\ni+3:  beq R1, Offset\n```\n\nIf the target of the branch instruction is i, then the decimal value of the Offset is ______.",
+     "options": [],
+     "answer": "-16",
+     "explanation": "The offset is measured from the instruction after the branch, which is instruction i+4. The target is instruction i, which is 4 instructions earlier. Each instruction is 4 bytes, so the target is 4 × 4 = 16 bytes before i+4. Going backwards means a negative offset, so the offset is −16.",
+     "source": "https://gateoverflow.in/118332/gate-cse-2017-set-1-question-49"
+    }
+   ]
+  },
+  {
+   "id": "coa-alu-control",
+   "title": "ALU, Datapath and Control Unit Design",
+   "summary": "How the arithmetic and logic unit is built, how registers, buses and the ALU form a datapath, how micro-operations carry out an instruction, and the two ways of building the control unit: hardwired and microprogrammed. GATE asks about datapath cycle counts, control word sizes, horizontal versus vertical microprogramming and control memory sizing.",
+   "syllabusPoints": [
+    "Design of arithmetic and logic unit (ALU).",
+    "Design of control unit – hardwired and microprogrammed."
+   ],
+   "sections": [
+    {
+     "heading": "Inside the ALU",
+     "body": "The **arithmetic and logic unit** (ALU) is the combinational circuit that does the actual computing. It takes two operands and a function-select code and produces a result plus status flags.\n\nA typical one-bit ALU slice contains an AND gate, an OR gate, a full adder and a multiplexer that picks which result to output. An n-bit ALU is n such slices, with the adder carries chained together, or joined by carry-lookahead logic for speed.\n\n- **Subtraction** reuses the adder: invert B with XOR gates and set the carry-in to 1, because A − B = A + B′ + 1.\n- **Comparison** is a subtraction whose result is thrown away, keeping only the flags.\n- **Shifts** are done by a separate shifter, often a barrel shifter that can shift by any amount in one step.\n\nThe ALU also sets **status flags**, kept in a flags register.\n\n| Flag | Meaning |\n|---|---|\n| Z (zero) | The result is all zeros |\n| N or S (sign) | The leftmost bit of the result is 1 |\n| C (carry) | A carry came out of the leftmost bit; unsigned overflow |\n| V (overflow) | Signed overflow: carry into the sign bit differs from carry out |\n\nConditional branches test these flags. For example, branch-if-equal after a compare tests Z = 1.\n\nMultiplication is done by repeated shift and add, or by faster schemes such as **Booth's algorithm**, which handles runs of 1s in the multiplier with one subtraction and one addition instead of many additions."
+    },
+    {
+     "heading": "Datapath, buses and register transfers",
+     "body": "The **datapath** is the set of registers, the ALU and the connections between them. The programmer sees general-purpose registers and the program counter (PC). Inside there are more: the instruction register (IR), the memory address register (MAR), the memory data register (MDR), and temporary registers that hold ALU inputs and outputs.\n\nData moves as **register transfers**, written like R1 ← R2 or MAR ← PC. In one clock cycle, a register can put its value on a bus and another register can load from it.\n\n**Single-bus datapath.** All units share one bus. Only one value can travel per cycle, so the ALU needs a temporary register Y to hold one operand while the other comes over the bus, and a register Z to hold the result until the bus is free.\n\n**Worked example (single bus).** Execute ADD R1, R2, meaning R1 ← R1 + R2, after the instruction has been fetched.\n\n1. R1 out, Y in. (Y now holds R1.)\n2. R2 out, ALU adds Y and the bus, Z in.\n3. Z out, R1 in.\n\nThat is 3 cycles. Fetching first takes its own steps: MAR ← PC, then read memory into MDR while PC ← PC + 1, then IR ← MDR.\n\n**Multi-bus datapath.** With three buses, two operands can travel to the ALU and the result can come back in the same cycle, so ADD R1, R2 can finish its execution in a single cycle. More buses cost more wiring but save cycles.\n\nA GATE datapath question usually lists which units connect to which bus. Count the cycles by asking, for each step, whether the bus it needs is free."
+    },
+    {
+     "heading": "What the control unit does",
+     "body": "The datapath can only do what it is told. The **control unit** reads the opcode, the current step number and the flags, and produces **control signals**: which register drives the bus, which register loads, what the ALU does, whether memory reads or writes, and so on.\n\nAn instruction is carried out as a sequence of **micro-operations**, one group per clock cycle. The control unit must step through that sequence and turn on the right signals at each step.\n\nThere are two ways to build it.\n\n1. **Hardwired control:** the signals are produced directly by logic gates and flip-flops.\n2. **Microprogrammed control:** the signals are stored as bit patterns in a small memory, and the control unit reads them out one by one.\n\nBoth produce the same signals. They differ in speed, cost and how easily they can be changed."
+    },
+    {
+     "heading": "Hardwired control",
+     "body": "In a hardwired control unit, a **step counter** (also called a timing generator) counts clock cycles T₁, T₂, T₃ and so on within each instruction. An **instruction decoder** turns the opcode into one active line per instruction. Logic gates combine the step lines, the instruction lines and the flags to produce each control signal.\n\nFor example, the signal that loads the instruction register might be simply IRin = T₃, because every instruction loads IR at step 3. The signal that makes register R1 drive the bus might be R1out = T₄·ADD + T₅·SUB + …, one term for each instruction and step that needs it.\n\n**Advantages.** It is fast, because signals come straight out of gates. That is why RISC processors, with their small regular instruction sets, almost always use hardwired control.\n\n**Disadvantages.** The logic becomes large and irregular for a big instruction set. Changing or adding an instruction means redesigning the circuit. Bugs cannot be fixed after manufacture."
+    },
+    {
+     "heading": "Microprogrammed control",
+     "body": "In a microprogrammed control unit, each step of each instruction is stored as a **control word**, or **microinstruction**, in a **control memory** (usually a ROM). The sequence of microinstructions for one machine instruction is a **microroutine**, and all of them together form the **microprogram**.\n\nThe parts are:\n\n- a **control address register** (CAR, also called the micro-program counter) holding the address of the next microinstruction;\n- the **control memory**;\n- a **sequencer** that picks the next address: the next one in order, a branch target given in the microinstruction, or the start of a new microroutine mapped from the opcode.\n\nA microinstruction typically has a **control field** with the signals, a **condition field** that selects a flag to test, and a **next-address field** used for branching.\n\n**Advantages.** It is regular and easy to design, easy to change and extend, and well suited to complex CISC instructions.\n\n**Disadvantages.** It is slower, because every step needs a control memory read.\n\n**Sizing control memory.** The control memory has one word per microinstruction. Its width is the sum of the field widths. The address field must be wide enough to address every word, so with 2ᵏ words it needs k bits."
+    },
+    {
+     "heading": "Horizontal and vertical microprogramming",
+     "body": "The control field can be organised in two styles.\n\n**Horizontal microprogramming.** One bit for every control signal. If the datapath has 48 control signals, the control field is 48 bits wide. Any combination of signals can be on at once, so it allows maximum parallelism and needs no decoding, which makes it fast. The cost is very wide control words.\n\n**Vertical microprogramming.** Signals that can never be active at the same time are grouped, and each group is **encoded**. A group of g mutually exclusive signals needs ⌈log₂(g + 1)⌉ bits if the field must also be able to say that none of them is active, or ⌈log₂ g⌉ bits if one of them is always active. Decoders then expand the fields back into signals. Control words are much narrower, but decoding adds delay, and less parallelism is possible.\n\n**Worked example.** A processor has 3 groups of mutually exclusive signals of sizes 7, 3 and 12, where each group also needs a no-operation code.\n\n- Horizontal: 7 + 3 + 12 = 22 bits.\n- Vertical: ⌈log₂ 8⌉ + ⌈log₂ 4⌉ + ⌈log₂ 13⌉ = 3 + 2 + 4 = 9 bits.\n- So encoding saves 13 bits per control word.\n\n**Worked example (control memory size).** A microprogram has 200 microinstructions. Each has a 9-bit control field, a 2-bit condition field and a next-address field.\n\n- 200 words need ⌈log₂ 200⌉ = 8 address bits.\n- Width = 9 + 2 + 8 = 19 bits.\n- Control memory size = 200 × 19 = 3800 bits.\n\nNanoprogramming is a two-level scheme where vertical microinstructions index a second memory of horizontal nanoinstructions, saving space when many control words repeat."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Hardwired is faster; microprogrammed is more flexible. RISC usually means hardwired, CISC usually microprogrammed.\n- Horizontal control words are wide and need no decoding; vertical ones are narrow and need decoders.\n- When encoding a group, check whether a none-active code is required. Seven signals plus none need 3 bits; eight signals plus none need 4.\n- The next-address field must address every word of control memory, so it needs ⌈log₂(number of words)⌉ bits.\n- In a single-bus datapath, only one transfer happens per cycle, so the ALU needs temporary registers. Count cycles by bus usage.\n- The carry flag reports unsigned overflow; the overflow flag reports signed overflow. They are not the same.\n- A compare instruction is a subtraction that keeps only the flags."
+    }
+   ],
+   "keyPoints": [
+    "ALU subtraction: A − B = A + B′ + 1, using XOR gates on B and carry-in 1.",
+    "Flags: Z zero, N sign, C unsigned carry out, V signed overflow.",
+    "A single-bus datapath moves one value per cycle and needs temporary registers Y and Z around the ALU.",
+    "Hardwired control: fast, built from gates and a step counter, hard to change; typical of RISC.",
+    "Microprogrammed control: control words in control memory, slower, easy to change; typical of CISC.",
+    "Horizontal microcode: one bit per signal, widest words, most parallel.",
+    "Vertical microcode: encoded fields, ⌈log₂(g + 1)⌉ bits for g exclusive signals plus a none code.",
+    "Next-address field = ⌈log₂(control memory words)⌉ bits.",
+    "Control memory size = number of microinstructions × width of each microinstruction."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Microcode",
+     "url": "https://en.wikipedia.org/wiki/Microcode"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2020 Question 4 (datapath steps)",
+     "url": "https://gateoverflow.in/333227/gate-cse-2020-question-4"
+    },
+    {
+     "title": "GATE Overflow – questions tagged microprogramming",
+     "url": "https://gateoverflow.in/tag/microprogramming"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A control unit has three groups of mutually exclusive control signals containing 7, 3 and 12 signals. Each group also needs a code meaning no signal of the group is active. Using vertical (encoded) microprogramming, how many bits does the control field need?",
+     "options": [],
+     "answer": "9",
+     "explanation": "The group of 7 needs 8 codes including none, which takes 3 bits. The group of 3 needs 4 codes, which takes 2 bits. The group of 12 needs 13 codes, which takes 4 bits, since 3 bits give only 8. The total is 3 + 2 + 4 = 9 bits."
+    },
+    {
+     "type": "nat",
+     "q": "A microprogrammed control unit stores 200 microinstructions. Each microinstruction has a 9-bit control field, a 2-bit condition-select field and a next-address field just wide enough to address every microinstruction. What is the size of the control memory in bits?",
+     "options": [],
+     "answer": "3800",
+     "explanation": "To address 200 words, the next-address field needs ⌈log₂ 200⌉ = 8 bits, because 2⁷ = 128 is too few and 2⁸ = 256 is enough. Each microinstruction is then 9 + 2 + 8 = 19 bits wide. The memory holds 200 words, so its size is 200 × 19 = 3800 bits."
+    },
+    {
+     "type": "mcq",
+     "q": "Which one of the following statements about control units is correct?",
+     "options": [
+      "Microprogrammed control is generally faster than hardwired control",
+      "Horizontal microinstructions are usually narrower than vertical ones",
+      "Hardwired control is harder to modify when the instruction set changes",
+      "Vertical microprogramming needs no decoders"
+     ],
+     "answer": "C",
+     "explanation": "Hardwired control produces signals from gates, which is fast, so A is wrong. Horizontal microcode uses one bit per signal and is therefore wider, so B is wrong. Vertical microcode encodes signals into fields that must be decoded, so D is wrong. Hardwired logic must be redesigned to change the instruction set, so C is correct."
+    },
+    {
+     "type": "nat",
+     "q": "In a single-bus datapath, the ALU's first input comes from a temporary register Y, its second input from the bus, and its output goes into a temporary register Z. Each register transfer over the bus takes one clock cycle. After the instruction has been fetched and decoded, how many cycles are needed to execute ADD R1, R2 (R1 ← R1 + R2)?",
+     "options": [],
+     "answer": "3",
+     "explanation": "In cycle 1, R1 drives the bus and Y loads it. In cycle 2, R2 drives the bus, the ALU adds Y to the bus value, and Z loads the sum. In cycle 3, Z drives the bus and R1 loads the result. Only one value can be on the bus at a time, so it cannot be done in fewer. The answer is 3."
+    },
+    {
+     "type": "msq",
+     "q": "After an 8-bit two's complement addition of 01111111 and 00000001, which of these flags are set?",
+     "options": [
+      "Zero flag Z",
+      "Sign flag N",
+      "Overflow flag V",
+      "Carry flag C"
+     ],
+     "answer": "B;C",
+     "explanation": "The sum is 10000000. It is not zero, so Z is clear. Its leftmost bit is 1, so N is set. Two positive numbers produced a result with sign bit 1, so signed overflow happened and V is set. There is no carry out of the leftmost bit, so C is clear. So the answer is B and C."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2020,
+     "type": "mcq",
+     "q": "Consider the following data path diagram. *(The diagram is not reproduced here; the five steps below list every transfer needed to answer.)*\n\nConsider an instruction: R0 ← R1 + R2. The following steps are used to execute it over the given data path. Assume that PC is incremented appropriately. The subscripts r and w indicate read and write operations, respectively.\n\n1. R2_r, TEMP1_r, ALU_add, TEMP2_w\n2. R1_r, TEMP1_w\n3. PC_r, MAR_w, MEM_r\n4. TEMP2_r, R0_w\n5. MDR_r, IR_w\n\nWhich one of the following is the correct order of execution of the above steps?",
+     "options": [
+      "2, 1, 4, 5, 3",
+      "1, 2, 4, 3, 5",
+      "3, 5, 2, 1, 4",
+      "3, 5, 1, 2, 4"
+     ],
+     "answer": "C",
+     "explanation": "Every instruction must be fetched first. Step 3 sends the PC to the memory address register and reads memory, so it comes first. Step 5 then moves the fetched word from the memory data register into the instruction register. Now the instruction can execute. The ALU reads one operand from TEMP1, so R1 must be copied into TEMP1 before the add; that is step 2. Step 1 then adds R2 and TEMP1 and writes the sum into TEMP2. Finally step 4 copies TEMP2 into R0. The order is 3, 5, 2, 1, 4, option C.",
+     "source": "https://gateoverflow.in/333227/gate-cse-2020-question-4"
+    },
+    {
+     "year": 2016,
+     "set": 2,
+     "type": "nat",
+     "q": "Suppose the functions F and G can be computed in 5 and 3 nanoseconds by functional units U_F and U_G, respectively. Given two instances of U_F and two instances of U_G, it is required to implement the computation F(G(Xᵢ)) for 1 ≤ i ≤ 10. Ignoring all other delays, the minimum time required to complete this computation is ______ nanoseconds.",
+     "options": [],
+     "answer": "28",
+     "explanation": "Each input needs G first, taking 3 ns, and then F, taking 5 ns. The two G units together finish two inputs every 3 ns, while the two F units finish two inputs every 5 ns, so F is the bottleneck. The F units cannot start until the first G results appear at 3 ns. After that, the G units always stay ahead, so the F units work without a break. Ten inputs on two F units need 5 rounds of 5 ns, which is 25 ns. So the last result is ready at 3 + 25 = 28 ns.",
+     "source": "https://gateoverflow.in/39627/gate-cse-2016-set-2-question-30"
+    }
+   ]
+  },
+  {
+   "id": "coa-memory-cache",
+   "title": "Memory Hierarchy, Cache Memory and Memory Interfacing",
+   "summary": "Why computers use a hierarchy of memories, how to compute average access time, how caches map addresses (direct, set-associative, fully associative), replacement and write policies, cache misses, and how memory chips are interfaced and organised. This is one of the most heavily tested GATE topics.",
+   "syllabusPoints": [
+    "Memory interfacing and hierarchy: performance, cache memory mapping."
+   ],
+   "sections": [
+    {
+     "heading": "The memory hierarchy and locality",
+     "body": "Fast memory is expensive and small; cheap memory is slow and large. So computers use a **hierarchy**: registers, then one or more levels of cache (SRAM), then main memory (DRAM), then disk or flash. Each level holds a subset of the level below.\n\nThe hierarchy works because programs show **locality of reference**.\n\n- **Temporal locality:** a location used now is likely to be used again soon, such as a loop counter.\n- **Spatial locality:** locations near one just used are likely to be used soon, such as the next array element.\n\nCaches exploit temporal locality by keeping recently used data, and spatial locality by fetching a whole **block** (also called a line) of neighbouring bytes at once.\n\nTerms you must know:\n\n- **Hit:** the data is found in the cache. **Hit ratio** h is the fraction of accesses that hit.\n- **Miss:** the data must be brought from the next level. Miss ratio is 1 − h.\n- **Hit time:** time to access the cache. **Miss penalty:** extra time to fetch the block from below.\n\n**SRAM and DRAM.** Cache uses SRAM, which stores each bit in a flip-flop, is fast and needs no refresh. Main memory uses DRAM, which stores each bit as charge on a capacitor, is dense and cheap, but leaks and must be **refreshed** periodically, row by row."
+    },
+    {
+     "heading": "Average memory access time",
+     "body": "The central formula is:\n\nAverage access time = hit time + miss rate × miss penalty.\n\nSome questions instead use the **simultaneous** model, where cache and memory are searched in parallel and a miss costs only the memory time:\n\nAverage = h × t_cache + (1 − h) × t_memory.\n\nOthers use the **hierarchical** model, where memory is accessed only after the cache misses:\n\nAverage = h × t_cache + (1 − h) × (t_cache + t_memory) = t_cache + (1 − h) × t_memory.\n\nRead the question to see which model it means.\n\n**Two-level cache worked example.** L1 hit time 1 ns, L1 miss rate 10%. L2 hit time 10 ns, L2 local miss rate 20%. Memory 100 ns.\n\n- Time for an access that reaches L2 = 10 + 0.2 × 100 = 30 ns.\n- Average = 1 + 0.1 × 30 = 4 ns.\n\n**Block transfer time.** If a block of 64 bytes moves over a 64-bit (8-byte) bus, it needs 64 ÷ 8 = 8 bus transfers. If memory latency is 20 ns for the first word and 5 ns for each further word, the miss penalty is 20 + 7 × 5 = 55 ns.\n\n**Effect on CPI.** Memory stall cycles per instruction = memory accesses per instruction × miss rate × miss penalty in cycles. Add this to the base CPI."
+    },
+    {
+     "heading": "Cache mapping: splitting the address",
+     "body": "A cache is organised as lines (blocks) of B bytes. The physical address is split into fields.\n\n- **Offset:** log₂ B bits, picking a byte within the block.\n- **Index:** log₂(number of sets) bits, picking where in the cache to look.\n- **Tag:** all the remaining high bits, stored with the line to identify which memory block it holds.\n\nThe three organisations differ only in how many lines a block may go to.\n\n**Direct mapped.** Each memory block can go to exactly one line: line = block number mod number of lines. Number of sets = number of lines.\n\n**k-way set associative.** Lines are grouped into sets of k. A block maps to one set, set = block number mod number of sets, and may sit in any of its k lines. Number of sets = lines ÷ k.\n\n**Fully associative.** A block can go anywhere. There is only one set, so there are no index bits, and the tag is everything except the offset.\n\n**Worked example.** 32-bit address, 32 KB cache, 64-byte blocks, 4-way set associative.\n\n- Offset: log₂ 64 = 6 bits.\n- Lines: 32 KB ÷ 64 B = 512 lines.\n- Sets: 512 ÷ 4 = 128, so index = 7 bits.\n- Tag: 32 − 7 − 6 = 19 bits.\n\n**Tag memory size.** Each line stores its tag plus status bits, usually a valid bit, a dirty bit for write-back caches, and replacement bits. Total tag storage = number of lines × (tag + status bits). In the example with a valid bit and a dirty bit, that is 512 × 21 = 10,752 bits.\n\nDoubling the associativity halves the number of sets, which removes one index bit and adds one tag bit."
+    },
+    {
+     "heading": "Replacement policies and types of misses",
+     "body": "When a set is full and a new block arrives, one line must be evicted. Direct-mapped caches have no choice. For associative caches:\n\n- **LRU (least recently used):** evict the line unused for longest. Good, but needs bookkeeping.\n- **FIFO:** evict the line that came in first.\n- **Random:** cheap and surprisingly effective.\n\n**The three Cs of misses.**\n\n1. **Compulsory (cold) misses:** the first access to a block always misses.\n2. **Capacity misses:** the program's working set is bigger than the cache, so blocks are evicted and later reloaded even with full associativity.\n3. **Conflict misses:** in direct-mapped or set-associative caches, too many blocks map to the same set, even though the cache has room elsewhere.\n\n**Worked example (conflicts).** A direct-mapped cache has 8 lines. The block sequence is 0, 8, 0, 8.\n\n- Blocks 0 and 8 both map to line 0, because 8 mod 8 = 0.\n- Access 0: compulsory miss. Access 8: compulsory miss, evicts 0.\n- Access 0: conflict miss, evicts 8. Access 8: conflict miss.\n- So 4 misses. A 2-way set-associative cache of the same size would miss only twice.\n\n**Tracing questions.** For each access, compute the set, check whether the tag is present, and update the replacement order. Keep a small table per set. Count misses as you go."
+    },
+    {
+     "heading": "Write policies",
+     "body": "Reads are simple; writes raise the question of when main memory gets updated.\n\n**On a write hit:**\n\n- **Write-through:** update both the cache and main memory every time. Memory is always up to date, but every write costs memory traffic. A write buffer usually hides some of the delay.\n- **Write-back:** update only the cache and mark the line **dirty**. Memory is updated only when a dirty line is evicted. This saves traffic, but needs a dirty bit, and a miss that evicts a dirty line costs two block transfers: write the old block back, then read the new one.\n\n**On a write miss:**\n\n- **Write-allocate:** bring the block into the cache, then write it. Usually paired with write-back.\n- **No-write-allocate:** write straight to memory and leave the cache alone. Usually paired with write-through.\n\n**Worked example.** A write-back cache has a 30% chance that an evicted line is dirty. Miss penalty without write-back is 50 ns. The effective miss penalty is 50 + 0.3 × 50 = 65 ns, because a dirty eviction adds one more block transfer."
+    },
+    {
+     "heading": "Memory interfacing and organisation",
+     "body": "**Building a memory from chips.** To make a memory of W words × B bits from chips of w words × b bits:\n\n- Chips side by side for width: B ÷ b chips in each row.\n- Rows for depth: W ÷ w rows.\n- Total chips = (W ÷ w) × (B ÷ b).\n- Address lines needed: log₂ W. The low log₂ w bits go to every chip; the remaining high bits feed a decoder that selects one row.\n\n**Worked example.** Build a 64K × 16 memory from 16K × 8 chips.\n\n- Width: 16 ÷ 8 = 2 chips per row.\n- Depth: 64K ÷ 16K = 4 rows.\n- Total: 4 × 2 = 8 chips.\n- Address: 16 bits in all. Each chip uses 14, and the top 2 go to a 2-to-4 decoder.\n\n**Byte addressing and alignment.** With byte addressing, an n-byte word starts at an address that is a multiple of n when aligned. A 32-bit word occupies 4 consecutive addresses.\n\n**Interleaving.** Main memory is often split into m modules (banks). With low-order interleaving, consecutive words go to consecutive modules, so a block can be read from all modules in parallel, cutting the miss penalty.\n\n**DRAM organisation.** A DRAM chip is a grid of rows and columns. The address is sent in two halves, row then column, on shared pins. Each row must be refreshed within a fixed interval, so refresh time eats into available bandwidth. If a chip has R rows and must refresh every T, one row is refreshed every T ÷ R on average."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Always find the number of sets first: lines ÷ associativity. Index bits come from sets, not lines.\n- Fully associative has zero index bits; direct mapped has the most.\n- Check whether the address is byte-addressed or word-addressed before computing the offset.\n- Know which access-time model the question uses: simultaneous or hierarchical. They give different numbers.\n- In a write-back cache, a miss that evicts a dirty block costs an extra block write.\n- Compulsory misses happen even in an infinite cache. Conflict misses vanish with full associativity.\n- When sizing tag storage, include valid and dirty bits if the question mentions them.\n- Memory chip counts multiply depth by width. Do not forget to divide the word width by the chip width."
+    }
+   ],
+   "keyPoints": [
+    "Average access time = hit time + miss rate × miss penalty.",
+    "Offset = log₂(block size); index = log₂(number of sets); tag = rest of the address.",
+    "Number of sets = number of lines ÷ associativity; fully associative has one set and no index bits.",
+    "Direct mapped: line = block number mod number of lines; set associative: set = block number mod number of sets.",
+    "Three kinds of misses: compulsory, capacity and conflict.",
+    "Write-through updates memory on every write; write-back updates memory on eviction of a dirty line.",
+    "Write-back usually pairs with write-allocate; write-through with no-write-allocate.",
+    "Chips needed = (total words ÷ chip words) × (word width ÷ chip width).",
+    "SRAM is fast and needs no refresh; DRAM is dense, cheap and must be refreshed.",
+    "Spatial locality favours bigger blocks; temporal locality favours keeping recently used blocks."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – CPU cache",
+     "url": "https://en.wikipedia.org/wiki/CPU_cache"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2022 Question 44 (direct-mapped cache trace)",
+     "url": "https://gateoverflow.in/371892/gate-cse-2022-question-44"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2026 Set 1 Question 28 (tag bits and associativity)",
+     "url": "https://gateoverflow.in/523052/gate-cse-2026-set-1-question-28"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A byte-addressable machine has 32-bit physical addresses and a 32 KB, 4-way set-associative cache with 64-byte blocks. How many bits are in the tag field?",
+     "options": [],
+     "answer": "19",
+     "explanation": "The block offset needs log₂ 64 = 6 bits. The cache has 32 KB ÷ 64 B = 512 lines. With 4 lines per set, there are 512 ÷ 4 = 128 sets, so the index needs log₂ 128 = 7 bits. The tag is what remains: 32 − 7 − 6 = 19 bits."
+    },
+    {
+     "type": "nat",
+     "q": "An L1 cache has a hit time of 1 ns and a miss rate of 10%. An L2 cache has a hit time of 10 ns and a local miss rate of 20%. Main memory takes 100 ns. What is the average memory access time in ns?",
+     "options": [],
+     "answer": "4",
+     "explanation": "First find the average time of an access that reaches L2. It costs 10 ns, plus 100 ns for the 20% that also miss in L2: 10 + 0.2 × 100 = 30 ns. Now the average for L1: 1 ns hit time plus 10% of accesses paying 30 ns: 1 + 0.1 × 30 = 4 ns."
+    },
+    {
+     "type": "nat",
+     "q": "A direct-mapped cache has 8 lines, and the cache is initially empty. The processor accesses memory blocks in the order 0, 8, 0, 8, 3, 11, 3. How many of these accesses are misses?",
+     "options": [],
+     "answer": "7",
+     "explanation": "Each block goes to line (block mod 8). Blocks 0 and 8 both map to line 0, and blocks 3 and 11 both map to line 3. Access 0 misses. Access 8 misses and evicts 0. Access 0 misses and evicts 8. Access 8 misses again. Access 3 misses. Access 11 misses and evicts 3. Access 3 misses again. Every access is a miss, so the count is 7."
+    },
+    {
+     "type": "nat",
+     "q": "How many 16K × 8 memory chips are needed to build a 64K × 16 memory?",
+     "options": [],
+     "answer": "8",
+     "explanation": "Each row of chips must supply 16 bits, and each chip gives 8 bits, so 16 ÷ 8 = 2 chips per row. Each chip holds 16K words, and we need 64K words, so 64K ÷ 16K = 4 rows. The total is 4 × 2 = 8 chips."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about caches are correct?",
+     "options": [
+      "Increasing associativity while keeping cache size fixed tends to reduce conflict misses",
+      "A fully associative cache has no index bits",
+      "Write-through caches need a dirty bit for each line",
+      "Compulsory misses can be eliminated by making the cache larger"
+     ],
+     "answer": "A;B",
+     "explanation": "More lines per set give each block more places to live, so fewer blocks collide, and conflict misses fall; A is correct. A fully associative cache has a single set, so it needs no index bits; B is correct. Write-through keeps memory up to date on every write, so no line is ever dirty; C is wrong. The first access to a block always misses, however big the cache is; D is wrong."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "The size of the physical address space of a processor is 2³² bytes. The capacity of a cache memory unit is 2²³ bytes. The cache block size is 128 bytes. The cache memory unit can be built as a direct mapped cache or as a K-way set-associative cache, where K = 2ᴸ and L ∈ {1, 2, 3}. Let the length of the TAG field be M bits for the direct mapped cache, and N bits for the set-associative cache. Which one of the following options is true?",
+     "options": [
+      "N = M + L",
+      "N = M − L",
+      "N = M + K",
+      "N = M − K"
+     ],
+     "answer": "A",
+     "explanation": "The offset is log₂ 128 = 7 bits in both designs. The cache has 2²³ ÷ 2⁷ = 2¹⁶ lines. Direct mapped means 2¹⁶ sets, so 16 index bits and M = 32 − 16 − 7 = 9 tag bits. A K-way cache with K = 2ᴸ has 2¹⁶ ÷ 2ᴸ = 2^(16 − L) sets, so 16 − L index bits. Its tag is N = 32 − (16 − L) − 7 = 9 + L. So N = M + L, option A. Each doubling of associativity moves one bit from the index to the tag.",
+     "source": "https://gateoverflow.in/523052/gate-cse-2026-set-1-question-28"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider a system with 1 MB physical memory and a word length of 1 byte. The system uses a direct mapped cache, with block numbers starting from 0. The word with physical address 0xA2C28 is mapped to the cache block number 176₁₀. The maximum possible size of the cache (in KB) for this configuration is ______. (answer in integer)\n\nNote: 1 K = 2¹⁰ and 1 M = 2²⁰",
+     "options": [],
+     "answer": "128",
+     "explanation": "A 1 MB byte-addressed memory has 20-bit addresses. Write 0xA2C28 in binary: 1010 0010 1100 0010 1000, with bit 19 on the left and bit 0 on the right. In a direct-mapped cache with 2ᵇ-byte blocks and 2ᵏ lines, the line number is the k address bits just above the b offset bits. The number 176 is 10110000 in binary. Looking along the address, bits 13 down to 6 read 1 0 1 1 0 0 0 0, which is 176, so the offset must be b = 6 bits, meaning 64-byte blocks. The index may also include higher bits as long as they are 0, because leading zeros do not change the value 176. Bits 14, 15 and 16 are 0, but bit 17 is 1. So the index can extend up to bit 16, giving k = 16 − 6 + 1 = 11 bits, or 2048 lines. The largest cache is therefore 2¹¹ lines × 2⁶ bytes = 2¹⁷ bytes = 128 KB.",
+     "source": "https://gateoverflow.in/523100/gate-cse-2026-set-2-question-46"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider two set-associative cache memory architectures: WBC, which uses the write back policy, and WTC, which uses the write through policy. Both of them use the LRU (Least Recently Used) block replacement policy. The cache memory is connected to the main memory. Which of the following statements is/are TRUE?",
+     "options": [
+      "A read miss in WBC never evicts a dirty block",
+      "A read miss in WTC never triggers a write back operation of a cache block to main memory",
+      "A write hit in WBC can modify the value of the dirty bit of a cache block",
+      "A write miss in WTC always writes the victim cache block to main memory before loading the missed block to the cache"
+     ],
+     "answer": "B;C",
+     "explanation": "In a write-back cache, a block becomes dirty when written, and LRU may later choose that dirty block as the victim of a read miss, so A is false. In a write-through cache, every write already went to main memory, so no block is ever dirty and nothing needs writing back on a miss; B is true. A write hit in a write-back cache updates only the cache and sets the block's dirty bit, which changes it from 0 to 1 if the block was clean; C is true. For the same reason as B, a write-through cache never needs to write a victim back before loading a new block, so D is false. The answer is B and C.",
+     "source": "https://gateoverflow.in/422799/gate-cse-2024-set-1-question-43"
+    },
+    {
+     "year": 2023,
+     "type": "nat",
+     "q": "An 8-way set associative cache of size 64 KB (1 KB = 1024 bytes) is used in a system with 32-bit address. The address is sub-divided into TAG, INDEX, and BLOCK OFFSET. The number of bits in the TAG is ______.",
+     "options": [],
+     "answer": "19",
+     "explanation": "The block size is not given, but it does not matter. Let the block size be 2ᵇ bytes. The cache has 2¹⁶ ÷ 2ᵇ lines, and with 8 lines per set it has 2¹⁶ ÷ (2ᵇ × 2³) = 2^(13 − b) sets. So the index has 13 − b bits and the offset has b bits, which together always make 13 bits. That is just log₂ of the cache size divided by the associativity: log₂(64 KB ÷ 8) = log₂ 2¹³ = 13. The tag gets the rest: 32 − 13 = 19 bits.",
+     "source": "https://gateoverflow.in/399257/gate-cse-2023-question-54"
+    },
+    {
+     "year": 2022,
+     "type": "nat",
+     "q": "A cache memory that has a hit rate of 0.8 has an access latency 10 ns and miss penalty 100 ns. An optimization is done on the cache to reduce the miss rate. However, the optimization results in an increase of cache access latency to 15 ns, whereas the miss penalty is not affected. The minimum hit rate (rounded off to two decimal places) needed after the optimization such that it should not increase the average memory access time is ______.",
+     "options": [],
+     "answer": "0.85",
+     "explanation": "Use average access time = hit time + miss rate × miss penalty. Before the change it is 10 + 0.2 × 100 = 30 ns. After the change, with hit rate h, it is 15 + (1 − h) × 100. We need 15 + (1 − h) × 100 ≤ 30. So (1 − h) × 100 ≤ 15, which gives 1 − h ≤ 0.15. Therefore h must be at least 0.85.",
+     "source": "https://gateoverflow.in/371913/gate-cse-2022-question-23"
+    },
+    {
+     "year": 2022,
+     "type": "msq",
+     "q": "Consider a system with 2 KB direct mapped data cache with a block size of 64 bytes. The system has a physical address space of 64 KB and a word length of 16 bits. During the execution of a program, four data words P, Q, R, and S are accessed in that order 10 times (i.e., PQRSPQRS…). Hence, there are 40 accesses to data cache altogether. Assume that the data cache is initially empty and no other data words are accessed by the program. The addresses of the first bytes of P, Q, R, and S are 0xA248, 0xC28A, 0xCA8A, and 0xA262, respectively. For the execution of the above program, which of the following statements is/are TRUE with respect to the data cache?",
+     "options": [
+      "Every access to S is a hit.",
+      "Once P is brought to the cache it is never evicted.",
+      "At the end of the execution only R and S reside in the cache.",
+      "Every access to R evicts Q from the cache."
+     ],
+     "answer": "A;B;D",
+     "explanation": "The cache has 2 KB ÷ 64 B = 32 lines, so a 16-bit address splits into 6 offset bits, 5 index bits and 5 tag bits. The memory block number is the address divided by 64, and the line is that block number mod 32. P at 0xA248 is in block 649, which maps to line 9. S at 0xA262 is also in block 649, the very same block as P. Q at 0xC28A is in block 778, line 10, and R at 0xCA8A is in block 810, also line 10. So P and S share one block in line 9, while Q and R fight over line 10. In every round, Q's access evicts R and R's access evicts Q, so D is true. Line 9 is never disturbed, so P stays once loaded, making B true. S is always found because P's access brought in the same block just before, so A is true. At the end, line 9 holds the block containing P and S, and line 10 holds R, so P is also in the cache and C is false. The answer is A, B and D.",
+     "source": "https://gateoverflow.in/371892/gate-cse-2022-question-44"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider a computer system with a byte-addressable primary memory of size 2³² bytes. Assume the computer system has a direct-mapped cache of size 32 KB (1 KB = 2¹⁰ bytes), and each cache block is of size 64 bytes. The size of the tag field is ______ bits.",
+     "options": [],
+     "answer": "17",
+     "explanation": "The address has 32 bits because memory is 2³² bytes. The block offset needs log₂ 64 = 6 bits. The cache has 2¹⁵ ÷ 2⁶ = 2⁹ = 512 lines, and in a direct-mapped cache each line is its own set, so the index needs 9 bits. The tag is the rest: 32 − 9 − 6 = 17 bits.",
+     "source": "https://gateoverflow.in/357429/gate-cse-2021-set-1-question-22"
+    },
+    {
+     "year": 2020,
+     "type": "mcq",
+     "q": "A computer system with a word length of 32 bits has a 16 MB byte-addressable main memory and a 64 KB, 4-way set associative cache memory with a block size of 256 bytes. Consider the following four physical addresses represented in hexadecimal notation.\n\nA1 = 0x42C8A4, A2 = 0x546888, A3 = 0x6A289C, A4 = 0x5E4880\n\nWhich one of the following is TRUE?",
+     "options": [
+      "A1 and A4 are mapped to different cache sets.",
+      "A2 and A3 are mapped to the same cache set.",
+      "A3 and A4 are mapped to the same cache set.",
+      "A1 and A3 are mapped to the same cache set."
+     ],
+     "answer": "B",
+     "explanation": "A 16 MB memory gives 24-bit addresses. A 256-byte block needs 8 offset bits, so the last two hex digits are the offset. The cache has 64 KB ÷ 256 B = 256 lines, and with 4 ways that is 64 sets, so the index is the next 6 bits. Take the middle two hex digits and keep their low 6 bits. For A1 the digits are C8, which is 11001000, and its low 6 bits are 001000 = 8. For A2 the digits are 68, which is 01101000, giving 101000 = 40. For A3 the digits are 28, which is 00101000, giving 40. For A4 the digits are 48, which is 01001000, giving 8. So A1 and A4 share set 8, and A2 and A3 share set 40. Only statement B is true.",
+     "source": "https://gateoverflow.in/333201/gate-cse-2020-question-30"
+    }
+   ]
+  },
+  {
+   "id": "coa-io",
+   "title": "I/O Interface: Programmed I/O, Interrupts and DMA",
+   "summary": "How the processor talks to input and output devices: I/O addressing, programmed I/O with polling, interrupt-driven I/O, vectored and prioritised interrupts, and direct memory access in burst and cycle-stealing modes. GATE asks about interrupt handling steps and DMA transfer-time and CPU-share numericals.",
+   "syllabusPoints": [
+    "I/O interface (interrupt and DMA)."
+   ],
+   "sections": [
+    {
+     "heading": "I/O interfaces and addressing",
+     "body": "Devices such as keyboards, disks and network cards are much slower than the processor and speak different signal languages. An **I/O interface**, or device controller, sits between the device and the system bus. It has a few registers that the processor can read and write:\n\n- a **data register** for the bytes being moved;\n- a **status register** with bits such as ready, busy or error;\n- a **control register** for commands, such as start a read.\n\nThe processor reaches these registers in one of two ways.\n\n- **Memory-mapped I/O:** device registers occupy ordinary memory addresses. Normal load and store instructions access them, and all addressing modes work. The cost is that some address space is used up.\n- **Isolated (port-mapped) I/O:** devices have a separate address space, reached with special IN and OUT instructions. A control line tells the bus whether an address is for memory or I/O.\n\nThere are three ways to organise the actual transfer, in order of increasing hardware support: programmed I/O, interrupt-driven I/O and DMA."
+    },
+    {
+     "heading": "Programmed I/O and polling",
+     "body": "In **programmed I/O**, the processor does everything. To read a byte it repeatedly checks the device's status register until the ready bit is set, then reads the data register. This repeated checking is called **polling** or busy waiting.\n\n```c\nwhile ((status & READY) == 0)\n    ;            /* busy wait */\ndata = data_register;\n```\n\nPolling is simple, but it wastes processor time. While the device is slow, the processor sits in the loop doing nothing useful.\n\n**Worked example.** A device produces data at 10 KB per second. Each poll takes 100 cycles on a 1 GHz processor, and the processor polls often enough to catch every byte, which means 10,000 polls per second.\n\n- Cycles per second spent polling: 10,000 × 100 = 1,000,000.\n- Fraction of the processor: 10⁶ ÷ 10⁹ = 0.1%.\n\nFor a slow device that is fine. For a fast disk delivering megabytes per second in small units, polling can consume a large share of the processor, which is why interrupts and DMA exist."
+    },
+    {
+     "heading": "Interrupt-driven I/O",
+     "body": "With interrupts, the processor starts an I/O operation and then goes on with other work. When the device is ready, it raises an **interrupt request** line. The processor stops what it is doing, runs an **interrupt service routine** (ISR, or handler), and then resumes.\n\nThe steps when an interrupt arrives:\n\n1. The processor finishes the current instruction. Interrupts are normally checked only between instructions, so an instruction is never left half done.\n2. It saves the program counter and the status register, usually on the stack.\n3. It disables further interrupts, or raises the priority level.\n4. It finds the handler's address and jumps there.\n5. The handler saves any other registers it will use, services the device, restores those registers, and executes a return-from-interrupt instruction.\n6. The return instruction restores the PC and status, and the interrupted program continues as if nothing happened.\n\n**Interrupt latency** is the time from the request to the start of the handler. It includes finishing the current instruction and saving state.\n\n**Worked example (overhead).** A device interrupts 1000 times per second. Each interrupt costs 2,000 cycles for saving state, running the handler and returning. On a 500 MHz processor, the overhead is 1000 × 2000 = 2 × 10⁶ cycles per second, which is 2 × 10⁶ ÷ 5 × 10⁸ = 0.4% of the processor."
+    },
+    {
+     "heading": "Finding the handler: vectored interrupts and priorities",
+     "body": "When several devices can interrupt, the processor must find out which one did, and decide which to serve first.\n\n- **Polling the devices:** a single handler checks each device's status in turn. Simple, but slow, and the order of checking sets the priority.\n- **Vectored interrupts:** the device sends an identifying number, the **vector**, along with its request. The processor uses it to index an **interrupt vector table** that holds the start address of each handler. This is fast.\n- **Daisy chaining:** the interrupt acknowledge signal passes from device to device in a chain. The first requesting device in the chain takes it and blocks it from going further, so devices nearer the processor have higher priority.\n- **Priority interrupt controller:** dedicated hardware compares the requests and passes on the highest-priority one.\n\n**Masking and nesting.** Interrupts can be **masked**, meaning temporarily ignored. A **non-maskable interrupt** (NMI) cannot be ignored and is used for emergencies such as power failure. If interrupts are re-enabled inside a handler, a higher-priority device can interrupt the handler itself; this is a **nested interrupt**.\n\n**Exceptions and traps** use the same mechanism but come from inside the processor, for example divide by zero, page fault or a system call instruction. A page fault is special: the faulting instruction must be restarted after the handler, not skipped."
+    },
+    {
+     "heading": "Direct memory access (DMA)",
+     "body": "For bulk transfers, even interrupts are too costly if they happen for every byte. **Direct memory access** lets a separate **DMA controller** move a whole block between the device and memory without the processor touching each word.\n\nThe sequence is:\n\n1. The processor programs the DMA controller with the memory start address, the word count and the direction.\n2. The DMA controller requests the bus (bus request), and the processor grants it (bus grant).\n3. The controller transfers the data directly between the device and memory, counting down.\n4. When the count reaches zero, the controller sends one interrupt to say the block is done.\n\nSo the processor gets one interrupt per block instead of one per word.\n\n**Modes of DMA.**\n\n- **Burst (block) mode:** the controller holds the bus for the whole block. Fastest for the transfer, but the processor cannot use the bus during it.\n- **Cycle stealing:** the controller takes the bus for one word at a time, then gives it back. The processor is slowed slightly but never stopped for long.\n- **Transparent (hidden) mode:** the controller uses the bus only in cycles when the processor does not need it. No slowdown at all, but the transfer is slow and the hardware more complex."
+    },
+    {
+     "heading": "DMA and I/O numericals step by step",
+     "body": "**Worked example 1 (cycle stealing share).** A device sends data at 2 MB per second using cycle stealing, one byte per stolen cycle. Each stolen cycle costs the processor 1 bus cycle of 10 ns. What fraction of time is the processor blocked?\n\n- Bytes per second: 2 × 10⁶, so 2 × 10⁶ stolen cycles per second.\n- Time stolen per second: 2 × 10⁶ × 10 ns = 0.02 s.\n- Fraction: 0.02 ÷ 1 = 2%.\n\n**Worked example 2 (preparation versus transfer).** A DMA block transfer needs the processor to spend 20 μs preparing, and the device then takes 80 μs to transfer the block while the processor is free. The fraction of time the processor spends on I/O is 20 ÷ (20 + 80) = 20%.\n\n**Worked example 3 (burst mode).** A disk transfers a 4 KB block at 1 MB per second, which takes 4096 ÷ 10⁶ s ≈ 4.1 ms. If the processor is completely blocked during a burst transfer, it loses those 4.1 ms per block.\n\n**Worked example 4 (interrupt versus DMA).** A device transfers 1000 words. Interrupt-driven I/O costs 50 cycles per word, so 50,000 cycles. DMA costs 1000 cycles of setup plus one 200-cycle completion interrupt, so 1200 cycles. DMA saves about 98% of the processor's effort.\n\nThe pattern in all of these: find the count of events per second, multiply by the cost of each event, and divide by the time or cycles available."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- The processor checks for interrupts at the end of the current instruction, not in the middle; the exception is a page fault, which aborts and restarts the instruction.\n- On an interrupt, the hardware saves at least the PC and the status register. Other registers are saved by the handler or by extra hardware.\n- In daisy chaining, the device electrically nearest the processor has the highest priority.\n- DMA still interrupts the processor, but once per block, not once per word.\n- In cycle stealing the processor is slowed, not stopped; in burst mode it is stopped for the whole block.\n- Memory-mapped I/O uses ordinary load and store instructions; isolated I/O needs special IN and OUT instructions.\n- Read units carefully in DMA questions: bits versus bytes, KB as 1000 or 1024, and μs versus ms."
+    }
+   ],
+   "keyPoints": [
+    "Three I/O methods: programmed (polling), interrupt-driven, and DMA.",
+    "Polling wastes processor time in busy-wait loops.",
+    "On an interrupt: finish the current instruction, save PC and status, find the handler, run it, return.",
+    "Vectored interrupts give the handler address via the interrupt vector table.",
+    "Daisy chaining: the device nearest the processor has the highest priority.",
+    "A non-maskable interrupt cannot be disabled.",
+    "DMA moves a whole block with one completion interrupt; the processor only sets it up.",
+    "Burst mode holds the bus for the block; cycle stealing takes one bus cycle per word.",
+    "Processor share = events per second × cost per event ÷ cycles or time available."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Direct memory access",
+     "url": "https://en.wikipedia.org/wiki/Direct_memory_access"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2023 Question 24 (polling versus interrupts)",
+     "url": "https://gateoverflow.in/399287/gate-cse-2023-question-24"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2024 Set 1 questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2024-set1"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A device transfers data to memory at 2 MB per second using DMA in cycle-stealing mode, stealing one 10 ns bus cycle per byte. What percentage of the time is the processor kept off the bus?",
+     "options": [],
+     "answer": "2",
+     "explanation": "The device moves 2 × 10⁶ bytes per second, and each byte steals one bus cycle. So 2 × 10⁶ cycles are stolen each second. Each lasts 10 ns, so the stolen time is 2 × 10⁶ × 10 × 10⁻⁹ = 0.02 seconds per second. That is 2% of the time."
+    },
+    {
+     "type": "nat",
+     "q": "A device interrupts a 500 MHz processor 1000 times per second. Handling each interrupt, including saving and restoring state, takes 2000 clock cycles. What percentage of the processor's time goes to handling these interrupts?",
+     "options": [],
+     "answer": "0.4",
+     "explanation": "Each second the processor spends 1000 × 2000 = 2 × 10⁶ cycles on interrupts. It has 500 × 10⁶ = 5 × 10⁸ cycles per second available. The fraction is 2 × 10⁶ ÷ 5 × 10⁸ = 0.004, which is 0.4%."
+    },
+    {
+     "type": "mcq",
+     "q": "In a daisy-chained interrupt system, three devices D1, D2 and D3 are connected in that order, with D1 nearest to the processor. D2 and D3 request interrupts at the same time. Which device is serviced first?",
+     "options": [
+      "D2",
+      "D3",
+      "Both together",
+      "The one whose request arrived on the higher-numbered line"
+     ],
+     "answer": "A",
+     "explanation": "The interrupt acknowledge signal leaves the processor and passes through D1, then D2, then D3. D1 is not requesting, so it passes the acknowledge on. D2 is requesting, so it captures the acknowledge and does not pass it further. So D2 is serviced first, and D3 must wait."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about DMA are correct?",
+     "options": [
+      "The processor must set up the DMA controller with the memory address and word count",
+      "In burst mode the DMA controller holds the bus until the whole block is transferred",
+      "DMA raises one interrupt for every word transferred",
+      "Cycle stealing slows the processor but does not stop it for the whole block"
+     ],
+     "answer": "A;B;D",
+     "explanation": "Before a transfer starts, the processor programs the controller with the address, count and direction, so A is correct. Burst mode keeps the bus for the entire block, so B is correct. DMA interrupts only once, when the block is finished, so C is wrong. Cycle stealing takes one bus cycle at a time and returns the bus in between, so D is correct."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider the following two statements about interrupt handling mechanisms in a CPU.\n\nS1: In non-vectored interrupt mechanism, it usually takes more time to start the Interrupt Service Routine (ISR) when compared to that in a vectored interrupt mechanism.\n\nS2: In daisy-chain interrupt mechanism, the CPU polls all the input devices individually to determine the source of the interrupt.\n\nWhich one of the following options is correct with respect to S1 and S2?",
+     "options": [
+      "Both S1 and S2 are true",
+      "Both S1 and S2 are false",
+      "S1 is true and S2 is false",
+      "S1 is false and S2 is true"
+     ],
+     "answer": "C",
+     "explanation": "In a vectored scheme the device supplies an identifier that points straight to its handler. In a non-vectored scheme the CPU jumps to a common routine and must then work out which device interrupted, which takes longer, so S1 is true. In daisy chaining, the acknowledge signal passes along the chain in hardware and the first requesting device claims it, so the CPU does not poll each device in software, and S2 is false. So the answer is C.",
+     "source": "https://gateoverflow.in/523138/gate-cse-2026-set-2-question-8"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "Which one of the following statements is FALSE?",
+     "options": [
+      "In the cycle stealing mode of DMA, one word of data is transferred between an I/O device and main memory in a stolen cycle",
+      "For bulk data transfer, the burst mode of DMA has a higher throughput than the cycle stealing mode",
+      "Programmed I/O mechanism has a better CPU utilization than the interrupt driven I/O mechanism",
+      "The CPU can start executing an interrupt service routine faster with vectored interrupts than with non-vectored interrupts"
+     ],
+     "answer": "C",
+     "explanation": "Statement A describes cycle stealing correctly: the DMA controller borrows the bus for one word at a time. Statement B is true, because burst mode keeps the bus for the whole block and avoids repeated bus hand-overs. Statement D is true, because a vectored interrupt supplies the handler address directly, so the CPU does not have to poll devices to find the source. Statement C is false: programmed I/O makes the CPU busy-wait in a polling loop, which wastes time, while interrupt-driven I/O lets it do other work until the device is ready. So the answer is C.",
+     "source": "https://gateoverflow.in/422837/gate-cse-2024-set-1-question-5"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider a computer with a 4 MHz processor. Its DMA controller can transfer 8 bytes in 1 cycle from a device to main memory through cycle stealing at regular intervals. Which one of the following is the data transfer rate (in bits per second) of the DMA controller if 1% of the processor cycles are used for DMA?",
+     "options": [
+      "2,56,000",
+      "3,200",
+      "25,60,000",
+      "32,000"
+     ],
+     "answer": "C",
+     "explanation": "A 4 MHz processor has 4 × 10⁶ cycles per second. One percent of these is 4 × 10⁴ cycles per second given to DMA. Each stolen cycle moves 8 bytes, so the controller moves 4 × 10⁴ × 8 = 3.2 × 10⁵ bytes per second. Each byte is 8 bits, giving 3.2 × 10⁵ × 8 = 2.56 × 10⁶ bits per second. Written with Indian digit grouping, that is 25,60,000, option C.",
+     "source": "https://gateoverflow.in/422896/gate-cse-2024-set-2-question-1"
+    },
+    {
+     "year": 2023,
+     "type": "nat",
+     "q": "A keyboard connected to a computer is used at a rate of 1 keystroke per second. The computer system polls the keyboard every 10 ms (milli seconds) to check for a keystroke and consumes 100 μs (micro seconds) for each poll. If it is determined after polling that a key has been pressed, the system consumes an additional 200 μs to process the keystroke. Let T₁ denote the fraction of a second spent in polling and processing a keystroke.\n\nIn an alternative implementation, the system uses interrupts instead of polling. An interrupt is raised for every keystroke. It takes a total of 1 ms for servicing an interrupt and processing a keystroke. Let T₂ denote the fraction of a second spent in servicing the interrupt and processing a keystroke.\n\nThe ratio T₁/T₂ is ______. (Rounded off to one decimal place)",
+     "options": [],
+     "answer": "10.2",
+     "explanation": "Polling every 10 ms means 1 s ÷ 10 ms = 100 polls per second. Each poll costs 100 μs, so polling costs 100 × 100 μs = 10 ms per second. One keystroke per second adds 200 μs of processing. So T₁ = 10 ms + 0.2 ms = 10.2 ms per second, which is 0.0102. With interrupts, one keystroke per second costs 1 ms, so T₂ = 0.001. The ratio T₁/T₂ = 0.0102 ÷ 0.001 = 10.2.",
+     "source": "https://gateoverflow.in/399287/gate-cse-2023-question-24"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "Which one of the following facilitates transfer of bulk data from hard disk to main memory with the highest throughput?",
+     "options": [
+      "DMA based I/O transfer",
+      "Interrupt driven I/O transfer",
+      "Polling based I/O transfer",
+      "Programmed I/O transfer"
+     ],
+     "answer": "A",
+     "explanation": "In polling and programmed I/O, the CPU itself moves every word and waits on the device, so throughput is limited by the CPU's involvement. Interrupt-driven I/O still needs the CPU to run a handler for every word or small unit. DMA lets the controller move a whole block straight into memory, with the CPU involved only at the start and in one interrupt at the end. So DMA gives the highest throughput for bulk data, option A.",
+     "source": "https://gateoverflow.in/371929/gate-cse-2022-question-7"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider a computer system with DMA support. The DMA module is transferring one 8-bit character in one CPU cycle from a device to memory through cycle stealing at regular intervals. Consider a 2 MHz processor. If 0.5% processor cycles are used for DMA, the data transfer rate of the device is ______ bits per second.",
+     "options": [],
+     "answer": "80000",
+     "explanation": "A 2 MHz processor has 2 × 10⁶ cycles per second. Half a percent of them is 0.005 × 2 × 10⁶ = 10,000 cycles per second given to DMA. Each stolen cycle moves one 8-bit character. So the transfer rate is 10,000 × 8 = 80,000 bits per second.",
+     "source": "https://gateoverflow.in/357520/gate-cse-2021-set-2-question-20"
+    }
+   ]
+  },
+  {
+   "id": "coa-pipelining",
+   "title": "Instruction Pipelining and Pipeline Hazards",
+   "summary": "How a pipeline overlaps the stages of many instructions, how to compute pipeline time, speedup, throughput and efficiency, and how structural, data and control hazards cause stalls, together with forwarding, branch penalties and branch handling. GATE sets a pipelining numerical in almost every paper.",
+   "syllabusPoints": [
+    "Instruction pipelining, pipeline hazards."
+   ],
+   "sections": [
+    {
+     "heading": "The idea of pipelining",
+     "body": "Pipelining is like a laundry with a washer, a dryer and a folding table. You do not wait for one load to be folded before washing the next. Each stage works on a different load at the same time.\n\nA classic five-stage instruction pipeline has these stages:\n\n1. **IF:** instruction fetch.\n2. **ID:** instruction decode and register read.\n3. **EX:** execute, or compute an address.\n4. **MEM:** memory access for loads and stores.\n5. **WB:** write the result back to a register.\n\nBetween stages sit **pipeline registers** (latches) that hold each instruction's partial results. When the pipeline is full, one instruction finishes every cycle, even though each one still takes five cycles from start to end.\n\nPipelining does not make a single instruction faster. It raises **throughput**, the number of instructions finished per unit time. In fact each instruction takes slightly longer than before, because of latch delays and because every stage must run at the speed of the slowest one."
+    },
+    {
+     "heading": "Pipeline timing, speedup and efficiency",
+     "body": "Let a pipeline have k stages and a clock period τ. The clock period must fit the slowest stage plus the latch delay:\n\nτ = max(stage delay) + latch delay.\n\n**Time for n instructions with no stalls.** The first instruction needs k cycles to come out. After that, one more finishes every cycle. So the total is (k + n − 1) cycles, which is (k + n − 1) × τ.\n\n**Non-pipelined time.** Each instruction takes the sum of the stage delays, with no latch overhead, so n instructions take n × (sum of stage delays).\n\n**Speedup** = non-pipelined time ÷ pipelined time.\n\n- If all stages are equal and latch delay is ignored, speedup = n·k ÷ (k + n − 1), which approaches k as n grows. That is the ideal maximum.\n- **Efficiency** = speedup ÷ k. **Throughput** = n ÷ pipelined time.\n\n**Worked example.** Four stages take 5, 7, 10 and 8 ns. Latches add 1 ns. Find the time for 100 instructions and the speedup.\n\n- Clock period τ = 10 + 1 = 11 ns.\n- Pipelined time = (4 + 100 − 1) × 11 = 103 × 11 = 1133 ns.\n- Non-pipelined time per instruction = 5 + 7 + 10 + 8 = 30 ns, so 100 × 30 = 3000 ns.\n- Speedup = 3000 ÷ 1133 ≈ 2.65.\n\n**Amdahl's law.** The same speedup idea applies to running a program on several cores. If a fraction f of the work can be spread over n cores and the rest is serial, the time becomes (1 − f) + f/n of the original, so speedup = 1 ÷ ((1 − f) + f/n). Even with endless cores the speedup cannot exceed 1 ÷ (1 − f). If every extra core also adds a fixed overhead, the total time first falls and then rises, so there is a best number of cores; try n = 1, 2, 3 and so on until the time starts to grow.\n\n**Splitting a stage.** If the slowest stage is split into two halves, the clock period may drop, but there is one more stage and one more latch. Always recompute τ from the new slowest stage."
+    },
+    {
+     "heading": "Pipeline hazards",
+     "body": "A **hazard** is a situation that stops the next instruction from entering its next stage in the following cycle. The pipeline must then **stall**, inserting idle cycles called bubbles. There are three kinds.\n\n**Structural hazards.** Two instructions need the same hardware in the same cycle. For example, with a single memory port, one instruction's MEM stage and a later instruction's IF stage clash. Fix: duplicate the resource, such as separate instruction and data caches.\n\n**Data hazards.** An instruction needs a result that an earlier instruction has not produced yet. There are three types, named by the order of operations:\n\n- **RAW (read after write), a true dependence:** I2 reads a register that I1 writes. This is the one that causes stalls in a simple in-order pipeline.\n- **WAR (write after read), an anti-dependence:** I2 writes a register that I1 reads.\n- **WAW (write after write), an output dependence:** both write the same register.\n\nIn a simple in-order five-stage pipeline, WAR and WAW cannot cause wrong results, because reads always happen in ID and writes always in WB, in program order. They matter in out-of-order processors, which remove them by **register renaming**.\n\n**Control hazards.** After a branch, the pipeline does not yet know which instruction comes next. Instructions fetched in the meantime may be wrong and must be flushed."
+    },
+    {
+     "heading": "Data hazards, stalls and forwarding",
+     "body": "Without help, a RAW hazard forces the dependent instruction to wait until the result is written back. If writes happen in the first half of a cycle and reads in the second half, the reader can read in the same cycle as WB.\n\n**Forwarding (bypassing)** sends a result directly from the output of a later stage, such as the EX/MEM latch, back to the ALU input, without waiting for write-back. With forwarding:\n\n- An ALU instruction followed by a dependent ALU instruction needs **no stall**.\n- A **load** followed immediately by an instruction that uses the loaded value still needs **one stall**, because the data is available only at the end of MEM, too late for the next instruction's EX. This is the **load-use hazard**.\n\n**Worked example.** Five-stage pipeline with forwarding.\n\n```\nI1: LW  R1, 0(R2)\nI2: ADD R3, R1, R4\nI3: SUB R5, R3, R6\n```\n\n- I2 needs R1 from a load in the very next instruction, so it stalls 1 cycle.\n- I3 needs R3 from an ADD; forwarding from EX/MEM covers it with no stall.\n- Total time = (5 + 3 − 1) + 1 stall = 8 cycles.\n\nWithout forwarding, and with register write in the first half and read in the second half of a cycle, a dependent instruction that follows directly must wait 2 cycles.\n\nCompilers also reorder independent instructions into the gap after a load, so that no cycle is wasted."
+    },
+    {
+     "heading": "Control hazards and branch penalty",
+     "body": "If a branch's outcome is known only at the end of stage s, then s − 1 instructions after it have already been fetched. If the branch is taken, they are wrong and must be flushed. That loss is the **branch penalty**.\n\nFor example, if the branch is resolved in EX, which is stage 3, the penalty for a taken branch is 2 cycles.\n\n**Effective CPI with branches.** For an ideal CPI of 1:\n\nCPI = 1 + (fraction of branches) × (fraction that cause a stall) × (penalty in cycles).\n\n**Worked example.** 20% of instructions are branches, 60% of branches are taken, the penalty is 3 cycles, and not-taken branches cost nothing because we predict not taken.\n\n- Extra cycles per instruction = 0.2 × 0.6 × 3 = 0.36.\n- CPI = 1.36.\n- Speedup lost: the pipeline runs at 1 ÷ 1.36 ≈ 73.5% of its ideal rate.\n\n**Ways to reduce the penalty.**\n\n- Resolve branches earlier, for example compare registers in ID.\n- **Predict not taken:** keep fetching sequentially and flush only if taken.\n- **Dynamic prediction:** a branch history table with 1-bit or 2-bit counters guesses from past behaviour; a branch target buffer supplies the target address early.\n- **Delayed branch:** the instruction slot right after a branch always executes, and the compiler fills it with useful work."
+    },
+    {
+     "heading": "Pipeline numericals step by step",
+     "body": "Almost every pipeline question can be solved with a small timing table: instructions as rows, cycles as columns.\n\n**Method.**\n\n1. Write the clock period: slowest stage plus latch delay.\n2. Write the instructions in order and mark their dependences.\n3. Fill in stages cycle by cycle. An instruction may enter a stage only when the stage is free and the data it needs is ready.\n4. Count the cycle in which the last instruction finishes WB.\n5. Multiply by the clock period if a time is asked.\n\n**Worked example (stages with different latencies).** A four-stage pipeline IF, ID, EX, WB has 1-cycle stages, except that EX takes 3 cycles for MUL and 1 cycle for ADD, and only one instruction can be in EX at a time. Run MUL then ADD, independent.\n\n- MUL: IF in cycle 1, ID in 2, EX in 3, 4 and 5, WB in 6.\n- ADD: IF in 2, ID in 3, must wait for EX, so EX in 6, WB in 7.\n- Total: 7 cycles. The ADD lost 2 cycles waiting for the busy EX unit, a structural stall.\n\n**Worked example (speedup with stalls).** A 5-stage pipeline with a 2 ns clock and a CPI of 1.4 including stalls is compared with a non-pipelined machine taking 8 ns per instruction.\n\n- Pipelined time per instruction = 1.4 × 2 = 2.8 ns.\n- Speedup = 8 ÷ 2.8 ≈ 2.86."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- The pipeline clock is set by the slowest stage plus latch delay, never by the average.\n- n instructions in a k-stage pipeline take k + n − 1 cycles when there are no stalls.\n- Non-pipelined time uses the sum of stage delays, without latch delays, unless the question says otherwise.\n- With forwarding, only the load-use case still stalls in the classic five-stage pipeline.\n- Read whether register file write and read can happen in the same cycle; it changes the stall count by one.\n- A branch resolved in stage s costs s − 1 cycles when it is taken.\n- WAR and WAW hazards need out-of-order execution to cause trouble; RAW is the true dependence.\n- Speedup approaches the number of stages only for many instructions and perfectly balanced stages."
+    }
+   ],
+   "keyPoints": [
+    "Clock period = slowest stage delay + latch delay.",
+    "No-stall time for n instructions in k stages = (k + n − 1) cycles.",
+    "Speedup = non-pipelined time ÷ pipelined time; ideal maximum is k.",
+    "Efficiency = speedup ÷ k; throughput = instructions ÷ time.",
+    "Three hazards: structural (resources), data (dependences), control (branches).",
+    "RAW is a true dependence; WAR and WAW are name dependences removed by renaming.",
+    "With forwarding, a load followed by a dependent instruction still needs 1 stall.",
+    "Branch resolved in stage s: taken-branch penalty = s − 1 cycles.",
+    "CPI = 1 + branch fraction × stall fraction × penalty (for ideal CPI 1)."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Instruction pipelining",
+     "url": "https://en.wikipedia.org/wiki/Instruction_pipelining"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2022 Question 51 (branch prediction speedup)",
+     "url": "https://gateoverflow.in/371885/gate-cse-2022-question-51"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2026 Set 1 Question 50 (structural stalls)",
+     "url": "https://gateoverflow.in/523030/gate-cse-2026-set-1-question-50"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A 4-stage pipeline has stage delays of 5 ns, 7 ns, 10 ns and 8 ns, and each pipeline latch adds 1 ns. How many nanoseconds does it take to complete 100 instructions, assuming no stalls?",
+     "options": [],
+     "answer": "1133",
+     "explanation": "The clock period is the slowest stage plus the latch delay: 10 + 1 = 11 ns. With 4 stages and 100 instructions and no stalls, the number of cycles is 4 + 100 − 1 = 103. The time is 103 × 11 = 1133 ns."
+    },
+    {
+     "type": "nat",
+     "q": "In a pipelined processor with an ideal CPI of 1, 20% of instructions are branches, 60% of branches are taken, and each taken branch costs a 3-cycle penalty. Not-taken branches cost nothing. What is the effective CPI?",
+     "options": [],
+     "answer": "1.36",
+     "explanation": "The fraction of instructions that cause a penalty is 0.2 × 0.6 = 0.12. Each such instruction adds 3 cycles, so the extra cycles per instruction are 0.12 × 3 = 0.36. The effective CPI is 1 + 0.36 = 1.36."
+    },
+    {
+     "type": "nat",
+     "q": "A classic five-stage pipeline (IF, ID, EX, MEM, WB) has full forwarding. It executes the following three instructions. How many clock cycles are needed to complete all three?\n\n```\nI1: LW  R1, 0(R2)\nI2: ADD R3, R1, R4\nI3: SUB R5, R3, R6\n```",
+     "options": [],
+     "answer": "8",
+     "explanation": "Without any stalls, three instructions in five stages take 5 + 3 − 1 = 7 cycles. I2 uses R1 right after a load, and the loaded value is ready only after MEM, so even with forwarding I2 must stall for 1 cycle. I3 uses R3 from an ADD, and forwarding from the EX/MEM latch supplies it with no stall. So the total is 7 + 1 = 8 cycles."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about pipeline hazards are correct?",
+     "options": [
+      "A RAW hazard is a true data dependence",
+      "Register renaming removes WAR and WAW hazards",
+      "Forwarding removes every stall caused by a load instruction in a five-stage pipeline",
+      "Using separate instruction and data memories removes the structural hazard between instruction fetch and data access"
+     ],
+     "answer": "A;B;D",
+     "explanation": "In a RAW hazard a later instruction truly needs a value produced earlier, so A is correct. WAR and WAW arise only because two instructions use the same register name, and renaming gives them different physical registers, so B is correct. A load followed immediately by a use still needs one stall even with forwarding, so C is wrong. With separate memories, IF and MEM no longer compete for one port, so D is correct."
+    },
+    {
+     "type": "nat",
+     "q": "A non-pipelined processor takes 8 ns per instruction. A 5-stage pipelined version has a 2 ns clock and an average CPI of 1.4 including stalls. What is the speedup of the pipelined version? Give the answer to two decimal places.",
+     "options": [],
+     "answer": "2.85 to 2.87",
+     "explanation": "The pipelined processor takes 1.4 cycles × 2 ns = 2.8 ns per instruction on average. The non-pipelined processor takes 8 ns. The speedup is 8 ÷ 2.8 ≈ 2.857, which rounds to 2.86."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "nat",
+     "q": "The EX stage of a pipelined processor performs the memory read operations for LOAD instructions in addition to the arithmetic and logic operations. Let t_EX denote the time taken by the EX stage for an instruction. The table gives t_EX and the number of occurrences M of each instruction type in a sequence of 100 instructions of a program P.\n\n| Instruction | t_EX (ns) | M |\n|---|---|---|\n| LOAD | 1.8 | 15 |\n| IMUL | 1.5 | 10 |\n| IDIV | 2.5 | 5 |\n| FADD | 1.7 | 10 |\n| FSUB | 1.7 | 5 |\n| FMUL | 2.8 | 15 |\n| FDIV | 3.2 | 5 |\n| All other instructions | Less than 1.0 | 35 |\n\nThe clock cycle time is 1 ns and the interstage buffer latch time is negligible. The number of clock cycles for which the pipeline is stalled due to structural hazards in the EX stage when P is executed is ______ (answer in integer).",
+     "options": [],
+     "answer": "95",
+     "explanation": "With a 1 ns clock, an instruction whose EX work takes t ns occupies the EX stage for ⌈t⌉ cycles. Every cycle beyond the first holds up the instruction behind it, so it causes ⌈t⌉ − 1 stall cycles. LOAD needs 2 cycles, so 1 stall each, giving 15 × 1 = 15. IMUL needs 2, giving 10 × 1 = 10. IDIV needs 3, giving 5 × 2 = 10. FADD needs 2, giving 10 × 1 = 10. FSUB needs 2, giving 5 × 1 = 5. FMUL needs 3, giving 15 × 2 = 30. FDIV needs 4, giving 5 × 3 = 15. The other instructions fit in one cycle and add nothing. The total is 15 + 10 + 10 + 10 + 5 + 30 + 15 = 95 stall cycles.",
+     "source": "https://gateoverflow.in/523030/gate-cse-2026-set-1-question-50"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "Which one of the following dependencies among the register operands of different instructions can cause a data hazard in a pipelined processor?",
+     "options": [
+      "Read-after-read",
+      "Read-after-write",
+      "Write-after-read",
+      "Write-after-write"
+     ],
+     "answer": "B",
+     "explanation": "Two reads of the same register never interfere, because neither changes the value, so read-after-read is harmless. In a standard in-order pipeline, all reads happen in the decode stage and all writes happen in the write-back stage, in program order. So a later write can never overtake an earlier read or write, and write-after-read and write-after-write cause no trouble there. A read-after-write is a true dependence: the later instruction needs a value that the earlier one has not yet written back, so it must stall or use forwarding. The answer is read-after-write, option B.",
+     "source": "https://gateoverflow.in/523074/gate-cse-2026-set-1-question-6"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "nat",
+     "q": "A non-pipelined instruction execution unit that operates at 1.6 GHz clock takes an average of 5 clock cycles to complete the execution of an instruction. To improve the performance, the system was pipelined with a goal of achieving an average throughput of one instruction per clock cycle. However, it could operate only at 1.2 GHz due to pipeline overheads. While executing a program in the pipelined design, 30% of instructions encountered a stall of 2 cycles due to pipeline hazards. The speed-up obtained by the pipelined design over the non-pipelined one for this program is ______ (rounded off to two decimal places).\n\nNote: 1 G = 10⁹",
+     "options": [],
+     "answer": "2.30 to 2.40",
+     "explanation": "The non-pipelined unit takes 5 cycles at 1.6 GHz, so each instruction takes 5 ÷ 1.6 = 3.125 ns. In the pipelined unit, the average CPI is 1 + 0.3 × 2 = 1.6 cycles. At 1.2 GHz each cycle is 1/1.2 ≈ 0.833 ns, so each instruction takes 1.6 ÷ 1.2 ≈ 1.333 ns. The speedup is 3.125 ÷ 1.333 ≈ 2.34.",
+     "source": "https://gateoverflow.in/523099/gate-cse-2026-set-2-question-47"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "nat",
+     "q": "The baseline execution time of a program on a 2 GHz single core machine is 100 nanoseconds (ns). The code corresponding to 90% of the execution time can be fully parallelized. The overhead for using an additional core is 10 ns when running on a multicore system. Assume that all cores in the multicore system run their share of the parallelized code for an equal amount of time. The number of cores that minimize the execution time of the program is ______.",
+     "options": [],
+     "answer": "3",
+     "explanation": "Split the 100 ns into a serial part of 10 ns and a parallel part of 90 ns. With n cores, the parallel part takes 90/n ns, and each core beyond the first adds 10 ns of overhead. So the time is T(n) = 10 + 90/n + 10(n − 1). For n = 1, T = 100 ns. For n = 2, T = 10 + 45 + 10 = 65 ns. For n = 3, T = 10 + 30 + 20 = 60 ns. For n = 4, T = 10 + 22.5 + 30 = 62.5 ns, which is already worse, and larger n keeps adding 10 ns while saving less. So 3 cores give the minimum time.",
+     "source": "https://gateoverflow.in/422797/gate-cse-2024-set-1-question-45"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "nat",
+     "q": "A non-pipelined instruction execution unit operating at 2 GHz takes an average of 6 cycles to execute an instruction of a program P. The unit is then redesigned to operate on a 5-stage pipeline at 2 GHz. Assume that the ideal throughput of the pipelined unit is 1 instruction per cycle. In the execution of program P, 20% instructions incur an average of 2 cycles stall due to data hazards and 20% instructions incur an average of 3 cycles stall due to control hazards. The speedup (rounded off to one decimal place) obtained by the pipelined design over the non-pipelined design is ______.",
+     "options": [],
+     "answer": "3",
+     "explanation": "The ideal pipelined CPI is 1. Data hazards add 0.2 × 2 = 0.4 cycles per instruction on average. Control hazards add 0.2 × 3 = 0.6 cycles per instruction. So the pipelined CPI is 1 + 0.4 + 0.6 = 2. Both designs run at 2 GHz, so the clock period is the same and the speedup is the ratio of CPIs. The speedup is 6 ÷ 2 = 3.0.",
+     "source": "https://gateoverflow.in/422849/gate-cse-2024-set-2-question-48"
+    },
+    {
+     "year": 2023,
+     "type": "nat",
+     "q": "Consider a 3-stage pipelined processor having a delay of 10 ns (nanoseconds), 20 ns, and 14 ns, for the first, second, and the third stages, respectively. Assume that there is no other delay and the processor does not suffer from any pipeline hazards. Also assume that one instruction is fetched every cycle. The total execution time for executing 100 instructions on this processor is ______ ns.",
+     "options": [],
+     "answer": "2040",
+     "explanation": "The clock period must fit the slowest stage, which is 20 ns. With 3 stages and no hazards, 100 instructions need 3 + 100 − 1 = 102 cycles: 3 cycles for the first instruction and one more cycle for each of the other 99. The total time is 102 × 20 = 2040 ns.",
+     "source": "https://gateoverflow.in/399288/gate-cse-2023-question-23"
+    },
+    {
+     "year": 2022,
+     "type": "nat",
+     "q": "A processor X₁ operating at 2 GHz has a standard 5-stage RISC instruction pipeline having a base CPI (cycles per instruction) of one without any pipeline hazards. For a given program P that has 30% branch instructions, control hazards incur 2 cycles stall for every branch. A new version of the processor X₂ operating at the same clock frequency has an additional branch predictor unit (BPU) that completely eliminates stalls for correctly predicted branches. There is neither any savings nor any additional stalls for wrong predictions. There are no structural hazards and data hazards for X₁ and X₂. If the BPU has a prediction accuracy of 80%, the speed up (rounded off to two decimal places) obtained by X₂ over X₁ in executing P is ______.",
+     "options": [],
+     "answer": "1.42 to 1.45",
+     "explanation": "For X₁, every branch stalls 2 cycles, so CPI = 1 + 0.3 × 2 = 1.6. For X₂, only the 20% of branches that are mispredicted still stall, so CPI = 1 + 0.3 × 0.2 × 2 = 1 + 0.12 = 1.12. The clock frequency is the same, so the speedup is the ratio of CPIs. The speedup is 1.6 ÷ 1.12 ≈ 1.43.",
+     "source": "https://gateoverflow.in/371885/gate-cse-2022-question-51"
+    },
+    {
+     "year": 2020,
+     "type": "nat",
+     "q": "Consider a non-pipelined processor operating at 2.5 GHz. It takes 5 clock cycles to complete an instruction. You are going to make a 5-stage pipeline out of this processor. Overheads associated with pipelining force you to operate the pipelined processor at 2 GHz. In a given program, assume that 30% are memory instructions, 60% are ALU instructions and the rest are branch instructions. 5% of the memory instructions cause stalls of 50 clock cycles each due to cache misses and 50% of the branch instructions cause stalls of 2 cycles each. Assume that there are no stalls associated with the execution of ALU instructions. For this program, the speedup achieved by the pipelined processor over the non-pipelined processor (round off to 2 decimal places) is ______.",
+     "options": [],
+     "answer": "2.15 to 2.18",
+     "explanation": "The non-pipelined processor takes 5 cycles at 2.5 GHz, which is 5 × 0.4 = 2 ns per instruction. In the pipeline, memory instructions add 0.3 × 0.05 × 50 = 0.75 stall cycles per instruction on average. Branches are the remaining 10%, and they add 0.1 × 0.5 × 2 = 0.1 cycles. ALU instructions add nothing. So the pipelined CPI is 1 + 0.75 + 0.1 = 1.85. At 2 GHz a cycle is 0.5 ns, so each instruction takes 1.85 × 0.5 = 0.925 ns. The speedup is 2 ÷ 0.925 ≈ 2.16.",
+     "source": "https://gateoverflow.in/333188/gate-cse-2020-question-43"
+    }
+   ]
+  }
+ ]
+}

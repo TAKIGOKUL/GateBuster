@@ -1,0 +1,1034 @@
+{
+ "id": "os",
+ "exam": "CSE",
+ "title": "Operating System",
+ "topics": [
+  {
+   "id": "os-processes-threads",
+   "title": "System Calls, Processes, Threads and IPC",
+   "summary": "How a program asks the kernel for help through system calls, what a process is and how it moves between states, how fork creates processes, what threads share, and how processes talk to each other. GATE asks fork counting, state transitions, context switch details and what threads share.",
+   "syllabusPoints": [
+    "System calls, processes, threads, inter-process communication, concurrency and synchronization."
+   ],
+   "sections": [
+    {
+     "heading": "User mode, kernel mode and system calls",
+     "body": "The CPU runs in one of two modes. In **user mode**, a program can only touch its own memory and cannot run privileged instructions, such as talking to a disk or changing the page table. In **kernel mode**, the operating system can do anything. A single bit in the processor, called the mode bit, records which mode is active.\n\nA user program that needs a service from the operating system makes a **system call**. The program puts the call number and arguments in registers, then runs a special trap instruction. The trap switches the CPU to kernel mode and jumps to a fixed entry point in the kernel. The kernel does the work, then returns to user mode with a result.\n\nCommon system calls fall into a few groups:\n\n- **Process control:** fork, exec, exit, wait.\n- **File handling:** open, read, write, close.\n- **Device handling:** ioctl, read and write on devices.\n- **Information:** getpid, time.\n- **Communication:** pipe, shared memory calls, socket.\n\n**Library function or system call?** Many C library functions never enter the kernel. strlen just walks through memory, so it needs no system call. malloc usually hands out memory from a heap the process already owns, and only calls the kernel (brk or mmap) when the heap must grow, so it does not always make a system call. printf fills a buffer and calls write only when the buffer is flushed. exit always ends in the kernel, because only the kernel can destroy a process. sleep always asks the kernel to block the process for a while.\n\nThree events always move the CPU from user mode to kernel mode: a system call, a hardware interrupt, and an exception such as a page fault or a divide by zero. An ordinary function call does not."
+    },
+    {
+     "heading": "Processes, the PCB and process states",
+     "body": "A **program** is a passive file on disk. A **process** is a program in execution: it has its own memory, its own program counter and its own set of open resources.\n\nThe memory of a process has four parts:\n\n- **Text:** the machine code.\n- **Data:** global and static variables.\n- **Heap:** memory handed out at run time by malloc or new. It grows upward.\n- **Stack:** function call frames with local variables and return addresses. It grows downward.\n\nThe operating system keeps a **process control block**, or PCB, for every process. It holds the process ID, the state, the saved program counter and registers, scheduling information such as priority, memory information such as the page table base, and the list of open files.\n\nA process moves between these states:\n\n| From | To | When |\n|---|---|---|\n| New | Ready | The OS admits the process |\n| Ready | Running | The scheduler dispatches it |\n| Running | Ready | Preemption, for example a timer interrupt |\n| Running | Waiting | It asks for I/O or waits for an event |\n| Waiting | Ready | The I/O or event completes |\n| Running | Terminated | It finishes or is killed |\n\nTwo transitions are **not** allowed. A waiting process can never go straight to running; it must first become ready and then be picked by the scheduler. A ready process cannot go to waiting, because only a running process can ask for I/O. With a non-preemptive scheduler, the running to ready move also disappears, except when the process gives up the CPU by itself.\n\nSome systems add **suspended** states. A ready or waiting process can be swapped out to disk, becoming suspended ready or suspended waiting. The medium-term scheduler decides this. The long-term scheduler decides which new jobs to admit, and the short-term scheduler, or CPU scheduler, picks the next ready process to run."
+    },
+    {
+     "heading": "Context switches",
+     "body": "A **context switch** is when the CPU stops running one process and starts another. The kernel saves the state of the old process into its PCB, and loads the saved state of the new one. The saved state includes the program counter, the stack pointer, the general purpose registers, the status flags, and memory management registers such as the page table base register.\n\nA context switch is pure overhead: no useful user work happens during it. Switching between processes also hurts the caches and the TLB, because the new process uses different memory.\n\n**Mode switch versus context switch.** A system call changes the mode from user to kernel, but the same process keeps running in the kernel. That is a mode switch, not a context switch. A context switch happens only when the scheduler gives the CPU to a different process or thread.\n\n**What always causes a context switch?**\n\n- A blocking system call, such as reading a disk block. The process must wait, so it leaves the running state.\n- A page fault on a page that is out on disk. The disk read takes milliseconds, so the process is blocked.\n- Process termination.\n\n**What may or may not cause one?**\n\n- A timer interrupt. Under round robin it ends the time slice, but under a non-preemptive policy the same process keeps running.\n- A disk interrupt for another process. The kernel handles it and may wake the other process, but the current process can carry on.\n\n**Switching between two threads of the same process** is cheaper. The threads share one address space, so the page table base register does not change. Only the per-thread state needs saving: program counter, stack pointer and general registers."
+    },
+    {
+     "heading": "fork, exec, wait and counting processes",
+     "body": "In Unix, **fork()** creates a new process that is an almost exact copy of the caller. Both processes continue from the instruction right after fork. The only difference is the return value: fork returns **0 in the child**, and returns the **child's process ID**, a positive number, in the parent. It returns −1 if it fails.\n\n**exec()** replaces the program in the current process with a new program. **wait()** makes a parent sleep until one of its children ends. **exit()** ends the process. A child that has ended but whose parent has not yet called wait is a **zombie**. A child whose parent has died first is an **orphan**, and it is adopted by the init process.\n\n**Counting rule.** If fork is called n times in sequence, and every process runs every call, the number of processes doubles each time. So the total becomes 2ⁿ processes, of which 2ⁿ − 1 are new children.\n\n**Worked example 1.**\n\n```c\nfor (i = 0; i < 10; i++)\n    if (i % 2 == 0) fork();\n```\n\nfork runs only for i equal to 0, 2, 4, 6 and 8. That is 5 calls, each made by every process alive at that moment. So the total is 2⁵ = 32 processes, and the number of children is 32 − 1 = 31.\n\n**Worked example 2, when a branch stops the doubling.**\n\n```c\nfor (i = 0; i < 3; i++) {\n    if (fork() == 0) continue;\n    break;\n}\nprintf(\"Hello!\");\n```\n\nAt each fork, the parent breaks out and prints, while the child continues the loop. So we get a chain, not a tree. The original process prints once, each of the first two children prints once after its own fork, and the last child leaves the loop when i reaches 3 and prints too. That is 4 prints in total.\n\n**Worked example 3, prints inside a loop.** If a loop runs k times and each iteration does a fork followed by a print, count how many processes exist in each iteration. In the first iteration there are 2 processes, in the second 4, in the third 8, and each prints once per iteration it is in. Add up carefully, iteration by iteration.\n\n**Tip for fork with && and ||.** In fork() && fork(), the second fork runs only in the parent of the first, because the child gets 0 and the && stops. In fork() || fork(), the second fork runs only in the child. Draw a small tree for such questions."
+    },
+    {
+     "heading": "Threads: what they share and what they own",
+     "body": "A **thread** is a single path of execution inside a process. A process can have many threads that run the same program and work on the same data.\n\n**Shared by all threads of a process:**\n\n- The code section.\n- Global and static variables.\n- The heap.\n- The address space and so the page table.\n- Open files and other OS resources, such as signal handlers.\n\n**Private to each thread:**\n\n- The thread ID.\n- The program counter.\n- The registers.\n- The stack, with its own stack pointer. So local variables of a function are private to the thread that calls it.\n\nBecause threads share memory, a thread can damage another thread's data. The OS gives no protection between threads of one process; that is the programmer's job.\n\n**Why use threads?** They are cheaper to create than processes, switching between them is faster, they share data without any special IPC, and on a multi-core machine they can run in parallel.\n\n**User-level versus kernel-level threads.**\n\n- **User-level threads** are managed by a library in user space. The kernel sees only one process. Creating and switching them is very fast, but if one thread makes a blocking system call, the whole process blocks, and they cannot run on two cores at once.\n- **Kernel-level threads** are known to the kernel and scheduled by it. One thread can block while others keep running, and they can use many cores, but each operation needs a system call, so they cost more.\n\n**Mapping models:** many-to-one (many user threads on one kernel thread), one-to-one (each user thread has its own kernel thread; Linux and Windows do this), and many-to-many.\n\n**A process versus a thread question.** If two separate processes each run the same multi-threaded program, each process has its own copy of every global variable. Threads inside one process share the globals, but two different processes never do, unless they set up shared memory on purpose."
+    },
+    {
+     "heading": "Inter-process communication",
+     "body": "Processes have separate address spaces, so they need help from the OS to exchange data. This is **inter-process communication**, or IPC. There are two basic models.\n\n**Shared memory.** The processes ask the OS to map the same region of physical memory into both their address spaces. After that, they read and write it like normal memory, with no system call per access. It is fast, but the processes must synchronise themselves, for example with semaphores, to avoid races.\n\n**Message passing.** The processes call send and receive, and the kernel copies the message from one to the other. It is simpler to get right and works across machines, but every message costs system calls and copying.\n\nMessage passing can be **blocking** (synchronous) or **non-blocking** (asynchronous). A blocking send waits until the message is received; a blocking receive waits until a message arrives. When both are blocking, the processes meet at the same point, which is called a rendezvous.\n\nCommon IPC tools in Unix:\n\n- **Pipes:** a one-way byte stream, usually between a parent and child. Named pipes, or FIFOs, work between unrelated processes.\n- **Message queues:** the kernel stores messages until they are read.\n- **Shared memory segments.**\n- **Signals:** small notifications such as SIGKILL or SIGINT.\n- **Sockets:** for communication over a network, or locally.\n\n**I/O and the ready queue.** Every time a process does I/O, such as reading input with scanf or printing with printf, it typically blocks, goes to the device queue, and comes back to the ready queue when the I/O completes. GATE has asked how many times a process enters the ready queue: count one re-entry for each I/O operation."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- fork returns 0 to the child and the child's PID to the parent. Do not mix them up.\n- n sequential forks give 2ⁿ processes in all, but only 2ⁿ − 1 children. Read whether the question asks for processes or children.\n- A break or an if on the return value of fork can turn the tree into a chain. Trace it; do not apply 2ⁿ blindly.\n- Threads share globals and heap, but not stacks or registers. Local variables are per thread.\n- Two processes never share globals, even if they run the same code.\n- A thread switch inside one process does not reload the page table base register.\n- Waiting to running and ready to waiting are not legal transitions.\n- A system call is a mode switch. A context switch needs the scheduler to pick someone else.\n- malloc and printf do not always enter the kernel; exit and sleep always do."
+    }
+   ],
+   "keyPoints": [
+    "A system call uses a trap to move from user mode to kernel mode; interrupts and exceptions such as page faults also enter kernel mode.",
+    "Legal transitions: ready→running, running→ready, running→waiting, waiting→ready, running→terminated.",
+    "Waiting never goes straight to running, and ready never goes straight to waiting.",
+    "fork returns 0 in the child and the child's PID in the parent.",
+    "n forks executed by every process give 2ⁿ processes and 2ⁿ − 1 children.",
+    "Threads share code, globals, heap, address space and open files; each has its own stack, registers and program counter.",
+    "User-level threads are fast but one blocking call blocks the whole process; kernel threads avoid this.",
+    "Thread switch within a process does not change the page table base register.",
+    "IPC is done by shared memory (fast, needs synchronisation) or message passing (kernel copies data)."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – GATE CSE 2024 Set 1 Question 47 (fork and wait)",
+     "url": "https://gateoverflow.in/422795/gate-cse-2024-set-1-question-47"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2023 Question 12 (thread context switch)",
+     "url": "https://gateoverflow.in/399300/gate-cse-2023-question-12"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2024 Set 2 Question 15 (context switch events)",
+     "url": "https://gateoverflow.in/422882/gate-cse-2024-set-2-question-15"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2019 Question 17 (fork in a loop)",
+     "url": "https://gateoverflow.in/302831/gate-cse-2019-question-17"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "How many times is `hi` printed by the following program? Assume every fork succeeds.\n\n```c\nint main() {\n    fork();\n    fork();\n    printf(\"hi\\n\");\n    return 0;\n}\n```",
+     "options": [],
+     "answer": "4",
+     "explanation": "The first fork turns 1 process into 2. Both of them run the second fork, so 2 becomes 4. All 4 processes reach the printf. So hi is printed 4 times."
+    },
+    {
+     "type": "nat",
+     "q": "How many new child processes are created by the following code? Assume every fork succeeds.\n\n```c\nfor (int i = 0; i < 4; i++)\n    fork();\n```",
+     "options": [],
+     "answer": "15",
+     "explanation": "Every process alive at the start of an iteration runs the fork in that iteration. So the count doubles 4 times: 1, 2, 4, 8, 16. The total is 16 processes. One of them is the original, so 16 − 1 = 15 are new children."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following are private to each thread of a multi-threaded process?",
+     "options": [
+      "Stack",
+      "Heap",
+      "Program counter",
+      "Global variables"
+     ],
+     "answer": "A;C",
+     "explanation": "Each thread has its own path of execution, so it needs its own program counter. Each thread calls its own functions, so it needs its own stack. The heap and the global variables belong to the process and are shared by all its threads. So only the stack and the program counter are private."
+    },
+    {
+     "type": "mcq",
+     "q": "A process running on a CPU executes a `read()` system call on a file whose data is not in memory. What happens to the process immediately after the request is sent to the disk?",
+     "options": [
+      "It stays in the running state until the data arrives",
+      "It moves to the ready state",
+      "It moves to the waiting (blocked) state",
+      "It moves to the terminated state"
+     ],
+     "answer": "C",
+     "explanation": "The disk will take a long time to deliver the data. The process cannot do anything useful until then. So the kernel marks it as waiting, or blocked, and lets the scheduler run another process. When the disk interrupt arrives, the process moves from waiting to ready. So the answer is C."
+    },
+    {
+     "type": "mcq",
+     "q": "Which one of the following C library calls is guaranteed NOT to make a system call?",
+     "options": [
+      "printf with a newline on a terminal",
+      "strcpy",
+      "exit",
+      "malloc of a large block"
+     ],
+     "answer": "B",
+     "explanation": "strcpy only copies bytes from one place in the process's own memory to another, so it never needs the kernel. printf on a terminal flushes its buffer at a newline and calls write. exit always calls the kernel to end the process. A large malloc usually needs fresh memory from the kernel through mmap or brk. So the answer is B."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the following program snippet. Assume that the program compiles and runs successfully. Further, assume that the fork() system call is always successful in creating a process.\n\n```c\nint main () {\n    int i;\n    for (i = 0; i < 3; i++) {\n        if (fork() == 0) {\n            continue;\n        }\n        break;\n    }\n    printf(\"Hello!\");\n    return 0;\n}\n```\n\nThe total number of times that the printf statement gets executed is ____. (answer in integer)",
+     "options": [],
+     "answer": "4",
+     "explanation": "At i = 0 the original process forks. The parent gets a positive value, so it breaks out of the loop and prints once. The child gets 0, so it continues to i = 1 and forks again. Again the parent of that fork breaks and prints, and the new child continues. The same happens at i = 2. The last child continues, i becomes 3, the loop ends, and it prints. So we have three parents that print plus one final child that prints. The total is 4.",
+     "source": "https://gateoverflow.in/523027/gate-cse-2026-set-1-question-53"
+    },
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "nat",
+     "q": "Suppose in a multiprogramming environment, the following C program segment is executed. A process goes into I/O queue whenever an I/O related operation is performed. Assume that there will always be a context switch whenever a process requests for an I/O, and also whenever the process returns from an I/O. The number of times the process will enter the ready queue during its lifetime (not counting the time the process enters the ready queue when it is run initially) is ___________. (Answer in integer)\n\n```c\nint main()\n{\n    int x=0,i=0;\n    scanf(\"%d\",&x);\n    for(i=0; i<20; i++)\n    {\n        x = x+20;\n        printf(\"%d\\n\",x);\n    }\n    return 0;\n}\n```",
+     "options": [],
+     "answer": "21",
+     "explanation": "Each I/O operation sends the process to the I/O queue, and when the I/O completes the process returns to the ready queue. The scanf is one I/O operation. The printf inside the loop runs 20 times, so that is 20 more I/O operations. Each of these 21 operations gives one return to the ready queue. The first entry at the start is not counted. So the answer is 21.",
+     "source": "https://gateoverflow.in/460061/gate-cse-2025-set-1-question-19"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "msq",
+     "q": "Which of the following statements about threads is/are TRUE?",
+     "options": [
+      "Threads can only be implemented in kernel space",
+      "Each thread has its own file descriptor table for open files",
+      "All the threads belonging to a process share a common stack",
+      "Threads belonging to a process are by default not protected from each other"
+     ],
+     "answer": "D",
+     "explanation": "Threads can also be built in user space by a thread library, so A is false. Open files belong to the process, and all its threads share one file descriptor table, so B is false. Each thread needs its own stack for its own function calls, so C is false. Threads share one address space, so the OS does not protect one thread's data from another; that is up to the programmer. So only D is true.",
+     "source": "https://gateoverflow.in/422828/gate-cse-2024-set-1-question-14"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the following code snippet using the fork() and wait() system calls. Assume that the code compiles and runs correctly, and that the system calls run successfully without any errors.\n\n```c\nint x=3;\nwhile (x>0){\n    fork();\n    printf(\"hello\");\n    wait(NULL);\n    x--;\n}\n```\n\nThe total number of times the printf statement is executed is __________.",
+     "options": [],
+     "answer": "14",
+     "explanation": "Each process has its own copy of x. In the first iteration, x is 3; the single process forks, giving 2 processes, and both print. Each of these 2 processes then carries on with x equal to 2. In the second iteration, each of the 2 forks, giving 4 processes, and all 4 print. In the third iteration, each of the 4 forks, giving 8, and all 8 print. The wait calls only change the order, not the count. The total is 2 + 4 + 8 = 14.",
+     "source": "https://gateoverflow.in/422795/gate-cse-2024-set-1-question-47"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "msq",
+     "q": "Consider a process P running on a CPU. Which one or more of the following events will *always* trigger a context switch by the OS that results in process P moving to a non-running state (e.g., ready, blocked)?",
+     "options": [
+      "P makes a blocking system call to read a block of data from the disk",
+      "P tries to access a page that is in the swap space, triggering a page fault",
+      "An interrupt is raised by the disk to deliver data requested by some other process",
+      "A timer interrupt is raised by the hardware"
+     ],
+     "answer": "A;B",
+     "explanation": "A blocking disk read means P must wait for the disk, so P always moves to the blocked state. A page fault on a page in swap space needs a slow disk read, so P is again always blocked. A disk interrupt for some other process is handled by the kernel, but P can carry on running, so it is not always a switch. A timer interrupt does not always cause a switch, for example under a non-preemptive policy or when P's time slice is not over. So the answer is A and B.",
+     "source": "https://gateoverflow.in/422882/gate-cse-2024-set-2-question-15"
+    },
+    {
+     "year": 2023,
+     "type": "msq",
+     "q": "Which one or more of the following need to be saved on a context switch from one thread (T1) of a process to another thread (T2) of the same process?",
+     "options": [
+      "Page table base register",
+      "Stack pointer",
+      "Program counter",
+      "General purpose registers"
+     ],
+     "answer": "B;C;D",
+     "explanation": "Both threads belong to the same process, so they share one address space and one page table. The page table base register therefore stays the same and need not be saved. Each thread has its own stack, so the stack pointer must be saved. Each thread is at its own point in the code, so the program counter must be saved. Each thread has its own working values in the registers, so the general purpose registers must be saved. The answer is B, C and D.",
+     "source": "https://gateoverflow.in/399300/gate-cse-2023-question-12"
+    },
+    {
+     "year": 2023,
+     "type": "msq",
+     "q": "Which one or more of the following options guarantee that a computer system will transition from user mode to kernel mode?",
+     "options": [
+      "Function Call",
+      "malloc Call",
+      "Page Fault",
+      "System Call"
+     ],
+     "answer": "C;D",
+     "explanation": "An ordinary function call stays in user mode, so A is not guaranteed. malloc usually serves memory from the process's own heap and only enters the kernel when the heap must grow, so B is not guaranteed. A page fault is an exception that the kernel must handle, so it always enters kernel mode. A system call works by trapping into the kernel, so it always enters kernel mode. The answer is C and D.",
+     "source": "https://gateoverflow.in/399299/gate-cse-2023-question-13"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "msq",
+     "q": "Which of the following standard C library functions will *always* invoke a system call when executed from a single-threaded process in a UNIX/Linux operating system?",
+     "options": [
+      "exit",
+      "malloc",
+      "sleep",
+      "strlen"
+     ],
+     "answer": "A;C",
+     "explanation": "exit must ask the kernel to destroy the process, so it always makes a system call. malloc only calls the kernel, through brk or mmap, when its heap needs more memory, so not always. sleep must ask the kernel to block the process for a time, so it always makes a system call. strlen only reads the process's own memory and never needs the kernel. So the answer is A and C.",
+     "source": "https://gateoverflow.in/357438/gate-cse-2021-set-1-question-14"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "msq",
+     "q": "Consider the following multi-threaded code segment (in a mix of C and pseudo-code), invoked by two processes P₁ and P₂, and each of the processes spawns two threads T₁ and T₂:\n\n```c\nint x = 0;  // global\nLock L1;    // global\nmain () {\n    create a thread to execute foo(); // Thread T1\n    create a thread to execute foo(); // Thread T2\n    wait for the two threads to finish execution;\n    print(x);\n}\n\nfoo() {\n    int y = 0;\n    Acquire L1;\n    x = x + 1;\n    y = y + 1;\n    Release L1;\n    print(y);\n}\n```\n\nWhich of the following statement(s) is/are correct?",
+     "options": [
+      "Both P₁ and P₂ will print the value of x as 2.",
+      "At least one of P₁ and P₂ will print the value of x as 4.",
+      "At least one of the threads will print the value of y as 2.",
+      "Both T₁ and T₂, in both the processes, will print the value of y as 1."
+     ],
+     "answer": "A;D",
+     "explanation": "P₁ and P₂ are separate processes, so each has its own copy of the global x. Inside one process, both threads increment x under the lock, so x becomes exactly 2. main waits for both threads before printing, so each process prints 2. That makes A true and B false. y is a local variable, so each thread has its own y on its own stack. Each thread sets its y from 0 to 1 and prints 1. That makes D true and C false. The answer is A and D.",
+     "source": "https://gateoverflow.in/357498/gate-cse-2021-set-2-question-42"
+    },
+    {
+     "year": 2020,
+     "type": "mcq",
+     "q": "Consider the following statements about process state transitions for a system using preemptive scheduling.\n\nI. A running process can move to ready state.\nII. A ready process can move to running state.\nIII. A blocked process can move to running state.\nIV. A blocked process can move to ready state.\n\nWhich of the above statements are TRUE?",
+     "options": [
+      "I, II, and III only",
+      "II and III only",
+      "I, II, and IV only",
+      "I, II, III and IV only"
+     ],
+     "answer": "C",
+     "explanation": "With preemptive scheduling, a running process can be preempted and sent back to ready, so I is true. The scheduler moves a ready process to running, so II is true. A blocked process cannot jump straight to running; when its event completes it first becomes ready, so III is false and IV is true. The true statements are I, II and IV, which is option C.",
+     "source": "https://gateoverflow.in/333219/gate-cse-2020-question-12"
+    },
+    {
+     "year": 2019,
+     "type": "nat",
+     "q": "The following C program is executed on a Unix/Linux system:\n\n```c\n#include <unistd.h>\nint main()\n{\n    int i;\n    for (i = 0; i < 10; i++)\n        if (i % 2 == 0) fork();\n    return 0;\n}\n```\n\nThe total number of child processes created is ________.",
+     "options": [],
+     "answer": "31",
+     "explanation": "fork is called only when i is even. The even values from 0 to 9 are 0, 2, 4, 6 and 8, so there are 5 fork calls. Every process alive at that moment runs each call, so the number of processes doubles 5 times. That gives 2⁵ = 32 processes in total. The original process is not a child, so the number of children is 32 − 1 = 31.",
+     "source": "https://gateoverflow.in/302831/gate-cse-2019-question-17"
+    }
+   ]
+  },
+  {
+   "id": "os-synchronization",
+   "title": "Concurrency and Synchronization",
+   "summary": "Why concurrent updates to shared data go wrong, the rules a critical section solution must follow, Peterson's algorithm, hardware locks, semaphores, monitors and the classic problems. GATE asks semaphore tracing, possible outputs of interleavings, lost updates and which requirement a solution breaks.",
+   "syllabusPoints": [
+    "System calls, processes, threads, inter-process communication, concurrency and synchronization."
+   ],
+   "sections": [
+    {
+     "heading": "Race conditions and lost updates",
+     "body": "When two processes or threads share a variable and at least one of them writes it, the result can depend on the exact order in which their steps happen. This is called a **race condition**.\n\nThe reason is that a statement like D = D + 20 is not one step. On a real machine it becomes three steps:\n\n1. Load D from memory into a register.\n2. Add 20 to the register.\n3. Store the register back into D.\n\nA context switch can happen between any two of these steps.\n\n**Worked example.** Let D start at 100. P₁ does D = D + 20, P₂ does D = D − 50, and P₃ does D = D + 10.\n\n- If they run one after another, D ends at 100 + 20 − 50 + 10 = 80.\n- For the **smallest** value: let P₂ load 100 and pause. Let P₁ and P₃ run fully, giving 130. Then P₂ stores its stale result 50. The minimum is 50.\n- For the **largest** value: let P₁ load 100 and pause. Let P₂ run fully, storing 50. Now P₁ stores its stale result 120, wiping out the subtraction. Finally P₃ loads 120 and stores 130. The maximum is 130.\n\nSo the final value can be anywhere from 50 to 130, and the gap is 80. The lesson: any update can be lost if another process reads the old value before it and writes after it.\n\nThe part of a program that touches shared data is called the **critical section**. The cure is to make sure only one process at a time is in its critical section."
+    },
+    {
+     "heading": "The three requirements of a correct solution",
+     "body": "Each process has this shape: an **entry section** that asks permission, the **critical section**, an **exit section** that hands back permission, and the **remainder section**. A correct solution must satisfy three conditions.\n\n1. **Mutual exclusion.** At most one process is inside its critical section at any time.\n2. **Progress.** If no process is in its critical section and some processes want to enter, then only those wanting processes take part in the decision, and the decision cannot be put off forever. A process in its remainder section must not block others.\n3. **Bounded waiting.** After a process asks to enter, there is a limit on how many times other processes can enter before it gets its turn. This rules out starvation.\n\n**Strict alternation fails progress.**\n\n```c\n// shared: int turn = 0;\n// Process 0                 // Process 1\nwhile (turn == 1);           while (turn == 0);\n/* critical section */       /* critical section */\nturn = 1;                    turn = 0;\n```\n\nMutual exclusion holds, because turn can only be 0 or 1. But suppose process 0 leaves its critical section and sets turn to 1, and process 1 has no wish to enter. Now process 0 wants to enter again and cannot, even though the critical section is empty. A process in its remainder section is blocking another, so **progress is violated**. Bounded waiting holds, since the two strictly take turns.\n\n**Two flags alone can deadlock.** If each process sets flag[i] = true and then waits while the other's flag is true, both can set their flags together and then wait for each other forever. That violates progress."
+    },
+    {
+     "heading": "Peterson's algorithm and hardware support",
+     "body": "**Peterson's algorithm** solves the two-process problem in software by combining the two ideas: a flag to say I want to enter, and a turn variable to break ties.\n\n```c\n// shared: bool flag[2] = {false, false}; int turn;\n// code for process i, where j = 1 - i\nflag[i] = true;          // I want to enter\nturn = j;                // but you may go first\nwhile (flag[j] && turn == j)\n    ;                    // busy wait\n/* critical section */\nflag[i] = false;         // I am done\n```\n\nWhy it works, step by step:\n\n- **Mutual exclusion:** if both are inside, both flags are true, so each must have passed its while loop because turn pointed to itself. But turn holds only one value, so both cannot pass. Contradiction.\n- **Progress:** if the other process does not want to enter, its flag is false, and the while loop ends at once.\n- **Bounded waiting:** a waiting process enters after the other process has entered at most once more, because the other process sets turn to the waiting one when it tries again.\n\nPeterson's algorithm assumes loads and stores are not reordered, which modern CPUs do not promise, so real systems use hardware instructions instead.\n\n**Hardware support.**\n\n- **Disabling interrupts** works on a single processor for short sections, but not on multiprocessors and not for user programs.\n- **Test-and-set** atomically reads a memory word and sets it to true, returning the old value. A lock is acquired with: while (TestAndSet(&lock)) ; and released by lock = false.\n- **Compare-and-swap** atomically replaces a value only if it equals an expected value.\n\nA lock that waits by looping is a **spin lock**. It wastes CPU time but avoids a context switch, so it is good for very short waits on multi-core systems. Simple test-and-set locks give mutual exclusion and progress, but not bounded waiting, because a slow process may keep losing the race.\n\nA lock is **non-reentrant** if the thread that holds it cannot acquire it again. Such a thread blocks on itself forever. So even one thread with one lock can deadlock."
+    },
+    {
+     "heading": "Semaphores",
+     "body": "A **semaphore** S is an integer that is touched only through two atomic operations.\n\n- **wait(S)**, also called P or down: decrease S by 1. If the result is negative, block the caller.\n- **signal(S)**, also called V or up: increase S by 1. If some process is blocked on S, wake one of them.\n\nIn the blocking version, a negative value tells you how many processes are waiting. For example, S = −3 means three processes are blocked.\n\nA **binary semaphore** only takes the values 0 and 1, and works like a mutex lock. A **counting semaphore** can hold any value, and is used to count resources, such as free buffer slots.\n\n**Uses.**\n\n- **Mutual exclusion:** a semaphore mutex starting at 1. Each process does wait(mutex), critical section, signal(mutex).\n- **Ordering:** to make statement A in P₁ run before B in P₂, use a semaphore s starting at 0. P₁ does A then signal(s); P₂ does wait(s) then B.\n- **Allowing k processes at once:** a semaphore starting at k lets up to k processes inside together. That is no longer mutual exclusion, so updates can be lost.\n\n**Worked example: counting semaphore arithmetic.** A counting semaphore starts at value x. Then 20 P operations and 12 V operations are done in some order. What is the largest x for which at least one process stays blocked at the end? After all operations, the value is x − 20 + 12 = x − 8. At least one process is blocked exactly when the final value is negative, that is, at most −1. So x − 8 ≤ −1, which gives x ≤ 7. The answer is 7.\n\n**Worked example: a barrier.** Each of n processes runs:\n\n```c\nwait(a); count = count + 1;\nif (count == n) signal(b);\nsignal(a);\nwait(b); signal(b);\n```\n\nHere a starts at 1 and protects count, and b starts at 0. Every process blocks at wait(b) until the last one arrives and signals b. Each process that passes then signals b again, letting the next one through. So no process goes past this point until all n have reached it. This pattern is a **barrier**."
+    },
+    {
+     "heading": "Monitors and condition variables",
+     "body": "Semaphores are powerful but easy to misuse: a missing signal causes deadlock, and swapped waits can too. A **monitor** is a language construct that bundles shared data with the procedures that use it, and guarantees that only one process is active inside the monitor at a time. The compiler inserts the locking, so mutual exclusion is automatic.\n\nFor waiting on a condition inside a monitor, we use **condition variables**. A condition variable x has two operations:\n\n- **x.wait()** suspends the caller and releases the monitor, so others can enter.\n- **x.signal()** resumes exactly one process waiting on x. If nobody is waiting, it does nothing at all.\n\nThis last point is the big difference from a semaphore. A semaphore remembers a signal by increasing its value. A condition variable forgets a signal that nobody was waiting for.\n\nAfter a signal, either the signaller keeps running and the woken process waits (signal and continue), or the woken process runs at once and the signaller waits (signal and wait). Because the condition might change before the woken process runs, code usually rechecks the condition in a while loop.\n\nA **mutex** is a lock owned by the thread that acquired it; only that thread should release it. A binary semaphore has no owner, so any thread can signal it. That is why semaphores also work for ordering between threads."
+    },
+    {
+     "heading": "Classic problems",
+     "body": "**Producer–consumer with a bounded buffer of N slots.** Use three semaphores:\n\n- empty = N counts free slots.\n- full = 0 counts filled slots.\n- mutex = 1 protects the buffer.\n\n```c\n// Producer                      // Consumer\nwait(empty);                     wait(full);\nwait(mutex);                     wait(mutex);\n  add item to buffer;              remove item from buffer;\nsignal(mutex);                   signal(mutex);\nsignal(full);                    signal(empty);\n```\n\nThe producer first waits for a free slot and then announces a filled slot. The consumer waits for a filled slot and then announces a free one. Watch the names: in some GATE questions the meanings of the names are swapped, so read the definitions, not the names.\n\n**Order matters.** If the producer does wait(mutex) before wait(empty), and the buffer is full, it sleeps while holding mutex. The consumer then blocks on mutex and can never free a slot. That is a deadlock.\n\n**Readers–writers.** Many readers may read together, but a writer needs the data alone. A common solution keeps a reader count protected by a mutex; the first reader locks out writers and the last reader lets them back in. This version can starve writers.\n\n**Dining philosophers.** Five philosophers sit around a table with one chopstick between each pair. If every philosopher picks up the left chopstick first, all may hold one and wait forever for the right one. Fixes include letting at most four sit at once, making one philosopher pick up the right chopstick first, or picking up both only when both are free.\n\n**Ordering with several semaphores.** To force a repeating order such as B, then C, then A, give the first printer's semaphore the value 1 and the others 0, and have each thread signal the next one's semaphore."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- x = x + 1 is three steps: load, add, store. Updates are lost when two processes interleave between load and store.\n- A counting semaphore starting at 2 lets two processes in together, so it does not give mutual exclusion.\n- A process waiting on a semaphore stays blocked until someone signals it. If nobody ever will, that is a deadlock.\n- The final value of a semaphore after all operations is the initial value minus the number of waits plus the number of signals. A negative value means that many processes are still blocked.\n- Strict alternation keeps mutual exclusion but violates progress.\n- Peterson's algorithm satisfies all three conditions for two processes.\n- A condition variable signal is lost if nobody waits; a semaphore signal is remembered.\n- In producer–consumer, wait on the counting semaphore before waiting on mutex.\n- When a question says each line runs atomically, a line cannot be split, but switches can still happen between lines."
+    }
+   ],
+   "keyPoints": [
+    "A race condition happens when the result depends on the order of interleaved steps on shared data.",
+    "The three requirements are mutual exclusion, progress and bounded waiting.",
+    "Strict alternation violates progress; Peterson's algorithm satisfies all three for two processes.",
+    "wait decrements and blocks if the value goes negative; signal increments and wakes one waiter.",
+    "Final semaphore value = initial value − number of waits + number of signals; negative means blocked processes remain.",
+    "A semaphore initialised to k admits up to k processes at once.",
+    "Producer: wait(empty), wait(mutex), add, signal(mutex), signal(full). Consumer mirrors it.",
+    "Taking mutex before the counting semaphore can deadlock the producer–consumer solution.",
+    "A condition variable signal with no waiter is lost; a semaphore signal is remembered."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – GATE CSE 2023 Question 28 (semaphore implementations)",
+     "url": "https://gateoverflow.in/399283/gate-cse-2023-question-28"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2021 Set 1 Question 46 (semaphore and non-atomic counter)",
+     "url": "https://gateoverflow.in/357405/gate-cse-2021-set-1-question-46"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2018 Question 40 (producer–consumer)",
+     "url": "https://gateoverflow.in/204114/gate-cse-2018-question-40"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2016 Set 2 Question 48 (strict alternation)",
+     "url": "https://gateoverflow.in/39600/gate-cse-2016-set-2-question-48"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A shared variable x starts at 0. Two threads each run the statement x = x + 1 three times, with no synchronisation. Each statement is carried out as load, add, store, and context switches can occur between these steps. What is the largest possible final value of x?",
+     "options": [],
+     "answer": "6",
+     "explanation": "Each thread adds 1 three times, so there are six increments in total. If the threads never overlap between a load and the matching store, every increment is kept. Then x goes from 0 to 6. No interleaving can make x bigger than the number of increments, because each store writes at most one more than some earlier value. So the largest value is 6."
+    },
+    {
+     "type": "nat",
+     "q": "A counting semaphore S starts at 10. Then 18 wait operations and 5 signal operations are performed in some order. How many processes are blocked on S at the end?",
+     "options": [],
+     "answer": "3",
+     "explanation": "The final value is 10 − 18 + 5 = −3. In the blocking implementation, a negative value tells us how many processes are waiting. So 3 processes are blocked at the end."
+    },
+    {
+     "type": "mcq",
+     "q": "A two-process solution uses a shared variable turn, starting at 0. Process i waits while turn ≠ i, enters its critical section, and then sets turn to 1 − i. Which statement is TRUE?",
+     "options": [
+      "It violates mutual exclusion",
+      "It satisfies mutual exclusion but violates progress",
+      "It satisfies all three requirements",
+      "It violates bounded waiting but satisfies progress"
+     ],
+     "answer": "B",
+     "explanation": "turn holds a single value, so only the process whose number equals turn can be inside. That gives mutual exclusion. But after process 0 leaves, turn is 1. If process 1 never wants to enter, process 0 can never enter again, even with the critical section empty. A process in its remainder section is blocking another, so progress fails. The answer is B."
+    },
+    {
+     "type": "msq",
+     "q": "In the bounded-buffer producer–consumer solution with semaphores empty (initially N), full (initially 0) and mutex (initially 1), which changes can lead to deadlock?",
+     "options": [
+      "The producer does wait(mutex) before wait(empty)",
+      "The consumer does wait(mutex) before wait(full)",
+      "The producer does signal(full) before signal(mutex)",
+      "The consumer does signal(empty) before signal(mutex)"
+     ],
+     "answer": "A;B",
+     "explanation": "If the producer takes mutex and then finds no empty slot, it sleeps holding mutex, and the consumer can never get in to free a slot. That is a deadlock, so A can deadlock. B is the mirror case: a consumer holding mutex with an empty buffer blocks the producer forever. In C and D, only the order of two signals changes. Signals never block, so no deadlock can result. The answer is A and B."
+    },
+    {
+     "type": "mcq",
+     "q": "Semaphores S1 = 0 and S2 = 0. Thread X runs: print('1'); signal(S1); wait(S2); print('3'). Thread Y runs: wait(S1); print('2'); signal(S2). What is the output?",
+     "options": [
+      "123 always",
+      "213 always",
+      "132 or 123",
+      "Either 123 or 213"
+     ],
+     "answer": "A",
+     "explanation": "Y cannot print 2 until X signals S1, and X signals S1 only after printing 1. So 1 always comes before 2. X cannot print 3 until Y signals S2, and Y does that only after printing 2. So 2 always comes before 3. The only possible output is 123. The answer is A."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "msq",
+     "q": "Consider three processes P1, P2, and P3 running identical code, as shown in the pseudocode below. A and B are two binary semaphores initialized to 1 and 0, respectively. X is a shared variable initialized to 0. Each line in the pseudocode is executed atomically.\n\n(The original paper uses the dollar sign as one of the printed symbols. It is shown here as § because the app cannot display that sign.)\n\n```c\nWait(A);\nPrint(*);\nX = X+1;\nIf (X == 2)\n    {\n        Print(§);\n        Signal(B);\n    }\nSignal(A);\nWait(B);\nPrint(#);\nSignal(B);\n```\n\nAssume that any of the three processes can start to execute first and context switching can happen between these processes at any arbitrary time and in any arbitrary order.\n\nWhich of the following patterns is/are possible to be generated as an outcome of the execution of these three processes?",
+     "options": [
+      "`**§*###`",
+      "`**§#*##`",
+      "`**§##*#`",
+      "`***§###`"
+     ],
+     "answer": "A;B;C",
+     "explanation": "A works like a mutex around the first block, and B starts at 0, so every process waits at Wait(B) until someone signals it. The second process to pass through the block prints a star, sets X to 2, and prints the § sign before releasing A. So no third star can come before the § sign, and every pattern must start with two stars and then §. That rules out D. Option A happens if the third process prints its star before anyone prints #. Option B happens if one waiting process prints # first, then the third process prints its star, then the other two print #. Option C happens if two processes print # before the third process enters. So A, B and C are all possible.",
+     "source": "https://gateoverflow.in/523105/gate-cse-2026-set-2-question-41"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following two threads T1 and T2 that update two shared variables a and b. Assume that initially a = b = 1. Though context switching between threads can happen at any time, each statement of T1 or T2 is executed atomically without interruption.\n\n| T1 | T2 |\n|---|---|\n| a = a + 1; | b = 2 * b; |\n| b = b + 1; | a = 2 * a; |\n\nWhich one of the following options lists all the possible combinations of values of a and b after both T1 and T2 finish execution?",
+     "options": [
+      "(a = 4, b = 4); (a = 3, b = 3); (a = 4, b = 3)",
+      "(a = 3, b = 4); (a = 4, b = 3); (a = 3, b = 3)",
+      "(a = 4, b = 4); (a = 4, b = 3); (a = 3, b = 4)",
+      "(a = 2, b = 2); (a = 2, b = 3); (a = 3, b = 4)"
+     ],
+     "answer": "A",
+     "explanation": "Each thread keeps its own order, so we list the 6 merges of the two sequences and trace each from a = b = 1. T1 fully then T2 fully: a becomes 2 then 4, b becomes 2 then 4, giving (4, 4). T2 fully then T1 fully: b becomes 2, a becomes 2, then a becomes 3 and b becomes 3, giving (3, 3). If a = a + 1 runs before a = 2 * a but b = 2 * b runs before b = b + 1, we get a = 4 and b = 3. That covers every case: a is 4 when T1's update of a comes first and 3 otherwise, and b is 4 when T1's update of b comes first and 3 otherwise. Since T1 updates a before b and T2 updates b before a, the pair (3, 4) is impossible. So the possible pairs are (4, 4), (3, 3) and (4, 3), which is option A.",
+     "source": "https://gateoverflow.in/422812/gate-cse-2024-set-1-question-30"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "msq",
+     "q": "Consider a multi-threaded program with two threads T1 and T2. The threads share two semaphores: s1 (initialized to 1) and s2 (initialized to 0). The threads also share a global variable x (initialized to 0). The threads execute the code shown below.\n\n```c\n// code of T1\nwait(s1);\nx = x+1;\nprint(x);\nwait(s2);\nsignal(s1);\n```\n\n```c\n// code of T2\nwait(s1);\nx = x+1;\nprint(x);\nsignal(s2);\nsignal(s1);\n```\n\nWhich of the following outcomes is/are possible when threads T1 and T2 execute concurrently?",
+     "options": [
+      "T1 runs first and prints 1, T2 runs next and prints 2",
+      "T2 runs first and prints 1, T1 runs next and prints 2",
+      "T1 runs first and prints 1, T2 does not print anything (deadlock)",
+      "T2 runs first and prints 1, T1 does not print anything (deadlock)"
+     ],
+     "answer": "B;C",
+     "explanation": "s1 starts at 1, so only one thread gets past wait(s1) first. If T1 goes first, it prints 1 and then does wait(s2). s2 is 0 and only T2 can signal it, but T2 is stuck at wait(s1) because T1 still holds s1. So both are stuck, which is option C, and option A cannot happen. If T2 goes first, it prints 1, signals s2 and then s1. T1 now passes wait(s1), makes x equal to 2, prints 2, and passes wait(s2) because s2 is 1. So option B happens and option D cannot. The answer is B and C.",
+     "source": "https://gateoverflow.in/422861/gate-cse-2024-set-2-question-36"
+    },
+    {
+     "year": 2023,
+     "type": "mcq",
+     "q": "Consider the two functions incr and decr shown below.\n\n```c\nincr(){            decr(){\n    wait(s);           wait(s);\n    X = X+1;           X = X-1;\n    signal(s);         signal(s);\n}                  }\n```\n\nThere are 5 threads each invoking incr once, and 3 threads each invoking decr once, on the same shared variable X. The initial value of X is 10.\n\nSuppose there are two implementations of the semaphore s, as follows:\n\nI-1: s is a binary semaphore initialized to 1.\nI-2: s is a counting semaphore initialized to 2.\n\nLet V1, V2 be the values of X at the end of execution of all the threads with implementations I-1, I-2, respectively.\n\nWhich one of the following choices corresponds to the minimum possible values of V1, V2, respectively?",
+     "options": [
+      "15, 7",
+      "7, 7",
+      "12, 7",
+      "12, 8"
+     ],
+     "answer": "C",
+     "explanation": "With a binary semaphore, only one thread is inside at a time, so no update is lost. X ends at 10 + 5 − 3 = 12, so V1 = 12. With a counting semaphore at 2, two threads can be inside together, so a read and a later write can overlap. To make X as small as possible, let one decr thread read X = 10 and pause, while the other slot is used by all five incr threads one after another, each kept. Their updates are then wiped out when the paused decr writes 9. The two remaining decr threads now run and bring X down to 7. So V2 = 7, and the answer is (12, 7), option C.",
+     "source": "https://gateoverflow.in/399283/gate-cse-2023-question-28"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "Consider the following threads, T₁, T₂, and T₃ executing on a single processor, synchronized using three binary semaphore variables, S₁, S₂, and S₃, operated upon using standard wait() and signal(). The threads can be context switched in any order and at any time.\n\n| T₁ | T₂ | T₃ |\n|---|---|---|\n| while(true) { | while(true) { | while(true) { |\n| wait(S₃); | wait(S₁); | wait(S₂); |\n| print(\"C\"); | print(\"B\"); | print(\"A\"); |\n| signal(S₂); } | signal(S₃); } | signal(S₁); } |\n\nWhich initialization of the semaphores would print the sequence BCABCABCA…?",
+     "options": [
+      "S₁ = 1; S₂ = 1; S₃ = 1",
+      "S₁ = 1; S₂ = 1; S₃ = 0",
+      "S₁ = 1; S₂ = 0; S₃ = 0",
+      "S₁ = 0; S₂ = 1; S₃ = 1"
+     ],
+     "answer": "C",
+     "explanation": "The output must start with B, which T₂ prints after wait(S₁). So S₁ must start at 1. T₁ prints C and T₃ prints A, and neither may print first, so S₃ and S₂ must both start at 0. Then T₂ prints B and signals S₃, which lets T₁ print C and signal S₂, which lets T₃ print A and signal S₁, and the cycle repeats. That is option C. Options A and B let T₃ or T₁ print first.",
+     "source": "https://gateoverflow.in/371927/gate-cse-2022-question-9"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider the following pseudocode, where S is a semaphore initialized to 5 in line #2 and counter is a shared variable initialized to 0 in line #1. Assume that the increment operation in line #7 is not atomic.\n\n```c\n1.  int counter = 0;\n2.  Semaphore S = init(5);\n3.  void parop(void)\n4.  {\n5.      wait(S);\n6.      wait(S);\n7.      counter++;\n8.      signal(S);\n9.      signal(S);\n10. }\n```\n\nIf five threads execute the function parop concurrently, which of the following program behavior(s) is/are possible?",
+     "options": [
+      "The value of counter is 5 after all the threads successfully complete the execution of parop",
+      "The value of counter is 1 after all the threads successfully complete the execution of parop",
+      "The value of counter is 0 after all the threads successfully complete the execution of parop",
+      "There is a deadlock involving all the threads"
+     ],
+     "answer": "A;B;D",
+     "explanation": "Each thread needs two units of S, and S has 5, so two threads can be in the counter++ line together. If the threads run one after another, every increment is kept and counter ends at 5, so A is possible. For B, let one thread read counter = 0 and pause inside. The other four threads finish one by one, making counter 4. Then the paused thread writes its stale value 1, so B is possible. C is impossible, because the last write always stores some read value plus 1, so counter is at least 1. For D, let all five threads do their first wait, bringing S to 0. Now every thread blocks on its second wait, which is a deadlock. The answer is A, B and D.",
+     "source": "https://gateoverflow.in/357405/gate-cse-2021-set-1-question-46"
+    },
+    {
+     "year": 2020,
+     "type": "mcq",
+     "q": "Each of a set of n processes executes the following code using two semaphores a and b initialized to 1 and 0, respectively. Assume that count is a shared variable initialized to 0 and not used in CODE SECTION P.\n\n```c\nCODE SECTION P\nwait(a); count = count + 1;\nif (count == n) signal(b);\nsignal(a); wait(b); signal(b);\nCODE SECTION Q\n```\n\nWhat does the code achieve?",
+     "options": [
+      "It ensures that no process executes CODE SECTION Q before every process has finished CODE SECTION P.",
+      "It ensures that at most two processes are in CODE SECTION Q at any time.",
+      "It ensures that all processes execute CODE SECTION P mutually exclusively.",
+      "It ensures that at most n − 1 processes are in CODE SECTION P at any time."
+     ],
+     "answer": "A",
+     "explanation": "Semaphore a only protects the update of count. Semaphore b starts at 0, so every process that finishes P blocks at wait(b). Only when the last process arrives does count reach n, and that process signals b. Each process that passes wait(b) signals b again, so all the others pass one by one. So nobody reaches Q until all n have finished P, which is a barrier. Nothing limits how many are in P or Q at once, so B, C and D are wrong. The answer is A.",
+     "source": "https://gateoverflow.in/333197/gate-cse-2020-question-34"
+    },
+    {
+     "year": 2019,
+     "type": "nat",
+     "q": "Consider three concurrent processes P1, P2 and P3 as shown below, which access a shared variable D that has been initialized to 100.\n\n| P1 | P2 | P3 |\n|---|---|---|\n| ⋮ | ⋮ | ⋮ |\n| D = D + 20 | D = D − 50 | D = D + 10 |\n| ⋮ | ⋮ | ⋮ |\n\nThe processes are executed on a uniprocessor system running a time-shared operating system. If the minimum and maximum possible values of D after the three processes have completed execution are X and Y respectively, then the value of Y − X is ______.",
+     "options": [],
+     "answer": "80",
+     "explanation": "Each statement is really three steps: read D, compute, write D, and a switch can come between them. For the minimum, let P2 read 100 and pause. P1 and P3 then finish, but P2 finally writes its stale result 50, so X = 50. For the maximum, let P2 run alone first only after P1 has read 100. P2 writes 50, then P1 writes 120 over it, wiping out the subtraction. P3 then reads 120 and writes 130, so Y = 130. The difference is 130 − 50 = 80.",
+     "source": "https://gateoverflow.in/302825/gate-cse-2019-question-23"
+    },
+    {
+     "year": 2018,
+     "type": "mcq",
+     "q": "Consider the following solution to the producer-consumer synchronization problem. The shared buffer size is N. Three semaphores empty, full and mutex are defined with respective initial values of 0, N and 1. Semaphore empty denotes the number of available slots in the buffer, for the consumer to read from. Semaphore full denotes the number of available slots in the buffer, for the producer to write to. The placeholder variables, denoted by P, Q, R and S, in the code below can be assigned either empty or full. The valid semaphore operations are: wait() and signal().\n\n| Producer: | Consumer: |\n|---|---|\n| do { | do { |\n| wait(P); | wait(R); |\n| wait(mutex); | wait(mutex); |\n| // Add item to buffer | // Consume item from buffer |\n| signal(mutex); | signal(mutex); |\n| signal(Q); | signal(S); |\n| } while (1); | } while (1); |\n\nWhich one of the following assignments to P, Q, R and S will yield the correct solution?",
+     "options": [
+      "P: full, Q: full, R: empty, S: empty",
+      "P: empty, Q: empty, R: full, S: full",
+      "P: full, Q: empty, R: empty, S: full",
+      "P: empty, Q: full, R: full, S: empty"
+     ],
+     "answer": "C",
+     "explanation": "Here the names are swapped compared with the textbook. full, starting at N, counts slots the producer can write into. empty, starting at 0, counts slots the consumer can read from. The producer must first wait for a writable slot, so P is full. After adding an item, it announces a readable slot, so Q is empty. The consumer waits for a readable slot, so R is empty. After consuming, it announces a writable slot, so S is full. That is option C.",
+     "source": "https://gateoverflow.in/204114/gate-cse-2018-question-40"
+    },
+    {
+     "year": 2016,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider the following two-process synchronization solution.\n\n```\nProcess 0                        Process 1\n---------                        ---------\nEntry: loop while (turn == 1);   Entry: loop while (turn == 0);\n       (critical section)               (critical section)\nExit:  turn = 1;                 Exit:  turn = 0;\n```\n\nThe shared variable turn is initialized to zero. Which one of the following is TRUE?",
+     "options": [
+      "This is a correct two-process synchronization solution.",
+      "This solution violates mutual exclusion requirement.",
+      "This solution violates progress requirement.",
+      "This solution violates bounded wait requirement."
+     ],
+     "answer": "C",
+     "explanation": "turn has one value at a time, so only one process can pass its loop, and mutual exclusion holds. This is strict alternation. After process 0 leaves, it sets turn to 1. If process 1 does not want to enter, process 0 cannot enter again even though the critical section is free. A process outside its critical section is blocking the other, so progress is violated. The two processes take turns strictly, so waiting is bounded. The answer is C.",
+     "source": "https://gateoverflow.in/39600/gate-cse-2016-set-2-question-48"
+    },
+    {
+     "year": 2016,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider a non-negative counting semaphore S. The operation P(S) decrements S, and V(S) increments S. During an execution, 20 P(S) operations and 12 V(S) operations are issued in some order. The largest initial value of S for which at least one P(S) operation will remain blocked is ________.",
+     "options": [],
+     "answer": "7",
+     "explanation": "Let the initial value be x. After all operations, the net count is x − 20 + 12 = x − 8. At least one P stays blocked exactly when this net count is below zero, that is, at most −1. So x − 8 ≤ −1, which gives x ≤ 7. The largest such x is 7.",
+     "source": "https://gateoverflow.in/39576/gate-cse-2016-set-2-question-49"
+    }
+   ]
+  },
+  {
+   "id": "os-deadlock",
+   "title": "Deadlock",
+   "summary": "When a group of processes wait for each other forever, the four conditions that make this possible, resource allocation graphs, and the ways to prevent, avoid, detect and recover. GATE asks the banker's safety check, minimum resources to avoid deadlock, and true or false statements on graphs and safe states.",
+   "syllabusPoints": [
+    "Deadlock."
+   ],
+   "sections": [
+    {
+     "heading": "What a deadlock is and the four conditions",
+     "body": "A set of processes is **deadlocked** when each of them is waiting for something that only another process in the set can provide. None of them can move, so they wait forever.\n\nA simple example: P₁ holds the printer and wants the scanner, while P₂ holds the scanner and wants the printer. Neither will let go, so both wait forever.\n\nA deadlock can happen only if **all four** of these conditions hold at the same time. They are called the Coffman conditions.\n\n1. **Mutual exclusion:** at least one resource can be used by only one process at a time.\n2. **Hold and wait:** a process holds at least one resource while waiting for another.\n3. **No preemption:** a resource cannot be taken away; the holder must release it voluntarily.\n4. **Circular wait:** there is a cycle P₁ → P₂ → … → Pₙ → P₁, where each process waits for a resource held by the next.\n\nEach condition is **necessary**. If any one of them is broken, deadlock is impossible. Together they are sufficient only when every resource has a single instance.\n\n**Related ideas.**\n\n- **Starvation:** a process waits a very long or unbounded time because others keep getting served first. The system as a whole still makes progress.\n- **Livelock:** processes keep changing state in response to each other, for example two people stepping aside in the same direction again and again, but no real work gets done. They are not blocked, yet nothing progresses. A livelock also starves the processes involved."
+    },
+    {
+     "heading": "Resource allocation graphs",
+     "body": "A **resource allocation graph** has a node for each process and a node for each resource type, with dots inside the resource node for its instances. There are two kinds of edges.\n\n- A **request edge** goes from a process to a resource: P → R means P is waiting for R.\n- An **assignment edge** goes from a resource to a process: R → P means one instance of R is held by P.\n\nIn deadlock avoidance, a dashed **claim edge** from P to R means P may ask for R in the future.\n\n**Reading the graph.**\n\n- If there is **no cycle**, there is no deadlock.\n- If every resource has **one instance**, a cycle means deadlock for sure.\n- If some resources have **several instances**, a cycle means deadlock is possible, but not certain. Another process outside the cycle may release an instance and break it.\n- If every edge is an assignment edge, nobody is waiting, so there is no deadlock.\n\nFor single-instance resources, we can shrink the graph into a **wait-for graph** with processes only: draw Pᵢ → Pⱼ when Pᵢ waits for a resource held by Pⱼ. A cycle in the wait-for graph means deadlock. This test is valid only for single-instance resources.\n\n**Worked example.** Single-instance resources R1 to R4. P1 holds R1, P2 holds R2, P3 holds R3 and P4 holds R4. P1 waits for R2, P2 waits for R3 and R4, P3 waits for R1, and P4 waits for R2.\n\n- Wait-for edges: P1 → P2, P2 → P3, P2 → P4, P3 → P1, P4 → P2.\n- Cycles: P1 → P2 → P3 → P1, and P2 → P4 → P2.\n- Killing P2 breaks both cycles at once, because P2 is on both. Killing only P1 leaves the cycle P2 → P4 → P2, so deadlock remains."
+    },
+    {
+     "heading": "Prevention: break one condition",
+     "body": "**Deadlock prevention** designs the system so that one of the four conditions can never hold.\n\n- **Break mutual exclusion:** make resources shareable where possible, such as read-only files. Many resources, like a printer, cannot be shared, so this is rarely enough on its own.\n- **Break hold and wait:** a process must ask for all its resources at once before it starts, or must release everything it holds before asking for more. This wastes resources and can starve processes that need many popular resources.\n- **Break no preemption:** if a process holding resources asks for one that is not available, take away everything it holds and restart it later. This suits resources whose state is easy to save, like CPU registers or memory, but not printers.\n- **Break circular wait:** number all resource types, and require every process to request resources in increasing order of number. Then a cycle is impossible, because following a cycle would need the numbers to rise and come back down. This is the most practical method.\n\n**Worked example of preemption.** Suppose a process that wants a busy resource simply kills the current owner, takes the resource, and restarts the owner later. Then nobody ever waits while holding, so deadlock cannot occur. But two processes may keep killing and restarting each other without either finishing. That is livelock, and so starvation is also possible. Mutual exclusion is still respected, because the resource is taken only after the old owner has released everything."
+    },
+    {
+     "heading": "Avoidance: safe states and the banker's algorithm",
+     "body": "**Deadlock avoidance** lets processes request resources freely, but grants a request only if the system stays in a **safe state**.\n\nA state is **safe** if there is some order of the processes, called a **safe sequence**, in which each process can get all the resources it may still need, finish, and give everything back. If no such order exists, the state is **unsafe**.\n\n- Every safe state is deadlock free.\n- An unsafe state is not necessarily deadlocked. It only means deadlock might happen if processes ask for their maximums. Deadlocked states are a subset of unsafe states.\n\nThe **banker's algorithm** needs, for each process, its maximum claim. It keeps:\n\n- **Available:** free instances of each resource type.\n- **Max:** the maximum each process may ever need.\n- **Allocation:** what each process holds now.\n- **Need = Max − Allocation:** what each process may still ask for.\n\n**Safety check, step by step.** Set Work = Available. Repeatedly find an unfinished process whose Need ≤ Work in every column. Pretend it finishes: add its Allocation to Work, and mark it done. If every process gets marked, the state is safe.\n\n**Worked example.** Three resource types E, F, G. Available = (3, 3, 0).\n\n| Process | Allocation | Max | Need |\n|---|---|---|---|\n| P0 | 1 0 1 | 4 3 1 | 3 3 0 |\n| P1 | 1 1 2 | 2 1 4 | 1 0 2 |\n| P2 | 1 0 3 | 1 3 3 | 0 3 0 |\n| P3 | 2 0 0 | 5 4 1 | 3 4 1 |\n\n1. Work = (3, 3, 0). P0 needs (3, 3, 0), which fits. P0 finishes; Work = (3, 3, 0) + (1, 0, 1) = (4, 3, 1).\n2. P2 needs (0, 3, 0), which fits. Work = (4, 3, 1) + (1, 0, 3) = (5, 3, 4).\n3. P1 needs (1, 0, 2), which fits. Work = (5, 3, 4) + (1, 1, 2) = (6, 4, 6).\n4. P3 needs (3, 4, 1), which fits. Work becomes (8, 4, 6).\n\nAll four finish, so P0, P2, P1, P3 is a safe sequence and the state is safe.\n\n**Resource request step.** When a process asks for a request vector, first check request ≤ Need and request ≤ Available. Then pretend to grant it, and run the safety check on the new state. Grant it only if the new state is safe."
+    },
+    {
+     "heading": "How many resources avoid deadlock?",
+     "body": "A favourite GATE pattern: n processes share R identical instances of one resource. Each process needs at most m instances, and requests them one at a time. What is the smallest R that makes deadlock impossible?\n\n**The worst case.** Deadlock happens when every process holds m − 1 instances and waits for one more, with none free. That uses n·(m − 1) instances. With just **one extra** instance, some process can get its last one, finish, and release all m, which lets the others finish too.\n\nSo deadlock is impossible exactly when **R ≥ n·(m − 1) + 1**.\n\n**Worked example 1.** 5 processes, each needs at most 2 instances. The minimum R is 5 × (2 − 1) + 1 = 6.\n\n**Worked example 2.** 3 processes share 4 instances. What is the largest maximum demand K that still avoids deadlock? We need 3·(K − 1) + 1 ≤ 4, so 3K − 2 ≤ 4, so K ≤ 2. The answer is 2.\n\n**When demands differ.** If process i needs at most mᵢ, the condition becomes R ≥ ∑(mᵢ − 1) + 1.\n\n**A related snapshot question.** Suppose all instances of a resource are in use, process i holds Xᵢ and may ask for Yᵢ more, and only processes p and q have Y equal to 0. Those two can finish and free Xₚ + X_q instances. If this is smaller than every other process's extra demand Yₖ, nobody else can ever finish. So the condition is Xₚ + X_q < min of Yₖ over the other processes."
+    },
+    {
+     "heading": "Detection, recovery, and ignoring deadlock",
+     "body": "**Detection.** Let deadlocks happen, and look for them now and then.\n\n- With single-instance resources, look for a cycle in the wait-for graph. That costs about n² steps for n processes.\n- With multi-instance resources, run an algorithm like the banker's safety check, but use the current **Request** matrix instead of Need. Any process that can never be marked finished is deadlocked.\n\nHow often to run detection is a trade-off: every request is expensive, while rarely may let deadlocks sit for a long time.\n\n**Recovery.**\n\n- **Process termination:** abort all deadlocked processes, or abort them one at a time until the cycle breaks. Choose victims by priority, work done so far, and resources held.\n- **Resource preemption:** take resources from a victim and roll it back to a safe point. Take care that the same process is not chosen every time, or it will starve.\n\n**Ignoring.** Many general-purpose systems, including Unix and Windows, simply ignore deadlock and leave it to programmers or the user. This is called the **ostrich approach**. It is cheap, and deadlocks are rare in practice.\n\n**Locks and threads.** A thread that holds a non-reentrant lock and asks for the same lock again blocks on itself. So one thread and one lock are enough for a deadlock."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- A request edge points from process to resource; an assignment edge points from resource to process.\n- A cycle guarantees deadlock only with single-instance resources.\n- Unsafe does not mean deadlocked. Safe always means no deadlock.\n- Banker's algorithm is avoidance, not prevention or detection.\n- Resource ordering prevents circular wait; asking for everything at once prevents hold and wait.\n- Minimum resources to avoid deadlock: n·(m − 1) + 1.\n- Remember to compute Need = Max − Allocation before running the safety check.\n- If a process needs zero more, it can finish at once and release what it holds; start there.\n- Killing a process that sits on every cycle is the quickest way to break a deadlock."
+    }
+   ],
+   "keyPoints": [
+    "Deadlock needs mutual exclusion, hold and wait, no preemption and circular wait, all together.",
+    "Request edge: process → resource. Assignment edge: resource → process.",
+    "With single-instance resources a cycle means deadlock; with multiple instances it only means deadlock is possible.",
+    "Safe state: some order lets every process get its maximum, finish and release.",
+    "Deadlocked ⊆ unsafe; safe states are always deadlock free.",
+    "Banker's algorithm is an avoidance method; Need = Max − Allocation.",
+    "n processes, each needing at most m, are deadlock free when R ≥ n·(m − 1) + 1.",
+    "Numbering resources and requesting in increasing order prevents circular wait.",
+    "Livelock: processes keep reacting to each other without progress; it causes starvation."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – GATE CSE 2018 Question 39 (banker's algorithm)",
+     "url": "https://gateoverflow.in/204113/gate-cse-2018-question-39"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2022 Question 16 (deadlock statements)",
+     "url": "https://gateoverflow.in/371920/gate-cse-2022-question-16"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2021 Set 2 Question 43 (preemption scheme and livelock)",
+     "url": "https://gateoverflow.in/357497/gate-cse-2021-set-2-question-43"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2025 Set 2 Question 38 (resource allocation graph)",
+     "url": "https://gateoverflow.in/460797/gate-cse-2025-set-2-question-38"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Six processes share R identical tape drives. Each process needs at most 3 drives and requests them one at a time. What is the minimum value of R for which the system is guaranteed to be deadlock free?",
+     "options": [],
+     "answer": "13",
+     "explanation": "In the worst case, each process holds one less than its maximum, which is 2 drives, and waits for one more. That uses 6 × 2 = 12 drives with none left. One more drive lets some process finish and release its drives. So the minimum is 6 × (3 − 1) + 1 = 13."
+    },
+    {
+     "type": "mcq",
+     "q": "A system has 10 instances of a single resource. Three processes have Allocation 3, 2, 2 and Max 7, 6, 4. Which statement is TRUE?",
+     "options": [
+      "The state is safe, with safe sequence P3, P1, P2 among others",
+      "The state is unsafe because P1 cannot finish",
+      "The state is deadlocked",
+      "The state is unsafe because the total Max exceeds 10"
+     ],
+     "answer": "A",
+     "explanation": "Allocated is 3 + 2 + 2 = 7, so 3 are free. Need is 4, 4 and 2. Only P3 fits, so P3 finishes and frees 2, making 5 free. Now P1 needs 4, which fits; it frees 3, making 8. Then P2 needs 4, which fits. All finish, so the state is safe. A total Max above the number of instances is normal and does not make a state unsafe. The answer is A."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following prevent deadlock by making one Coffman condition impossible?",
+     "options": [
+      "Requiring every process to request all its resources before it starts",
+      "Numbering resource types and requiring requests in increasing order",
+      "Running the banker's algorithm before granting each request",
+      "Running a cycle detection algorithm every hour and killing a victim"
+     ],
+     "answer": "A;B",
+     "explanation": "Requesting everything up front means a process never waits while holding, so hold and wait is broken. That is prevention. Requesting in increasing order makes a cycle impossible, so circular wait is broken. That is also prevention. The banker's algorithm is avoidance: it allows all four conditions but steers clear of unsafe states. Periodic cycle detection with killing is detection and recovery. So the answer is A and B."
+    },
+    {
+     "type": "mcq",
+     "q": "In a resource allocation graph, every resource type has exactly two instances. The graph contains a cycle. What can be concluded?",
+     "options": [
+      "The system is certainly deadlocked",
+      "The system is certainly not deadlocked",
+      "The system may or may not be deadlocked",
+      "The graph is invalid"
+     ],
+     "answer": "C",
+     "explanation": "With several instances per resource, a cycle shows that processes are waiting in a ring, but an instance held by a process outside the ring may be released and break the wait. So a cycle is necessary for deadlock but not sufficient. We can only say the system may or may not be deadlocked. The answer is C."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "msq",
+     "q": "With respect to deadlocks in an operating system, which of the following statements is/are FALSE?",
+     "options": [
+      "Banker's algorithm is used to prevent deadlocks",
+      "Deadlock formation can be prevented by ensuring that the hold and wait condition is not allowed",
+      "An assignment edge in a resource allocation graph is marked from a process to a resource",
+      "A safe state guarantees that all processes can finish without formation of a deadlock"
+     ],
+     "answer": "A;C",
+     "explanation": "The banker's algorithm is a deadlock avoidance method, not a prevention method, so A is false. Deadlock needs all four Coffman conditions, so forbidding hold and wait does prevent it, and B is true. An assignment edge goes from a resource to the process holding it; the edge from process to resource is a request edge, so C is false. A safe state has a safe sequence in which every process can finish, so D is true. The false statements are A and C.",
+     "source": "https://gateoverflow.in/523061/gate-cse-2026-set-1-question-19"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider a system consisting of k instances of a resource R, being shared by 5 processes. Assume that each process requires a maximum of two instances of resource R and a process can request or release only one instance at a time. Further, a process can request the second instance of the resource only after acquiring the first instance.\n\nThe minimum value of k for the system to be deadlock-free is ____. (answer in integer)",
+     "options": [],
+     "answer": "6",
+     "explanation": "In the worst case every process holds one instance and waits for its second one. That uses 5 × 1 = 5 instances and leaves none free, which is a deadlock. With one extra instance, some process gets its second instance, finishes, and releases two, and then the rest can finish. So the minimum is 5 × (2 − 1) + 1 = 6.",
+     "source": "https://gateoverflow.in/523055/gate-cse-2026-set-1-question-25"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "msq",
+     "q": "Consider a system with four active processes P1, P2, P3 and P4, and four distinct single-instance resources R1, R2, R3 and R4. The current state of the system is described by the following edges of its resource allocation graph.\n\nAssignment edges: R1 → P1, R2 → P2, R3 → P3, R4 → P4\n\nRequest edges: P1 → R2, P2 → R3, P2 → R4, P3 → R1, P4 → R2\n\nWhich of the following statements is/are correct?",
+     "options": [
+      "Aborting P1 makes the system deadlock-free.",
+      "Aborting P3 makes the system deadlock-free.",
+      "Aborting P2 makes the system deadlock-free.",
+      "Aborting P1 and P4 makes the system deadlock-free."
+     ],
+     "answer": "C;D",
+     "explanation": "Turn the edges into waits between processes: P1 waits for P2, P2 waits for P3 and P4, P3 waits for P1, and P4 waits for P2. There are two cycles: P1, P2, P3 and P2, P4. Aborting P1 frees R1, so P3 can finish, but the cycle between P2 and P4 remains, so A is wrong. Aborting P3 also leaves the P2 and P4 cycle, so B is wrong. Aborting P2 frees R2; P1 takes it and finishes, freeing R1 for P3, and then P4 gets R2, so C is right. Aborting P1 and P4 frees R1 and R4; P3 takes R1 and finishes, freeing R3, so P2 gets R3 and R4 and finishes, so D is right. The answer is C and D.",
+     "source": "https://gateoverflow.in/460797/gate-cse-2025-set-2-question-38"
+    },
+    {
+     "year": 2022,
+     "type": "msq",
+     "q": "Which of the following statements is/are TRUE with respect to deadlocks?",
+     "options": [
+      "Circular wait is a necessary condition for the formation of deadlock.",
+      "In a system where each resource has more than one instance, a cycle in its wait-for graph indicates the presence of a deadlock.",
+      "If the current allocation of resources to processes leads the system to unsafe state, then deadlock will necessarily occur.",
+      "In the resource-allocation graph of a system, if every edge is an assignment edge, then the system is not in deadlock state."
+     ],
+     "answer": "A;D",
+     "explanation": "Circular wait is one of the four necessary conditions, so A is true. With several instances per resource, a cycle shows only that deadlock is possible, not certain, so B is false. An unsafe state may still avoid deadlock if processes do not ask for their maximums, so C is false. If every edge is an assignment edge, no process is waiting for anything, so there can be no deadlock, and D is true. The answer is A and D.",
+     "source": "https://gateoverflow.in/371920/gate-cse-2022-question-16"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "msq",
+     "q": "Consider a computer system with multiple shared resource types, with one instance per resource type. Each instance can be owned by only one process at a time. Owning and freeing of resources are done by holding a global lock (L). The following scheme is used to own a resource instance:\n\n```\nfunction OWNRESOURCE(Resource R)\n    Acquire lock L // a global lock\n    if R is available then\n        Acquire R\n        Release lock L\n    else\n        if R is owned by another process P then\n            Terminate P, after releasing all resources owned by P\n            Acquire R\n            Restart P\n            Release lock L\n        end if\n    end if\nend function\n```\n\nWhich of the following choice(s) about the above scheme is/are correct?",
+     "options": [
+      "The scheme ensures that deadlocks will not occur",
+      "The scheme may lead to live-lock",
+      "The scheme may lead to starvation",
+      "The scheme violates the mutual exclusion property"
+     ],
+     "answer": "A;B;C",
+     "explanation": "A process never waits for a busy resource; it takes it by terminating the owner. With no waiting, there is no circular wait, so deadlock cannot occur, and A is correct. Two processes can keep terminating and restarting each other, so neither finishes; that is livelock, so B is correct. A process that keeps getting terminated never completes, which is starvation, so C is correct. A resource is taken only after its old owner has released everything, so it is never held by two processes at once, and D is wrong. The answer is A, B and C.",
+     "source": "https://gateoverflow.in/357497/gate-cse-2021-set-2-question-43"
+    },
+    {
+     "year": 2019,
+     "type": "mcq",
+     "q": "Consider the following snapshot of a system running n concurrent processes. Process i is holding Xᵢ instances of a resource R, 1 ≤ i ≤ n. Assume that all instances of R are currently in use. Further, for all i, process i can place a request for at most Yᵢ additional instances of R while holding the Xᵢ instances it already has. Of the n processes, there are exactly two processes p and q such that Yₚ = Y_q = 0. Which one of the following conditions guarantees that no other process apart from p and q can complete execution?",
+     "options": [
+      "Xₚ + X_q < Min{Yₖ ∣ 1 ≤ k ≤ n, k ≠ p, k ≠ q}",
+      "Xₚ + X_q < Max{Yₖ ∣ 1 ≤ k ≤ n, k ≠ p, k ≠ q}",
+      "Min(Xₚ, X_q) ≥ Min{Yₖ ∣ 1 ≤ k ≤ n, k ≠ p, k ≠ q}",
+      "Min(Xₚ, X_q) ≤ Max{Yₖ ∣ 1 ≤ k ≤ n, k ≠ p, k ≠ q}"
+     ],
+     "answer": "A",
+     "explanation": "All instances are in use, so nothing is free at the start. p and q need nothing more, so they can finish and release Xₚ + X_q instances. These are the only instances that will ever become free. Another process k can finish only if Yₖ instances become available. If Xₚ + X_q is smaller than the smallest Yₖ among the others, then no other process can ever get what it needs. That is option A.",
+     "source": "https://gateoverflow.in/302809/gate-cse-2019-question-39"
+    },
+    {
+     "year": 2018,
+     "type": "mcq",
+     "q": "In a system, there are three types of resources: E, F and G. Four processes P0, P1, P2 and P3 execute concurrently. At the outset, the processes have declared their maximum resource requirements using a matrix named Max as given below. For example, Max[P2, F] is the maximum number of instances of F that P2 would require. The number of instances of the resources allocated to the various processes at any given state is given by a matrix named Allocation.\n\nConsider a state of the system with the Allocation matrix as shown below, and in which 3 instances of E and 3 instances of F are the only resources available.\n\n**Allocation**\n\n| Process | E | F | G |\n|---|---|---|---|\n| P0 | 1 | 0 | 1 |\n| P1 | 1 | 1 | 2 |\n| P2 | 1 | 0 | 3 |\n| P3 | 2 | 0 | 0 |\n\n**Max**\n\n| Process | E | F | G |\n|---|---|---|---|\n| P0 | 4 | 3 | 1 |\n| P1 | 2 | 1 | 4 |\n| P2 | 1 | 3 | 3 |\n| P3 | 5 | 4 | 1 |\n\nFrom the perspective of deadlock avoidance, which one of the following is true?",
+     "options": [
+      "The system is in safe state",
+      "The system is not in safe state, but would be safe if one more instance of E were available",
+      "The system is not in safe state, but would be safe if one more instance of F were available",
+      "The system is not in safe state, but would be safe if one more instance of G were available"
+     ],
+     "answer": "A",
+     "explanation": "First compute Need = Max − Allocation: P0 needs (3, 3, 0), P1 needs (1, 0, 2), P2 needs (0, 3, 0), and P3 needs (3, 4, 1). Available is (3, 3, 0). P0 fits, so it finishes and Available becomes (4, 3, 1). P2 fits, and Available becomes (5, 3, 4). P1 fits, and Available becomes (6, 4, 6). P3 now fits too. The safe sequence P0, P2, P1, P3 exists, so the system is in a safe state, option A.",
+     "source": "https://gateoverflow.in/204113/gate-cse-2018-question-39"
+    },
+    {
+     "year": 2018,
+     "type": "nat",
+     "q": "Consider a system with 3 processes that share 4 instances of the same resource type. Each process can request a maximum of K instances. Resource instances can be requested and released only one at a time. The largest value of K that will always avoid deadlock is ______.",
+     "options": [],
+     "answer": "2",
+     "explanation": "In the worst case, each process holds K − 1 instances and waits for one more. To always avoid deadlock, the total must leave at least one extra instance: 3·(K − 1) + 1 ≤ 4. That simplifies to 3K − 2 ≤ 4, so K ≤ 2. The largest value is 2.",
+     "source": "https://gateoverflow.in/204098/gate-cse-2018-question-24"
+    },
+    {
+     "year": 2017,
+     "set": 2,
+     "type": "mcq",
+     "q": "A system shares 9 tape drives. The current allocation and maximum requirement of tape drives for three processes are shown below:\n\n| Process | Current Allocation | Maximum Requirement |\n|---|---|---|\n| P1 | 3 | 7 |\n| P2 | 1 | 6 |\n| P3 | 3 | 5 |\n\nWhich of the following best describes current state of the system?",
+     "options": [
+      "Safe, Deadlocked",
+      "Safe, Not Deadlocked",
+      "Not Safe, Deadlocked",
+      "Not Safe, Not Deadlocked"
+     ],
+     "answer": "B",
+     "explanation": "Allocated drives are 3 + 1 + 3 = 7, so 2 are free. Need is 4 for P1, 5 for P2 and 2 for P3. P3 fits, finishes, and frees 3, making 5 free. P1 needs 4, fits, and frees 3, making 8 free. P2 needs 5 and fits. A safe sequence exists, so the state is safe, and a safe state is never deadlocked. The answer is B.",
+     "source": "https://gateoverflow.in/118375/gate-cse-2017-set-2-question-33"
+    },
+    {
+     "year": 2017,
+     "set": 1,
+     "type": "mcq",
+     "q": "A multithreaded program P executes with x number of threads and uses y number of locks for ensuring mutual exclusion while operating on shared memory locations. All locks in the program are non-reentrant, i.e., if a thread holds a lock l, then it cannot re-acquire lock l without releasing it. If a thread is unable to acquire a lock, it blocks until the lock becomes available. The minimum value of x and the minimum value of y together for which execution of P can result in a deadlock are:",
+     "options": [
+      "x = 1, y = 2",
+      "x = 2, y = 1",
+      "x = 2, y = 2",
+      "x = 1, y = 1"
+     ],
+     "answer": "D",
+     "explanation": "The locks are non-reentrant. So if a thread already holds a lock and tries to acquire the same lock again, it blocks. The only thread that could release that lock is the blocked thread itself, so it waits forever. That is a deadlock with just one thread and one lock. So the minimum is x = 1 and y = 1, option D.",
+     "source": "https://gateoverflow.in/118307/gate-cse-2017-set-1-question-27"
+    }
+   ]
+  },
+  {
+   "id": "os-cpu-scheduling",
+   "title": "CPU Scheduling",
+   "summary": "How the OS chooses which ready process runs next, the standard policies FCFS, SJF, SRTF, priority and round robin, and how to compute waiting, turnaround and response times from a Gantt chart. GATE asks numerical schedule tracing in almost every paper, plus concept questions on starvation and preemption.",
+   "syllabusPoints": [
+    "CPU and I/O scheduling."
+   ],
+   "sections": [
+    {
+     "heading": "The vocabulary of scheduling",
+     "body": "The **CPU scheduler**, or short-term scheduler, picks a process from the ready queue whenever the CPU becomes free. The **dispatcher** then does the context switch and starts the chosen process. The time the dispatcher takes is the **dispatch latency**.\n\nA process alternates between **CPU bursts**, when it computes, and **I/O bursts**, when it waits for a device. A process with long CPU bursts is **CPU-bound**; one with many short CPU bursts and lots of I/O is **I/O-bound**.\n\nFor each process we use these times:\n\n- **Arrival time (AT):** when it enters the ready queue.\n- **Burst time (BT):** how much CPU time it needs.\n- **Completion time (CT):** when it finishes.\n- **Turnaround time (TAT) = CT − AT:** total time in the system.\n- **Waiting time (WT) = TAT − BT:** total time spent in the ready queue.\n- **Response time = first time on CPU − AT.**\n\nSo turnaround time always includes waiting time.\n\n**Goals of a scheduler:** keep the CPU busy (high **utilisation**), finish many jobs per unit time (high **throughput**), and keep turnaround, waiting and response times low. These goals often conflict.\n\n**Preemptive versus non-preemptive.** A non-preemptive scheduler lets a process keep the CPU until it finishes or blocks. A preemptive scheduler can take the CPU away, for example when a timer interrupt fires or a more urgent process arrives. Preemption needs hardware support in the form of a timer interrupt.\n\n**Shortcut for averages.** Total waiting time = ∑CT − ∑AT − ∑BT. Adding three columns is often faster than computing each process separately."
+    },
+    {
+     "heading": "FCFS and SJF",
+     "body": "**First come, first served (FCFS)** runs processes in the order they arrive. It is non-preemptive and simple, and it cannot be made preemptive without becoming a different policy.\n\nIts weakness is the **convoy effect**: one long process at the front makes many short processes wait behind it, so the average waiting time can be large. FCFS has no starvation as long as every process eventually ends.\n\n**Worked example.** Bursts 24, 3 and 3 arrive at time 0 in that order.\n\n- FCFS order: waiting times are 0, 24 and 27. Average = 51/3 = 17.\n- If the two short jobs ran first, waiting times would be 0, 3 and 6. Average = 9/3 = 3.\n\n**Shortest job first (SJF)** always picks the ready process with the smallest next CPU burst. When all processes are present at the start, SJF gives the **minimum possible average waiting time** of any non-preemptive policy. The reason is that moving a short job ahead of a long one reduces the short job's wait by more than it increases the long one's.\n\n**Worked example.** Three jobs arrive at time 0 with bursts 16, 20 and 10. SJF runs 10, then 16, then 20. Waiting times are 0, 10 and 26. Average = 36/3 = 12.\n\n**Problems with SJF.** The scheduler must know burst lengths in advance, which it usually does not; in practice it predicts the next burst with exponential averaging: next guess = α·(last actual burst) + (1 − α)·(last guess). And a long job may **starve** if short jobs keep arriving.\n\n**Highest response ratio next (HRRN)** fixes this starvation. It picks the job with the largest response ratio = (waiting time + burst time) / burst time. Waiting raises the ratio, so old jobs eventually win."
+    },
+    {
+     "heading": "SRTF: preemptive SJF",
+     "body": "**Shortest remaining time first (SRTF)** is the preemptive version of SJF. Whenever a new process arrives, the scheduler compares its burst with the **remaining** time of the running process, and switches if the newcomer is shorter. SRTF gives the minimum average waiting time among all policies, but it too can starve long jobs.\n\n**Worked example.**\n\n| Process | Arrival | Burst |\n|---|---|---|\n| P1 | 0 | 7 |\n| P2 | 3 | 3 |\n| P3 | 5 | 5 |\n| P4 | 6 | 2 |\n\nStep by step:\n\n1. Time 0: only P1, so P1 runs.\n2. Time 3: P2 arrives with 3. P1 has 7 − 3 = 4 left. 3 < 4, so P2 takes over.\n3. Time 5: P3 arrives with 5. P2 has 1 left, so P2 continues and finishes at 6.\n4. Time 6: P4 arrives with 2. Ready: P1 with 4, P3 with 5, P4 with 2. P4 runs and finishes at 8.\n5. Time 8: P1 with 4 runs and finishes at 12.\n6. Time 12: P3 runs and finishes at 17.\n\nGantt chart: P1 0–3, P2 3–6, P4 6–8, P1 8–12, P3 12–17.\n\nWaiting times, using WT = CT − AT − BT:\n\n- P1: 12 − 0 − 7 = 5.\n- P2: 6 − 3 − 3 = 0.\n- P3: 17 − 5 − 5 = 7.\n- P4: 8 − 6 − 2 = 0.\n\nAverage waiting time = 12/4 = 3.\n\n**Ties.** When two candidates have the same remaining time, follow the question's rule. If none is given, the usual choice is the one that arrived first, or keeping the running process to save a switch."
+    },
+    {
+     "heading": "Priority scheduling",
+     "body": "In **priority scheduling**, each process has a priority number and the CPU goes to the highest-priority ready process. Read the question carefully: sometimes a smaller number means higher priority, sometimes the reverse. SJF is a special case where priority is the burst length.\n\nPriority scheduling can be **non-preemptive**, where a new high-priority arrival waits for the current process to finish, or **preemptive**, where it takes over at once.\n\n**Starvation and aging.** A low-priority process may wait forever if higher-priority ones keep arriving. **Aging** fixes this by slowly raising the priority of processes that have waited a long time.\n\n**Worked example, preemptive, 0 is highest.**\n\n| Process | Arrival | Burst | Priority |\n|---|---|---|---|\n| P1 | 0 | 11 | 2 |\n| P2 | 5 | 28 | 0 |\n| P3 | 12 | 2 | 3 |\n| P4 | 2 | 10 | 1 |\n| P5 | 9 | 16 | 4 |\n\n1. 0–2: P1 runs; it has 9 left when P4, with priority 1, arrives and preempts it.\n2. 2–5: P4 runs; it has 7 left when P2, with priority 0, arrives and preempts it.\n3. 5–33: P2 runs all 28 units, since nothing beats priority 0.\n4. 33–40: P4 finishes its 7.\n5. 40–49: P1 finishes its 9.\n6. 49–51: P3 runs 2.\n7. 51–67: P5 runs 16.\n\nWaiting times: P1 = 49 − 0 − 11 = 38, P2 = 0, P3 = 51 − 12 − 2 = 37, P4 = 40 − 2 − 10 = 28, P5 = 67 − 9 − 16 = 42. Total 145, average 145/5 = 29.\n\n**Multiprocessor note.** With two or more CPUs, each free CPU picks the best waiting process by its own rule. Track each CPU's timeline separately."
+    },
+    {
+     "heading": "Round robin",
+     "body": "**Round robin (RR)** is FCFS with preemption by a fixed **time quantum** q. A process runs for at most q units, then goes to the back of the ready queue. It is designed for time-sharing, gives good response time, and has no starvation: with n processes, each gets the CPU at least once every (n − 1)·q units.\n\nRR does not need to know burst lengths in advance. That is a big practical advantage over SJF and SRTF.\n\n**Effect of the quantum.**\n\n- Very large q: RR behaves like FCFS.\n- Very small q: many context switches, so overhead eats the CPU.\n- A good rule: most CPU bursts should finish within one quantum.\n\n**Queue rule for arrivals.** If a new process arrives at the same moment a running process's quantum ends, most textbooks put the newcomer in the queue first, then the preempted process. Follow the question if it says otherwise.\n\n**Worked example.** Four processes arrive at time 0 in the order P1, P2, P3, P4 with bursts 8, 7, 2 and 4, and q = 4.\n\n1. P1 runs 0–4 (4 left). P2 runs 4–8 (3 left). P3 runs 8–10 and finishes. P4 runs 10–14 and finishes.\n2. P1 runs 14–18 and finishes. P2 runs 18–21 and finishes.\n\nCompletion times: P1 = 18, P2 = 21, P3 = 10, P4 = 14. All arrived at 0, so turnaround equals completion. Average turnaround = 63/4 = 15.75.\n\nFor comparison, SJF runs P3, P4, P2, P1, finishing at 2, 6, 13 and 21. Average turnaround = 42/4 = 10.5. The difference is 5.25.\n\n**Counting context switches.** Count a switch every time the CPU moves from one process to a different one, including after a process finishes, if the question says so. A process that keeps the CPU after its quantum, because nobody else is waiting, is not a switch."
+    },
+    {
+     "heading": "Multilevel queues and I/O-aware scheduling",
+     "body": "**Multilevel queue scheduling** splits the ready queue into several queues, for example system, interactive and batch. Each queue has its own policy, often RR for interactive and FCFS for batch, and the queues have fixed priorities among themselves. A process stays in its queue forever.\n\n**Multilevel feedback queue scheduling** lets processes move between queues. A new process starts in the top queue with a small quantum. If it uses its whole quantum, it moves down to a lower queue with a bigger quantum. A process that waits too long in a low queue can move up, which is aging. This naturally favours short and I/O-bound jobs, and is the most general scheme.\n\n**I/O and the CPU.** When a process starts I/O, it leaves the CPU, and the scheduler runs someone else. That is how multiprogramming keeps the CPU busy. If a question gives both CPU and I/O bursts, draw the CPU timeline and the I/O device timeline separately; the CPU can be idle when every process is doing I/O at once.\n\n**Which policies can be preemptive?**\n\n| Policy | Preemptive? | Starvation possible? |\n|---|---|---|\n| FCFS | Never | No |\n| SJF | No (its preemptive form is SRTF) | Yes |\n| SRTF | Yes | Yes |\n| Priority | Either | Yes, unless aging is used |\n| Round robin | Yes | No |"
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Waiting time = turnaround time − burst time, and turnaround = completion − arrival. Do not forget to subtract arrival.\n- With SRTF, compare against the **remaining** time of the running process, not its original burst.\n- In priority questions, check whether a low number means high priority.\n- SJF is optimal for average waiting time only among non-preemptive policies when all jobs are present; SRTF is optimal overall.\n- FCFS cannot be preemptive. Round robin always is.\n- In round robin, a newly arrived process usually joins the queue before the process whose quantum just ended.\n- Throughput should be maximised, not minimised.\n- If the CPU becomes idle because nobody has arrived yet, the Gantt chart has a gap. Do not shift later processes earlier.\n- Round answers only at the end, as the question asks."
+    }
+   ],
+   "keyPoints": [
+    "TAT = CT − AT; WT = TAT − BT; response time = first run − AT.",
+    "Total waiting time = ∑CT − ∑AT − ∑BT.",
+    "FCFS is non-preemptive and suffers the convoy effect.",
+    "SJF minimises average waiting time among non-preemptive policies; SRTF minimises it overall.",
+    "SJF, SRTF and priority scheduling can starve processes; aging cures priority starvation.",
+    "Round robin needs no knowledge of burst lengths and never starves; large q behaves like FCFS.",
+    "HRRN picks the largest (waiting + burst)/burst, so long-waiting jobs eventually run.",
+    "Preemptive scheduling needs a hardware timer interrupt.",
+    "Multilevel feedback queues move CPU-heavy processes down and long-waiting ones up."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – GATE CSE 2024 Set 2 Question 27 (SRTF and SJF)",
+     "url": "https://gateoverflow.in/422870/gate-cse-2024-set-2-question-27"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2022 Question 32 (round robin context switches)",
+     "url": "https://gateoverflow.in/371904/gate-cse-2022-question-32"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2017 Set 2 Question 51 (preemptive priority)",
+     "url": "https://gateoverflow.in/118558/gate-cse-2017-set-2-question-51"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2021 Set 2 Question 14 (scheduling concepts)",
+     "url": "https://gateoverflow.in/357526/gate-cse-2021-set-2-question-14"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Three processes arrive at time 0 in the order P1, P2, P3 with CPU bursts 5, 3 and 1. They are scheduled by round robin with time quantum 2. What is the average waiting time? (Give the answer to two decimal places.)",
+     "options": [],
+     "answer": "3.66 to 3.67",
+     "explanation": "P1 runs 0 to 2 and has 3 left. P2 runs 2 to 4 and has 1 left. P3 runs 4 to 5 and finishes. P1 runs 5 to 7 and has 1 left. P2 runs 7 to 8 and finishes. P1 runs 8 to 9 and finishes. Completion times are 9, 8 and 5. Waiting times are 9 − 5 = 4, 8 − 3 = 5 and 5 − 1 = 4. The total is 13, and 13/3 is about 3.67."
+    },
+    {
+     "type": "nat",
+     "q": "Processes P1, P2, P3 arrive at times 0, 1 and 2 with bursts 8, 4 and 2. Under SRTF, what is the average turnaround time? (Give the answer to two decimal places.)",
+     "options": [],
+     "answer": "7.33 to 7.34",
+     "explanation": "P1 starts at 0. At time 1, P2 arrives with 4, and P1 has 7 left, so P2 takes over. At time 2, P3 arrives with 2, and P2 has 3 left, so P3 takes over and finishes at 4. P2 then finishes its remaining 3 at 7. P1 finishes its remaining 7 at 14. Turnaround times are 14 − 0 = 14, 7 − 1 = 6 and 4 − 2 = 2. The total is 22, and 22/3 is about 7.33."
+    },
+    {
+     "type": "mcq",
+     "q": "Which scheduling policy can lead to starvation of a process even though every process eventually finishes its CPU burst when given the CPU?",
+     "options": [
+      "First come first served",
+      "Round robin",
+      "Non-preemptive priority without aging",
+      "None of these"
+     ],
+     "answer": "C",
+     "explanation": "Under FCFS every process eventually reaches the front of the queue. Under round robin every process gets a quantum in every cycle. Under priority scheduling without aging, a low-priority process can be passed over forever if higher-priority processes keep arriving. So the answer is C."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements are TRUE?",
+     "options": [
+      "Turnaround time of a process is always at least its burst time",
+      "Round robin with a very large time quantum behaves like FCFS",
+      "SRTF needs to know the burst times in advance",
+      "FCFS can be implemented as a preemptive policy without changing its order"
+     ],
+     "answer": "A;B;C",
+     "explanation": "Turnaround time equals waiting time plus burst time, and waiting time is never negative, so A is true. With a huge quantum, no process is ever cut off, so processes simply run in arrival order, which is FCFS, so B is true. SRTF compares remaining times, so it must know or estimate the bursts, so C is true. FCFS never takes the CPU from a running process; once it does, it is no longer FCFS, so D is false. The answer is A, B and C."
+    },
+    {
+     "type": "nat",
+     "q": "Jobs A, B and C are waiting. A has waited 10 units and needs 5, B has waited 6 and needs 2, C has waited 3 and needs 1. Under HRRN, what is the response ratio of the job that is picked next? Give your answer as a number.",
+     "options": [],
+     "answer": "4",
+     "explanation": "The response ratio is (waiting + burst) / burst. For A it is (10 + 5)/5 = 3. For B it is (6 + 2)/2 = 4. For C it is (3 + 1)/1 = 4. B and C tie at 4, and the highest ratio is 4, so the job picked next has ratio 4."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "Which one of the following CPU scheduling algorithms **cannot** be preemptive?",
+     "options": [
+      "Shortest Remaining Time First (SRTF) Scheduling",
+      "First Come First Serve (FCFS) Scheduling",
+      "Round Robin Scheduling",
+      "Priority Scheduling"
+     ],
+     "answer": "B",
+     "explanation": "SRTF is by definition the preemptive form of shortest job first. Round robin preempts a process when its time quantum ends. Priority scheduling can be built either way. FCFS runs each process until it finishes or blocks; once it takes the CPU away from a running process, it is no longer first come first served. So FCFS cannot be preemptive, option B.",
+     "source": "https://gateoverflow.in/523133/gate-cse-2026-set-2-question-13"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "nat",
+     "q": "A CPU schedules two types of processes using First Come First Serve (FCFS) scheduling. Processes of type A (Actuators) have a CPU burst of 6 seconds and processes of type C (Controllers) have a CPU burst of 8 seconds. The A processes arrive at t = 10, 20, 30, 40 and 50 seconds, and the C processes arrive at t = 11, 22, 33, 44 and 55 seconds. The first A process starts its execution at t = 10. The average waiting time (in seconds) of all the 10 processes is ______. (rounded off to one decimal place)",
+     "options": [],
+     "answer": "9.5",
+     "explanation": "Order the arrivals: A at 10, C at 11, A at 20, C at 22, A at 30, C at 33, A at 40, C at 44, A at 50, C at 55. Run them in that order, each starting when the CPU is free. A runs 10 to 16, waiting 0. C runs 16 to 24, waiting 5. A runs 24 to 30, waiting 4. C runs 30 to 38, waiting 8. A runs 38 to 44, waiting 8. C runs 44 to 52, waiting 11. A runs 52 to 58, waiting 12. C runs 58 to 66, waiting 14. A runs 66 to 72, waiting 16. C runs 72 to 80, waiting 17. The waits add up to 95, and 95/10 = 9.5.",
+     "source": "https://gateoverflow.in/523026/gate-cse-2026-set-1-question-54"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "mcq",
+     "q": "Processes P1, P2, P3, P4 arrive in that order at times 0, 1, 2, and 8 milliseconds respectively, and have execution times of 10, 13, 6, and 9 milliseconds respectively. Shortest Remaining Time First (SRTF) algorithm is used as the CPU scheduling policy. Ignore context switching times.\n\nWhich ONE of the following correctly gives the average turnaround time of the four processes in milliseconds?",
+     "options": [
+      "22",
+      "15",
+      "37",
+      "19"
+     ],
+     "answer": "D",
+     "explanation": "P1 starts at 0. At 1, P2 arrives with 13, longer than P1's 9 left, so P1 continues. At 2, P3 arrives with 6, shorter than P1's 8 left, so P3 runs from 2 to 8. At 8, P1 has 8 left, P4 has 9 and P2 has 13, so P1 runs from 8 to 16. Then P4 runs 16 to 25, and P2 runs 25 to 38. Turnaround times are 16 for P1, 37 for P2, 6 for P3 and 17 for P4. The total is 76, and 76/4 = 19, option D.",
+     "source": "https://gateoverflow.in/460819/gate-cse-2025-set-2-question-16"
+    },
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "mcq",
+     "q": "A computer has two processors, M1 and M2. Four processes P1, P2, P3, P4 with CPU bursts of 20, 16, 25, and 10 milliseconds, respectively, arrive at the same time and these are the only processes in the system. The scheduler uses non-preemptive priority scheduling, with priorities decided as follows:\n\n- M1 uses priority of execution for the processes as, P1 > P3 > P2 > P4.\n- M2 uses priority of execution for the processes as, P2 > P3 > P4 > P1.\n\nA process Pi is scheduled to a processor Mk, if the processor is free and no other process Pj is waiting with higher priority. At any given point of time, a process can be allocated to any one of the free processors without violating the execution priority rules. Ignore the context switch time.\n\nWhat will be the average waiting time of the processes in milliseconds?",
+     "options": [
+      "9.00",
+      "8.75",
+      "6.50",
+      "7.50"
+     ],
+     "answer": "A",
+     "explanation": "At time 0 both processors are free. M1's top choice is P1, so M1 runs P1 from 0 to 20. M2's top choice is P2, so M2 runs P2 from 0 to 16. At 16, M2 is free and P3 and P4 wait; M2 prefers P3, so P3 runs from 16 to 41. At 20, M1 is free and only P4 waits, so P4 runs from 20 to 30. Waiting times are 0 for P1, 0 for P2, 16 for P3 and 20 for P4. The average is 36/4 = 9.00, option A.",
+     "source": "https://gateoverflow.in/460052/gate-cse-2025-set-1-question-28"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider a single processor system with four processes A, B, C, and D, represented as given below, where for each process the first value is its arrival time, and the second value is its CPU burst time.\n\nA (0, 10), B (2, 6), C (4, 3), and D (6, 7).\n\nWhich one of the following options gives the average waiting times when preemptive Shortest Remaining Time First (SRTF) and Non-Preemptive Shortest Job First (NP-SJF) CPU scheduling algorithms are applied to the processes?",
+     "options": [
+      "SRTF = 6, NP-SJF = 7",
+      "SRTF = 6, NP-SJF = 7.5",
+      "SRTF = 7, NP-SJF = 7.5",
+      "SRTF = 7, NP-SJF = 8.5"
+     ],
+     "answer": "B",
+     "explanation": "For SRTF: A runs 0 to 2 and has 8 left. B arrives with 6 and takes over, running 2 to 4 with 4 left. C arrives with 3 and takes over, finishing at 7. D arrived at 6 with 7. Now B has 4, D has 7 and A has 8, so B runs 7 to 11, D runs 11 to 18 and A runs 18 to 26. Waiting times are A = 26 − 10 = 16, B = 11 − 2 − 6 = 3, C = 0, D = 18 − 6 − 7 = 5, total 24, average 6. For NP-SJF: A runs 0 to 10. Then C runs 10 to 13, B runs 13 to 19 and D runs 19 to 26. Waiting times are A = 0, C = 6, B = 11, D = 13, total 30, average 7.5. So the answer is B.",
+     "source": "https://gateoverflow.in/422870/gate-cse-2024-set-2-question-27"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "Consider four processes P, Q, R, and S scheduled on a CPU as per round robin algorithm with a time quantum of 4 units. The processes arrive in the order P, Q, R, S, all at time t = 0. There is exactly one context switch from S to Q, exactly one context switch from R to Q, and exactly two context switches from Q to R. There is no context switch from S to P. Switching to a ready process after the termination of another process is also considered a context switch. Which one of the following is NOT possible as CPU burst time (in time units) of these processes?",
+     "options": [
+      "P = 4, Q = 10, R = 6, S = 2",
+      "P = 2, Q = 9, R = 5, S = 1",
+      "P = 4, Q = 12, R = 5, S = 4",
+      "P = 3, Q = 7, R = 7, S = 3"
+     ],
+     "answer": "D",
+     "explanation": "The first round always goes P, Q, R, S. No switch from S to P means P is already done after its first turn, so P ≤ 4. One switch from S to Q means S is also done after one turn, so S ≤ 4, and the second round goes Q, R. Two switches from Q to R and one from R to Q mean the order continues P, Q, R, S, Q, R, Q and then ends. So R finishes in its second turn, giving 4 < R ≤ 8, and Q needs a third turn, giving Q > 8. Option D has Q = 7, which is not more than 8, so D is not possible.",
+     "source": "https://gateoverflow.in/371904/gate-cse-2022-question-32"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "msq",
+     "q": "Which of the following statement(s) is/are correct in the context of CPU scheduling?",
+     "options": [
+      "Turnaround time includes waiting time",
+      "The goal is to only maximize CPU utilization and minimize throughput",
+      "Round-robin policy can be used even when the CPU time required by each of the processes is not known apriori",
+      "Implementing preemptive scheduling needs hardware support"
+     ],
+     "answer": "A;C;D",
+     "explanation": "Turnaround time is waiting time plus burst time, so it includes waiting time, and A is correct. A scheduler wants high throughput, not low, and it has other goals besides utilisation, so B is wrong. Round robin just gives each process a fixed quantum in turn, so it does not need burst times in advance, and C is correct. Preemption needs a timer interrupt to take the CPU back, which is hardware support, so D is correct. The answer is A, C and D.",
+     "source": "https://gateoverflow.in/357526/gate-cse-2021-set-2-question-14"
+    },
+    {
+     "year": 2020,
+     "type": "nat",
+     "q": "Consider the following set of processes, assumed to have arrived at time 0. Consider the CPU scheduling algorithms Shortest Job First (SJF) and Round Robin (RR). For RR, assume that the processes are scheduled in the order P1, P2, P3, P4.\n\n| Processes | P1 | P2 | P3 | P4 |\n|---|---|---|---|---|\n| Burst time (in ms) | 8 | 7 | 2 | 4 |\n\nIf the time quantum for RR is 4 ms, then the absolute value of the difference between the average turnaround times (in ms) of SJF and RR (round off to 2 decimal places) is ______.",
+     "options": [],
+     "answer": "5.25 to 5.26",
+     "explanation": "All processes arrive at 0, so turnaround time equals completion time. Under SJF the order is P3, P4, P2, P1, finishing at 2, 6, 13 and 21. The average is 42/4 = 10.5. Under RR with quantum 4: P1 runs 0 to 4, P2 runs 4 to 8, P3 runs 8 to 10 and finishes, P4 runs 10 to 14 and finishes, P1 runs 14 to 18 and finishes, and P2 runs 18 to 21 and finishes. The average is (18 + 21 + 10 + 14)/4 = 63/4 = 15.75. The difference is 15.75 − 10.5 = 5.25.",
+     "source": "https://gateoverflow.in/333181/gate-cse-2020-question-50"
+    },
+    {
+     "year": 2017,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the following CPU processes with arrival times (in milliseconds) and length of CPU bursts (in milliseconds) as given below:\n\n| Process | Arrival time | Burst time |\n|---|---|---|\n| P1 | 0 | 7 |\n| P2 | 3 | 3 |\n| P3 | 5 | 5 |\n| P4 | 6 | 2 |\n\nIf the pre-emptive shortest remaining time first scheduling algorithm is used to schedule the processes, then the average waiting time across all processes is ______ milliseconds.",
+     "options": [],
+     "answer": "3",
+     "explanation": "P1 runs from 0 to 3, leaving 4. P2 arrives with 3, which is less than 4, so P2 runs from 3 to 6. At 6, P1 has 4, P3 has 5 and P4 has 2, so P4 runs from 6 to 8. Then P1 runs from 8 to 12, and P3 runs from 12 to 17. Waiting times are P1 = 12 − 0 − 7 = 5, P2 = 6 − 3 − 3 = 0, P3 = 17 − 5 − 5 = 7 and P4 = 8 − 6 − 2 = 0. The total is 12, and 12/4 = 3.",
+     "source": "https://gateoverflow.in/118304/gate-cse-2017-set-1-question-24"
+    },
+    {
+     "year": 2017,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider the set of processes with arrival time (in milliseconds), CPU burst time (in milliseconds), and priority (0 is the highest priority) shown below. None of the processes have I/O burst time.\n\n| Process | Arrival Time | Burst Time | Priority |\n|---|---|---|---|\n| P1 | 0 | 11 | 2 |\n| P2 | 5 | 28 | 0 |\n| P3 | 12 | 2 | 3 |\n| P4 | 2 | 10 | 1 |\n| P5 | 9 | 16 | 4 |\n\nThe average waiting time (in milliseconds) of all the processes using preemptive priority scheduling algorithm is ______.",
+     "options": [],
+     "answer": "29",
+     "explanation": "P1 runs from 0 to 2. P4, with priority 1, arrives and runs from 2 to 5. P2, with priority 0, arrives and runs all 28 units from 5 to 33. Then P4 finishes its remaining 7 from 33 to 40, P1 finishes its remaining 9 from 40 to 49, P3 runs from 49 to 51, and P5 runs from 51 to 67. Waiting times are P1 = 49 − 0 − 11 = 38, P2 = 0, P3 = 51 − 12 − 2 = 37, P4 = 40 − 2 − 10 = 28 and P5 = 67 − 9 − 16 = 42. The total is 145, and 145/5 = 29.",
+     "source": "https://gateoverflow.in/118558/gate-cse-2017-set-2-question-51"
+    }
+   ]
+  }
+ ]
+}

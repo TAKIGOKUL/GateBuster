@@ -1,0 +1,1288 @@
+{
+ "id": "prob",
+ "exam": "DA",
+ "title": "Probability and Statistics",
+ "topics": [
+  {
+   "id": "prob-basics",
+   "title": "Counting, Sample Spaces and Probability Rules",
+   "summary": "How to count outcomes with permutations and combinations, how probability is built from a sample space and three axioms, and how mutually exclusive and independent events differ. GATE asks short counting-based probability questions almost every year.",
+   "syllabusPoints": [
+    "Counting (permutation and combinations), probability axioms, Sample space, events, independent events, mutually exclusive events, marginal, conditional and joint probability, Bayes Theorem, conditional expectation and variance."
+   ],
+   "sections": [
+    {
+     "heading": "The multiplication rule: the root of all counting",
+     "body": "Most probability questions in GATE come down to counting. If a task is done in steps, and step one can be done in m ways and step two in n ways, then the whole task can be done in m × n ways. This is the **multiplication rule**.\n\nFor example, a password has one letter followed by two digits. There are 26 choices for the letter, 10 for the first digit and 10 for the second. So there are 26 × 10 × 10 = 2600 passwords.\n\nThe **addition rule** is its partner. If a task can be done in one of two separate ways that never overlap, add the counts. If you may travel by one of 3 buses or one of 2 trains, you have 3 + 2 = 5 choices.\n\nA useful special case: a set with n elements has 2ⁿ subsets, because each element is either in or out, two choices each. Leaving out the empty set gives 2ⁿ − 1 non-empty subsets."
+    },
+    {
+     "heading": "Permutations and combinations",
+     "body": "**A permutation is an ordered arrangement.** The number of ways to arrange r items chosen from n distinct items, where order matters, is written ⁿPᵣ and equals n! / (n − r)!. Here n! (n factorial) means n × (n − 1) × … × 1, and 0! is defined to be 1.\n\nExample: how many ways can gold, silver and bronze be given to 3 of 8 runners? The order matters, so it is 8 × 7 × 6 = 336.\n\n**A combination is an unordered selection.** The number of ways to choose r items from n, where order does not matter, is written ⁿCᵣ or C(n, r), and equals n! / (r! (n − r)!). We divide by r! because each group of r items can be ordered in r! ways, and all those orders count as one group.\n\nExample: how many committees of 3 can be formed from 8 people? C(8, 3) = 336 / 6 = 56.\n\nTwo handy facts. C(n, r) = C(n, n − r), because choosing who is in is the same as choosing who is out. And C(n, 0) + C(n, 1) + … + C(n, n) = 2ⁿ, which is just the subset count again.\n\nA quick test for which to use: ask yourself, does swapping two chosen items give a different outcome? If yes, use permutations. If no, use combinations."
+    },
+    {
+     "heading": "Repetition, identical objects and stars and bars",
+     "body": "**Arrangements with identical items.** The number of distinct arrangements of the letters of a word with repeated letters is n! divided by the factorial of each repeat count. For MISSISSIPPI there are 11 letters: one M, four I, four S and two P. So the count is 11! / (4! × 4! × 2!) = 34650.\n\n**Choosing with repetition allowed.** Sequences of length r from n symbols, repeats allowed, number nʳ. A 4-digit PIN has 10⁴ = 10000 possibilities.\n\n**Stars and bars.** The number of ways to write n₁ + n₂ + … + nₖ = n with each nᵢ a non-negative integer is C(n + k − 1, k − 1). Think of n stars in a row and k − 1 bars that cut them into k groups. We choose which of the n + k − 1 positions hold the bars.\n\nIf every nᵢ must be at least 1, first give one to each variable. Then n − k is left to share freely, so the count is C(n − 1, k − 1).\n\nWorked example. How many non-negative integer solutions does n₁ + n₂ + n₃ = 5 have?\n\n- Here n = 5 and k = 3.\n- The count is C(5 + 2, 2) = C(7, 2) = 21.\n- With every variable at least 1, the count is C(4, 2) = 6.\n\n**Circular arrangements.** Seating n people round a table, where only the relative order matters, gives (n − 1)! ways, because we can fix one person and arrange the rest."
+    },
+    {
+     "heading": "Sample space, events and the three axioms",
+     "body": "An **experiment** is any process with an uncertain result, like tossing a coin. The **sample space**, usually written S or Ω, is the set of all possible outcomes. For two coin tosses, S = {HH, HT, TH, TT}.\n\nAn **event** is any subset of the sample space. \"At least one head\" is the event {HH, HT, TH}.\n\nEvents combine like sets. A ∪ B means A or B (or both) happens. A ∩ B means both happen. The complement Aᶜ means A does not happen.\n\nProbability is a rule P that gives each event a number, and it must obey three **axioms**:\n\n1. P(A) ≥ 0 for every event A.\n2. P(S) = 1, because something must happen.\n3. If A₁, A₂, … are pairwise disjoint (no two can happen together), then P(A₁ ∪ A₂ ∪ …) = P(A₁) + P(A₂) + ….\n\nEverything else is derived from these three. When all outcomes are **equally likely**, the probability of an event is simply the number of favourable outcomes divided by the total number of outcomes. That is why counting matters so much."
+    },
+    {
+     "heading": "Rules that follow from the axioms",
+     "body": "- **Complement rule:** P(Aᶜ) = 1 − P(A). This is often the fastest route. \"At least one\" problems are easier as 1 minus \"none\".\n- **Empty event:** P(∅) = 0.\n- **Monotonicity:** if A ⊆ B then P(A) ≤ P(B).\n- **Addition rule (inclusion–exclusion):** P(A ∪ B) = P(A) + P(B) − P(A ∩ B). We subtract the overlap because it was counted twice.\n- For three events: P(A ∪ B ∪ C) = P(A) + P(B) + P(C) − P(A ∩ B) − P(A ∩ C) − P(B ∩ C) + P(A ∩ B ∩ C).\n\nWorked example. A die is rolled 3 times. What is the probability of at least one six?\n\n- The chance of no six on one roll is 5/6.\n- The rolls are independent, so the chance of no six in three rolls is (5/6)³ = 125/216.\n- So the chance of at least one six is 1 − 125/216 = 91/216, about 0.421.\n\nWorked example with inclusion–exclusion. From 1 to 100, how many numbers are divisible by 2 or 3?\n\n- Divisible by 2: 50. Divisible by 3: 33. Divisible by both, that is by 6: 16.\n- So the count is 50 + 33 − 16 = 67, and the probability for a random pick is 0.67."
+    },
+    {
+     "heading": "Mutually exclusive versus independent",
+     "body": "These two ideas are often confused, and GATE loves to test the difference.\n\n**Mutually exclusive** (disjoint) means A and B cannot happen together: A ∩ B = ∅, so P(A ∩ B) = 0. Getting a 1 and getting a 6 on the same single roll are mutually exclusive.\n\n**Independent** means knowing that one happened does not change the chance of the other. Formally, P(A ∩ B) = P(A) × P(B). Getting a head on the first toss and a head on the second toss are independent.\n\nThe key fact: if P(A) > 0 and P(B) > 0, then mutually exclusive events are **never** independent. If A happens, B certainly did not, so knowing A changes B's chance all the way down to 0.\n\nIf A and B are independent, then so are A and Bᶜ, Aᶜ and B, and Aᶜ and Bᶜ.\n\nFor three or more events, **mutual independence** needs every pair and every larger group to multiply. For A, B, C, we need all three pairwise products and also P(A ∩ B ∩ C) = P(A) P(B) P(C). Pairwise independence alone is not enough.\n\nClassic counter-example: toss two fair coins. Let A be \"first is head\", B be \"second is head\", C be \"both tosses match\". Each has probability 1/2, and each pair has intersection probability 1/4, so they are pairwise independent. But A ∩ B ∩ C is just HH, with probability 1/4, not 1/8. So the three are not mutually independent."
+    },
+    {
+     "heading": "Worked GATE-style examples",
+     "body": "**Example 1: subsets and parity.** A non-empty subset of {1, 2, …, 10} is chosen at random. What is the chance that the product of its elements is odd?\n\n- The product is odd only if every chosen element is odd.\n- There are 5 odd numbers, so 2⁵ − 1 = 31 non-empty all-odd subsets.\n- There are 2¹⁰ − 1 = 1023 non-empty subsets in all.\n- So the probability is 31/1023, which is about 0.030.\n\n**Example 2: a random solution.** A non-negative integer solution of x + y + z = 6 is picked at random, all solutions equally likely. What is the chance that all three are positive?\n\n- All solutions: C(8, 2) = 28.\n- Positive solutions: C(5, 2) = 10.\n- Probability: 10/28 = 5/14, about 0.357.\n\n**Example 3: binomial counting.** A fair coin is tossed 5 times. What is the chance of exactly 2 heads?\n\n- Each sequence of 5 tosses has probability (1/2)⁵ = 1/32.\n- The number of sequences with exactly 2 heads is C(5, 2) = 10.\n- So the answer is 10/32 = 5/16.\n\n**Example 4: drawing without replacement.** Two cards are drawn from a 52-card deck. What is the chance both are aces?\n\n- Ways to pick 2 aces: C(4, 2) = 6. Ways to pick any 2 cards: C(52, 2) = 1326.\n- Probability: 6/1326 = 1/221."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Decide early whether order matters. Mixing ordered counts on top with unordered counts below the fraction gives wrong answers. Keep both the same.\n- \"Non-empty subset\" means the total is 2ⁿ − 1, not 2ⁿ. Read the word carefully.\n- Stars and bars counts solutions, and each solution is one outcome. Only use it for probability when the question says solutions are equally likely.\n- Mutually exclusive is not the same as independent. Disjoint events with positive probabilities are always dependent.\n- Pairwise independence does not give mutual independence.\n- For \"at least one\", use 1 minus \"none\". It saves time and avoids double counting.\n- Two events can be impossible together without anyone saying so. With three coin tosses, \"at least two heads\" and \"at least two tails\" can never both happen."
+    }
+   ],
+   "keyPoints": [
+    "Multiplication rule: m ways then n ways gives m × n ways.",
+    "ⁿPᵣ = n!/(n − r)! counts ordered arrangements; C(n, r) = n!/(r!(n − r)!) counts selections.",
+    "A set of n elements has 2ⁿ subsets and 2ⁿ − 1 non-empty subsets.",
+    "Non-negative solutions of n₁ + … + nₖ = n: C(n + k − 1, k − 1); positive solutions: C(n − 1, k − 1).",
+    "Axioms: P(A) ≥ 0, P(S) = 1, and additivity for disjoint events.",
+    "P(A ∪ B) = P(A) + P(B) − P(A ∩ B); P(Aᶜ) = 1 − P(A).",
+    "Independent: P(A ∩ B) = P(A)P(B). Mutually exclusive: P(A ∩ B) = 0.",
+    "Disjoint events with positive probabilities are never independent.",
+    "Pairwise independence does not imply mutual independence."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Combination",
+     "url": "https://en.wikipedia.org/wiki/Combination"
+    },
+    {
+     "title": "Wikipedia – Probability axioms",
+     "url": "https://en.wikipedia.org/wiki/Probability_axioms"
+    },
+    {
+     "title": "GATE Overflow – Probability questions (GATE DA)",
+     "url": "https://db.gateoverflow.in/tag/probability?start=0"
+    },
+    {
+     "title": "GATE Overflow – Engineering Mathematics: Probability",
+     "url": "https://gateoverflow.in/mathematics/probability"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "How many distinct arrangements are there of the letters of the word BANANA?",
+     "options": [],
+     "answer": "60",
+     "explanation": "BANANA has 6 letters: three A, two N and one B. The count is 6! divided by 3! for the A's and 2! for the N's. That is 720 / (6 × 2) = 60."
+    },
+    {
+     "type": "nat",
+     "q": "A fair die is rolled 4 times. The probability of getting at least one six is ______ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "0.51 to 0.52",
+     "explanation": "The chance of no six on a single roll is 5/6. The rolls are independent, so the chance of no six in 4 rolls is (5/6)⁴ = 625/1296, about 0.482. The chance of at least one six is 1 − 0.482 = 0.518."
+    },
+    {
+     "type": "msq",
+     "q": "Events A and B have P(A) = 0.6, P(B) = 0.5 and P(A ∪ B) = 0.8. Which of the following statements is/are correct?",
+     "options": [
+      "P(A ∩ B) = 0.3",
+      "A and B are independent",
+      "P(A | B) = 0.5",
+      "The probability that exactly one of A and B happens is 0.5"
+     ],
+     "answer": "A;B;D",
+     "explanation": "By inclusion–exclusion, P(A ∩ B) = 0.6 + 0.5 − 0.8 = 0.3, so A is correct. P(A) × P(B) = 0.6 × 0.5 = 0.3, which equals P(A ∩ B), so the events are independent and B is correct. P(A | B) = 0.3 / 0.5 = 0.6, not 0.5, so C is wrong. Exactly one happens with probability P(A ∪ B) − P(A ∩ B) = 0.8 − 0.3 = 0.5, so D is correct."
+    },
+    {
+     "type": "nat",
+     "q": "A committee of 3 is chosen from 5 men and 4 women. In how many ways can it be chosen so that it has at least one woman?",
+     "options": [],
+     "answer": "74",
+     "explanation": "Count all committees and subtract those with no woman. All committees of 3 from 9 people: C(9, 3) = 84. Committees with only men: C(5, 3) = 10. So the answer is 84 − 10 = 74."
+    },
+    {
+     "type": "mcq",
+     "q": "How many non-negative integer solutions does x₁ + x₂ + x₃ = 10 have?",
+     "options": [
+      "66",
+      "55",
+      "120",
+      "45"
+     ],
+     "answer": "A",
+     "explanation": "By stars and bars, the number of non-negative solutions of a sum of k = 3 variables equal to n = 10 is C(n + k − 1, k − 1). That is C(12, 2) = 12 × 11 / 2 = 66."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Let M be a randomly chosen non-empty subset of S = {1, 2, 3, …, 2026}. Which of the following is the probability that the product of all the elements of M is even?",
+     "options": [
+      "2¹⁰¹³(2¹⁰¹³ − 1)/2²⁰²⁶",
+      "2¹⁰¹³/2²⁰²⁶",
+      "2¹⁰¹³(2¹⁰¹³ − 1)/(2²⁰²⁶ − 1)",
+      "1/(2²⁰²⁶ − 1)"
+     ],
+     "answer": "C",
+     "explanation": "There are 2²⁰²⁶ − 1 non-empty subsets, all equally likely. The product is odd only when every element is odd. S has 1013 odd numbers, so there are 2¹⁰¹³ − 1 non-empty all-odd subsets. The subsets with an even product number (2²⁰²⁶ − 1) − (2¹⁰¹³ − 1) = 2²⁰²⁶ − 2¹⁰¹³ = 2¹⁰¹³(2¹⁰¹³ − 1). Dividing by 2²⁰²⁶ − 1 gives option C.",
+     "source": "https://db.gateoverflow.in/523206/gate-da-2026-question-9"
+    },
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Suppose that a computer program provides a non-negative and integer-valued random solution to the equation n₁ + n₂ + n₃ + n₄ = 20. Which of the following is the probability that all of n₁, n₂, n₃, n₄ in the provided solution are positive?",
+     "options": [
+      "C(19, 3)/C(23, 3)",
+      "C(20, 4)/C(24, 4)",
+      "C(20, 3)/C(23, 3)",
+      "C(19, 4)/C(24, 4)"
+     ],
+     "answer": "A",
+     "explanation": "Treat every non-negative solution as equally likely. By stars and bars, the number of non-negative solutions is C(20 + 3, 3) = C(23, 3). For positive solutions, give 1 to each variable first, leaving x₁ + x₂ + x₃ + x₄ = 16 with each xᵢ ≥ 0. That has C(16 + 3, 3) = C(19, 3) solutions. So the probability is C(19, 3)/C(23, 3).",
+     "source": "https://db.gateoverflow.in/523205/gate-da-2026-question-10"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "nat",
+     "q": "A quadratic polynomial (x − α)(x − β) over complex numbers is said to be square invariant if (x − α)(x − β) = (x − α²)(x − β²). Suppose from the set of all square invariant quadratic polynomials we choose one at random. The probability that the roots of the chosen polynomial are equal is ______. (rounded off to one decimal place)",
+     "options": [],
+     "answer": "0.5",
+     "explanation": "Square invariance means the pair of roots {α, β} equals the pair {α², β²}. Case 1: α = α² and β = β², so each root is 0 or 1. This gives x², (x − 1)² and x(x − 1). Case 2: α = β² and β = α² with α ≠ β. Then α = α⁴, and with α ≠ β the only option is the pair of complex cube roots of unity ω and ω², giving x² + x + 1. So there are 4 square invariant polynomials. Two of them, x² and (x − 1)², have equal roots. The probability is 2/4 = 0.5.",
+     "source": "https://gateoverflow.in/460839/gate-cse-2025-set-2-question-54"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "Three fair coins are tossed independently. T is the event that two or more tosses result in heads. S is the event that two or more tosses result in tails. What is the probability of the event T ∩ S?",
+     "options": [
+      "0",
+      "0.5",
+      "0.25",
+      "1"
+     ],
+     "answer": "A",
+     "explanation": "With three tosses, the heads and tails counts add up to 3. Two or more heads means at most one tail. So T and S cannot both happen. T ∩ S is the empty event, and its probability is 0.",
+     "source": "https://db.gateoverflow.in/422960/gate-ds%26ai-2024-question-2"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "The probability of a boy or a girl being born is 1/2. For a family having only three children, what is the probability of having two girls and one boy?",
+     "options": [
+      "3/8",
+      "1/8",
+      "1/4",
+      "1/2"
+     ],
+     "answer": "A",
+     "explanation": "Each ordered sequence of three children has probability (1/2)³ = 1/8. The sequences with two girls and one boy are BGG, GBG and GGB, that is C(3, 1) = 3 sequences. So the probability is 3 × 1/8 = 3/8.",
+     "source": "https://db.gateoverflow.in/422965/gate-ds%26ai-2024-ga-question-7"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider a permutation sampled uniformly at random from the set of all permutations of {1, 2, 3, …, n} for some n ≥ 4. Let X be the event that 1 occurs before 2 in the permutation, and Y the event that 3 occurs before 4. Which one of the following statements is TRUE?",
+     "options": [
+      "The events X and Y are mutually exclusive",
+      "The events X and Y are independent",
+      "Either event X or Y must occur",
+      "Event X is more likely than event Y"
+     ],
+     "answer": "B",
+     "explanation": "By symmetry, 1 is equally likely to come before or after 2, so P(X) = 1/2, and likewise P(Y) = 1/2. The relative order of 1 and 2 and the relative order of 3 and 4 involve different elements, and all four combinations are equally likely, so P(X ∩ Y) = 1/4. Since 1/4 = 1/2 × 1/2, X and Y are independent. They can happen together, as in 1 2 3 4, so they are not mutually exclusive. Neither has to happen, as in 2 1 4 3. And they are equally likely. So only B is true.",
+     "source": "https://gateoverflow.in/422838/gate-cse-2024-set-1-question-4"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "msq",
+     "q": "Let A and B be two events in a probability space with P(A) = 0.3, P(B) = 0.5, and P(A ∩ B) = 0.1. Which of the following statements is/are TRUE?",
+     "options": [
+      "The two events A and B are independent",
+      "P(A ∪ B) = 0.7",
+      "P(A ∩ Bᶜ) = 0.2, where Bᶜ is the complement of the event B",
+      "P(Aᶜ ∩ Bᶜ) = 0.4, where Aᶜ and Bᶜ are the complements of the events A and B, respectively"
+     ],
+     "answer": "B;C",
+     "explanation": "P(A) × P(B) = 0.15, which is not 0.1, so A and B are not independent. By inclusion–exclusion, P(A ∪ B) = 0.3 + 0.5 − 0.1 = 0.7, so the second statement is true. P(A ∩ Bᶜ) is the part of A outside B, which is 0.3 − 0.1 = 0.2, so the third statement is true. P(Aᶜ ∩ Bᶜ) = 1 − P(A ∪ B) = 0.3, not 0.4. So the answer is B and C.",
+     "source": "https://gateoverflow.in/422825/gate-cse-2024-set-1-question-17"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "When six unbiased dice are rolled simultaneously, the probability of getting all distinct numbers (i.e., 1, 2, 3, 4, 5, and 6) is",
+     "options": [
+      "1/324",
+      "5/324",
+      "7/324",
+      "11/324"
+     ],
+     "answer": "B",
+     "explanation": "Each die has 6 faces, so there are 6⁶ = 46656 equally likely outcomes. All six numbers appear exactly when the dice show some arrangement of 1 to 6, and there are 6! = 720 such arrangements. So the probability is 720/46656. Dividing top and bottom by 144 gives 5/324.",
+     "source": "https://gateoverflow.in/422889/gate-cse-2024-set-2-question-8"
+    },
+    {
+     "year": 2023,
+     "type": "msq",
+     "q": "Consider a random experiment where two fair coins are tossed. Let A be the event that denotes HEAD on both the throws, B be the event that denotes HEAD on the first throw, and C be the event that denotes HEAD on the second throw. Which of the following statements is/are TRUE?",
+     "options": [
+      "A and B are independent.",
+      "A and C are independent.",
+      "B and C are independent.",
+      "Prob(B | C) = Prob(B)"
+     ],
+     "answer": "C;D",
+     "explanation": "The sample space is HH, HT, TH, TT, each with probability 1/4. So P(A) = 1/4 and P(B) = P(C) = 1/2. A ∩ B is just HH, with probability 1/4, but P(A)P(B) = 1/8, so A and B are dependent. The same holds for A and C. B ∩ C is HH, with probability 1/4 = P(B)P(C), so B and C are independent. Then P(B | C) = (1/4)/(1/2) = 1/2 = P(B). So C and D are true.",
+     "source": "https://gateoverflow.in/399268/gate-cse-2023-question-43"
+    },
+    {
+     "year": 2020,
+     "type": "nat",
+     "q": "For n > 2, let a ∈ {0, 1}ⁿ be a non-zero vector. Suppose that x is chosen uniformly at random from {0, 1}ⁿ. Then, the probability that ∑ from i = 1 to n of aᵢxᵢ is an odd number is ______",
+     "options": [],
+     "answer": "0.5",
+     "explanation": "Only the positions where aᵢ = 1 matter, because the other terms are zero. Say a has k ≥ 1 ones. The sum is the number of ones of x in those k positions. Pick one of those positions, say j. For any setting of the other bits of x, flipping xⱼ changes the parity of the sum. So the vectors x pair up into one with an odd sum and one with an even sum. Exactly half of all x give an odd sum, so the probability is 0.5.",
+     "source": "https://gateoverflow.in/333186/gate-cse-2020-question-45"
+    }
+   ]
+  },
+  {
+   "id": "prob-conditional-bayes",
+   "title": "Joint, Conditional Probability, Bayes Theorem and Conditional Expectation",
+   "summary": "How the chance of one event changes once we know another has happened, how to reverse such conditions with Bayes theorem, and how to average and measure spread under a condition. GATE asks a Bayes or total-probability numerical question in most papers.",
+   "syllabusPoints": [
+    "Counting (permutation and combinations), probability axioms, Sample space, events, independent events, mutually exclusive events, marginal, conditional and joint probability, Bayes Theorem, conditional expectation and variance.",
+    "Probability and Statistics: Random variables. Uniform, normal, exponential, Poisson and binomial distributions. Mean, median, mode and standard deviation. Conditional probability and Bayes theorem."
+   ],
+   "sections": [
+    {
+     "heading": "Joint, marginal and conditional probability",
+     "body": "When we look at two features of the same experiment together, we use three kinds of probability.\n\n- **Joint probability** P(A ∩ B), also written P(A, B), is the chance that both happen.\n- **Marginal probability** P(A) is the chance of A alone, ignoring B. We get it by adding the joint probabilities over every possibility for B.\n- **Conditional probability** P(A | B), read \"A given B\", is the chance of A once we know B has happened. It equals P(A ∩ B) / P(B), provided P(B) > 0.\n\nThe idea behind the formula is simple. Once we know B happened, B becomes our new, smaller sample space. We ask what fraction of B is also inside A.\n\nA table makes this concrete. Suppose 100 students are sorted by whether they studied and whether they passed:\n\n| | Passed | Failed | Total |\n|---|---|---|---|\n| Studied | 45 | 5 | 50 |\n| Did not study | 15 | 35 | 50 |\n| Total | 60 | 40 | 100 |\n\n- Joint: P(studied and passed) = 45/100 = 0.45.\n- Marginal: P(passed) = 60/100 = 0.6. This is the row total, the sum along the margin, which is where the name comes from.\n- Conditional: P(passed | studied) = 45/50 = 0.9, while P(studied | passed) = 45/60 = 0.75.\n\nNotice that P(A | B) and P(B | A) are usually different numbers. Mixing them up is the most common error in this topic."
+    },
+    {
+     "heading": "Multiplication rule, chain rule and total probability",
+     "body": "Rearranging the definition gives the **multiplication rule**: P(A ∩ B) = P(B) × P(A | B) = P(A) × P(B | A).\n\nFor more events, the **chain rule** multiplies step by step: P(A ∩ B ∩ C) = P(A) × P(B | A) × P(C | A ∩ B).\n\nExample. Draw three cards without replacement. The chance that all three are hearts is 13/52 × 12/51 × 11/50 = 1716/132600, about 0.0129.\n\n**Law of total probability.** Suppose B₁, B₂, …, Bₖ split the sample space into pieces that do not overlap and together cover everything. Then for any event A:\n\nP(A) = P(A | B₁) P(B₁) + P(A | B₂) P(B₂) + … + P(A | Bₖ) P(Bₖ).\n\nIn words, the overall chance of A is a weighted average of its chance in each case, weighted by how likely each case is. The simplest split is B and Bᶜ: P(A) = P(A | B) P(B) + P(A | Bᶜ) P(Bᶜ).\n\nExample. A factory has two machines. Machine 1 makes 60% of items with a 2% defect rate. Machine 2 makes 40% of items with a 5% defect rate. The overall defect rate is 0.6 × 0.02 + 0.4 × 0.05 = 0.012 + 0.020 = 0.032."
+    },
+    {
+     "heading": "Bayes theorem, step by step",
+     "body": "Bayes theorem turns a condition around. If we know how likely the evidence is under each cause, it tells us how likely each cause is given the evidence:\n\nP(Bᵢ | A) = P(A | Bᵢ) P(Bᵢ) / P(A), where P(A) comes from the law of total probability.\n\nThe pieces have names. P(Bᵢ) is the **prior**, our belief before the evidence. P(A | Bᵢ) is the **likelihood**. P(Bᵢ | A) is the **posterior**, our updated belief.\n\n**Worked example: a rare disease.** One person in a hundred has a disease. A test catches it 99% of the time when it is present. It also gives a false positive 5% of the time when it is absent. A person tests positive. What is the chance they have the disease?\n\n1. Prior: P(D) = 0.01, so P(Dᶜ) = 0.99.\n2. Likelihoods: P(+ | D) = 0.99 and P(+ | Dᶜ) = 0.05.\n3. Total probability of a positive: 0.99 × 0.01 + 0.05 × 0.99 = 0.0099 + 0.0495 = 0.0594.\n4. Bayes: P(D | +) = 0.0099 / 0.0594 ≈ 0.167.\n\nSo even after a positive test, the chance of disease is only about one in six. The disease is so rare that false positives from the large healthy group outnumber true positives. This surprise is exactly why GATE likes Bayes questions.\n\nA tidy way to organise any Bayes problem is a tree. The first branches are the causes with their priors. The second branches are the evidence with its likelihoods. Multiply along each path, add the paths that show the evidence for the denominator, and keep the path you want for the numerator."
+    },
+    {
+     "heading": "Independence and conditional independence",
+     "body": "A and B are independent exactly when P(A | B) = P(A). Knowing B tells us nothing new about A. This matches the product rule P(A ∩ B) = P(A) P(B).\n\n**Conditional independence** is a weaker, local version. A and B are conditionally independent given C if P(A ∩ B | C) = P(A | C) P(B | C). Once C is known, learning B adds nothing about A.\n\nThe two notions do not imply each other.\n\n- **Common cause.** Rain makes both the grass wet and people carry umbrellas. Wet grass and umbrellas are dependent, but given whether it rained, they are independent.\n- **Common effect.** Two independent coins decide whether a bell rings, and it rings only if the coins match. The coins are independent, but once we know the bell rang, learning the first coin tells us the second. So they become dependent given the common effect. This is called explaining away.\n\nThis matters in Bayesian networks, which GATE DA uses. A network writes the joint probability as a product of each variable given its parents, for example P(U, V, W) = P(U) P(V) P(W | U, V). To find one joint probability, look up each factor in its table and multiply."
+    },
+    {
+     "heading": "Conditional expectation and the tower rule",
+     "body": "The **conditional expectation** E[Y | X = x] is the average value of Y among only those outcomes where X equals x.\n\n- For discrete variables: E[Y | X = x] = ∑ y · P(Y = y | X = x).\n- For continuous variables: E[Y | X = x] = ∫ y · f(y | x) dy, where f(y | x) is the conditional density.\n\nAs x varies, E[Y | X] becomes a random variable in its own right, a function of X.\n\nThe **tower rule**, also called the law of total expectation, says E[ E[Y | X] ] = E[Y]. In words: average the conditional averages, weighting by how likely each condition is, and you get the overall average.\n\nWorked example. Pick X uniformly from {1, 2, 3}. Then toss a fair coin X times and let Y be the number of heads.\n\n- Given X = x, Y is binomial with x tosses, so E[Y | X = x] = x/2.\n- E[X] = (1 + 2 + 3)/3 = 2.\n- So E[Y] = E[X/2] = 2/2 = 1.\n\n**First-step analysis** uses the same idea to find expected waiting times. Condition on what happens at the first step, then solve the equation.\n\nWorked example: expected tosses of a fair coin until two heads in a row.\n\n1. Let E₀ be the expected tosses from the start, and E₁ the expected tosses when the last toss was a head.\n2. From the start, one toss is used. With probability 1/2 it is a head and we move to E₁. Otherwise we restart. So E₀ = 1 + (1/2) E₁ + (1/2) E₀.\n3. From E₁, one toss is used. With probability 1/2 it is a head and we are done. Otherwise we restart. So E₁ = 1 + (1/2) E₀.\n4. Substitute: E₀ = 1 + (1/2)(1 + E₀/2) + E₀/2, which gives E₀/4 = 3/2, so E₀ = 6."
+    },
+    {
+     "heading": "Conditional variance and the law of total variance",
+     "body": "The **conditional variance** Var(Y | X = x) measures the spread of Y among outcomes where X = x. It is E[Y² | X = x] − (E[Y | X = x])².\n\nThe **law of total variance** splits the total spread into two parts:\n\nVar(Y) = E[ Var(Y | X) ] + Var( E[Y | X] ).\n\nThe first part is the average spread inside each group. The second part is how much the group averages themselves differ. Statisticians call these the within-group and between-group variance.\n\nWorked example. A fair coin picks a machine. If heads (X = 1), the output Y has mean 10 and variance 4. If tails (X = 0), Y has mean 6 and variance 4.\n\n1. Inside each group the variance is 4, so E[Var(Y | X)] = 4.\n2. The group means are 10 and 6, each with probability 1/2. Their average is 8, and their variance is ((10 − 8)² + (6 − 8)²)/2 = 4.\n3. So Var(Y) = 4 + 4 = 8.\n\nA useful corollary: if E[Y | X] = X², then Cov(X, Y) = E[X · E[Y | X]] − E[X] E[Y] = E[X³] − E[X] E[X²]. For a variable symmetric about 0, this is 0, even though Y clearly depends on X."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- P(A | B) is not P(B | A). Write down which is given and which is asked before calculating.\n- In Bayes questions, always compute the denominator with total probability. Forgetting the false positives is the classic error.\n- Conditioning on B shrinks the sample space to B. Divide by P(B), not by 1.\n- Independence and conditional independence are different. A common effect can make independent causes dependent.\n- When sampling without replacement, later draws depend on earlier ones. Use the chain rule with updated counts.\n- For expected waiting times, define one unknown per state and write one equation per state. Do not guess the answer from a pattern.\n- E[Y | X] is a random variable. E[Y | X = x] is a number."
+    }
+   ],
+   "keyPoints": [
+    "P(A | B) = P(A ∩ B) / P(B), for P(B) > 0.",
+    "Marginal = sum of joint probabilities over the other variable.",
+    "Chain rule: P(A ∩ B ∩ C) = P(A) P(B | A) P(C | A ∩ B).",
+    "Total probability: P(A) = ∑ P(A | Bᵢ) P(Bᵢ) over a partition.",
+    "Bayes: P(Bᵢ | A) = P(A | Bᵢ) P(Bᵢ) / ∑ P(A | Bⱼ) P(Bⱼ).",
+    "A rare condition plus an imperfect test gives a small posterior.",
+    "Tower rule: E[E[Y | X]] = E[Y].",
+    "Total variance: Var(Y) = E[Var(Y | X)] + Var(E[Y | X]).",
+    "Expected tosses of a fair coin until two heads in a row: 6."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Bayes' theorem",
+     "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem"
+    },
+    {
+     "title": "Wikipedia – Law of total variance",
+     "url": "https://en.wikipedia.org/wiki/Law_of_total_variance"
+    },
+    {
+     "title": "GATE Overflow – questions tagged conditional-probability",
+     "url": "https://gateoverflow.in/tag/conditional-probability"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2026 questions",
+     "url": "https://db.gateoverflow.in/tag/gateda-2026"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Box 1 has 3 red and 2 blue balls. Box 2 has 1 red and 4 blue balls. A fair coin decides which box to use, and one ball is drawn from that box. The ball is red. The probability that it came from Box 1 is ______ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "0.75",
+     "explanation": "Each box is chosen with probability 0.5. P(red | Box 1) = 3/5 = 0.6 and P(red | Box 2) = 1/5 = 0.2. By total probability, P(red) = 0.5 × 0.6 + 0.5 × 0.2 = 0.4. By Bayes, P(Box 1 | red) = 0.3 / 0.4 = 0.75."
+    },
+    {
+     "type": "nat",
+     "q": "X is chosen uniformly from {1, 2, 3}. Given X = x, a fair coin is tossed x times and Y is the number of heads. The value of E[Y] is ______.",
+     "options": [],
+     "answer": "1",
+     "explanation": "Given X = x, Y is binomial with x trials and success chance 1/2, so E[Y | X = x] = x/2. By the tower rule, E[Y] = E[X]/2. E[X] = (1 + 2 + 3)/3 = 2. So E[Y] = 1."
+    },
+    {
+     "type": "mcq",
+     "q": "X is Bernoulli with P(X = 1) = 1/2. Given X = 0, Y is normal with mean 0 and variance 1. Given X = 1, Y is normal with mean 2 and variance 1. What is Var(Y)?",
+     "options": [
+      "1",
+      "2",
+      "3",
+      "5"
+     ],
+     "answer": "B",
+     "explanation": "Use the law of total variance. The variance inside each group is 1, so E[Var(Y | X)] = 1. The conditional mean is E[Y | X] = 2X, and Var(2X) = 4 × Var(X) = 4 × 1/4 = 1. Adding, Var(Y) = 1 + 1 = 2."
+    },
+    {
+     "type": "msq",
+     "q": "P(A) = 0.3, P(B | A) = 0.5 and P(B | Aᶜ) = 0.2. Which of the following is/are correct?",
+     "options": [
+      "P(B) = 0.29",
+      "P(A ∩ B) = 0.15",
+      "A and B are independent",
+      "P(A | B) > P(A)"
+     ],
+     "answer": "A;B;D",
+     "explanation": "P(A ∩ B) = 0.3 × 0.5 = 0.15, so option B is correct. P(Aᶜ ∩ B) = 0.7 × 0.2 = 0.14, so P(B) = 0.15 + 0.14 = 0.29, and option A is correct. P(B | A) = 0.5 differs from P(B) = 0.29, so the events are not independent and option C is wrong. P(A | B) = 0.15 / 0.29 ≈ 0.517, which is larger than 0.3, so option D is correct."
+    },
+    {
+     "type": "nat",
+     "q": "Machines M1, M2 and M3 make 50%, 30% and 20% of a factory's output, with defect rates 1%, 2% and 3% respectively. A randomly chosen item is defective. The probability that it was made by M3 is ______ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "0.35 to 0.36",
+     "explanation": "The defective paths have probabilities 0.5 × 0.01 = 0.005, 0.3 × 0.02 = 0.006 and 0.2 × 0.03 = 0.006. Their total is P(defective) = 0.017. By Bayes, P(M3 | defective) = 0.006 / 0.017 ≈ 0.353."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "nat",
+     "q": "A clinic specializes in testing for a disease D. The result of the test can be either positive or negative. A study revealed that if a person suffers from the disease D, the test result in that clinic comes out positive 80% of the time, and negative 20% of the time. If a person is not suffering from the disease D, the test comes out positive 10% of the time and negative 90% of the time. It is also known that among the general population, the disease D occurs in 30% of the individuals. If a person tests positive for D in that clinic, the probability that he/she actually suffers from the disease D is ______. (Rounded off to two decimal places)",
+     "options": [],
+     "answer": "0.76 to 0.78",
+     "explanation": "The prior is P(D) = 0.3, so P(not D) = 0.7. The true positive path has probability 0.8 × 0.3 = 0.24. The false positive path has probability 0.1 × 0.7 = 0.07. So P(positive) = 0.24 + 0.07 = 0.31. By Bayes, P(D | positive) = 0.24/0.31 ≈ 0.774, which rounds to 0.77.",
+     "source": "https://db.gateoverflow.in/523167/gate-da-2026-question-47"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "An urn contains one red ball and one blue ball. At each step, a ball is picked uniformly at random from the urn, and this ball together with another ball of the same color is put back in the urn. The probability that there are equal number of red and blue balls after two steps is",
+     "options": [
+      "1/4",
+      "1/3",
+      "1/2",
+      "2/3"
+     ],
+     "answer": "B",
+     "explanation": "After two steps the urn has 4 balls, so equal numbers means 2 red and 2 blue. That needs one red pick and one blue pick. Red first has probability 1/2, after which the urn has 2 red and 1 blue, so blue next has probability 1/3. This path gives 1/6. By symmetry, blue then red also gives 1/6. The total is 1/6 + 1/6 = 1/3.",
+     "source": "https://gateoverflow.in/523079/gate-cse-2026-set-1-question-1"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "nat",
+     "q": "Suppose an unbiased coin is tossed 6 times. Each coin toss is independent of all previous coin tosses. Let E1 be the event that among the second, fourth, and sixth coin tosses, there are at least two heads. Let E2 be the event that among the first, second, third, and fifth coin tosses, there are equal number of heads and tails. The conditional probability P(E1 | E2) is equal to ______ (rounded off to one decimal place).",
+     "options": [],
+     "answer": "0.5",
+     "explanation": "E2 fixes tosses 1, 2, 3 and 5 to have two heads and two tails, and it says nothing about tosses 4 and 6. Given E2, toss 2 is a head with probability 2/4 = 1/2 by symmetry. If toss 2 is a head, E1 needs at least one head in tosses 4 and 6, with probability 3/4. If toss 2 is a tail, E1 needs both tosses 4 and 6 to be heads, with probability 1/4. So P(E1 | E2) = (1/2)(3/4) + (1/2)(1/4) = 1/2 = 0.5.",
+     "source": "https://gateoverflow.in/523093/gate-cse-2026-set-2-question-53"
+    },
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "nat",
+     "q": "A box contains 5 coins: 4 regular coins and 1 fake coin. When a regular coin is tossed, the probability P(head) = 0.5 and for a fake coin, P(head) = 1. You pick a coin at random and toss it twice, and get two heads. The probability that the coin you have chosen is the fake coin is ______. (rounded off to two decimal places)",
+     "options": [],
+     "answer": "0.49 to 0.51",
+     "explanation": "The prior is P(fake) = 1/5 and P(regular) = 4/5. A fake coin always gives two heads, so that path has probability 1/5 × 1 = 1/5. A regular coin gives two heads with probability 1/4, so that path has probability 4/5 × 1/4 = 1/5. The total chance of two heads is 2/5. By Bayes, P(fake | two heads) = (1/5)/(2/5) = 0.5.",
+     "source": "https://gateoverflow.in/460058/gate-cse-2025-set-1-question-22"
+    },
+    {
+     "year": 2024,
+     "type": "nat",
+     "q": "Consider two events T and S. Let T̄ denote the complement of the event T. The probability associated with different events are given as follows:\n\nP(T̄) = 0.6, P(S | T) = 0.3, P(S | T̄) = 0.6\n\nThen, P(T | S) is ______ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "0.25",
+     "explanation": "First, P(T) = 1 − 0.6 = 0.4. The joint probability P(S ∩ T) = 0.3 × 0.4 = 0.12. Also P(S ∩ T̄) = 0.6 × 0.6 = 0.36. By total probability, P(S) = 0.12 + 0.36 = 0.48. By Bayes, P(T | S) = 0.12/0.48 = 0.25.",
+     "source": "https://db.gateoverflow.in/422914/gate-ds%26ai-2024-question-48"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "Consider five random variables U, V, W, X, and Y whose joint distribution satisfies:\n\nP(U, V, W, X, Y) = P(U) P(V) P(W | U, V) P(X | W) P(Y | W)\n\nWhich ONE of the following statements is FALSE?",
+     "options": [
+      "Y is conditionally independent of V given W",
+      "X is conditionally independent of U given W",
+      "U and V are conditionally independent given W",
+      "Y and X are conditionally independent given W"
+     ],
+     "answer": "C",
+     "explanation": "The factorisation describes a network where U and V are both parents of W, and W is the only parent of X and of Y. Given W, X and Y depend only on W, so X and Y are independent of each other and of U and V given W. That makes A, B and D true. But W is a common effect of U and V. U and V start out independent, yet once W is known, learning U tells us something about V, the explaining-away effect. So U and V are not conditionally independent given W, and statement C is false.",
+     "source": "https://db.gateoverflow.in/422948/gate-ds%26ai-2024-question-14"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "A fair six-sided die (with faces numbered 1, 2, 3, 4, 5, 6) is repeatedly thrown independently. What is the expected number of times the die is thrown until two consecutive throws of even numbers are seen?",
+     "options": [
+      "2",
+      "4",
+      "6",
+      "8"
+     ],
+     "answer": "C",
+     "explanation": "Each throw is even with probability 1/2. Let E₀ be the expected throws from the start and E₁ the expected throws when the last throw was even. From the start, one throw is used: with probability 1/2 it is even and we move to E₁, otherwise we restart. So E₀ = 1 + E₁/2 + E₀/2. From E₁, one throw is used: with probability 1/2 it is even and we stop, otherwise we restart. So E₁ = 1 + E₀/2. Substituting, E₀ = 1 + 1/2 + E₀/4 + E₀/2, so E₀/4 = 3/2 and E₀ = 6.",
+     "source": "https://db.gateoverflow.in/422936/gate-ds%26ai-2024-question-26"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "mcq",
+     "q": "A bag has r red balls and b black balls. All balls are identical except for their colours. In a trial, a ball is randomly drawn from the bag, its colour is noted and the ball is placed back into the bag along with another ball of the same colour. Note that the number of balls in the bag will increase by one, after the trial. A sequence of four such trials is conducted. Which one of the following choices gives the probability of drawing a red ball in the fourth trial?",
+     "options": [
+      "r/(r + b)",
+      "r/(r + b + 3)",
+      "(r + 3)/(r + b + 3)",
+      "(r/(r + b)) · ((r + 1)/(r + b + 1)) · ((r + 2)/(r + b + 2)) · ((r + 3)/(r + b + 3))"
+     ],
+     "answer": "A",
+     "explanation": "Check the second draw first with total probability. P(red on 2nd) = (r/(r + b)) × ((r + 1)/(r + b + 1)) + (b/(r + b)) × (r/(r + b + 1)). Factor out r/((r + b)(r + b + 1)) to get r(r + 1 + b)/((r + b)(r + b + 1)) = r/(r + b). So the second draw has the same chance of red as the first. Applying the same argument from any state, step after step, every draw has red probability r/(r + b), including the fourth. Option D is the chance that all four draws are red, which is a different event.",
+     "source": "https://gateoverflow.in/357507/gate-cse-2021-set-2-question-33"
+    },
+    {
+     "year": 2018,
+     "type": "nat",
+     "q": "Consider Guwahati (G) and Delhi (D) whose temperatures can be classified as high (H), medium (M) and low (L). Let P(H_G) denote the probability that Guwahati has high temperature. Similarly, P(M_G) and P(L_G) denotes the probability of Guwahati having medium and low temperatures respectively. Similarly, we use P(H_D), P(M_D) and P(L_D) for Delhi.\n\nThe following table gives the conditional probabilities for Delhi's temperature given Guwahati's temperature.\n\n| | H_D | M_D | L_D |\n|---|---|---|---|\n| H_G | 0.40 | 0.48 | 0.12 |\n| M_G | 0.10 | 0.65 | 0.25 |\n| L_G | 0.01 | 0.50 | 0.49 |\n\nIf it is known that P(H_G) = 0.2, P(M_G) = 0.5, and P(L_G) = 0.3, then the probability (correct to two decimal places) that Guwahati has high temperature given that Delhi has high temperature is ______.",
+     "options": [],
+     "answer": "0.60 to 0.61",
+     "explanation": "We need P(H_G | H_D). By total probability, P(H_D) = 0.40 × 0.2 + 0.10 × 0.5 + 0.01 × 0.3 = 0.08 + 0.05 + 0.003 = 0.133. The joint probability of both high is P(H_D | H_G) × P(H_G) = 0.40 × 0.2 = 0.08. By Bayes, P(H_G | H_D) = 0.08/0.133 ≈ 0.6015, which is 0.60 to two decimals.",
+     "source": "https://gateoverflow.in/204119/gate-cse-2018-question-44"
+    },
+    {
+     "year": 2016,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the following experiment.\n\nStep 1. Flip a fair coin twice.\n\nStep 2. If the outcomes are (TAILS, HEADS) then output Y and stop.\n\nStep 3. If the outcomes are either (HEADS, HEADS) or (HEADS, TAILS), then output N and stop.\n\nStep 4. If the outcomes are (TAILS, TAILS), then go to Step 1.\n\nThe probability that the output of the experiment is Y is (up to two decimal places) ______",
+     "options": [],
+     "answer": "0.33 to 0.34",
+     "explanation": "Each round of two flips gives TH with probability 1/4 (output Y), HH or HT with probability 1/2 (output N), and TT with probability 1/4 (repeat). A repeat starts a fresh, identical round, so the final output is decided by the round that stops. Conditioning on stopping, P(Y) = P(TH | not TT) = (1/4)/(3/4) = 1/3. Equivalently, P(Y) = 1/4 + (1/4)(1/4) + … = (1/4)/(1 − 1/4) = 1/3 ≈ 0.33.",
+     "source": "https://gateoverflow.in/39709/gate-cse-2016-set-1-question-29"
+    }
+   ]
+  },
+  {
+   "id": "prob-descriptive",
+   "title": "Descriptive Statistics: Mean, Median, Mode, Spread, Covariance and Correlation",
+   "summary": "How to summarise data with a centre (mean, median, mode) and a spread (variance, standard deviation), and how to measure how two variables move together with covariance and correlation. GATE asks direct calculations and tricky true or false statements on these.",
+   "syllabusPoints": [
+    "Mean, median, mode and standard deviation, correlation, and covariance.",
+    "Probability and Statistics: Random variables. Uniform, normal, exponential, Poisson and binomial distributions. Mean, median, mode and standard deviation. Conditional probability and Bayes theorem."
+   ],
+   "sections": [
+    {
+     "heading": "The mean",
+     "body": "The **mean**, or arithmetic average, of n values x₁, x₂, …, xₙ is their sum divided by n. We write it as x̄ = (x₁ + x₂ + … + xₙ)/n.\n\nWorked example. For the data 2, 4, 4, 4, 5, 5, 7, 9:\n\n- The sum is 2 + 4 + 4 + 4 + 5 + 5 + 7 + 9 = 40.\n- There are 8 values.\n- So the mean is 40/8 = 5.\n\nA **weighted mean** gives each value a weight: (w₁x₁ + … + wₙxₙ)/(w₁ + … + wₙ). If one class of 30 students averages 70 and another of 20 averages 80, the combined mean is (30 × 70 + 20 × 80)/50 = 3700/50 = 74.\n\nThree properties are worth remembering.\n\n- The deviations from the mean always add up to zero: ∑(xᵢ − x̄) = 0.\n- If every value is shifted by a constant c, the mean shifts by c.\n- If every value is multiplied by a, the mean is multiplied by a.\n\nThe mean is pulled strongly by extreme values. One salary of a crore in a small office can make the mean salary misleading."
+    },
+    {
+     "heading": "The median and the mode",
+     "body": "The **median** is the middle value once the data is sorted. With n values:\n\n- If n is odd, the median is the value in position (n + 1)/2.\n- If n is even, the median is the average of the two middle values, in positions n/2 and n/2 + 1.\n\nFor 2, 4, 4, 4, 5, 5, 7, 9 there are 8 values, so we average the 4th and 5th: (4 + 5)/2 = 4.5.\n\nThe median is **robust**: an extreme value barely moves it. Changing the 9 to 900 leaves the median at 4.5, while the mean jumps.\n\nThe **mode** is the most frequent value. Here 4 appears three times, so the mode is 4. Data can have no mode (all values appear once), one mode, or several modes. When a question says \"a single mode\", it means one value appears strictly more often than every other.\n\nFor a continuous distribution, the median is the point m where the CDF reaches one half, F(m) = 1/2. The mode is where the density peaks.\n\n**Skew.** In a symmetric distribution, mean, median and mode coincide. If the right tail is long (right skew), the mean is pulled above the median, and the median sits above the mode. For left skew the order flips."
+    },
+    {
+     "heading": "Variance and standard deviation",
+     "body": "The **variance** measures how far values spread around the mean. It is the average of the squared deviations.\n\n- **Population variance:** σ² = ∑(xᵢ − μ)² / n.\n- **Sample variance:** s² = ∑(xᵢ − x̄)² / (n − 1).\n\nWe divide by n − 1 for a sample because the deviations from the sample mean must add to zero, which leaves only n − 1 free values. Dividing by n − 1 makes s² an unbiased estimate of σ². GATE usually says which one it wants. If it gives a full population or a random variable, use n.\n\nThe **standard deviation** is the square root of the variance. It has the same units as the data, which makes it easier to interpret.\n\nWorked example with 2, 4, 4, 4, 5, 5, 7, 9 (mean 5):\n\n1. Deviations: −3, −1, −1, −1, 0, 0, 2, 4.\n2. Squares: 9, 1, 1, 1, 0, 0, 4, 16. Their sum is 32.\n3. Population variance: 32/8 = 4, so the standard deviation is 2.\n4. Sample variance: 32/7 ≈ 4.571, so s ≈ 2.138.\n\nA shortcut formula avoids computing every deviation: σ² = (mean of the squares) − (square of the mean). Here the mean of the squares is (4 + 16 + 16 + 16 + 25 + 25 + 49 + 81)/8 = 232/8 = 29, and 29 − 5² = 4. Same answer."
+    },
+    {
+     "heading": "Linear changes and z-scores",
+     "body": "If we transform each value by y = a·x + b, then:\n\n- the mean becomes a·x̄ + b,\n- the variance becomes a²·σ²,\n- the standard deviation becomes |a|·σ.\n\nAdding a constant shifts everything equally, so it does not change the spread at all. Multiplying by a stretches every distance by |a|, so the variance grows by a².\n\nExample. Temperatures in Celsius have mean 20 and standard deviation 5. In Fahrenheit, F = 1.8·C + 32. The mean becomes 1.8 × 20 + 32 = 68, and the standard deviation becomes 1.8 × 5 = 9.\n\nA **z-score** tells how many standard deviations a value lies from the mean: z = (x − μ)/σ. It removes units, so values from different scales can be compared.\n\nExample. Mean income is 50,000 with standard deviation 8,000. An income of 62,000 has z = 12,000/8,000 = 1.5. It is one and a half standard deviations above average.\n\nAfter z-score normalisation, the whole data set has mean 0 and standard deviation 1. Note that min–max normalisation, (x − min)/(max − min), is a different method that maps the data into the range 0 to 1."
+    },
+    {
+     "heading": "Covariance",
+     "body": "**Covariance** measures whether two variables tend to move together.\n\n- For random variables: Cov(X, Y) = E[(X − μₓ)(Y − μᵧ)] = E[XY] − E[X] E[Y].\n- For n data pairs: Cov = ∑(xᵢ − x̄)(yᵢ − ȳ)/n, or divide by n − 1 for a sample.\n\nIf large X tends to go with large Y, the products of deviations are mostly positive, and covariance is positive. If large X goes with small Y, covariance is negative.\n\nUseful rules:\n\n- Cov(X, X) = Var(X).\n- Cov(aX + b, cY + d) = a·c·Cov(X, Y). Adding constants changes nothing.\n- Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y).\n- Var(aX + bY) = a² Var(X) + b² Var(Y) + 2ab Cov(X, Y).\n- If X and Y are independent, Cov(X, Y) = 0, so the variance of a sum is the sum of variances.\n\nWorked example with indicator variables. Toss two fair coins. Let X = 1 if both are heads, and Y = 1 if at least one is a head.\n\n1. E[X] = P(both heads) = 1/4.\n2. E[Y] = P(at least one head) = 3/4.\n3. Whenever X = 1, Y is also 1, so XY = X and E[XY] = 1/4.\n4. Cov(X, Y) = 1/4 − (1/4)(3/4) = 1/4 − 3/16 = 1/16 = 0.0625."
+    },
+    {
+     "heading": "Correlation",
+     "body": "Covariance depends on units, so its size is hard to judge. The **correlation coefficient** fixes this by dividing by both standard deviations:\n\nρ = Corr(X, Y) = Cov(X, Y) / (σₓ σᵧ).\n\nCorrelation always lies between −1 and +1.\n\n- ρ = +1 means the points lie exactly on a rising straight line.\n- ρ = −1 means they lie exactly on a falling straight line.\n- ρ near 0 means no linear relationship.\n\nWorked example with the pairs (1, 2), (2, 4), (3, 5), (4, 4), (5, 5):\n\n1. The means are x̄ = 3 and ȳ = 4.\n2. The x deviations are −2, −1, 0, 1, 2 and the y deviations are −2, 0, 1, 0, 1.\n3. The products are 4, 0, 0, 0, 2, which sum to 6.\n4. The squared x deviations sum to 10 and the squared y deviations sum to 6.\n5. So ρ = 6 / √(10 × 6) = 6/√60 ≈ 0.775. (The divisor n cancels, so we can use plain sums.)\n\n**Correlation is not independence.** Independent variables always have zero correlation, but zero correlation does not mean independence. Let X be uniform on −1 to 1 and Y = X². Y is completely determined by X, yet Cov(X, Y) = E[X³] − E[X] E[X²] = 0 − 0 = 0, because X is symmetric about zero. Correlation only detects straight-line relationships.\n\nCorrelation is unchanged by positive scaling and shifting of either variable. If one variable is multiplied by a negative number, the sign of ρ flips."
+    },
+    {
+     "heading": "Worked GATE-style example and common traps",
+     "body": "**Example.** Five integers from 0 to 20 have mean 10, median 12 and a single mode 15. Find all possibilities.\n\n1. The mean is 10, so the sum is 50.\n2. Sorted as a ≤ b ≤ c ≤ d ≤ e, the median c is 12.\n3. For 15 to be the single mode, it must appear at least twice, and it can only sit above the median, so d = e = 15.\n4. Then a + b = 50 − 12 − 15 − 15 = 8, with a ≤ b ≤ 12.\n5. If a = b, that value would also appear twice and tie with 15, so a ≠ b. The pairs are (0, 8), (1, 7), (2, 6) and (3, 5). The pair (4, 4) is ruled out.\n6. So there are 4 possible sets.\n\n**Common traps.**\n\n- Check whether the question wants population (divide by n) or sample (divide by n − 1) variance.\n- Adding a constant changes the mean but not the variance or standard deviation.\n- Multiplying by a scales the variance by a², not by a.\n- Var(X − Y) = Var(X) + Var(Y) − 2Cov(X, Y). For independent variables it is Var(X) + Var(Y), never the difference.\n- Zero correlation does not imply independence.\n- With an even number of values, the median is the average of the two middle ones.\n- A tie in frequency means more than one mode. \"Single mode\" rules out ties."
+    }
+   ],
+   "keyPoints": [
+    "Mean = sum/n; deviations from the mean add to zero.",
+    "Median is robust to outliers; mean is not.",
+    "Population variance divides by n; sample variance divides by n − 1.",
+    "σ² = mean of squares − square of mean.",
+    "For y = ax + b: mean → a·x̄ + b, standard deviation → |a|σ.",
+    "z = (x − μ)/σ; z-normalised data has mean 0 and standard deviation 1.",
+    "Cov(X, Y) = E[XY] − E[X]E[Y]; Var(X + Y) = Var X + Var Y + 2Cov(X, Y).",
+    "ρ = Cov/(σₓσᵧ) lies in [−1, 1] and measures only linear relationship.",
+    "Independent ⇒ zero covariance, but zero covariance does not imply independent."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Standard deviation",
+     "url": "https://en.wikipedia.org/wiki/Standard_deviation"
+    },
+    {
+     "title": "Wikipedia – Pearson correlation coefficient",
+     "url": "https://en.wikipedia.org/wiki/Pearson_correlation_coefficient"
+    },
+    {
+     "title": "GATE Overflow – GATE DS&AI 2024 questions",
+     "url": "https://db.gateoverflow.in/tag/gate-ds-ai-2024"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "The population variance of the values 2, 4, 6, 8 is ______.",
+     "options": [],
+     "answer": "5",
+     "explanation": "The mean is 20/4 = 5. The deviations are −3, −1, 1 and 3. Their squares are 9, 1, 1 and 9, which add to 20. Dividing by n = 4 gives a population variance of 5."
+    },
+    {
+     "type": "mcq",
+     "q": "A data set has standard deviation σ. Every value is multiplied by 3 and then 4 is added. The new standard deviation is",
+     "options": [
+      "3σ + 4",
+      "3σ",
+      "9σ",
+      "9σ + 4"
+     ],
+     "answer": "B",
+     "explanation": "Adding 4 shifts every value by the same amount, so it does not change the spread. Multiplying by 3 multiplies every distance from the mean by 3, so the standard deviation becomes 3σ. The variance would become 9σ², but the question asks for the standard deviation."
+    },
+    {
+     "type": "mcq",
+     "q": "Var(X) = 4, Var(Y) = 9 and Cov(X, Y) = −2. What is Var(2X − Y)?",
+     "options": [
+      "17",
+      "25",
+      "33",
+      "41"
+     ],
+     "answer": "C",
+     "explanation": "Use Var(aX + bY) = a²Var(X) + b²Var(Y) + 2ab·Cov(X, Y) with a = 2 and b = −1. That gives 4 × 4 + 1 × 9 + 2 × 2 × (−1) × (−2). This is 16 + 9 + 8 = 33."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements is/are always true for random variables X and Y with positive variances?",
+     "options": [
+      "Corr(X, Y) lies between −1 and 1",
+      "If X and Y are independent, then Cov(X, Y) = 0",
+      "If Cov(X, Y) = 0, then X and Y are independent",
+      "Corr(2X + 1, 3Y − 5) = Corr(X, Y)"
+     ],
+     "answer": "A;B;D",
+     "explanation": "Correlation is always between −1 and 1, so A is true. Independence makes E[XY] = E[X]E[Y], so the covariance is zero and B is true. The converse fails: X uniform on −1 to 1 and Y = X² have zero covariance but are dependent, so C is false. Positive scaling and shifting leave correlation unchanged, since the factors 2 and 3 cancel between covariance and the standard deviations, so D is true."
+    },
+    {
+     "type": "nat",
+     "q": "For the three data pairs (1, 2), (2, 4) and (3, 7), the correlation coefficient between x and y is ______ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "0.99",
+     "explanation": "The means are x̄ = 2 and ȳ = 13/3. The x deviations are −1, 0, 1 and the y deviations are −7/3, −1/3, 8/3. The sum of products is 7/3 + 0 + 8/3 = 5. The sum of squared x deviations is 2, and of squared y deviations is (49 + 1 + 64)/9 = 114/9 ≈ 12.667. So ρ = 5/√(2 × 12.667) = 5/√25.333 ≈ 5/5.033 ≈ 0.993, which rounds to 0.99."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Five integers are picked from 0 to 20, with possible repetitions, such that their mean is 12, median is 18, and they have a single mode of 20. Ignoring permutations, the number of ways to pick these five integers is ______",
+     "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "answer": "B",
+     "explanation": "A mean of 12 means the five numbers add up to 60. Sorted, the middle number is the median, 18. For 20 to be the single mode it must appear at least twice, and only the two places above the median can hold it, so the top two are 20 and 20. The bottom two then add to 60 − 18 − 20 − 20 = 2, so they are (0, 2) or (1, 1). The pair (1, 1) would make 1 a second mode, which is not allowed. So the only choice is 0, 2, 18, 20, 20, and the answer is 1.",
+     "source": "https://db.gateoverflow.in/523219/gate-da-2026-ga-question-7"
+    },
+    {
+     "year": 2026,
+     "type": "nat",
+     "q": "Let X be a random variable that follows Uniform(−1, 1) distribution. The conditional distribution of the random variable Y given X = x is the Uniform(x² − 0.1, x² + 0.1) distribution. The value of correlation(X, Y) is ______. (Answer in integer)",
+     "options": [],
+     "answer": "0",
+     "explanation": "Given X = x, Y is uniform on an interval centred at x², so E[Y | X] = X². By the tower rule, E[XY] = E[X · E[Y | X]] = E[X³]. X is symmetric about 0, so E[X] = 0 and E[X³] = 0. So Cov(X, Y) = E[XY] − E[X]E[Y] = 0 − 0 = 0. Both variances are positive, so the correlation is 0, even though Y clearly depends on X.",
+     "source": "https://db.gateoverflow.in/523161/gate-da-2026-question-53"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "Let the minimum, maximum, mean and standard deviation values for the attribute income of data scientists be ₹46000, ₹170000, ₹96000, and ₹21000, respectively. The z-score normalized income value of ₹106000 is closest to which ONE of the following options?",
+     "options": [
+      "0.217",
+      "0.476",
+      "0.623",
+      "2.304"
+     ],
+     "answer": "B",
+     "explanation": "z-score normalisation uses only the mean and standard deviation: z = (x − mean)/standard deviation. Here z = (106000 − 96000)/21000 = 10000/21000 ≈ 0.476. The minimum and maximum would matter only for min–max normalisation.",
+     "source": "https://db.gateoverflow.in/422945/gate-ds%26ai-2024-question-17"
+    },
+    {
+     "year": 2024,
+     "type": "nat",
+     "q": "Two fair coins are tossed independently. X is a random variable that takes a value of 1 if both tosses are heads and 0 otherwise. Y is a random variable that takes a value of 1 if at least one of the tosses is heads and 0 otherwise. The value of the covariance of X and Y is ______ (rounded off to three decimal places).",
+     "options": [],
+     "answer": "0.062 to 0.063",
+     "explanation": "E[X] = P(both heads) = 1/4. E[Y] = P(at least one head) = 3/4. Whenever X = 1, Y = 1 too, so XY = X and E[XY] = 1/4. So Cov(X, Y) = E[XY] − E[X]E[Y] = 1/4 − 3/16 = 1/16 = 0.0625.",
+     "source": "https://db.gateoverflow.in/422907/gate-ds%26ai-2024-question-55"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "Let x and y be random variables, not necessarily independent, that take real values in the interval [0, 1]. Let z = xy and let the mean values of x, y, z be x̄, ȳ, z̄, respectively. Which one of the following statements is TRUE?",
+     "options": [
+      "z̄ = x̄ȳ",
+      "z̄ ≤ x̄ȳ",
+      "z̄ ≥ x̄ȳ",
+      "z̄ ≤ x̄"
+     ],
+     "answer": "D",
+     "explanation": "Since 0 ≤ y ≤ 1 and x ≥ 0, we always have 0 ≤ xy ≤ x. Taking expectations keeps the inequality, so z̄ ≤ x̄, which is option D. The other options depend on the covariance. With y = x uniform on [0, 1], z̄ = 1/3 is more than x̄ȳ = 1/4. With y = 1 − x, z̄ = 1/6 is less than 1/4. So A, B and C are not always true.",
+     "source": "https://gateoverflow.in/422863/gate-cse-2024-set-2-question-34"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the two statements.\n\nS1: There exist random variables X and Y such that (E[(X − E(X))(Y − E(Y))])² > Var[X] Var[Y]\n\nS2: For all random variables X and Y, Cov[X, Y] = E[|X − E[X]| |Y − E[Y]|]\n\nWhich one of the following choices is correct?",
+     "options": [
+      "Both S1 and S2 are true",
+      "S1 is true, but S2 is false",
+      "S1 is false, but S2 is true",
+      "Both S1 and S2 are false"
+     ],
+     "answer": "D",
+     "explanation": "The expression inside the square in S1 is Cov(X, Y). The correlation Cov/(σₓσᵧ) always lies between −1 and 1, so Cov² ≤ Var(X)Var(Y). No X and Y can break this, so S1 is false. In S2, the right side is the average of a product of absolute values, so it is never negative. But covariance can be negative, for example with Y = −X. So S2 is false. Both are false.",
+     "source": "https://gateoverflow.in/357416/gate-cse-2021-set-1-question-35"
+    }
+   ]
+  },
+  {
+   "id": "prob-discrete-rv",
+   "title": "Discrete Random Variables: PMF, Expectation, Bernoulli, Binomial and Poisson",
+   "summary": "Random variables that take countable values, their probability mass functions and CDFs, expectation and variance, and the standard discrete families: uniform, Bernoulli, binomial, geometric and Poisson. GATE asks for means, variances and probabilities of these distributions, often with indicator-variable tricks.",
+   "syllabusPoints": [
+    "Random variables, discrete random variables and probability mass functions, uniform, Bernoulli, binomial distribution.",
+    "Continuous random variables and probability distribution function, uniform, exponential, Poisson, normal, standard normal, t-distribution, chi-squared distributions, cumulative distribution function, Conditional PDF.",
+    "Probability and Statistics: Random variables. Uniform, normal, exponential, Poisson and binomial distributions. Mean, median, mode and standard deviation. Conditional probability and Bayes theorem."
+   ],
+   "sections": [
+    {
+     "heading": "Random variables, PMF and CDF",
+     "body": "A **random variable** is a rule that attaches a number to each outcome of an experiment. If we toss three coins, X = number of heads is a random variable that can be 0, 1, 2 or 3.\n\nA random variable is **discrete** if it takes a finite or countable list of values. Its **probability mass function** (PMF) is p(x) = P(X = x). A valid PMF has every p(x) ≥ 0, and all the p(x) add up to 1.\n\nFor three fair coins: p(0) = 1/8, p(1) = 3/8, p(2) = 3/8, p(3) = 1/8.\n\nThe **cumulative distribution function** (CDF) is F(x) = P(X ≤ x). It works for every kind of random variable. Its properties:\n\n- F is non-decreasing.\n- F(x) goes to 0 as x goes to −∞, and to 1 as x goes to +∞.\n- F is **right-continuous**: at each point, its value equals the limit from the right.\n\nFor a discrete variable, F is a staircase. It is flat between the possible values and jumps up at each value x by exactly p(x). So P(X = x) is the size of the jump at x. For the three coins, F jumps from 1/8 to 4/8 at x = 1.\n\nNote that F(x) can be 0, for example for every x below the smallest possible value. So a CDF is non-negative, not always positive."
+    },
+    {
+     "heading": "Expectation and variance",
+     "body": "The **expectation** or mean of X is the probability-weighted average of its values: E[X] = ∑ x·p(x). For any function g, E[g(X)] = ∑ g(x)·p(x).\n\nThe **variance** is Var(X) = E[(X − E[X])²]. The handy form is Var(X) = E[X²] − (E[X])².\n\nWorked example: one roll of a fair die.\n\n1. E[X] = (1 + 2 + 3 + 4 + 5 + 6)/6 = 21/6 = 3.5.\n2. E[X²] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6.\n3. Var(X) = 91/6 − 49/4 = 182/12 − 147/12 = 35/12 ≈ 2.92.\n\nKey rules:\n\n- **Linearity:** E[aX + bY + c] = aE[X] + bE[Y] + c. This holds always, even when X and Y are dependent.\n- Var(aX + b) = a² Var(X).\n- If X and Y are independent, E[XY] = E[X]E[Y] and Var(X + Y) = Var(X) + Var(Y).\n\n**Indicator variables** make many expectation questions easy. An indicator I_A is 1 if event A happens and 0 otherwise, and E[I_A] = P(A). To find the expected number of events that happen, add their probabilities.\n\nExample. In a random permutation of n items, what is the expected number of items left in their original place? Item i stays put with probability 1/n. Adding over n items gives n × 1/n = 1, whatever n is."
+    },
+    {
+     "heading": "Discrete uniform and Bernoulli",
+     "body": "**Discrete uniform.** X takes each of the n values 1, 2, …, n with probability 1/n. Then E[X] = (n + 1)/2 and Var(X) = (n² − 1)/12. For a die, n = 6 gives mean 3.5 and variance 35/12, matching the calculation above.\n\nIf X is uniform on the integers a, a + 1, …, b, shift it: the mean is (a + b)/2 and the variance is ((b − a + 1)² − 1)/12.\n\n**Bernoulli.** X is 1 with probability p (success) and 0 with probability 1 − p (failure). Then:\n\n- E[X] = p.\n- Since X² = X for a 0 or 1 variable, E[X²] = p.\n- So Var(X) = p − p² = p(1 − p).\n\nThe variance is largest, 1/4, when p = 1/2.\n\nThe fact X² = X is a common shortcut. For example, if X is Bernoulli then 2X − 1 is always +1 or −1, so (2X − 1)² = 1. If Y is independent of X with mean 0 and variance 100, then Var((2X − 1)Y) = E[(2X − 1)² Y²] − (E[(2X − 1)Y])² = E[Y²] − 0 = 100."
+    },
+    {
+     "heading": "The binomial distribution",
+     "body": "Repeat a Bernoulli trial n times independently, with the same success chance p each time. The number of successes X follows the **binomial distribution**, written Bin(n, p).\n\nPMF: P(X = k) = C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ, for k = 0, 1, …, n.\n\nThe C(n, k) counts which k of the n trials are the successes. Each such pattern has probability pᵏ(1 − p)ⁿ⁻ᵏ.\n\nBecause X is a sum of n independent Bernoulli variables, E[X] = np and Var(X) = np(1 − p).\n\nWorked example. A multiple-choice test has 10 questions, each with 4 options. A student guesses all of them. What is the chance of exactly 3 correct?\n\n1. Here n = 10 and p = 1/4.\n2. P(X = 3) = C(10, 3) × (1/4)³ × (3/4)⁷.\n3. C(10, 3) = 120, (1/4)³ = 1/64, and (3/4)⁷ = 2187/16384 ≈ 0.1335.\n4. So P(X = 3) ≈ 120 × 0.015625 × 0.1335 ≈ 0.250.\n\nThe expected score is np = 2.5 and the variance is 10 × 1/4 × 3/4 = 1.875.\n\nThe most likely value (the mode) of a binomial is near np, precisely ⌊(n + 1)p⌋.\n\nOther facts: the sum of independent Bin(n, p) and Bin(m, p) is Bin(n + m, p). Each row and column of a 0–1 random matrix with independent entries is binomial, but a row and a column that share a cell are not independent."
+    },
+    {
+     "heading": "The Poisson distribution",
+     "body": "The **Poisson distribution** counts how many times a rare event happens in a fixed interval, when events occur independently at a steady average rate λ. Examples are calls per minute at a help desk, or typing errors per page.\n\nPMF: P(X = k) = e^(−λ) λᵏ / k!, for k = 0, 1, 2, ….\n\nIts signature property: **E[X] = Var(X) = λ**. From this, E[X²] = Var(X) + (E[X])² = λ + λ².\n\nWorked example. A server gets 3 requests per second on average. What is the chance of no more than 1 request in a given second?\n\n1. P(X = 0) = e^(−3) ≈ 0.0498.\n2. P(X = 1) = 3e^(−3) ≈ 0.1494.\n3. P(X ≤ 1) ≈ 0.199.\n\n**Poisson as a limit of binomial.** If n is large and p is small with np = λ fixed, Bin(n, p) is very close to Poisson(λ). For 1000 items with a 0.2% defect rate, the number of defects is about Poisson(2).\n\n**Adding Poissons.** If X is Poisson(λ) and Y is Poisson(μ), independent, then X + Y is Poisson(λ + μ).\n\n**Scaling time.** If the rate is λ per hour, the count in t hours is Poisson(λt).\n\nFor large λ, Poisson(λ) is approximately normal with mean λ and variance λ. That is why the sum of e^(−n) nᵏ/k! from k = 0 to n tends to 1/2: it is P(X ≤ n) for X with mean n, which is the chance of being at or below the centre of a nearly symmetric bell."
+    },
+    {
+     "heading": "The geometric distribution and waiting times",
+     "body": "The **geometric distribution** answers: how many independent trials until the first success? If each trial succeeds with chance p, then P(X = k) = (1 − p)ᵏ⁻¹ p for k = 1, 2, 3, ….\n\nThe first k − 1 trials must fail, and the k-th must succeed.\n\n- E[X] = 1/p.\n- Var(X) = (1 − p)/p².\n- P(X > k) = (1 − p)ᵏ, the chance that the first k trials all fail.\n\nExample. Expected rolls of a die to see the first six: 1/(1/6) = 6.\n\nThe geometric distribution is **memoryless**: P(X > m + n | X > m) = P(X > n). Past failures do not make a success more likely. It is the discrete twin of the exponential distribution.\n\nWaiting for something more complex, like two successes in a row, is no longer geometric. Use first-step analysis with one equation per state, as shown in the conditional expectation notes."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- A CDF is right-continuous, not left-continuous, and it can equal 0. It is non-decreasing.\n- Linearity of expectation needs no independence. Variance of a sum needs independence, or else a covariance term.\n- Var(aX + b) = a²Var(X). The constant b disappears.\n- For a Poisson variable, mean and variance are both λ, so the standard deviation is √λ, not λ.\n- E[X²] is not (E[X])². For Poisson(3), E[X²] = 3 + 9 = 12, and E[(X + 1)²] = E[X²] + 2E[X] + 1 = 12 + 6 + 1 = 19.\n- Geometric mean wait is 1/p only when counting the trial that succeeds. Some books count failures only, giving (1 − p)/p. Check the definition.\n- When rows and columns of a random matrix share a cell, condition on that cell first."
+    }
+   ],
+   "keyPoints": [
+    "PMF p(x) = P(X = x) ≥ 0 and ∑ p(x) = 1.",
+    "CDF F(x) = P(X ≤ x): non-decreasing, right-continuous; jumps of size p(x) for discrete X.",
+    "Var(X) = E[X²] − (E[X])²; Var(aX + b) = a²Var(X).",
+    "Linearity of expectation holds without independence; indicators give E[count] = ∑ probabilities.",
+    "Bernoulli(p): mean p, variance p(1 − p); X² = X.",
+    "Binomial(n, p): P(X = k) = C(n, k)pᵏ(1 − p)ⁿ⁻ᵏ, mean np, variance np(1 − p).",
+    "Poisson(λ): P(X = k) = e^(−λ)λᵏ/k!, mean = variance = λ.",
+    "Sum of independent Poissons is Poisson with the rates added.",
+    "Geometric(p): mean 1/p, memoryless; discrete uniform on 1..n: mean (n + 1)/2, variance (n² − 1)/12."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Binomial distribution",
+     "url": "https://en.wikipedia.org/wiki/Binomial_distribution"
+    },
+    {
+     "title": "Wikipedia – Poisson distribution",
+     "url": "https://en.wikipedia.org/wiki/Poisson_distribution"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2026 questions",
+     "url": "https://db.gateoverflow.in/tag/gateda-2026"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "X follows a binomial distribution with n = 10 and p = 0.3. The variance of X is ______.",
+     "options": [],
+     "answer": "2.1",
+     "explanation": "For a binomial distribution, the variance is np(1 − p). Here that is 10 × 0.3 × 0.7 = 2.1."
+    },
+    {
+     "type": "nat",
+     "q": "X follows a Poisson distribution with mean 2. The value of P(X ≤ 1) is ______ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "0.40 to 0.41",
+     "explanation": "P(X = 0) = e^(−2) and P(X = 1) = 2e^(−2). Adding them gives 3e^(−2). Since e^(−2) ≈ 0.1353, the answer is about 0.406."
+    },
+    {
+     "type": "mcq",
+     "q": "A fair six-sided die is rolled once and X is the number shown. What is Var(X)?",
+     "options": [
+      "35/12",
+      "7/2",
+      "91/6",
+      "49/4"
+     ],
+     "answer": "A",
+     "explanation": "E[X] = 21/6 = 7/2. E[X²] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6. So Var(X) = 91/6 − 49/4 = 182/12 − 147/12 = 35/12. The other options are the mean, E[X²] and the square of the mean."
+    },
+    {
+     "type": "nat",
+     "q": "A permutation of {1, 2, …, 10} is chosen uniformly at random. The expected number of positions i where the number i appears in position i is ______.",
+     "options": [],
+     "answer": "1",
+     "explanation": "Let Iᵢ be 1 if number i sits in position i. In a random permutation, number i is equally likely to be in any of the 10 positions, so P(Iᵢ = 1) = 1/10. The expected count is the sum of the expectations of the indicators, 10 × 1/10 = 1. Linearity works even though the indicators are dependent."
+    },
+    {
+     "type": "msq",
+     "q": "X follows a Poisson distribution with parameter 4. Which of the following is/are correct?",
+     "options": [
+      "E[X] = 4",
+      "Var(X) = 2",
+      "E[X²] = 20",
+      "P(X = 0) = e^(−4)"
+     ],
+     "answer": "A;C;D",
+     "explanation": "For Poisson(λ), the mean and the variance both equal λ = 4, so A is true and B is false. E[X²] = Var(X) + (E[X])² = 4 + 16 = 20, so C is true. P(X = 0) = e^(−4) × 4⁰/0! = e^(−4), so D is true."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Let X and Y be two independent random variables. X follows Bernoulli(p = 0.3) distribution and Y follows Normal(μ = 0, σ² = 100) distribution. Which of the following options is the variance of (2X − 1)Y?",
+     "options": [
+      "100",
+      "90",
+      "49",
+      "21"
+     ],
+     "answer": "A",
+     "explanation": "X is 0 or 1, so 2X − 1 is always −1 or +1, and (2X − 1)² = 1. By independence, E[(2X − 1)Y] = E[2X − 1] × E[Y] = E[2X − 1] × 0 = 0. Then Var((2X − 1)Y) = E[(2X − 1)² Y²] − 0 = E[Y²]. Since Y has mean 0, E[Y²] = Var(Y) = 100.",
+     "source": "https://db.gateoverflow.in/523181/gate-da-2026-question-34"
+    },
+    {
+     "year": 2026,
+     "type": "msq",
+     "q": "Let X be a discrete valued random variable with cumulative distribution function F(x). Which of the following statements is/are correct?",
+     "options": [
+      "F(x) is always a positive function.",
+      "F(x) is a non-decreasing function.",
+      "F(x) has jump discontinuity.",
+      "F(x) is a left continuous function."
+     ],
+     "answer": "B;C",
+     "explanation": "A CDF can be 0, for example below the smallest possible value of X, so it is not always positive and A is false. F(x) = P(X ≤ x) can only grow as x grows, so B is true. For a discrete variable, F is a step function that jumps at each value with positive probability, so C is true. Every CDF is right-continuous, and a discrete CDF is not left-continuous at its jumps, so D is false.",
+     "source": "https://db.gateoverflow.in/523170/gate-da-2026-question-44"
+    },
+    {
+     "year": 2026,
+     "type": "nat",
+     "q": "Let A₅ₓ₅ be a matrix such that each of its elements follows Bernoulli(p = 0.50) distribution independently. The probability that the row-sum of the second row and the column-sum of the third column are both equal to 3 is ______ (Rounded off to two decimal places)",
+     "options": [],
+     "answer": "0.08 to 0.12",
+     "explanation": "The second row and third column share the single cell A₂₃, so condition on it. If A₂₃ = 1 (probability 1/2), each line needs exactly 2 ones among its other 4 independent cells, with probability C(4, 2)/16 = 3/8 each, giving (3/8)² = 9/64. If A₂₃ = 0 (probability 1/2), each line needs 3 ones among 4 cells, with probability C(4, 3)/16 = 1/4 each, giving 1/16. The total is (1/2)(9/64) + (1/2)(1/16) = 9/128 + 4/128 = 13/128 ≈ 0.10.",
+     "source": "https://db.gateoverflow.in/523160/gate-da-2026-question-54"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "nat",
+     "q": "Let X be a random variable which takes values in the set {1, 2, 3, 4, 5, 6, 7, 8}. Further, Pr(X = 1) = Pr(X = 2) = Pr(X = 5) = Pr(X = 7) = 1/6 and Pr(X = 3) = Pr(X = 4) = Pr(X = 6) = Pr(X = 8) = 1/12. The expected value of X, denoted by E[X], is equal to ______. (rounded off to two decimal places)",
+     "options": [],
+     "answer": "4.24 to 4.26",
+     "explanation": "E[X] is the sum of each value times its probability. The values with probability 1/6 add to 1 + 2 + 5 + 7 = 15, contributing 15/6 = 2.5. The values with probability 1/12 add to 3 + 4 + 6 + 8 = 21, contributing 21/12 = 1.75. So E[X] = 2.5 + 1.75 = 4.25.",
+     "source": "https://gateoverflow.in/523032/gate-cse-2026-set-1-question-48"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "Consider the following statements:\n\n(i) The mean and variance of a Poisson random variable are equal.\n\n(ii) For a standard normal random variable, the mean is zero and the variance is one.\n\nWhich ONE of the following options is correct?",
+     "options": [
+      "Both (i) and (ii) are true",
+      "(i) is true and (ii) is false",
+      "(ii) is true and (i) is false",
+      "Both (i) and (ii) are false"
+     ],
+     "answer": "A",
+     "explanation": "A Poisson variable with parameter λ has mean λ and variance λ, so statement (i) is true. The standard normal is defined as the normal distribution with mean 0 and variance 1, so statement (ii) is true. Both are true.",
+     "source": "https://db.gateoverflow.in/422961/gate-ds%26ai-2024-question-1"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "nat",
+     "q": "For a given biased coin, the probability that the outcome of a toss is a head is 0.4. This coin is tossed 1,000 times. Let X denote the random variable whose value is the number of times that head appeared in these 1,000 tosses. The standard deviation of X (rounded to 2 decimal place) is ______",
+     "options": [],
+     "answer": "15.00 to 16.00",
+     "explanation": "The tosses are independent with the same chance of heads, so X is binomial with n = 1000 and p = 0.4. Its variance is np(1 − p) = 1000 × 0.4 × 0.6 = 240. The standard deviation is √240 ≈ 15.49.",
+     "source": "https://gateoverflow.in/357518/gate-cse-2021-set-2-question-22"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "mcq",
+     "q": "In an examination, a student can choose the order in which two questions (QuesA and QuesB) must be attempted.\n\n- If the first question is answered wrong, the student gets zero marks.\n- If the first question is answered correctly and the second question is not answered correctly, the student gets the marks only for the first question.\n- If both the questions are answered correctly, the student gets the sum of the marks of the two questions.\n\nThe following table shows the probability of correctly answering a question and the marks of the question respectively.\n\n| Question | Probability of answering correctly | Marks |\n|---|---|---|\n| QuesA | 0.8 | 10 |\n| QuesB | 0.5 | 20 |\n\nAssuming that the student always wants to maximize her expected marks in the examination, in which order should she attempt the questions and what is the expected marks for that order (assume that the questions are independent)?",
+     "options": [
+      "First QuesA and then QuesB. Expected marks 14.",
+      "First QuesB and then QuesA. Expected marks 14.",
+      "First QuesB and then QuesA. Expected marks 22.",
+      "First QuesA and then QuesB. Expected marks 16."
+     ],
+     "answer": "D",
+     "explanation": "Work out the expected marks for each order. QuesA first: she gets 10 marks with probability 0.8 × 0.5 = 0.4 (A right, B wrong) and 30 marks with probability 0.8 × 0.5 = 0.4 (both right), so the expectation is 4 + 12 = 16. QuesB first: she gets 20 marks with probability 0.5 × 0.2 = 0.1 and 30 marks with probability 0.5 × 0.8 = 0.4, so the expectation is 2 + 12 = 14. Since 16 > 14, she should attempt QuesA first, with expected marks 16.",
+     "source": "https://gateoverflow.in/357511/gate-cse-2021-set-2-question-29"
+    },
+    {
+     "year": 2018,
+     "type": "nat",
+     "q": "Two people, P and Q, decide to independently roll two identical dice, each with 6 faces, numbered 1 to 6. The person with the lower number wins. In case of a tie, they roll the dice repeatedly until there is no tie. Define a trial as a throw of the dice by P and Q. Assume that all 6 numbers on each dice are equi-probable and that all trials are independent. The probability (rounded to 3 decimal places) that one of them wins on the third trial is ______",
+     "options": [],
+     "answer": "0.0230 to 0.0232",
+     "explanation": "A trial is a tie when both dice show the same number, which happens in 6 of the 36 outcomes, so P(tie) = 1/6 and P(no tie) = 5/6. Someone wins on the third trial exactly when the first two trials are ties and the third is not. This is a geometric waiting time, and the probability is (1/6) × (1/6) × (5/6) = 5/216 ≈ 0.023.",
+     "source": "https://gateoverflow.in/204089/gate-cse-2018-question-15"
+    },
+    {
+     "year": 2017,
+     "set": 2,
+     "type": "nat",
+     "q": "If a random variable X has a Poisson distribution with mean 5, then the expectation E[(X + 2)²] equals ______.",
+     "options": [],
+     "answer": "54",
+     "explanation": "For a Poisson variable, the variance equals the mean, so Var(X) = 5. Then E[X²] = Var(X) + (E[X])² = 5 + 25 = 30. Expand (X + 2)² = X² + 4X + 4. By linearity, E[(X + 2)²] = 30 + 4 × 5 + 4 = 54.",
+     "source": "https://gateoverflow.in/118513/gate-cse-2017-set-2-question-48"
+    },
+    {
+     "year": 2017,
+     "set": 2,
+     "type": "mcq",
+     "q": "For any discrete random variable X, with probability mass function P(X = j) = pⱼ, pⱼ ≥ 0, j ∈ {0, …, N}, and ∑ from j = 0 to N of pⱼ = 1, define the polynomial function gₓ(z) = ∑ from j = 0 to N of pⱼ zʲ. For a certain discrete random variable Y, there exists a scalar β ∈ [0, 1] such that g_Y(z) = (1 − β + βz)ᴺ. The expectation of Y is",
+     "options": [
+      "Nβ(1 − β)",
+      "Nβ",
+      "N(1 − β)",
+      "Not expressible in terms of N and β alone"
+     ],
+     "answer": "B",
+     "explanation": "Differentiate the generating function: g′(z) = ∑ j·pⱼ·zʲ⁻¹. At z = 1 this is ∑ j·pⱼ, which is exactly E[Y]. For g_Y(z) = (1 − β + βz)ᴺ, the derivative is Nβ(1 − β + βz)ᴺ⁻¹. At z = 1 the bracket is 1, so E[Y] = Nβ. This matches the fact that (1 − β + βz)ᴺ is the generating function of a binomial variable with N trials and success chance β, whose mean is Nβ.",
+     "source": "https://gateoverflow.in/118373/gate-cse-2017-set-2-question-31"
+    }
+   ]
+  },
+  {
+   "id": "prob-continuous-rv",
+   "title": "Continuous Random Variables: PDF, CDF, Uniform, Exponential, Normal and Conditional PDF",
+   "summary": "Random variables that take values on a continuous range, described by a density and a CDF, with the uniform, exponential and normal families, the standard normal table, and joint, marginal and conditional densities. GATE asks for probabilities, means and variances of these, memorylessness and geometric uniform problems.",
+   "syllabusPoints": [
+    "Continuous random variables and probability distribution function, uniform, exponential, Poisson, normal, standard normal, t-distribution, chi-squared distributions, cumulative distribution function, Conditional PDF.",
+    "Probability and Statistics: Random variables. Uniform, normal, exponential, Poisson and binomial distributions. Mean, median, mode and standard deviation. Conditional probability and Bayes theorem."
+   ],
+   "sections": [
+    {
+     "heading": "Density and the CDF",
+     "body": "A **continuous** random variable can take any value in an interval, such as a waiting time or a height. Any single exact value has probability 0, so we describe it by a **probability density function** (PDF) f(x).\n\nProbabilities are **areas** under the density: P(a ≤ X ≤ b) = ∫ from a to b of f(x) dx.\n\nA valid density has f(x) ≥ 0 everywhere and total area ∫ f(x) dx = 1 over the whole line. A density value can be bigger than 1. Only areas must stay at most 1.\n\nThe **CDF** is F(x) = P(X ≤ x) = ∫ from −∞ to x of f(t) dt. For a continuous variable, F is a smooth, unbroken curve, and the density is its derivative: f(x) = F′(x).\n\nBecause single points have zero probability, P(X < a) and P(X ≤ a) are equal. Strict or non-strict inequalities do not matter here, unlike the discrete case.\n\nWorked example. Let f(x) = c·x on 0 ≤ x ≤ 2, and 0 elsewhere.\n\n1. The total area must be 1: ∫ from 0 to 2 of c·x dx = c × 2²/2 = 2c. So c = 1/2.\n2. The CDF on [0, 2] is F(x) = x²/4.\n3. P(X ≤ 1) = F(1) = 1/4.\n4. The median m solves m²/4 = 1/2, so m = √2 ≈ 1.414."
+    },
+    {
+     "heading": "Expectation and variance for continuous variables",
+     "body": "Replace sums with integrals.\n\n- E[X] = ∫ x·f(x) dx.\n- E[g(X)] = ∫ g(x)·f(x) dx.\n- Var(X) = E[X²] − (E[X])².\n\nAll the rules from the discrete case still hold: linearity of expectation, Var(aX + b) = a²Var(X), and additivity of variance for independent variables.\n\nWorked example. f(x) = 2x on 0 ≤ x ≤ 1.\n\n1. E[X] = ∫ from 0 to 1 of x × 2x dx = 2/3.\n2. E[X²] = ∫ from 0 to 1 of x² × 2x dx = 2/4 = 1/2.\n3. Var(X) = 1/2 − 4/9 = 9/18 − 8/18 = 1/18.\n\nA useful symmetry fact: if the density is symmetric about 0, that is f(−x) = f(x), then E[X] = 0 and every odd power has E[X³] = E[X⁵] = 0, whenever these exist. GATE uses this to show a covariance is zero without heavy integration."
+    },
+    {
+     "heading": "The continuous uniform distribution",
+     "body": "X is **uniform** on [a, b] when every equal-length piece of the interval is equally likely. The density is flat: f(x) = 1/(b − a) for a ≤ x ≤ b, and 0 outside.\n\n- CDF: F(x) = (x − a)/(b − a) inside the interval.\n- Mean: (a + b)/2, the midpoint.\n- Variance: (b − a)²/12.\n\nFor a uniform variable, probability is just length divided by total length. On [0, 10], P(2 ≤ X ≤ 5) = 3/10.\n\n**Two independent uniforms: use geometry.** The pair (X, Y) is then uniform over a rectangle. The probability of any event is its area divided by the rectangle's area.\n\nWorked example. X and Y are independent and uniform on [0, 1]. Find P(X + Y ≤ 1/2).\n\n1. The rectangle is the unit square, area 1.\n2. The region x + y ≤ 1/2 is a right triangle with legs 1/2 and 1/2.\n3. Its area is (1/2)(1/2)(1/2) = 1/8.\n4. So the probability is 1/8.\n\nAnother example. X uniform on [0, 2] and Y uniform on [0, 1], independent. P(X > Y)?\n\n1. The rectangle is 2 wide and 1 tall, area 2.\n2. It is easier to find the opposite event X ≤ Y. That needs x between 0 and 1 and y above x, a triangle with corners (0, 0), (0, 1), (1, 1), area 1/2.\n3. So P(X ≤ Y) = (1/2)/2 = 1/4, and P(X > Y) = 1 − 1/4 = 3/4."
+    },
+    {
+     "heading": "The exponential distribution and memorylessness",
+     "body": "The **exponential distribution** models waiting times, such as the time until the next customer arrives. It has one parameter, the rate λ > 0.\n\n- Density: f(x) = λe^(−λx) for x ≥ 0.\n- CDF: F(x) = 1 − e^(−λx); the survival chance is P(X > x) = e^(−λx).\n- Mean: 1/λ. Variance: 1/λ². So the standard deviation equals the mean.\n- Median: (ln 2)/λ, which is smaller than the mean.\n\nSome books describe it by its mean θ = 1/λ instead of its rate. Always check which one the question gives.\n\n**Memoryless property.** P(X > s + t | X > s) = P(X > t). If a bulb with an exponential lifetime has already lasted s hours, the chance it lasts t more hours is the same as for a brand new bulb. The proof is one line: e^(−λ(s + t)) / e^(−λs) = e^(−λt).\n\nWorked example. P(X > 4) = 0.3 for an exponential X. Find P(X > 8 | X > 4).\n\n- By memorylessness this equals P(X > 4) = 0.3. No need to find λ.\n\n**Link to Poisson.** If events happen as a Poisson process with rate λ per unit time, the gaps between events are exponential with rate λ.\n\n**Minimum of exponentials.** If X and Y are independent exponentials with rates λ and μ, then min(X, Y) is exponential with rate λ + μ. The chance that X comes first is λ/(λ + μ)."
+    },
+    {
+     "heading": "The normal and standard normal distributions",
+     "body": "The **normal distribution** N(μ, σ²) is the familiar bell curve, symmetric about its mean μ, with spread set by σ. Its density is f(x) = (1/(σ√(2π))) · e^(−(x − μ)²/(2σ²)) on the whole real line.\n\nYou can read μ and σ² straight off the formula. For f(x) = (1/(3√(2π))) e^(−x²/18), the mean is 0 and 2σ² = 18, so σ² = 9 and σ = 3.\n\nMean, median and mode all equal μ.\n\nThe **standard normal** Z has mean 0 and variance 1. Its CDF is written Φ(z). Any normal can be **standardised**: Z = (X − μ)/σ. So P(X ≤ x) = Φ((x − μ)/σ).\n\nValues worth memorising:\n\n| z | Φ(z) |\n|---|---|\n| 0 | 0.5 |\n| 1 | 0.8413 |\n| 1.645 | 0.95 |\n| 1.96 | 0.975 |\n| 2 | 0.9772 |\n| 3 | 0.9987 |\n\nBy symmetry, Φ(−z) = 1 − Φ(z).\n\n**The 68–95–99.7 rule.** About 68% of values lie within one σ of the mean, 95% within two, and 99.7% within three.\n\nWorked example. Exam marks are N(60, 100), so σ = 10. What fraction scores above 80?\n\n1. Standardise: z = (80 − 60)/10 = 2.\n2. P(X > 80) = 1 − Φ(2) = 1 − 0.9772 = 0.0228, about 2.3%.\n\n**Sums of normals.** If X ~ N(μ₁, σ₁²) and Y ~ N(μ₂, σ₂²) are independent, then X + Y ~ N(μ₁ + μ₂, σ₁² + σ₂²) and X − Y ~ N(μ₁ − μ₂, σ₁² + σ₂²). Variances add even for a difference."
+    },
+    {
+     "heading": "Joint, marginal and conditional densities",
+     "body": "Two continuous variables X and Y have a **joint density** f(x, y). Probabilities are volumes: P((X, Y) ∈ R) = ∫∫ over R of f(x, y) dy dx. The total volume must be 1.\n\nThe **marginal density** of X integrates Y out: fₓ(x) = ∫ f(x, y) dy. Similarly for Y.\n\nThe **conditional density** of Y given X = x is f(y | x) = f(x, y) / fₓ(x), wherever fₓ(x) > 0. For a fixed x, it is a proper density in y.\n\nX and Y are **independent** exactly when f(x, y) = fₓ(x)·fᵧ(y) for all x and y. A quick warning sign of dependence is a region that is not a rectangle, such as 0 < y < x.\n\nWorked example. f(x, y) = 8xy on the triangle 0 < y < x < 1.\n\n1. Check the total: ∫ from 0 to 1 of ∫ from 0 to x of 8xy dy dx = ∫ from 0 to 1 of 4x³ dx = 1. Good.\n2. Marginal of X: fₓ(x) = ∫ from 0 to x of 8xy dy = 4x³, for 0 < x < 1.\n3. Conditional: f(y | x) = 8xy / 4x³ = 2y/x², for 0 < y < x.\n4. Conditional mean: E[Y | X = x] = ∫ from 0 to x of y × 2y/x² dy = (2/x²)(x³/3) = 2x/3.\n5. So E[Y | X = 0.6] = 0.4.\n\nAlways check that a proposed joint density integrates to 1 before trusting the numbers."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- For a continuous variable, P(X = a) = 0, so ≤ and < give the same probability.\n- A density can exceed 1. Only the total area must equal 1.\n- Read whether the exponential is given by its rate λ (mean 1/λ) or by its mean.\n- Memorylessness belongs to the exponential (and geometric) only. A uniform or normal lifetime is not memoryless.\n- N(μ, σ²) is written with the variance. N(0, 100) has σ = 10, not 100.\n- Var(X − Y) = Var(X) + Var(Y) for independent variables. Variances never subtract.\n- For two uniforms, draw the rectangle and use areas. It is faster and less error-prone than integrating.\n- A conditional density needs the marginal in the denominator. Do not forget to divide."
+    }
+   ],
+   "keyPoints": [
+    "P(a ≤ X ≤ b) = ∫ f(x) dx over [a, b]; f = F′; P(X = a) = 0.",
+    "Uniform on [a, b]: mean (a + b)/2, variance (b − a)²/12.",
+    "Exponential(λ): P(X > x) = e^(−λx), mean 1/λ, variance 1/λ², memoryless.",
+    "Min of independent exponentials with rates λ, μ is exponential with rate λ + μ.",
+    "N(μ, σ²): standardise with Z = (X − μ)/σ; Φ(1.96) = 0.975, Φ(1.645) = 0.95.",
+    "68–95–99.7 rule for one, two and three standard deviations.",
+    "Sum or difference of independent normals is normal; variances add.",
+    "Marginal: integrate out the other variable. Conditional: f(y | x) = f(x, y)/fₓ(x).",
+    "Independent continuous variables: joint density factorises over a rectangle."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Exponential distribution",
+     "url": "https://en.wikipedia.org/wiki/Exponential_distribution"
+    },
+    {
+     "title": "Wikipedia – Normal distribution",
+     "url": "https://en.wikipedia.org/wiki/Normal_distribution"
+    },
+    {
+     "title": "GATE Overflow – GATE DS&AI 2024 questions",
+     "url": "https://db.gateoverflow.in/tag/gate-ds-ai-2024"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "X is uniformly distributed on [0, 4]. The value of P(X < 3 | X > 1) is ______ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "0.66 to 0.67",
+     "explanation": "P(X > 1) = 3/4. The event X < 3 and X > 1 is the interval (1, 3), with probability 2/4. So the conditional probability is (2/4)/(3/4) = 2/3 ≈ 0.667."
+    },
+    {
+     "type": "nat",
+     "q": "A random variable has density f(x) = c·x² for 0 ≤ x ≤ 3 and 0 elsewhere. The value of c is ______ (rounded off to three decimal places).",
+     "options": [],
+     "answer": "0.111",
+     "explanation": "The total area must be 1. ∫ from 0 to 3 of x² dx = 27/3 = 9. So c × 9 = 1, giving c = 1/9 ≈ 0.111."
+    },
+    {
+     "type": "mcq",
+     "q": "The lifetime of a component is exponentially distributed with mean 10 hours. Given that it has already worked for 10 hours, the probability that it works for more than 20 hours in total is",
+     "options": [
+      "e^(−1)",
+      "e^(−2)",
+      "1/2",
+      "1 − e^(−1)"
+     ],
+     "answer": "A",
+     "explanation": "The rate is λ = 1/10. By memorylessness, P(X > 20 | X > 10) = P(X > 10). That is e^(−10/10) = e^(−1) ≈ 0.368."
+    },
+    {
+     "type": "nat",
+     "q": "X follows a normal distribution with mean 50 and variance 25. Using Φ(2) = 0.9772, the value of P(X > 60) is ______ (rounded off to four decimal places).",
+     "options": [],
+     "answer": "0.0228",
+     "explanation": "The standard deviation is √25 = 5. Standardise: z = (60 − 50)/5 = 2. So P(X > 60) = 1 − Φ(2) = 1 − 0.9772 = 0.0228."
+    },
+    {
+     "type": "msq",
+     "q": "X and Y are independent standard normal random variables. Which of the following is/are correct?",
+     "options": [
+      "X + Y is normal with mean 0 and variance 2",
+      "X − Y is always equal to 0",
+      "2X has variance 4",
+      "P(X > 0) = 0.5"
+     ],
+     "answer": "A;C;D",
+     "explanation": "The sum of independent normals is normal, with the means and variances added, so X + Y has mean 0 and variance 2, and A is correct. X − Y is also normal with variance 2, not a constant, so B is wrong. Var(2X) = 4 Var(X) = 4, so C is correct. The standard normal is symmetric about 0, so P(X > 0) = 0.5, and D is correct."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "nat",
+     "q": "Let X be an exponentially distributed random variable with mean λ (> 0). If P(X > 5) = 0.35, then the conditional probability P(X > 10 | X > 5) is ______. (Rounded off to two decimal places)",
+     "options": [],
+     "answer": "0.34 to 0.36",
+     "explanation": "The exponential distribution is memoryless. So P(X > 10 | X > 5) = P(X > 5 + 5 | X > 5) = P(X > 5). That is 0.35. The same follows directly: P(X > 10)/P(X > 5) = e^(−10/λ)/e^(−5/λ) = e^(−5/λ) = P(X > 5).",
+     "source": "https://db.gateoverflow.in/523191/gate-da-2026-question-24"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "The probability density function f(x) of a random variable X which takes real values is\n\nf(x) = (1/(3√(2π))) · e^(−x²/18), for x ∈ (−∞, +∞).\n\nWhich one of the following statements is correct about the random variable X?",
+     "options": [
+      "X is an exponential random variable",
+      "X is a normal random variable",
+      "X is a Poisson random variable",
+      "X is a uniform random variable"
+     ],
+     "answer": "B",
+     "explanation": "Compare with the normal density (1/(σ√(2π))) e^(−(x − μ)²/(2σ²)). With μ = 0 and σ = 3, we get 2σ² = 18 and the factor 1/(3√(2π)), which matches exactly. So X is normal with mean 0 and variance 9. The other options do not fit: Poisson is discrete, the exponential lives only on x ≥ 0, and a uniform density is flat on a finite interval.",
+     "source": "https://gateoverflow.in/523142/gate-cse-2026-set-2-question-4"
+    },
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider a probability distribution given by the density function P(x).\n\nP(x) = Cx² for 1 ≤ x ≤ 4, and P(x) = 0 for x < 1 or x > 4.\n\nThe probability that x lies between 2 and 3, i.e., P(2 ≤ x ≤ 3) is ______. (rounded off to three decimal places)",
+     "options": [],
+     "answer": "0.300 to 0.302",
+     "explanation": "The total area must be 1. ∫ from 1 to 4 of x² dx = (64 − 1)/3 = 21, so C = 1/21. Then P(2 ≤ x ≤ 3) = (1/21) × ∫ from 2 to 3 of x² dx = (1/21) × (27 − 8)/3 = 19/63 ≈ 0.302.",
+     "source": "https://gateoverflow.in/460032/gate-cse-2025-set-1-question-48"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "nat",
+     "q": "The unit interval (0, 1) is divided at a point chosen uniformly distributed over (0, 1) in ℝ into two disjoint subintervals. The expected length of the subinterval that contains 0.4 is ______. (rounded off to two decimal places)",
+     "options": [],
+     "answer": "0.70 to 0.80",
+     "explanation": "Let the cut point X be uniform on (0, 1), with density 1. If X < 0.4, the point 0.4 lies in (X, 1), whose length is 1 − X. If X > 0.4, the point lies in (0, X), whose length is X. So the expected length is ∫ from 0 to 0.4 of (1 − x) dx plus ∫ from 0.4 to 1 of x dx. The first integral is 0.4 − 0.08 = 0.32. The second is (1 − 0.16)/2 = 0.42. The total is 0.74.",
+     "source": "https://gateoverflow.in/460838/gate-cse-2025-set-2-question-55"
+    },
+    {
+     "year": 2024,
+     "type": "nat",
+     "q": "Let X be a random variable uniformly distributed in the interval [1, 3] and Y be a random variable uniformly distributed in the interval [2, 4]. If X and Y are independent of each other, the probability P(X ≥ Y) is ______ (rounded off to three decimal places).",
+     "options": [],
+     "answer": "0.125",
+     "explanation": "The pair (X, Y) is uniform over the 2 by 2 square [1, 3] × [2, 4], with area 4. X ≥ Y needs both values in the overlap [2, 3] with y ≤ x. That region is the triangle with corners (2, 2), (3, 2) and (3, 3), of area 1/2. So P(X ≥ Y) = (1/2)/4 = 0.125.",
+     "source": "https://db.gateoverflow.in/422916/gate-ds%26ai-2024-question-46"
+    },
+    {
+     "year": 2024,
+     "type": "nat",
+     "q": "Let X be a random variable exponentially distributed with parameter λ > 0. The probability density function of X is given by:\n\nf_X(x) = λe^(−λx) for x ≥ 0, and 0 otherwise.\n\nIf 5E(X) = Var(X), where E(X) and Var(X) indicate the expectation and variance of X, respectively, the value of λ is ______ (rounded off to one decimal place).",
+     "options": [],
+     "answer": "0.2",
+     "explanation": "For an exponential distribution, E(X) = 1/λ and Var(X) = 1/λ². The condition gives 5/λ = 1/λ². Multiplying both sides by λ² gives 5λ = 1, so λ = 0.2.",
+     "source": "https://db.gateoverflow.in/422915/gate-ds%26ai-2024-question-47"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "nat",
+     "q": "The lifetime of a component of a certain type is a random variable whose probability density function is exponentially distributed with parameter 2. For a randomly picked component of this type, the probability that its lifetime exceeds the expected lifetime (rounded to 2 decimal places) is ______.",
+     "options": [],
+     "answer": "0.35 to 0.39",
+     "explanation": "With rate λ = 2, the expected lifetime is 1/λ = 0.5. The survival probability is P(X > x) = e^(−λx). So P(X > 0.5) = e^(−2 × 0.5) = e^(−1) ≈ 0.368. In fact this is e^(−1) for every rate λ.",
+     "source": "https://gateoverflow.in/357433/gate-cse-2021-set-1-question-18"
+    },
+    {
+     "year": 2019,
+     "type": "nat",
+     "q": "Suppose Y is distributed uniformly in the open interval (1, 6). The probability that the polynomial 3x² + 6xY + 3Y + 6 has only real roots is (rounded off to 1 decimal place) ______",
+     "options": [],
+     "answer": "0.8",
+     "explanation": "A quadratic has only real roots when its discriminant is at least 0. Here the discriminant is (6Y)² − 4 × 3 × (3Y + 6) = 36Y² − 36Y − 72 = 36(Y² − Y − 2) = 36(Y − 2)(Y + 1). This is at least 0 when Y ≥ 2 or Y ≤ −1. Inside (1, 6), only the part from 2 to 6 works. Y is uniform on an interval of length 5, so the probability is 4/5 = 0.8.",
+     "source": "https://gateoverflow.in/302801/gate-cse-2019-question-47"
+    },
+    {
+     "year": 2017,
+     "set": 1,
+     "type": "nat",
+     "q": "Let X be a Gaussian random variable with mean 0 and variance σ². Let Y = max(X, 0) where max(a, b) is the maximum of a and b. The median of Y is ______.",
+     "options": [],
+     "answer": "0",
+     "explanation": "Y equals X when X is positive and equals 0 otherwise. Since X is symmetric about 0, P(X ≤ 0) = 1/2, so Y = 0 with probability 1/2 and Y > 0 with probability 1/2. The median m is the smallest value with P(Y ≤ m) ≥ 1/2. Already P(Y ≤ 0) = 1/2, and for any m > 0, P(Y ≥ m) < 1/2. So the median is 0.",
+     "source": "https://gateoverflow.in/118299/gate-cse-2017-set-1-question-19"
+    }
+   ]
+  },
+  {
+   "id": "prob-inference",
+   "title": "Sampling, Central Limit Theorem, Confidence Intervals and Hypothesis Tests",
+   "summary": "How sample averages behave, why the central limit theorem makes them nearly normal, the t and chi-squared distributions that arise from samples, and how to build confidence intervals and run z, t and chi-squared tests. GATE DA asks conceptual statements and short calculations here.",
+   "syllabusPoints": [
+    "Central limit theorem, confidence interval, z-test, t-test, chi-squared test.",
+    "Continuous random variables and probability distribution function, uniform, exponential, Poisson, normal, standard normal, t-distribution, chi-squared distributions, cumulative distribution function, Conditional PDF."
+   ],
+   "sections": [
+    {
+     "heading": "Samples, statistics and the sampling distribution",
+     "body": "A **population** is the whole group we care about, with a true mean μ and standard deviation σ that we usually do not know. A **sample** is a smaller group we actually measure. A **statistic** is any number computed from the sample, such as the sample mean X̄ or the sample variance S².\n\nIf X₁, X₂, …, Xₙ are independent draws from a population with mean μ and variance σ², then the sample mean X̄ = (X₁ + … + Xₙ)/n has:\n\n- E[X̄] = μ. On average, the sample mean hits the true mean.\n- Var(X̄) = σ²/n. Averaging cancels out noise.\n- The **standard error** is SE = σ/√n, the standard deviation of X̄.\n\nTo halve the standard error, you need four times as many observations, because of the square root.\n\nThe sample variance S² = ∑(Xᵢ − X̄)²/(n − 1) is an unbiased estimator of σ², meaning E[S²] = σ². This is why we divide by n − 1.\n\nWorked example. Weights have σ = 12 kg. With a sample of n = 36, the standard error of the mean is 12/√36 = 12/6 = 2 kg."
+    },
+    {
+     "heading": "The central limit theorem",
+     "body": "The **central limit theorem** (CLT) is the reason normal distributions appear everywhere. It says:\n\nIf X₁, …, Xₙ are independent and identically distributed with mean μ and finite variance σ², then for large n, the sample mean X̄ is approximately N(μ, σ²/n), whatever the shape of the original distribution. Equivalently, (X̄ − μ)/(σ/√n) is approximately standard normal, and the sum X₁ + … + Xₙ is approximately N(nμ, nσ²).\n\nA common rule of thumb is that n ≥ 30 is large enough, though skewed populations may need more.\n\nWorked example. A fair die is rolled 100 times. Estimate the chance that the total exceeds 380.\n\n1. One roll has mean 3.5 and variance 35/12 ≈ 2.917.\n2. The total has mean 350 and variance 291.7, so its standard deviation is about 17.08.\n3. z = (380 − 350)/17.08 ≈ 1.76.\n4. P(total > 380) ≈ 1 − Φ(1.76) ≈ 1 − 0.961 = 0.039.\n\n**Normal approximation to the binomial.** Bin(n, p) is a sum of n Bernoulli variables, so for large n it is approximately N(np, np(1 − p)). A Poisson(λ) count is approximately N(λ, λ) for large λ. When approximating a discrete count by a continuous curve, a **continuity correction** of 0.5 improves accuracy: P(X ≤ 55) becomes P(Y ≤ 55.5).\n\nThe CLT needs a finite variance. The t distribution with one degree of freedom (also called the Cauchy distribution) has no finite mean or variance, and averages of it do not settle down."
+    },
+    {
+     "heading": "Chi-squared and t distributions",
+     "body": "These two distributions come from normal samples and power most small-sample tests.\n\n**Chi-squared.** If Z₁, …, Zₖ are independent standard normals, then Z₁² + … + Zₖ² follows the **chi-squared distribution with k degrees of freedom**, written χ²(k).\n\n- It takes only non-negative values and is skewed to the right.\n- Mean k, variance 2k.\n- The sum of independent χ²(a) and χ²(b) is χ²(a + b).\n- χ²(2) is exactly the exponential distribution with mean 2.\n- For a normal sample, (n − 1)S²/σ² follows χ²(n − 1). Equivalently, ∑(Xᵢ − X̄)²/σ² is χ²(n − 1). We lose one degree of freedom because the deviations from X̄ must add to zero.\n- If Z is standard normal, Z² is χ²(1). So for a standard normal sample, (√n·X̄)² is χ²(1).\n\n**Student's t.** If Z is standard normal and V is χ²(k), independent of Z, then T = Z/√(V/k) follows the **t distribution with k degrees of freedom**.\n\n- It is symmetric about 0 and bell-shaped, like the normal, but with **heavier tails** and a lower peak.\n- As k grows, t(k) approaches the standard normal.\n- t(1) is the Cauchy distribution, with density 1/(π(1 + x²)). Its peak 1/π ≈ 0.318 is lower than the normal peak 1/√(2π) ≈ 0.399.\n- For a normal sample with unknown σ, (X̄ − μ)/(S/√n) follows t(n − 1).\n\nBecause t has heavier tails, its critical values are larger than z values. For 95% two-sided confidence, z uses 1.96, while t with 9 degrees of freedom uses 2.262."
+    },
+    {
+     "heading": "Confidence intervals",
+     "body": "A **confidence interval** gives a range of plausible values for an unknown parameter, built so that the method captures the true value in a stated fraction of repeated samples.\n\n**Mean with known σ (z-interval):** X̄ ± z* × σ/√n, where z* = 1.96 for 95% and 2.576 for 99% (and 1.645 for 90%).\n\n**Mean with unknown σ (t-interval):** X̄ ± t* × S/√n, where t* comes from t(n − 1).\n\n**Proportion (large n):** p̂ ± z* × √(p̂(1 − p̂)/n).\n\nWorked example. A sample of 100 bulbs has mean life 1200 hours. The population standard deviation is 50 hours. Find a 95% interval for the mean life.\n\n1. Standard error: 50/√100 = 5.\n2. Margin: 1.96 × 5 = 9.8.\n3. Interval: 1200 ± 9.8, that is from 1190.2 to 1209.8 hours.\n\nWorked example with t. Ten measurements have mean 20 and sample standard deviation 3. The 95% interval is 20 ± 2.262 × 3/√10 = 20 ± 2.146, roughly 17.85 to 22.15.\n\nHow the width behaves:\n\n- Larger n gives a narrower interval, in proportion to 1/√n.\n- Higher confidence gives a wider interval.\n- More variable data gives a wider interval.\n\nCorrect meaning: a 95% interval does not mean there is a 95% chance that μ is inside this particular interval. μ is fixed. The 95% describes how often the method works over many samples."
+    },
+    {
+     "heading": "Hypothesis testing and the z-test",
+     "body": "A **hypothesis test** checks whether data is consistent with a claim.\n\n1. State the **null hypothesis** H₀, the default claim, such as μ = 50.\n2. State the **alternative** H₁: μ ≠ 50 (two-tailed), μ > 50 or μ < 50 (one-tailed).\n3. Choose a **significance level** α, often 0.05.\n4. Compute a **test statistic** from the data.\n5. Reject H₀ if the statistic falls in the rejection region, or equivalently if the **p-value** is below α.\n\nThe p-value is the chance, assuming H₀ is true, of getting a result at least as extreme as the one observed. It is not the chance that H₀ is true.\n\nTwo kinds of mistake:\n\n- **Type I error:** rejecting a true H₀. Its probability is α.\n- **Type II error:** keeping a false H₀. Its probability is β, and 1 − β is the **power** of the test.\n\n**The z-test** is used for a mean when σ is known, or when n is large. The statistic is z = (X̄ − μ₀)/(σ/√n).\n\nWorked example. A machine should fill bags with 500 g, with σ = 10 g. A sample of 25 bags has mean 504 g. Test at α = 0.05, two-tailed.\n\n1. Standard error: 10/√25 = 2.\n2. z = (504 − 500)/2 = 2.\n3. The two-tailed critical value is 1.96. Since 2 > 1.96, reject H₀.\n4. The p-value is 2 × (1 − Φ(2)) = 2 × 0.0228 ≈ 0.046, below 0.05, which agrees.\n\nFor a one-tailed test at 5%, the critical value is 1.645 instead."
+    },
+    {
+     "heading": "The t-test",
+     "body": "Use a **t-test** when σ is unknown and the sample is small, assuming the data is roughly normal.\n\n**One-sample t-test:** t = (X̄ − μ₀)/(S/√n), compared with t(n − 1).\n\nWorked example. Sixteen students take a new course. Their mean score is 74 with sample standard deviation 8. Is the mean above 70, at α = 0.05?\n\n1. H₀: μ = 70. H₁: μ > 70, one-tailed.\n2. Standard error: 8/√16 = 2.\n3. t = (74 − 70)/2 = 2.\n4. With 15 degrees of freedom, the one-tailed 5% critical value is about 1.753. Since 2 > 1.753, reject H₀.\n\n**Paired t-test.** When each subject is measured twice, such as before and after, take the differences and run a one-sample t-test on them against 0. Degrees of freedom: number of pairs minus 1.\n\n**Two-sample t-test.** To compare two independent group means, use t = (X̄₁ − X̄₂)/(standard error of the difference). With the equal-variance version, the degrees of freedom are n₁ + n₂ − 2.\n\nAs the sample grows, t critical values approach z critical values, so for large n the t-test and z-test agree."
+    },
+    {
+     "heading": "Chi-squared tests",
+     "body": "Chi-squared tests compare **observed counts** O with **expected counts** E. The statistic is χ² = ∑ (O − E)²/E, added over all categories. A large value means the data does not fit the expectation.\n\n**Goodness of fit.** Does data follow a claimed distribution? With k categories and no parameters estimated from the data, the degrees of freedom are k − 1.\n\nWorked example. A die is rolled 60 times, giving counts 8, 9, 12, 11, 6, 14. Is it fair?\n\n1. Each face is expected 10 times.\n2. The terms (O − E)²/E are 0.4, 0.1, 0.4, 0.1, 1.6 and 1.6.\n3. χ² = 4.2, with 6 − 1 = 5 degrees of freedom.\n4. The 5% critical value for 5 degrees of freedom is 11.07. Since 4.2 < 11.07, we do not reject fairness.\n\n**Test of independence.** For a table with r rows and c columns, the expected count in each cell is (row total × column total)/grand total. The degrees of freedom are (r − 1)(c − 1). A 2 × 2 table has 1 degree of freedom, with 5% critical value 3.841.\n\n**Variance test.** To test a claimed population variance σ₀² from a normal sample, use (n − 1)S²/σ₀², which is χ²(n − 1) under H₀.\n\nA rule of thumb: expected counts should be at least 5 in each cell for the chi-squared approximation to be reliable."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- The standard error is σ/√n, not σ/n.\n- Use z when σ is known (or n is large) and t when σ is estimated from a small sample.\n- Degrees of freedom: one-sample t uses n − 1; goodness of fit uses k − 1; a contingency table uses (r − 1)(c − 1).\n- χ²(k) has mean k and variance 2k. A sum of k squared standard normals is χ²(k); centring at X̄ drops one degree of freedom.\n- A p-value is not the probability that H₀ is true, and failing to reject H₀ does not prove it.\n- A 95% confidence interval is about the method's long-run success, not a 95% chance for one fixed interval.\n- The t distribution has heavier tails than the normal: at a far point its tail area is larger, and its peak at 0 is lower.\n- The CLT is about the distribution of the mean (or sum), not the individual observations, and it needs a finite variance."
+    }
+   ],
+   "keyPoints": [
+    "E[X̄] = μ, Var(X̄) = σ²/n, standard error σ/√n.",
+    "CLT: for large n, X̄ ≈ N(μ, σ²/n) whatever the population shape (finite variance).",
+    "Sum of k squared independent standard normals is χ²(k): mean k, variance 2k; χ²(2) = exponential with mean 2.",
+    "(n − 1)S²/σ² ~ χ²(n − 1); (X̄ − μ)/(S/√n) ~ t(n − 1) for normal samples.",
+    "t is symmetric with heavier tails than the normal and tends to it as degrees of freedom grow.",
+    "z-interval: X̄ ± 1.96σ/√n at 95%; t-interval uses S and t critical values.",
+    "Test statistic z = (X̄ − μ₀)/(σ/√n); reject if |z| > 1.96 at 5% two-tailed.",
+    "Type I error probability = α; power = 1 − β.",
+    "Chi-squared test: ∑(O − E)²/E with k − 1 or (r − 1)(c − 1) degrees of freedom."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Central limit theorem",
+     "url": "https://en.wikipedia.org/wiki/Central_limit_theorem"
+    },
+    {
+     "title": "Wikipedia – Student's t-distribution",
+     "url": "https://en.wikipedia.org/wiki/Student%27s_t-distribution"
+    },
+    {
+     "title": "Wikipedia – Chi-squared test",
+     "url": "https://en.wikipedia.org/wiki/Chi-squared_test"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2026 questions",
+     "url": "https://db.gateoverflow.in/tag/gateda-2026"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A population has standard deviation 12. For random samples of size 36, the standard error of the sample mean is ______.",
+     "options": [],
+     "answer": "2",
+     "explanation": "The standard error of the mean is σ/√n. Here that is 12/√36 = 12/6 = 2."
+    },
+    {
+     "type": "mcq",
+     "q": "A sample of 100 observations has mean 50. The population standard deviation is known to be 10. The 95% confidence interval for the population mean is approximately",
+     "options": [
+      "(48.04, 51.96)",
+      "(49.02, 50.98)",
+      "(30.4, 69.6)",
+      "(46.08, 53.92)"
+     ],
+     "answer": "A",
+     "explanation": "The standard error is 10/√100 = 1. The 95% margin is 1.96 × 1 = 1.96. So the interval is 50 ± 1.96, from 48.04 to 51.96."
+    },
+    {
+     "type": "nat",
+     "q": "A coin is tossed 100 times and shows 60 heads. The chi-squared goodness-of-fit statistic for testing whether the coin is fair is ______.",
+     "options": [],
+     "answer": "4",
+     "explanation": "A fair coin is expected to give 50 heads and 50 tails. The statistic is (60 − 50)²/50 + (40 − 50)²/50 = 2 + 2 = 4. With 1 degree of freedom, this exceeds the 5% critical value 3.841, so fairness would be rejected at 5%."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements is/are correct?",
+     "options": [
+      "With everything else fixed, a larger sample size gives a narrower confidence interval for the mean",
+      "The t distribution has heavier tails than the standard normal distribution",
+      "A chi-squared distribution with k degrees of freedom has mean 2k",
+      "A p-value is the probability that the null hypothesis is true"
+     ],
+     "answer": "A;B",
+     "explanation": "The width is proportional to 1/√n, so it shrinks as n grows, and A is correct. The t distribution puts more probability in its tails than the normal, so B is correct. The chi-squared mean is k and its variance is 2k, so C is wrong. A p-value is the chance of data at least this extreme assuming the null hypothesis is true, not the chance that the null is true, so D is wrong."
+    },
+    {
+     "type": "nat",
+     "q": "A sample of 25 observations from a normal population has mean 52 and sample standard deviation 5. The t statistic for testing H₀: μ = 50 is ______.",
+     "options": [],
+     "answer": "2",
+     "explanation": "The standard error is s/√n = 5/√25 = 1. The t statistic is (52 − 50)/1 = 2, to be compared with the t distribution with 24 degrees of freedom."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Let L = lim (n → ∞) of ∑ from k = 0 to n of e^(−n) nᵏ / k!. Which of the following is the value of L?",
+     "options": [
+      "0.5",
+      "1.0",
+      "0",
+      "e^(−1)"
+     ],
+     "answer": "A",
+     "explanation": "Each term e^(−n) nᵏ/k! is the Poisson PMF with mean n at k. So the sum is P(Xₙ ≤ n) for Xₙ ~ Poisson(n). A Poisson(n) variable is a sum of n independent Poisson(1) variables, so by the central limit theorem it is approximately normal with mean n and variance n. Standardising, P(Xₙ ≤ n) ≈ P(Z ≤ 0) = 0.5. So L = 0.5.",
+     "source": "https://db.gateoverflow.in/523180/gate-da-2026-question-35"
+    },
+    {
+     "year": 2026,
+     "type": "msq",
+     "q": "Suppose a random variable Z follows Normal(μ = 0, σ² = 1) distribution with probability density function g(z) and cumulative distribution function G(z). Another random variable Y follows t₁ distribution with probability density function h(y) and cumulative distribution function H(y). Let c be the positive real number for which g(c) = h(c). Which of the following statements is/are correct?",
+     "options": [
+      "G(0) = H(0)",
+      "G(c) < H(c)",
+      "G(−c) < H(−c)",
+      "g(0) = h(0)"
+     ],
+     "answer": "A;C",
+     "explanation": "Both distributions are symmetric about 0, so each puts half its mass below 0, and G(0) = H(0) = 0.5, so A is true. The t₁ density is 1/(π(1 + y²)), with peak 1/π ≈ 0.318 at 0, while the normal peak is 1/√(2π) ≈ 0.399, so D is false. The t₁ density has heavier tails, so beyond the crossing point c it lies above the normal density. So the left tail area below −c is larger for t₁, giving G(−c) < H(−c), and C is true. By symmetry, G(c) = 1 − G(−c) > 1 − H(−c) = H(c), so B is false.",
+     "source": "https://db.gateoverflow.in/523197/gate-da-2026-question-18"
+    },
+    {
+     "year": 2026,
+     "type": "msq",
+     "q": "Let X₁, X₂, …, Xₙ be n independent random variables, each following Normal(μ = 0, σ² = 1). Define X̄ = (1/n) ∑ from i = 1 to n of Xᵢ. Which of the following statements is/are correct?",
+     "options": [
+      "∑ from i = 1 to n of Xᵢ² follows Chi-square distribution with n degrees of freedom.",
+      "∑ from i = 1 to n of (Xᵢ − X̄)² follows Chi-square distribution with (n − 1) degrees of freedom.",
+      "X₁² + Xₙ² follows exponential distribution with mean 2.",
+      "(√n X̄)² follows Chi-square distribution with 2 degrees of freedom."
+     ],
+     "answer": "A;B;C",
+     "explanation": "A sum of n squared independent standard normals is chi-square with n degrees of freedom, so A is true. Centring at the sample mean uses up one degree of freedom, since the deviations add to zero, so the sum of squared deviations is chi-square with n − 1 degrees of freedom, and B is true. X₁² + Xₙ² is chi-square with 2 degrees of freedom, whose density is (1/2)e^(−x/2), the exponential with mean 2, so C is true. √n X̄ is standard normal, so its square is chi-square with 1 degree of freedom, not 2, and D is false.",
+     "source": "https://db.gateoverflow.in/523171/gate-da-2026-question-43"
+    }
+   ]
+  }
+ ]
+}

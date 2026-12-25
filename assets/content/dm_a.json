@@ -1,0 +1,782 @@
+{
+ "id": "dm",
+ "exam": "CSE",
+ "title": "Discrete Mathematics",
+ "topics": [
+  {
+   "id": "dm-logic",
+   "title": "Propositional and First Order Logic",
+   "summary": "Truth tables, tautologies, equivalences and valid arguments in propositional logic, then predicates and quantifiers in first order logic. GATE asks you to test tautologies, translate English into formulas, and decide which quantifier statements imply which.",
+   "syllabusPoints": [
+    "Propositional and first order logic."
+   ],
+   "sections": [
+    {
+     "heading": "Propositions and the five connectives",
+     "body": "A **proposition** is a sentence that is either true or false, never both. \"7 is prime\" is a proposition. \"Close the door\" is not, because it has no truth value.\n\nWe join propositions with five connectives. Let p and q be propositions.\n\n| p | q | ¬p | p ∧ q | p ∨ q | p → q | p ↔ q |\n|---|---|---|---|---|---|---|\n| T | T | F | T | T | T | T |\n| T | F | F | F | T | F | F |\n| F | T | T | F | T | T | F |\n| F | F | T | F | F | T | T |\n\n- **¬p** (not p) flips the value.\n- **p ∧ q** (and) is true only when both are true.\n- **p ∨ q** (or) is true when at least one is true.\n- **p → q** (if p then q) is false in exactly one row: p true and q false. When p is false, the implication is true no matter what q is. We say it is vacuously true.\n- **p ↔ q** (if and only if) is true when p and q have the same value.\n\nThe most useful fact in this whole topic is: **p → q is the same as ¬p ∨ q.**\n\nFor an implication p → q there are three related forms.\n\n- Converse: q → p.\n- Inverse: ¬p → ¬q.\n- Contrapositive: ¬q → ¬p.\n\nThe contrapositive always has the same truth value as the original. The converse and the inverse are equivalent to each other, but not to the original."
+    },
+    {
+     "heading": "Tautologies, contradictions and equivalence laws",
+     "body": "A formula is a **tautology** if it is true in every row of its truth table. It is a **contradiction** if it is false in every row. It is **satisfiable** if at least one row makes it true. A formula that is neither a tautology nor a contradiction is called contingent.\n\nTwo formulas are **logically equivalent**, written A ≡ B, when they have the same value in every row. Equivalently, A ↔ B is a tautology.\n\nThe laws you should know by heart:\n\n- De Morgan: ¬(p ∧ q) ≡ ¬p ∨ ¬q, and ¬(p ∨ q) ≡ ¬p ∧ ¬q.\n- Distribution: p ∧ (q ∨ r) ≡ (p ∧ q) ∨ (p ∧ r), and p ∨ (q ∧ r) ≡ (p ∨ q) ∧ (p ∨ r).\n- Absorption: p ∨ (p ∧ q) ≡ p, and p ∧ (p ∨ q) ≡ p.\n- Implication: p → q ≡ ¬p ∨ q ≡ ¬q → ¬p.\n- Exportation: (p ∧ q) → r ≡ p → (q → r).\n- Biconditional: p ↔ q ≡ (p → q) ∧ (q → p).\n- Implications on the left: (p → r) ∧ (q → r) ≡ (p ∨ q) → r.\n\n**Worked example.** Is (¬p ∧ (p ∨ q)) → q a tautology?\n\nStep 1. Distribute: ¬p ∧ (p ∨ q) ≡ (¬p ∧ p) ∨ (¬p ∧ q).\nStep 2. ¬p ∧ p is always false, so this becomes ¬p ∧ q.\nStep 3. The formula is now (¬p ∧ q) → q. Write it as ¬(¬p ∧ q) ∨ q, which is p ∨ ¬q ∨ q.\nStep 4. ¬q ∨ q is always true, so the whole formula is always true. It is a tautology.\n\n**A quick way to test a tautology.** Try to make it false. An implication A → B is false only when A is true and B is false. Force that and see whether you reach a contradiction. If every attempt fails, it is a tautology. This is usually faster than a full table with eight or sixteen rows."
+    },
+    {
+     "heading": "Valid arguments and rules of inference",
+     "body": "An argument has premises P₁, P₂, …, Pₙ and a conclusion C. It is **valid** when the conclusion must be true whenever all premises are true. In symbols, the argument is valid exactly when (P₁ ∧ P₂ ∧ … ∧ Pₙ) → C is a tautology.\n\nThe standard rules, each of which is a valid argument:\n\n| Rule | From | Conclude |\n|---|---|---|\n| Modus ponens | p, p → q | q |\n| Modus tollens | ¬q, p → q | ¬p |\n| Hypothetical syllogism | p → q, q → r | p → r |\n| Disjunctive syllogism | p ∨ q, ¬p | q |\n| Resolution | p ∨ q, ¬p ∨ r | q ∨ r |\n| Addition | p | p ∨ q |\n| Simplification | p ∧ q | p |\n\nTwo classic **fallacies** look valid but are not.\n\n- Affirming the consequent: from p → q and q, conclude p. Wrong, because q could be true for some other reason.\n- Denying the antecedent: from p → q and ¬p, conclude ¬q. Wrong for the same reason.\n\n**Worked example.** Premises: \"If it rains, the match is cancelled.\" \"If the match is cancelled, we go home.\" \"We did not go home.\" What follows?\n\nStep 1. Let r be rain, c be cancelled, h be home. The premises are r → c, c → h, and ¬h.\nStep 2. By hypothetical syllogism, r → h.\nStep 3. With ¬h, modus tollens gives ¬r. So it did not rain.\n\n**Functional completeness.** A set of connectives is functionally complete if every truth table can be built from it. The sets {¬, ∧}, {¬, ∨} and {¬, →} are complete. A single NAND or a single NOR is complete by itself. The set {∧, ∨} is not complete, because with all inputs true it can only output true, so it can never build ¬."
+    },
+    {
+     "heading": "First order logic: predicates, quantifiers and translation",
+     "body": "Propositional logic cannot say \"every student passed\". For that we need **predicates** and **quantifiers**.\n\nA predicate such as P(x) becomes true or false once we pick a value for x from a **domain**, also called the universe.\n\n- **∀x P(x)** means P(x) is true for every x in the domain.\n- **∃x P(x)** means P(x) is true for at least one x in the domain.\n\nA variable bound by a quantifier is called bound. A variable that is not bound is free.\n\n**Translating English.** Two patterns cover most questions.\n\n- \"All A are B\" is ∀x (A(x) → B(x)). Use an arrow with ∀.\n- \"Some A is B\" is ∃x (A(x) ∧ B(x)). Use an and with ∃.\n\nThe common mistake is to swap them. ∀x (A(x) ∧ B(x)) says everything in the domain is both A and B, which is far too strong. ∃x (A(x) → B(x)) is true as soon as any single x is not A, which is far too weak.\n\n**Negated patterns.**\n\n- \"No A is B\" is ∀x (A(x) → ¬B(x)), which is the same as ¬∃x (A(x) ∧ B(x)).\n- \"Not all A are B\" is ∃x (A(x) ∧ ¬B(x)).\n\n**Order of quantifiers matters.** Let L(x, y) mean x loves y.\n\n- ∀x ∃y L(x, y): everyone loves somebody. The somebody may differ from person to person.\n- ∃y ∀x L(x, y): there is one person whom everyone loves.\n\nThe second statement implies the first, but not the other way round.\n\n**Exactly one.** \"There is exactly one x with P(x)\" is written ∃x (P(x) ∧ ∀y (P(y) → y = x)). The first part gives existence. The second part says anything else with P must be that same x."
+    },
+    {
+     "heading": "Negation and moving quantifiers",
+     "body": "**Negation swaps the quantifier and pushes the not inside.**\n\n- ¬∀x P(x) ≡ ∃x ¬P(x). \"Not everyone passed\" means \"someone failed\".\n- ¬∃x P(x) ≡ ∀x ¬P(x). \"Nobody passed\" means \"everyone failed\".\n\n**Worked example.** Negate ∀x ∃y (P(x, y) → Q(y)).\n\nStep 1. ¬∀x becomes ∃x ¬. We get ∃x ¬∃y (P(x, y) → Q(y)).\nStep 2. ¬∃y becomes ∀y ¬. We get ∃x ∀y ¬(P(x, y) → Q(y)).\nStep 3. ¬(A → B) is A ∧ ¬B. Final answer: ∃x ∀y (P(x, y) ∧ ¬Q(y)).\n\n**Distributing quantifiers.** Some moves are equivalences and some go only one way.\n\n| Statement | Status |\n|---|---|\n| ∀x (P(x) ∧ Q(x)) ≡ ∀x P(x) ∧ ∀x Q(x) | equivalent |\n| ∃x (P(x) ∨ Q(x)) ≡ ∃x P(x) ∨ ∃x Q(x) | equivalent |\n| ∀x P(x) ∨ ∀x Q(x) → ∀x (P(x) ∨ Q(x)) | valid one way only |\n| ∃x (P(x) ∧ Q(x)) → ∃x P(x) ∧ ∃x Q(x) | valid one way only |\n| ∃y ∀x R(x, y) → ∀x ∃y R(x, y) | valid one way only |\n\nA quick counterexample for the third row: let the domain be the integers, P be \"even\" and Q be \"odd\". Every integer is even or odd, but it is false that all integers are even, and false that all are odd.\n\n**When W does not contain x.** Suppose W has no free x. Then:\n\n- ∀x (P(x) ∨ W) ≡ ∀x P(x) ∨ W, and ∃x (P(x) ∧ W) ≡ ∃x P(x) ∧ W.\n- ∀x (P(x) → W) ≡ ∃x P(x) → W. Notice the quantifier flips, because P sits on the left of the arrow.\n- ∃x (P(x) → W) ≡ ∀x P(x) → W. Again it flips.\n- ∀x (W → P(x)) ≡ W → ∀x P(x). On the right side there is no flip.\n\nTo remember the flip, rewrite P(x) → W as ¬P(x) ∨ W. The not in front of P turns ∀ into ∃ when you pull the quantifier out."
+    },
+    {
+     "heading": "Models, validity and satisfiability in first order logic",
+     "body": "In first order logic, a formula is **valid** if it is true in every interpretation, meaning every non empty domain and every meaning of its predicates. It is **satisfiable** if some interpretation makes it true. An interpretation that makes it true is called a **model**.\n\nTo show a first order formula is **not** valid, build one small counterexample. A domain with two elements is usually enough.\n\n**Worked example.** Is ∀x ∃y P(x, y) → ∃y ∀x P(x, y) valid?\n\nStep 1. Take the domain {1, 2} and let P(x, y) mean x = y.\nStep 2. The left side says every x equals some y. Pick y = x, so it is true.\nStep 3. The right side says one y equals every x. No single number equals both 1 and 2, so it is false.\nStep 4. True implies false is false, so the formula is not valid.\n\n**Proving that a formula is valid.** Argue in words. For ∃y ∀x P(x, y) → ∀x ∃y P(x, y): suppose some y₀ works for every x. Then for any x, that same y₀ is a witness. So the right side holds.\n\n**Size of models.** A sentence of the form ∃ … ∃ ∀ … ∀ ψ, with only predicates and no function symbols, has a special property. If it has a model at all, then it has a model whose size is at most the number of ∃ variables. The reason: keep only the witness elements chosen for the ∃ variables. Every ∀ statement that held for all elements still holds for this smaller set. GATE 2018 tested exactly this."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- p → q is true whenever p is false. Do not treat \"if\" as \"if and only if\".\n- The converse q → p is not equivalent to p → q. The contrapositive ¬q → ¬p is.\n- \"All A are B\" uses → inside ∀. \"Some A are B\" uses ∧ inside ∃. Swapping them is the most common translation error.\n- ∃y ∀x implies ∀x ∃y, never the reverse.\n- ∀ distributes over ∧, and ∃ distributes over ∨. ∀ does not distribute over ∨, and ∃ does not distribute over ∧.\n- When pulling a quantifier out of the left side of an arrow, flip it: ∀x (P(x) → W) is ∃x P(x) → W.\n- \"Exactly one\" needs both existence and uniqueness. A formula with only existence allows two or more.\n- A formula like ∀x∀y [M(y, x) → ∃z (M(z, x) ∧ z = y)] is trivially true, because z = y always works. Check that a uniqueness formula really forbids a second element.\n- In MSQs on implication between statements, test each option separately with a tiny domain."
+    }
+   ],
+   "keyPoints": [
+    "p → q ≡ ¬p ∨ q; it is false only when p is true and q is false.",
+    "The contrapositive ¬q → ¬p is equivalent to p → q; the converse is not.",
+    "An argument is valid when (premises joined by ∧) → conclusion is a tautology.",
+    "(p ∧ q) → r ≡ p → (q → r) (exportation).",
+    "\"All A are B\": ∀x (A(x) → B(x)); \"Some A are B\": ∃x (A(x) ∧ B(x)).",
+    "¬∀x P(x) ≡ ∃x ¬P(x) and ¬∃x P(x) ≡ ∀x ¬P(x).",
+    "∃y ∀x R(x, y) implies ∀x ∃y R(x, y), but not conversely.",
+    "If W has no free x: ∀x (P(x) → W) ≡ ∃x P(x) → W and ∃x (P(x) → W) ≡ ∀x P(x) → W.",
+    "NAND alone and NOR alone are functionally complete; {∧, ∨} is not.",
+    "Exactly one x with P(x): ∃x (P(x) ∧ ∀y (P(y) → y = x))."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – questions tagged propositional-logic",
+     "url": "https://gateoverflow.in/tag/propositional-logic?start=30"
+    },
+    {
+     "title": "GATE Overflow – DA and CSE questions tagged propositional-logic",
+     "url": "https://db.gateoverflow.in/tag/propositional-logic"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2023 paper questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2023"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2025 Set 1 paper questions",
+     "url": "https://gateoverflow.in/tag/gatecse2025-set1"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "Which one of the following formulas is a tautology?",
+     "options": [
+      "(p → q) → (q → p)",
+      "((p → q) ∧ q) → p",
+      "((p → q) ∧ ¬q) → ¬p",
+      "(p ∨ q) → (p ∧ q)"
+     ],
+     "answer": "C",
+     "explanation": "Option A fails when p is false and q is true, because then p → q is true but q → p is false. Option B is affirming the consequent, and it fails for p false and q true. Option D fails when exactly one of p and q is true. Option C is modus tollens. If p → q and ¬q both hold, then p cannot be true, since p true would force q true. So C is a tautology."
+    },
+    {
+     "type": "mcq",
+     "q": "Let the domain be all people, S(x) mean x is a student and P(x) mean x passed. Which formula says \"Not every student passed\"?",
+     "options": [
+      "∀x (S(x) → ¬P(x))",
+      "∃x (S(x) ∧ ¬P(x))",
+      "∃x (S(x) → ¬P(x))",
+      "¬∃x (S(x) ∧ P(x))"
+     ],
+     "answer": "B",
+     "explanation": "\"Every student passed\" is ∀x (S(x) → P(x)). Its negation is ∃x ¬(S(x) → P(x)). Since ¬(A → B) is A ∧ ¬B, this becomes ∃x (S(x) ∧ ¬P(x)). That is option B. Options A and D both say no student passed, which is stronger. Option C is true whenever any non student exists, so it is far too weak."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following are valid (true in every interpretation)?",
+     "options": [
+      "∀x (P(x) ∧ Q(x)) → (∀x P(x) ∧ ∀x Q(x))",
+      "∀x (P(x) ∨ Q(x)) → (∀x P(x) ∨ ∀x Q(x))",
+      "∃x (P(x) ∧ Q(x)) → (∃x P(x) ∧ ∃x Q(x))",
+      "(∃x P(x) ∧ ∃x Q(x)) → ∃x (P(x) ∧ Q(x))"
+     ],
+     "answer": "A;C",
+     "explanation": "A is valid because ∀ distributes over ∧ in both directions. C is valid because the same witness that satisfies P and Q together satisfies each one alone. B fails on the integers with P as even and Q as odd: every integer is even or odd, but neither all are even nor all are odd. D fails on the same example: some integer is even and some integer is odd, but no integer is both. So the answer is A and C."
+    },
+    {
+     "type": "nat",
+     "q": "How many rows of the truth table of (p → q) ∧ (q → r) → (p → r) over the variables p, q, r make the formula false?",
+     "options": [],
+     "answer": "0",
+     "explanation": "This formula is hypothetical syllogism. To make it false, p → r must be false, so p is true and r is false. Then the left side needs p → q true, which forces q true. It also needs q → r true, which with q true forces r true. That contradicts r being false. So no row makes the formula false, and the count is 0."
+    },
+    {
+     "type": "mcq",
+     "q": "Let W be a formula with no free occurrence of x. Which one of the following is logically equivalent to ∀x (P(x) → W)?",
+     "options": [
+      "∀x P(x) → W",
+      "∃x P(x) → W",
+      "∃x (P(x) ∧ W)",
+      "W → ∃x P(x)"
+     ],
+     "answer": "B",
+     "explanation": "Rewrite the body as ¬P(x) ∨ W. Since W does not depend on x, ∀x (¬P(x) ∨ W) is the same as (∀x ¬P(x)) ∨ W. By negation laws, ∀x ¬P(x) is ¬∃x P(x). So we have ¬∃x P(x) ∨ W, which is ∃x P(x) → W. That is option B."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "For two different persons x and y, the predicate M(x, y) denotes that x knows y. Consider the following statement.\n\nThere is a person who does not know anyone else, but that person is known by everyone else.\n\nWhich one of the following expressions represents the above statement?",
+     "options": [
+      "(∃y)(∀x)((x ≠ y) → (M(x, y) ∧ ¬M(y, x)))",
+      "(∀y)(∃x)((x ≠ y) → (M(x, y) ∧ ¬M(y, x)))",
+      "(∃y)(∃x)((x ≠ y) → (M(x, y) ∧ ¬M(y, x)))",
+      "(∀y)(∀x)((x ≠ y) → (M(x, y) ∧ ¬M(y, x)))"
+     ],
+     "answer": "A",
+     "explanation": "The statement is about one special person, so it must start with ∃y for that person. The condition must then hold for every other person, so the next quantifier is ∀x with x ≠ y. For each such x, x knows y, which is M(x, y). And y does not know x, which is ¬M(y, x). Putting this together gives (∃y)(∀x)((x ≠ y) → (M(x, y) ∧ ¬M(y, x))). Options B and D start with ∀y, which wrongly claims this for every person, and option C uses ∃x, which only talks about one other person. So the answer is A.",
+     "source": "https://gateoverflow.in/523146/gate-cse-2026-set-2-question-1"
+    },
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "msq",
+     "q": "Which of the following predicate logic formulae/formula is/are CORRECT representation(s) of the statement: \"Everyone has exactly one mother\"?\n\nThe meanings of the predicates used are:\n\n- mother(y, x): y is the mother of x\n- noteq(x, y): x and y are not equal",
+     "options": [
+      "∀x ∃y ∃z (mother(y, x) ∧ ¬mother(z, x))",
+      "∀x ∃y [mother(y, x) ∧ ∀z (noteq(z, y) → ¬mother(z, x))]",
+      "∀x ∀y [mother(y, x) → ∃z (mother(z, x) ∧ ¬noteq(z, y))]",
+      "∀x ∃y [mother(y, x) ∧ ¬∃z (noteq(z, y) ∧ mother(z, x))]"
+     ],
+     "answer": "B;D",
+     "explanation": "\"Exactly one mother\" needs two parts for every x: some y is the mother of x, and nobody other than y is the mother of x. Option B says exactly this: there is a y who is the mother, and every z different from y is not the mother. Option D says the same thing with negation outside: there is a mother y, and there does not exist a z different from y who is also the mother. Option A only says some y is a mother and some z is not, which allows two mothers. Option C is always true because z = y satisfies it, and it does not even guarantee that a mother exists. So the answer is B and D.",
+     "source": "https://gateoverflow.in/460042/gate-cse-2025-set-1-question-38"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "mcq",
+     "q": "Let P(x) be an arbitrary predicate over the domain of natural numbers. Which ONE of the following statements is TRUE?",
+     "options": [
+      "(P(0) ∧ (∀x [P(x) ⇒ P(x + 1)])) ⇒ ∀x P(x)",
+      "(P(0) ∧ (∀x [P(x) ⇒ P(x − 1)])) ⇒ ∀x P(x)",
+      "(P(1000) ∧ (∀x [P(x) ⇒ P(x − 1)])) ⇒ ∀x P(x)",
+      "(P(1000) ∧ (∀x [P(x) ⇒ P(x + 1)])) ⇒ ∀x P(x)"
+     ],
+     "answer": "A",
+     "explanation": "Option A is the principle of mathematical induction, with 0 as the starting natural number. If P(0) holds and each P(x) passes truth on to P(x + 1), then P(1), P(2), P(3) and so on all hold, so P holds for every natural number. Option B fails: moving downward from 0 never reaches 1, 2 and the larger numbers, so P could be false for all of them. Option C fails for the same reason: from P(1000) going downward we only learn P for 0 to 1000, not for 1001 onwards. Option D fails because going upward from 1000 says nothing about 0 to 999. So the answer is A.",
+     "source": "https://gateoverflow.in/460830/gate-cse-2025-set-2-question-5"
+    },
+    {
+     "year": 2023,
+     "type": "msq",
+     "q": "Geetha has a conjecture about integers, which is of the form\n\n∀x (P(x) ⟹ ∃y Q(x, y)),\n\nwhere P is a statement about integers, and Q is a statement about pairs of integers. Which of the following (one or more) option(s) would imply Geetha's conjecture?",
+     "options": [
+      "∃x (P(x) ∧ ∀y Q(x, y))",
+      "∀x ∀y Q(x, y)",
+      "∃y ∀x (P(x) ⟹ Q(x, y))",
+      "∃x (P(x) ∧ ∃y Q(x, y))"
+     ],
+     "answer": "B;C",
+     "explanation": "We need options that force, for every x with P(x), some y with Q(x, y). Option B says Q(x, y) holds for every pair, so for any x we can take any y, and the conjecture follows. Option C gives one fixed y₀ that works for every x with P(x), so that same y₀ is a witness for each such x, and the conjecture follows. Option A only talks about one particular x, so it says nothing about the other integers with property P. Option D also talks about only one x. So the answer is B and C.",
+     "source": "https://gateoverflow.in/399295/gate-cse-2023-question-16"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "Let p and q be two propositions. Consider the following two formulae in propositional logic.\n\nS₁: (¬p ∧ (p ∨ q)) → q\n\nS₂: q → (¬p ∧ (p ∨ q))\n\nWhich one of the following choices is correct?",
+     "options": [
+      "Both S₁ and S₂ are tautologies.",
+      "S₁ is a tautology but S₂ is not a tautology.",
+      "S₁ is not a tautology but S₂ is a tautology.",
+      "Neither S₁ nor S₂ is a tautology."
+     ],
+     "answer": "B",
+     "explanation": "First simplify ¬p ∧ (p ∨ q). Distributing gives (¬p ∧ p) ∨ (¬p ∧ q), and since ¬p ∧ p is false, this is ¬p ∧ q. So S₁ becomes (¬p ∧ q) → q, which is always true because whenever the left side is true, q is true. So S₁ is a tautology. S₂ becomes q → (¬p ∧ q). Take p true and q true: the left side is true but ¬p ∧ q is false. So S₂ is false in that row and is not a tautology. The answer is B.",
+     "source": "https://gateoverflow.in/357445/gate-cse-2021-set-1-question-7"
+    },
+    {
+     "year": 2020,
+     "type": "mcq",
+     "q": "Which one of the following predicate formulae is NOT logically valid?\n\nNote that W is a predicate formula without any free occurrence of x.",
+     "options": [
+      "∀x (p(x) ∨ W) ≡ ∀x p(x) ∨ W",
+      "∃x (p(x) ∧ W) ≡ ∃x p(x) ∧ W",
+      "∀x (p(x) → W) ≡ ∀x p(x) → W",
+      "∃x (p(x) → W) ≡ ∀x p(x) → W"
+     ],
+     "answer": "C",
+     "explanation": "Since W does not mention x, we can pull it out of a quantifier when it is joined by ∨ or ∧. So A and B are valid. For C, rewrite p(x) → W as ¬p(x) ∨ W. Then ∀x (¬p(x) ∨ W) equals (∀x ¬p(x)) ∨ W, which is ¬∃x p(x) ∨ W, that is ∃x p(x) → W. That is not the same as ∀x p(x) → W. For example, if p is true for some x but not all, and W is false, then ∃x p(x) → W is false while ∀x p(x) → W is true. So C is not valid. For D, ∃x (¬p(x) ∨ W) equals ¬∀x p(x) ∨ W, which is ∀x p(x) → W, so D is valid. The answer is C.",
+     "source": "https://gateoverflow.in/333192/gate-cse-2020-question-39"
+    },
+    {
+     "year": 2018,
+     "type": "mcq",
+     "q": "Consider the first-order logic sentence\n\nφ ≡ ∃s ∃t ∃u ∀v ∀w ∀x ∀y ψ(s, t, u, v, w, x, y)\n\nwhere ψ(s, t, u, v, w, x, y) is a quantifier-free first-order logic formula using only predicate symbols, and possibly equality, but no function symbols. Suppose φ has a model with a universe containing 7 elements.\n\nWhich one of the following statements is necessarily true?",
+     "options": [
+      "There exists at least one model of φ with universe of size less than or equal to 3",
+      "There exists no model of φ with universe of size less than or equal to 3",
+      "There exists no model of φ with universe size of greater than 7",
+      "Every model of φ has a universe of size equal to 7"
+     ],
+     "answer": "A",
+     "explanation": "Take the model with 7 elements and fix the witnesses s, t and u that the three ∃ quantifiers pick. Now throw away every other element, keeping only these at most 3 elements, with the predicates restricted to them. The ∀ part said ψ holds for every choice of v, w, x, y in the big universe, so it still holds for every choice from the smaller set. There are no function symbols, so nothing can point outside the smaller set. So the smaller structure, of size at most 3, is still a model. This makes A true and B false. C and D are not forced, because nothing stops larger models. The answer is A.",
+     "source": "https://gateoverflow.in/204102/gate-cse-2018-question-28"
+    },
+    {
+     "year": 2017,
+     "set": 1,
+     "type": "mcq",
+     "q": "The statement (¬p) ⇒ (¬q) is logically equivalent to which of the statements below?\n\nI. p ⇒ q\nII. q ⇒ p\nIII. (¬q) ∨ p\nIV. (¬p) ∨ q",
+     "options": [
+      "I only",
+      "I and IV only",
+      "II only",
+      "II and III only"
+     ],
+     "answer": "D",
+     "explanation": "An implication is equivalent to its contrapositive, and the contrapositive of (¬p) ⇒ (¬q) is q ⇒ p. So statement II is equivalent. Writing q ⇒ p as a disjunction gives ¬q ∨ p, which is statement III. Statements I and IV are both p ⇒ q, the converse, which is not equivalent: with p false and q true, (¬p) ⇒ (¬q) is false but p ⇒ q is true. So the answer is II and III only, option D.",
+     "source": "https://gateoverflow.in/118698/gate-cse-2017-set-1-question-01"
+    }
+   ]
+  },
+  {
+   "id": "dm-sets-relations",
+   "title": "Sets, Relations and Functions",
+   "summary": "Set operations and power sets, properties of relations (reflexive, symmetric, antisymmetric, transitive), equivalence relations and partitions, and functions (one-to-one, onto, composition, counting). GATE asks counting questions on relations and functions and MSQs on which properties hold.",
+   "syllabusPoints": [
+    "Sets, relations, functions."
+   ],
+   "sections": [
+    {
+     "heading": "Sets and set operations",
+     "body": "A **set** is an unordered collection of distinct objects. Order and repetition do not matter, so {1, 2, 2} is the same set as {2, 1}.\n\nThe basic operations on sets A and B:\n\n- **Union** A ∪ B: elements in A or B or both.\n- **Intersection** A ∩ B: elements in both.\n- **Difference** A − B: elements in A but not in B.\n- **Symmetric difference** A ⊕ B: elements in exactly one of them. It equals (A − B) ∪ (B − A).\n- **Complement** A′: everything in the universe that is not in A.\n\nDe Morgan's laws hold for sets just as for logic: (A ∪ B)′ = A′ ∩ B′ and (A ∩ B)′ = A′ ∪ B′.\n\nThe **power set** P(A) is the set of all subsets of A, including the empty set and A itself. If A has n elements, P(A) has 2ⁿ elements, because each element is either in or out of a subset.\n\nThe **Cartesian product** A × B is the set of ordered pairs (a, b) with a in A and b in B. Its size is |A| · |B|.\n\n**Size of a union.** For two sets, |A ∪ B| = |A| + |B| − |A ∩ B|. For three sets:\n\n|A ∪ B ∪ C| = |A| + |B| + |C| − |A ∩ B| − |B ∩ C| − |A ∩ C| + |A ∩ B ∩ C|.\n\n**Worked example.** Among 100 students, 60 study maths, 50 study physics, and 30 study both. How many study neither?\n\nStep 1. Students studying at least one subject: 60 + 50 − 30 = 80.\nStep 2. Students studying neither: 100 − 80 = 20."
+    },
+    {
+     "heading": "Relations and their properties",
+     "body": "A **relation** R on a set A is any subset of A × A. We write a R b, or (a, b) ∈ R, when a is related to b. If |A| = n, then A × A has n² pairs, so there are 2^(n²) relations on A.\n\nThe four properties GATE asks about:\n\n- **Reflexive:** (a, a) ∈ R for every a in A. Every element is related to itself.\n- **Irreflexive:** (a, a) ∉ R for every a.\n- **Symmetric:** whenever (a, b) ∈ R, also (b, a) ∈ R.\n- **Antisymmetric:** whenever (a, b) and (b, a) are both in R, then a = b. In other words, two different elements are never related both ways.\n- **Asymmetric:** whenever (a, b) ∈ R, then (b, a) ∉ R. This forces irreflexive too.\n- **Transitive:** whenever (a, b) and (b, c) are in R, then (a, c) ∈ R.\n\nSymmetric and antisymmetric are **not opposites**. The empty relation is both. The relation {(1, 1), (2, 2)} is also both. A relation can also be neither, such as {(1, 2), (2, 1), (1, 3)}.\n\n**Counting relations on an n element set.** Think of the n² cells of a matrix: n diagonal cells and n(n − 1)/2 unordered off diagonal pairs.\n\n| Kind of relation | Number |\n|---|---|\n| All relations | 2^(n²) |\n| Reflexive | 2^(n² − n) |\n| Symmetric | 2^(n(n+1)/2) |\n| Reflexive and symmetric | 2^(n(n−1)/2) |\n| Antisymmetric | 2ⁿ · 3^(n(n−1)/2) |\n| Asymmetric | 3^(n(n−1)/2) |\n\nFor antisymmetric relations: each diagonal cell is free (2 ways), and for each unordered pair {a, b} we may choose neither, (a, b) only, or (b, a) only, which is 3 ways."
+    },
+    {
+     "heading": "Equivalence relations and partitions",
+     "body": "A relation is an **equivalence relation** if it is reflexive, symmetric and transitive. Examples: \"has the same remainder mod 5\", \"is the same age as\", and equality itself.\n\nThe **equivalence class** of a, written [a], is the set of all elements related to a. Two classes are either identical or disjoint. So the classes split the set into non overlapping blocks. Such a split is called a **partition**.\n\nThe link works both ways: every equivalence relation gives a partition, and every partition gives an equivalence relation, where two elements are related exactly when they lie in the same block. So the number of equivalence relations on an n element set equals the number of partitions of it. This is the **Bell number** Bₙ.\n\nB₁ = 1, B₂ = 2, B₃ = 5, B₄ = 15, B₅ = 52.\n\n**Worked example.** Is the relation \"x · y is a perfect square\" on {1, 2, …, 10} an equivalence relation?\n\nStep 1. Reflexive: x · x = x² is a square. Yes.\nStep 2. Symmetric: x · y = y · x. Yes.\nStep 3. Transitive: suppose x · y = a² and y · z = b². Multiply: x · y² · z = a²b², so x · z = (ab/y)². A rational number whose square is an integer must itself be an integer, so x · z is a perfect square. Yes.\nStep 4. So it is an equivalence relation. It is not antisymmetric, since 2 · 8 = 16 and 8 · 2 = 16 with 2 ≠ 8.\n\n**Closures.** The reflexive closure adds all pairs (a, a). The symmetric closure adds (b, a) for each (a, b). The transitive closure keeps adding (a, c) whenever (a, b) and (b, c) are present, until nothing changes. Warshall's algorithm computes it in O(n³) time."
+    },
+    {
+     "heading": "Functions: one-to-one, onto and composition",
+     "body": "A **function** f from A to B, written f : A → B, assigns to every element of A exactly one element of B. A is the domain and B is the codomain. The set of values actually taken is the range.\n\n- **One-to-one (injective):** different inputs give different outputs. If f(x) = f(y) then x = y.\n- **Onto (surjective):** every element of B is hit by some input. The range equals the codomain.\n- **Bijective:** both one-to-one and onto. Only bijections have an inverse function.\n\nFor finite sets: a one-to-one function needs |A| ≤ |B|, an onto function needs |A| ≥ |B|, and a bijection needs |A| = |B|. When |A| = |B| and the sets are finite, one-to-one, onto and bijective all mean the same thing.\n\n**Composition.** For g : A → B and f : B → C, the composition f ∘ g sends x to f(g(x)).\n\n| If | Then |\n|---|---|\n| f and g are one-to-one | f ∘ g is one-to-one |\n| f and g are onto | f ∘ g is onto |\n| f ∘ g is one-to-one | g must be one-to-one (f need not be) |\n| f ∘ g is onto | f must be onto (g need not be) |\n\n**Worked example.** Let A = {1, 2}, B = {a, b, c}, C = {x}. Let g(1) = a and g(2) = a, and let f send everything to x. Then f ∘ g is onto C, and f is onto, but g is neither one-to-one nor onto. So knowing f and f ∘ g are onto tells us nothing about g.\n\n**Inverse images.** For a subset S of B, the preimage f⁻¹(S) is the set of x with f(x) in S. Preimages behave well: f⁻¹(S ∪ T) = f⁻¹(S) ∪ f⁻¹(T), and the same with ∩. Forward images only satisfy f(S ∩ T) ⊆ f(S) ∩ f(T), with equality when f is one-to-one."
+    },
+    {
+     "heading": "Counting functions",
+     "body": "Let |A| = m and |B| = n.\n\n- **All functions** A → B: nᵐ. Each of the m inputs picks one of n outputs.\n- **One-to-one functions** (m ≤ n): n · (n − 1) · … · (n − m + 1), which is n!/(n − m)!.\n- **Bijections** (m = n): n!.\n- **Onto functions** (m ≥ n): by inclusion–exclusion,\n\n number of onto functions = ∑ from k = 0 to n of (−1)ᵏ · C(n, k) · (n − k)ᵐ.\n\n**Worked example.** Count onto functions from a 4 element set to a 3 element set.\n\nStep 1. All functions: 3⁴ = 81.\nStep 2. Subtract those that miss at least one chosen output: C(3, 1) · 2⁴ = 3 · 16 = 48.\nStep 3. Add back those that miss two outputs: C(3, 2) · 1⁴ = 3.\nStep 4. Those missing all three: 0⁴ = 0.\nStep 5. Onto functions = 81 − 48 + 3 − 0 = 36.\n\nA check: an onto map from 4 elements to 3 must send two inputs to one output and the others to the remaining outputs. Choose the pair: C(4, 2) = 6. Then assign the three groups to three outputs: 3! = 6. Total 36.\n\n**Functions with a fixed property.** For example, functions from {1, …, n} to {0, 1} are just binary strings of length n, so there are 2ⁿ of them. Each such function also describes a subset, which is why the power set has 2ⁿ elements.\n\n**Countable and uncountable sets.** A set is countable if it is finite or can be listed as a sequence, that is, put in a bijection with the natural numbers. The integers, the rationals and the set of all finite strings over a finite alphabet are countable. The real numbers, the power set of the natural numbers, and the set of all functions from ℕ to {0, 1} are uncountable, by Cantor's diagonal argument."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Symmetric and antisymmetric can both hold, for example in the empty relation or the identity relation.\n- Irreflexive is not \"not reflexive\". A relation with some but not all loops is neither.\n- The empty relation on a non empty set is symmetric, antisymmetric and transitive, but not reflexive.\n- Transitivity only needs checking when a chain (a, b), (b, c) exists. If no chains exist, the relation is transitive automatically.\n- The number of equivalence relations is the Bell number, not a power of 2.\n- One-to-one, onto and bijective are the same only for finite sets of equal size.\n- If f ∘ g is onto, then f is onto; if f ∘ g is one-to-one, then g is one-to-one. Do not mix these up.\n- For onto counting, use inclusion–exclusion with alternating signs. Do not just compute n!.\n- The power set of an n element set has 2ⁿ elements, and the number of relations on it is 2^(n²)."
+    }
+   ],
+   "keyPoints": [
+    "|P(A)| = 2ⁿ and |A × B| = |A| · |B|.",
+    "|A ∪ B ∪ C| = sum of singles − sum of pairs + triple intersection.",
+    "Relations on n elements: 2^(n²); reflexive: 2^(n² − n); symmetric: 2^(n(n+1)/2).",
+    "Antisymmetric relations: 2ⁿ · 3^(n(n−1)/2).",
+    "Equivalence relation = reflexive + symmetric + transitive; they correspond to partitions (Bell numbers 1, 2, 5, 15, 52).",
+    "Functions A → B with |A| = m, |B| = n: nᵐ; one-to-one: n!/(n − m)!.",
+    "Onto functions: ∑ (−1)ᵏ C(n, k) (n − k)ᵐ; from 4 to 3 elements there are 36.",
+    "f ∘ g onto ⇒ f onto; f ∘ g one-to-one ⇒ g one-to-one.",
+    "ℤ, ℚ and the set of finite strings are countable; ℝ and P(ℕ) are uncountable."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – GATE CSE 2021 Set 1 paper questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2021-set1?start=30"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2026 Set 2 paper questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2026-set2"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2021 Set 2 paper questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2021-set2"
+    },
+    {
+     "title": "GATE Overflow – Discrete Mathematics question category",
+     "url": "https://gateoverflow.in/questions/mathematics/discrete-mathematics?start=20"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "How many relations on the set {a, b, c} are both reflexive and symmetric?",
+     "options": [],
+     "answer": "8",
+     "explanation": "Reflexive forces all three diagonal pairs to be present, so they give no choice. Symmetric means each unordered pair {a, b}, {b, c}, {a, c} is either fully in, as both orders, or fully out. That is 2 choices for each of the 3 pairs. So the count is 2³ = 8."
+    },
+    {
+     "type": "nat",
+     "q": "How many onto functions are there from a set with 5 elements to a set with 2 elements?",
+     "options": [],
+     "answer": "30",
+     "explanation": "There are 2⁵ = 32 functions in total. Only two of them fail to be onto: the one sending everything to the first element and the one sending everything to the second. So the number of onto functions is 32 − 2 = 30."
+    },
+    {
+     "type": "msq",
+     "q": "Let R be the relation on the set of integers defined by a R b if and only if a − b is divisible by 3. Which of the following are true?",
+     "options": [
+      "R is reflexive",
+      "R is antisymmetric",
+      "R is transitive",
+      "R has exactly 3 equivalence classes"
+     ],
+     "answer": "A;C;D",
+     "explanation": "a − a = 0 is divisible by 3, so R is reflexive. If 3 divides a − b and b − c, then 3 divides their sum a − c, so R is transitive. R is not antisymmetric, because 0 R 3 and 3 R 0 but 0 ≠ 3. R is symmetric as well, so it is an equivalence relation, and its classes are the remainders 0, 1 and 2. So A, C and D are true."
+    },
+    {
+     "type": "mcq",
+     "q": "Let f : A → B and g : B → C be functions such that g ∘ f is one-to-one. Which one of the following must be true?",
+     "options": [
+      "f is one-to-one",
+      "g is one-to-one",
+      "f is onto",
+      "g is onto"
+     ],
+     "answer": "A",
+     "explanation": "Suppose f(x) = f(y). Applying g gives g(f(x)) = g(f(y)). Since g ∘ f is one-to-one, x = y. So f must be one-to-one. Nothing forces g to be one-to-one, because g could merge values that f never produces. Neither function needs to be onto. So the answer is A."
+    },
+    {
+     "type": "nat",
+     "q": "How many antisymmetric relations are there on a set with 3 elements?",
+     "options": [],
+     "answer": "216",
+     "explanation": "Each of the 3 diagonal pairs can be in or out, giving 2³ = 8 ways. For each of the 3 unordered pairs of different elements, we may include neither direction, only one direction, or only the other, which is 3 ways, giving 3³ = 27. Including both directions is not allowed. Multiplying, 8 × 27 = 216."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "msq",
+     "q": "Let R be a binary relation on the set {1, 2, …, 10}, where (x, y) ∈ R if the product of x and y is square of an integer. Which of the following properties is/are satisfied by R?",
+     "options": [
+      "Reflexive",
+      "Symmetric",
+      "Transitive",
+      "Antisymmetric"
+     ],
+     "answer": "A;B;C",
+     "explanation": "Reflexive: x · x = x² is always a square, so every (x, x) is in R. Symmetric: x · y = y · x, so (x, y) in R gives (y, x) in R. Transitive: if x · y = a² and y · z = b², then multiplying gives x · z · y² = (ab)², so x · z = (ab/y)². A rational number whose square is an integer is itself an integer, so x · z is a perfect square. Antisymmetric fails: 2 · 8 = 16, so (2, 8) and (8, 2) are both in R, but 2 ≠ 8. So the answer is reflexive, symmetric and transitive.",
+     "source": "https://gateoverflow.in/523130/gate-cse-2026-set-2-question-16"
+    },
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "mcq",
+     "q": "g(·) is a function from A to B, f(·) is a function from B to C, and their composition defined as f(g(·)) is a mapping from A to C.\n\nIf f(·) and f(g(·)) are onto (surjective) functions, which ONE of the following is TRUE about the function g(·)?",
+     "options": [
+      "g(·) must be an onto (surjective) function.",
+      "g(·) must be a one-to-one (injective) function.",
+      "g(·) must be a bijective function, that is, both one-to-one and onto.",
+      "g(·) is not required to be a one-to-one or onto function."
+     ],
+     "answer": "D",
+     "explanation": "Try a small counterexample. Let A = {1, 2}, B = {a, b} and C = {x}. Let g send both 1 and 2 to a, and let f send both a and b to x. Then f is onto C, and f(g(·)) is also onto C. But g is not onto, because b is never reached, and g is not one-to-one, because 1 and 2 both go to a. So nothing forces g to be onto or one-to-one, and the answer is D.",
+     "source": "https://gateoverflow.in/460073/gate-cse-2025-set-1-question-7"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "nat",
+     "q": "Let A and B be non-empty finite sets such that there exist one-to-one and onto functions (i) from A to B and (ii) from A × A to A ∪ B. The number of possible values of |A| is ____________.",
+     "options": [],
+     "answer": "2",
+     "explanation": "Let |A| = n. A bijection from A to B means |B| = n. A bijection from A × A to A ∪ B means |A ∪ B| = n². But A ∪ B has at least n and at most 2n elements. So n² ≤ 2n, which gives n ≤ 2. For n = 1, take A = B = {a}; then |A ∪ B| = 1 = 1². For n = 2, take A and B disjoint with 2 elements each; then |A ∪ B| = 4 = 2². So |A| can be 1 or 2, and the number of possible values is 2.",
+     "source": "https://gateoverflow.in/422820/gate-cse-2024-set-1-question-22"
+    },
+    {
+     "year": 2023,
+     "type": "msq",
+     "q": "Let f : A → B be an onto (or surjective) function, where A and B are nonempty sets. Define an equivalence relation ∼ on the set A as\n\na₁ ∼ a₂ if f(a₁) = f(a₂),\n\nwhere a₁, a₂ ∈ A. Let 𝓔 = {[x] : x ∈ A} be the set of all the equivalence classes under ∼. Define a new mapping F : 𝓔 → B as\n\nF([x]) = f(x), for all the equivalence classes [x] in 𝓔.\n\nWhich of the following statements is/are TRUE?",
+     "options": [
+      "F is NOT well-defined.",
+      "F is an onto (or surjective) function.",
+      "F is a one-to-one (or injective) function.",
+      "F is a bijective function."
+     ],
+     "answer": "B;C;D",
+     "explanation": "Well defined: if [x] = [y], then x ∼ y, so f(x) = f(y), and F gives the same value whichever representative we use. So A is false. Onto: every b in B equals f(x) for some x because f is onto, and then F([x]) = b. So B is true. One-to-one: if F([x]) = F([y]), then f(x) = f(y), so x ∼ y and [x] = [y]. So C is true. Being both one-to-one and onto, F is a bijection, so D is true. The answer is B, C and D.",
+     "source": "https://gateoverflow.in/399272/gate-cse-2023-question-39"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "msq",
+     "q": "A relation R is said to be circular if aRb and bRc together imply cRa.\n\nWhich of the following options is/are correct?",
+     "options": [
+      "If a relation S is reflexive and symmetric, then S is an equivalence relation.",
+      "If a relation S is circular and symmetric, then S is an equivalence relation.",
+      "If a relation S is reflexive and circular, then S is an equivalence relation.",
+      "If a relation S is transitive and circular, then S is an equivalence relation."
+     ],
+     "answer": "C",
+     "explanation": "Option A fails because reflexive and symmetric relations need not be transitive, for example {(1,1), (2,2), (3,3), (1,2), (2,1), (2,3), (3,2)}. Options B and D fail because the empty relation on a non empty set is circular, symmetric and transitive, but not reflexive. For option C, first get symmetry: if aRb, use bRb from reflexivity, and circularity gives bRa. Next get transitivity: if aRb and bRc, circularity gives cRa, and symmetry turns it into aRc. So a reflexive circular relation is reflexive, symmetric and transitive. The answer is C.",
+     "source": "https://gateoverflow.in/357408/gate-cse-2021-set-1-question-43"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "msq",
+     "q": "Consider the following sets, where n ≥ 2:\n\n- S₁: Set of all n × n matrices with entries from the set {a, b, c}\n- S₂: Set of all functions from the set {0, 1, 2, …, n² − 1} to the set {0, 1, 2}\n\nWhich of the following choice(s) is/are correct?",
+     "options": [
+      "There does not exist a bijection from S₁ to S₂",
+      "There exists a surjection from S₁ to S₂",
+      "There exists a bijection from S₁ to S₂",
+      "There does not exist an injection from S₁ to S₂"
+     ],
+     "answer": "B;C",
+     "explanation": "An n × n matrix has n² cells, and each cell holds one of 3 values, so |S₁| = 3^(n²). A function from a set of n² elements to a set of 3 elements chooses one of 3 values for each input, so |S₂| = 3^(n²). Two finite sets of the same size always have a bijection between them, for example by reading the matrix cells in row order and renaming a, b, c as 0, 1, 2. A bijection is also a surjection and an injection. So B and C are true, and A and D are false.",
+     "source": "https://gateoverflow.in/357529/gate-cse-2021-set-2-question-11"
+    }
+   ]
+  },
+  {
+   "id": "dm-posets-lattices",
+   "title": "Partial Orders and Lattices",
+   "summary": "Partially ordered sets, Hasse diagrams, special elements, chains and antichains, lattices, and the special kinds of lattice (bounded, distributive, complemented, Boolean). GATE asks you to check whether a poset is a lattice, find complements, and count elements or pairs.",
+   "syllabusPoints": [
+    "Partial orders and lattices."
+   ],
+   "sections": [
+    {
+     "heading": "Partial orders and Hasse diagrams",
+     "body": "A relation ≤ on a set A is a **partial order** if it is reflexive, antisymmetric and transitive. The pair (A, ≤) is called a **poset**.\n\nStandard examples:\n\n- The integers with the usual ≤.\n- The positive divisors of a number n under \"divides\", written a | b.\n- The power set of a set under ⊆.\n\nIt is called partial because two elements may be **incomparable**. In the divides order, 2 and 3 are incomparable, since neither divides the other. If every pair is comparable, the order is a **total order**, also called a **chain**.\n\n**Hasse diagram.** We draw a poset compactly. Draw a above b and join them with a line when b < a and there is nothing strictly between them. We say a **covers** b. We leave out the loops, since every element is related to itself, and the lines implied by transitivity.\n\n**Worked example.** Draw the divisors of 12 under divides.\n\nStep 1. The divisors are 1, 2, 3, 4, 6, 12.\nStep 2. The covering pairs are: 1 below 2, 1 below 3, 2 below 4, 2 below 6, 3 below 6, 4 below 12, 6 below 12.\nStep 3. So 1 sits at the bottom, 2 and 3 on the next level, 4 and 6 above them, and 12 at the top. That is 7 lines, while the full relation has many more pairs, such as (1, 12).\n\nA **strict** partial order < is irreflexive and transitive, and that makes it asymmetric too. A poset becomes a strict order by removing the loops."
+    },
+    {
+     "heading": "Special elements and bounds",
+     "body": "In a poset:\n\n- A **maximal** element has nothing strictly above it. A **minimal** element has nothing strictly below it. There can be several of each.\n- The **greatest** element, if it exists, is above every element. The **least** element is below every element. Each is unique when it exists.\n- An **upper bound** of a subset S is an element above every member of S. The **least upper bound**, also called the supremum or **join**, is the smallest of the upper bounds. It is written a ∨ b for two elements.\n- Similarly, a **lower bound** is below every member of S, and the **greatest lower bound**, the infimum or **meet**, is written a ∧ b.\n\n**Worked example.** In the poset {2, 3, 4, 6, 12} under divides:\n\nStep 1. Minimal elements: 2 and 3, since nothing in the set divides them.\nStep 2. There is no least element, because 2 and 3 are incomparable.\nStep 3. Maximal and greatest element: 12.\nStep 4. The join of 4 and 6: the upper bounds are the common multiples in the set, which is only 12. So 4 ∨ 6 = 12.\nStep 5. The meet of 4 and 6: lower bounds are the common divisors in the set, which is only 2. So 4 ∧ 6 = 2.\nStep 6. The meet of 2 and 3 does not exist, because the set has no common divisor of 2 and 3.\n\n**Chains and antichains.** A chain is a set of pairwise comparable elements. An antichain is a set of pairwise incomparable elements. In the power set of {a, b, c}, the three singletons form an antichain, and ∅ ⊂ {a} ⊂ {a, b} ⊂ {a, b, c} is a chain of length 4.\n\n**Topological sorting.** Every finite poset can be extended to a total order, listing each element after everything below it. This is the same idea as topological sorting of a directed acyclic graph."
+    },
+    {
+     "heading": "Lattices",
+     "body": "A poset is a **lattice** if every pair of elements has both a join and a meet.\n\n- The divisors of n under divides form a lattice: the join is the lcm and the meet is the gcd.\n- The power set under ⊆ is a lattice: the join is ∪ and the meet is ∩.\n- Every chain is a lattice: the join is the larger element and the meet is the smaller one.\n\n**How to check if a Hasse diagram is a lattice.** For every pair of elements, list the common upper bounds and check that exactly one of them is below all the others. Do the same for lower bounds. The poset fails as soon as one pair has two incomparable minimal upper bounds, or no upper bound at all.\n\n**Worked example.** The set {1, 2, 3, 12, 18} under divides.\n\nStep 1. Upper bounds of 2 and 3 inside the set: 12 and 18, since both are multiples of 6.\nStep 2. Is one of them below the other? 12 does not divide 18 and 18 does not divide 12.\nStep 3. So 2 and 3 have no least upper bound. This poset is **not** a lattice.\n\nEvery finite lattice has a greatest element, written 1, and a least element, written 0. A lattice with both is called **bounded**. Infinite lattices may lack them, as the integers under ≤ do.\n\nThe lattice operations satisfy these laws for all a, b, c:\n\n- Commutative: a ∨ b = b ∨ a, and a ∧ b = b ∧ a.\n- Associative: (a ∨ b) ∨ c = a ∨ (b ∨ c), and the same for ∧.\n- Absorption: a ∨ (a ∧ b) = a, and a ∧ (a ∨ b) = a.\n- Idempotent: a ∨ a = a, and a ∧ a = a."
+    },
+    {
+     "heading": "Distributive, complemented and Boolean lattices",
+     "body": "**Complements.** In a bounded lattice, b is a **complement** of a if a ∨ b = 1 and a ∧ b = 0. An element can have no complement, one, or several. A lattice in which every element has at least one complement is **complemented**.\n\n**Distributive lattices.** A lattice is distributive if a ∧ (b ∨ c) = (a ∧ b) ∨ (a ∧ c) for all a, b, c. The dual law then holds too. In a distributive lattice, every element has **at most one** complement.\n\nThere are two small lattices that are not distributive, both with five elements:\n\n- The **diamond** M₃: a bottom 0, a top 1, and three incomparable middle elements a, b, c. Here a has two complements, b and c.\n- The **pentagon** N₅: a bottom 0, a top 1, and two sides, one side with a single element c and the other with a chain a < b. Here c has two complements, a and b.\n\nA lattice is distributive if and only if it contains neither M₃ nor N₅ as a sublattice.\n\n**Worked example on divisor lattices.** In the divisors of 30, which are 1, 2, 3, 5, 6, 10, 15, 30:\n\nStep 1. The top is 30 and the bottom is 1.\nStep 2. The complement of 2 is a divisor d with lcm(2, d) = 30 and gcd(2, d) = 1. That gives d = 15.\nStep 3. Every divisor of 30 has a complement, namely 30 divided by it, because 30 = 2 · 3 · 5 has no repeated prime.\n\nNow look at the divisors of 12. Does 2 have a complement? We need lcm(2, d) = 12 and gcd(2, d) = 1. The only divisors with gcd 1 with 2 are 1 and 3, and their lcms with 2 are 2 and 6. Neither is 12. So 2 has no complement, and this lattice is not complemented.\n\nThe rule: the divisor lattice of n is always distributive. It is complemented, and so Boolean, exactly when n is square free, meaning no prime appears twice.\n\n**Boolean lattices.** A lattice that is both distributive and complemented is a **Boolean algebra**. Every finite Boolean algebra looks like the power set of some set, so it has 2ᵏ elements."
+    },
+    {
+     "heading": "Counting with posets",
+     "body": "A few counting facts that GATE has used.\n\n**Number of pairs in a poset.** The relation includes all the loops (a, a). So for divisors of n under divides, the number of ordered pairs (a, b) with a | b counts each loop too. For n = p₁^e₁ · p₂^e₂ · …, the number of such pairs is the product of (eᵢ + 1)(eᵢ + 2)/2 over all primes.\n\n**Worked example.** Count the pairs (a, b) of divisors of 12 with a dividing b.\n\nStep 1. 12 = 2² · 3¹.\nStep 2. For the prime 2 with exponent 2, the exponent pair (i, j) with i ≤ j can be chosen in 3 · 4 / 2 = 6 ways.\nStep 3. For the prime 3 with exponent 1, the number of ways is 2 · 3 / 2 = 3.\nStep 4. Total = 6 × 3 = 18 pairs, including the 6 loops.\n\n**Chains in the power set.** The longest chains in the power set of an n element set have n + 1 elements, starting at ∅ and adding one element at a time. The number of such maximal chains is n!, one for each order of adding the elements.\n\n**Partial orders on small sets.** On a set of 3 labelled elements there are 19 partial orders. You do not need to memorise this, but you should be able to count small cases by listing the possible Hasse diagrams.\n\n**Dilworth's idea in one line.** The minimum number of chains needed to cover a finite poset equals the size of its largest antichain. In the power set of {a, b, c}, the largest antichain has 3 elements, for example the three singletons, so 3 chains suffice."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Maximal is not the same as greatest. A poset can have several maximal elements but no greatest element.\n- To be a lattice, **every** pair needs both a join and a meet. Check the pairs of incomparable elements first, since comparable pairs always have them.\n- A pair may have common upper bounds but no least one. That still breaks the lattice property.\n- In a distributive lattice each element has at most one complement. If you find two complements, the lattice is not distributive.\n- The divisor lattice of n is Boolean only when n is square free. D₁₂ and D₈ are not complemented; D₃₀ and D₆ are.\n- Hasse diagrams leave out loops and transitive lines, but the relation still contains them. Count them when asked for the number of ordered pairs.\n- A poset with a top and a bottom is not automatically a lattice. The middle elements still need joins and meets."
+    }
+   ],
+   "keyPoints": [
+    "Partial order: reflexive, antisymmetric and transitive.",
+    "A Hasse diagram shows only covering pairs: no loops, no transitive lines.",
+    "Greatest and least elements are unique if they exist; maximal and minimal ones need not be.",
+    "Lattice: every pair has a join (least upper bound) and a meet (greatest lower bound).",
+    "In divisor lattices, join = lcm and meet = gcd; in power sets, join = ∪ and meet = ∩.",
+    "Complement of a: a ∨ b = 1 and a ∧ b = 0.",
+    "Distributive ⇒ each element has at most one complement; M₃ and N₅ are the non distributive patterns.",
+    "Boolean lattice = distributive + complemented; finite ones have 2ᵏ elements.",
+    "Divisor lattice of n is Boolean exactly when n is square free."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – questions tagged partial-order",
+     "url": "https://gateoverflow.in/tag/partial-order"
+    },
+    {
+     "title": "GATE Overflow – questions tagged lattice",
+     "url": "https://gateoverflow.in/tag/lattice"
+    },
+    {
+     "title": "GATE Overflow – older GATE questions tagged partial-order",
+     "url": "https://gateoverflow.in/tag/partial-order?start=90"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2017 Set 2 paper questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2017-set2?start=30"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "Which one of the following posets under divisibility is a lattice?",
+     "options": [
+      "{1, 2, 3, 6, 12}",
+      "{2, 3, 6}",
+      "{1, 2, 3, 12, 18}",
+      "{1, 2, 4, 6, 9}"
+     ],
+     "answer": "A",
+     "explanation": "Option A is the set of divisors of 12 except 4, and joins and meets are lcm and gcd. Check the hard pairs: 2 and 3 have join 6 and meet 1, 6 and 12 are comparable, and every element divides 12 while 1 divides everything. All pairs work, so A is a lattice. Option B has no meet for 2 and 3, since nothing in it divides both. Option C has two incomparable upper bounds, 12 and 18, for 2 and 3, so no join. Option D has no common multiple of 4 and 9. So the answer is A."
+    },
+    {
+     "type": "nat",
+     "q": "In the lattice of divisors of 70 under divisibility, what is the complement of 10?",
+     "options": [],
+     "answer": "7",
+     "explanation": "The top element is 70 and the bottom is 1. We need d with lcm(10, d) = 70 and gcd(10, d) = 1. Since 70 = 2 · 5 · 7 and 10 = 2 · 5, d must contain the prime 7 and none of 2 and 5. So d = 7. Check: lcm(10, 7) = 70 and gcd(10, 7) = 1."
+    },
+    {
+     "type": "msq",
+     "q": "Consider the lattice L of all divisors of 36 under divisibility. Which of the following are true?",
+     "options": [
+      "L is distributive",
+      "L is complemented",
+      "The element 6 has no complement",
+      "L has 9 elements"
+     ],
+     "answer": "A;C;D",
+     "explanation": "36 = 2² · 3², so it has (2 + 1)(2 + 1) = 9 divisors, and D is true. Every divisor lattice is distributive, because gcd and lcm distribute over each other, so A is true. For 6 to have a complement d, we need gcd(6, d) = 1 and lcm(6, d) = 36. gcd 1 means d is 1, which gives lcm 6, not 36. So 6 has no complement, C is true, and therefore L is not complemented, so B is false."
+    },
+    {
+     "type": "nat",
+     "q": "How many maximal chains (chains from ∅ to the full set that cannot be extended) are there in the power set of {1, 2, 3, 4} ordered by ⊆?",
+     "options": [],
+     "answer": "24",
+     "explanation": "A maximal chain starts at the empty set and adds one new element at each step until the whole set is reached. The chain is fixed by the order in which the four elements are added. There are 4! = 24 such orders, so there are 24 maximal chains."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "msq",
+     "q": "Let 𝓕 be the set of all functions from {1, …, n} to {0, 1}. Define the binary relation ≼ on 𝓕 as follows:\n\n∀ f, g ∈ 𝓕, f ≼ g if and only if ∀ x ∈ {1, …, n}, f(x) ≤ g(x), where 0 ≤ 1.\n\nWhich of the following statement(s) is/are TRUE?",
+     "options": [
+      "≼ is a symmetric relation",
+      "(𝓕, ≼) is a partial order",
+      "(𝓕, ≼) is a lattice",
+      "≼ is an equivalence relation"
+     ],
+     "answer": "B;C",
+     "explanation": "Each function f picks out the subset of positions where f(x) = 1, and f ≼ g means that subset of f is contained in the subset of g. So (𝓕, ≼) behaves exactly like the power set of {1, …, n} under ⊆. It is reflexive, antisymmetric and transitive, so it is a partial order. The join of f and g is the pointwise maximum and the meet is the pointwise minimum, so every pair has both, and it is a lattice. It is not symmetric, because the all-zero function is ≼ the all-one function but not the other way. Since it is not symmetric, it is not an equivalence relation. The answer is B and C.",
+     "source": "https://gateoverflow.in/460803/gate-cse-2025-set-2-question-32"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "nat",
+     "q": "Let P be the partial order defined on the set {1, 2, 3, 4} as follows\n\nP = {(x, x) | x ∈ {1, 2, 3, 4}} ∪ {(1, 2), (3, 2), (3, 4)}\n\nThe number of total orders on {1, 2, 3, 4} that contain P is __________.",
+     "options": [],
+     "answer": "5",
+     "explanation": "A total order containing P is a listing of 1, 2, 3, 4 in which 1 comes before 2, 3 comes before 2, and 3 comes before 4. The first element must have nothing required before it, so it is 1 or 3. If 1 is first, the rest must start with 3, and then 2 and 4 can come in either order, giving 1 3 2 4 and 1 3 4 2. If 3 is first, we arrange 1, 2, 4 with 1 before 2, giving 1 2 4, 1 4 2 and 4 1 2. That is 2 + 3 = 5 total orders.",
+     "source": "https://gateoverflow.in/422873/gate-cse-2024-set-2-question-24"
+    },
+    {
+     "year": 2017,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider the set X = {a, b, c, d, e} under the partial ordering\n\nR = {(a, a), (a, b), (a, c), (a, d), (a, e), (b, b), (b, c), (b, e), (c, c), (c, e), (d, d), (d, e), (e, e)}.\n\nThe Hasse diagram of the partial order (X, R) has a at the bottom and e at the top, with one chain a – b – c – e and another chain a – d – e.\n\nThe minimum number of ordered pairs that need to be added to R to make (X, R) a lattice is ______.",
+     "options": [],
+     "answer": "0",
+     "explanation": "a is below every element, so every pair has a lower bound, and e is above every element, so every pair has an upper bound. Pairs on the same chain are comparable, so their join and meet are just the larger and smaller element. The only incomparable pairs involve d with b or c. For b and d, the only common upper bound is e and the only common lower bound is a, so the join is e and the meet is a. The same holds for c and d. So every pair already has a join and a meet, and (X, R) is already a lattice, the pentagon. No pairs need to be added, so the answer is 0.",
+     "source": "https://gateoverflow.in/118278/gate-cse-2017-set-2-question-21"
+    }
+   ]
+  },
+  {
+   "id": "dm-groups",
+   "title": "Monoids and Groups",
+   "summary": "Binary operations and their properties, semigroups and monoids, groups, abelian and cyclic groups, subgroups and Lagrange's theorem, and the order of elements. GATE asks you to check whether a structure is a group, find identities and inverses, and count elements, generators or subgroups.",
+   "syllabusPoints": [
+    "Monoids, Groups."
+   ],
+   "sections": [
+    {
+     "heading": "Binary operations and their properties",
+     "body": "A **binary operation** ∗ on a set S takes two elements of S and returns an element. The operation must always land back inside S. This is called **closure**. For example, subtraction is a binary operation on the integers, but not on the natural numbers, because 2 − 5 is not a natural number.\n\nThe properties we check:\n\n- **Associative:** (a ∗ b) ∗ c = a ∗ (b ∗ c) for all a, b, c.\n- **Commutative:** a ∗ b = b ∗ a for all a, b.\n- **Identity:** an element e with e ∗ a = a ∗ e = a for all a.\n- **Inverse:** for an element a, an element b with a ∗ b = b ∗ a = e.\n\n**Worked example.** On the integers, define a ∗ b = a + b − 2. Is there an identity, and what is the inverse of 5?\n\nStep 1. We need e with a + e − 2 = a for all a. So e = 2.\nStep 2. The inverse b of 5 must satisfy 5 + b − 2 = 2. So b = −1.\nStep 3. Check associativity: (a ∗ b) ∗ c = a + b + c − 4, and a ∗ (b ∗ c) = a + b + c − 4. They match, so ∗ is associative. In fact (ℤ, ∗) is a group.\n\n**Counting binary operations.** On a set with n elements, a binary operation is a full n × n table, and each of the n² cells holds one of n values. So there are n^(n²) binary operations. The commutative ones only choose the diagonal and the upper triangle, which is n(n + 1)/2 cells, giving n^(n(n+1)/2)."
+    },
+    {
+     "heading": "Semigroups, monoids and groups",
+     "body": "These structures build on each other, one axiom at a time.\n\n| Structure | Closure | Associative | Identity | Every element has an inverse |\n|---|---|---|---|---|\n| Semigroup | yes | yes | not needed | not needed |\n| Monoid | yes | yes | yes | not needed |\n| Group | yes | yes | yes | yes |\n\nA group whose operation is also commutative is called **abelian**.\n\nExamples:\n\n- (ℕ, +) with 0 included is a monoid but not a group, because 3 has no inverse among the naturals.\n- (ℤ, +) is an abelian group. The identity is 0 and the inverse of a is −a.\n- (ℤ, ×) is a monoid with identity 1, but not a group, because 2 has no integer inverse.\n- The set of strings over an alphabet, with concatenation, is a monoid. The identity is the empty string. It is not commutative.\n- (ℤₙ, + mod n) is an abelian group for every n.\n- The non zero residues mod n under multiplication form a group exactly when n is prime. In general, the residues coprime to n form a group of size φ(n), where φ is Euler's totient.\n- Invertible n × n matrices under multiplication form a group that is not abelian for n ≥ 2.\n\n**Basic facts in any group.**\n\n- The identity is unique, and each element has exactly one inverse.\n- Cancellation works: if a ∗ b = a ∗ c then b = c.\n- (a ∗ b)⁻¹ = b⁻¹ ∗ a⁻¹. The order reverses, like taking off socks and shoes.\n- In the operation table of a finite group, every element appears exactly once in each row and each column. Such a table is a Latin square.\n- If every element satisfies a ∗ a = e, the group is abelian."
+    },
+    {
+     "heading": "Order of an element and cyclic groups",
+     "body": "The **order of a group** is the number of its elements, written |G|.\n\nThe **order of an element** a is the smallest positive k with aᵏ = e, where aᵏ means a combined with itself k times. In an additive group, this means k · a = 0.\n\n**Worked example.** In (ℤ₁₂, + mod 12), what is the order of 8?\n\nStep 1. Multiples of 8 mod 12: 8, then 16 mod 12 = 4, then 24 mod 12 = 0.\nStep 2. So 3 · 8 ≡ 0, and the order is 3.\nStep 3. A quick formula: in ℤₙ, the order of a is n / gcd(a, n). Here 12 / gcd(8, 12) = 12 / 4 = 3.\n\nA group is **cyclic** if one element g, called a **generator**, produces every element as a power gᵏ. Facts about cyclic groups:\n\n- Every cyclic group is abelian.\n- ℤₙ under addition is cyclic, generated by 1.\n- The number of generators of a cyclic group of order n is φ(n). In ℤₙ the generators are exactly the a with gcd(a, n) = 1.\n- Every subgroup of a cyclic group is cyclic.\n- A cyclic group of order n has exactly one subgroup of each order d that divides n. So it has as many subgroups as n has divisors.\n- Every group of prime order is cyclic.\n\n**Worked example.** How many generators does ℤ₁₈ have?\n\nStep 1. 18 = 2 · 3².\nStep 2. φ(18) = 18 · (1 − 1/2) · (1 − 1/3) = 18 · 1/2 · 2/3 = 6.\nStep 3. They are 1, 5, 7, 11, 13 and 17."
+    },
+    {
+     "heading": "Subgroups and Lagrange's theorem",
+     "body": "A **subgroup** H of a group G is a subset that is itself a group under the same operation. To test a non empty subset H:\n\n- **Two step test:** H is closed under the operation, and H contains the inverse of each of its elements.\n- **One step test:** for all a, b in H, a ∗ b⁻¹ is in H.\n- **Finite subsets:** if H is finite and closed under the operation, it is automatically a subgroup.\n\n**Lagrange's theorem.** If G is a finite group and H is a subgroup, then |H| divides |G|.\n\nConsequences:\n\n- The order of every element divides |G|, because each element generates a cyclic subgroup of that size.\n- So a^|G| = e for every a in G. This gives Fermat's little theorem: a^(p−1) ≡ 1 mod p when p does not divide a.\n- A group of prime order p has only two subgroups: the trivial one {e} and the whole group.\n\nThe converse of Lagrange is **false** in general. A group of order 12, the alternating group A₄, has no subgroup of order 6. For cyclic groups, though, the converse holds.\n\n**Worked example.** Can a group of order 15 have an element of order 4?\n\nStep 1. The order of any element must divide 15.\nStep 2. The divisors of 15 are 1, 3, 5 and 15.\nStep 3. 4 is not among them, so no.\n\n**Cosets.** For a subgroup H and an element a, the left coset aH is the set of all a ∗ h. The cosets split G into blocks of equal size |H|. The number of cosets is |G| / |H|, called the index of H. This is the idea behind the proof of Lagrange's theorem."
+    },
+    {
+     "heading": "Checking structures quickly, with examples",
+     "body": "GATE often gives a set with an operation and asks which axioms hold. Check them in this order: closure, associativity, identity, inverses, commutativity.\n\n**Example 1.** The set {1, 3, 5, 7} under multiplication mod 8.\n\nStep 1. Products: 3 · 3 = 9 ≡ 1, 5 · 5 = 25 ≡ 1, 7 · 7 = 49 ≡ 1, 3 · 5 = 15 ≡ 7, 3 · 7 = 21 ≡ 5, 5 · 7 = 35 ≡ 3. All results are in the set, so it is closed.\nStep 2. Multiplication is associative and commutative.\nStep 3. The identity is 1, and every element is its own inverse.\nStep 4. So it is an abelian group of order 4. It is **not** cyclic, because every element other than 1 has order 2, and none generates all four.\n\n**Example 2.** The set {0, 1, 2, 3} under multiplication mod 4.\n\nStep 1. The identity would be 1.\nStep 2. 0 times anything is 0, so 0 has no inverse. Also 2 · 2 = 0, so 2 has no inverse.\nStep 3. So this is a monoid but not a group.\n\n**Example 3.** The power set of a set S under symmetric difference ⊕.\n\nStep 1. It is closed and associative.\nStep 2. The identity is the empty set, because A ⊕ ∅ = A.\nStep 3. Each set is its own inverse, because A ⊕ A = ∅.\nStep 4. So it is an abelian group of order 2^|S|. Under union, by contrast, the power set is only a monoid, since only the empty set has an inverse.\n\n**Example 4.** Groups of small order. Every group of order up to 5 is abelian. The smallest non abelian group has order 6: the symmetries of a triangle, also called S₃, the group of all permutations of three objects."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Closure is part of being a group. Check that results stay inside the set before anything else.\n- A monoid needs an identity but not inverses. A semigroup needs neither.\n- The identity must work on both sides: e ∗ a = a and a ∗ e = a.\n- Abelian does not imply cyclic: {1, 3, 5, 7} mod 8 is abelian but not cyclic. Cyclic does imply abelian.\n- The converse of Lagrange's theorem fails in general; it holds for cyclic groups.\n- In ℤₙ, the order of a is n / gcd(a, n), and the number of generators is φ(n).\n- Non zero residues mod n under multiplication form a group only when n is prime.\n- (ab)⁻¹ = b⁻¹a⁻¹, not a⁻¹b⁻¹, unless the group is abelian.\n- If x ∗ x = e for every x, the group must be abelian."
+    }
+   ],
+   "keyPoints": [
+    "Semigroup: closed + associative; monoid: adds identity; group: adds inverses for all.",
+    "Abelian group: the operation is also commutative.",
+    "Order of a in ℤₙ is n / gcd(a, n); ℤₙ has φ(n) generators.",
+    "Every cyclic group is abelian, and all its subgroups are cyclic.",
+    "A cyclic group of order n has exactly one subgroup for each divisor of n.",
+    "Lagrange: the order of a subgroup, and of every element, divides |G|.",
+    "Groups of prime order are cyclic and have only the two trivial subgroups.",
+    "In a finite group table, each element appears once in every row and column.",
+    "(ℤₙ − {0}, × mod n) is a group only when n is prime; the units mod n form a group of size φ(n).",
+    "Number of binary operations on n elements: n^(n²)."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – GATE CSE 2024 Set 1 paper questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2024-set1?start=30"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2023 paper questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2023?start=30"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2020 paper questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2020"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2019 paper questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2019"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Consider the group (ℤ₂₀, + mod 20). How many elements of this group have order exactly 10?",
+     "options": [],
+     "answer": "4",
+     "explanation": "ℤ₂₀ is cyclic of order 20. In a cyclic group of order n, the number of elements of order d, for each divisor d of n, is φ(d). Here d = 10 and φ(10) = 10 · (1/2) · (4/5) = 4. You can check directly: the order of a is 20 / gcd(a, 20), which equals 10 when gcd(a, 20) = 2. Those a are 2, 6, 14 and 18. So the answer is 4."
+    },
+    {
+     "type": "mcq",
+     "q": "On the set of real numbers except −1, define a ∗ b = a + b + ab. What is the inverse of 2 under ∗?",
+     "options": [
+      "−2",
+      "−2/3",
+      "1/2",
+      "−1/2"
+     ],
+     "answer": "B",
+     "explanation": "First find the identity. We need a + e + ae = a for all a, so e(1 + a) = 0, which gives e = 0. Next, the inverse b of 2 satisfies 2 + b + 2b = 0. So 3b = −2 and b = −2/3. That is option B."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following are groups?",
+     "options": [
+      "(ℤ, −), the integers under subtraction",
+      "({1, 2, 3, 4}, × mod 5)",
+      "(ℚ − {0}, ×), the non zero rationals under multiplication",
+      "({0, 1, 2, 3, 4, 5}, × mod 6)"
+     ],
+     "answer": "B;C",
+     "explanation": "Subtraction is not associative, because (5 − 3) − 1 = 1 while 5 − (3 − 1) = 3, so A is not a group. For B, 5 is prime, so the non zero residues mod 5 form a group with identity 1, and inverses 1 ↔ 1, 2 ↔ 3, 4 ↔ 4. For C, the non zero rationals are closed under multiplication, the identity is 1 and the inverse of a/b is b/a. For D, 0 has no inverse, and also 2 · 3 = 0, so D is not a group. So B and C are groups."
+    },
+    {
+     "type": "nat",
+     "q": "How many subgroups does the cyclic group (ℤ₃₀, + mod 30) have?",
+     "options": [],
+     "answer": "8",
+     "explanation": "A cyclic group of order n has exactly one subgroup for each positive divisor of n. 30 = 2 · 3 · 5, so it has 2 · 2 · 2 = 8 divisors: 1, 2, 3, 5, 6, 10, 15 and 30. So there are 8 subgroups."
+    },
+    {
+     "type": "mcq",
+     "q": "Let G be a group of order 35. Which one of the following cannot be the order of an element of G?",
+     "options": [
+      "1",
+      "5",
+      "7",
+      "10"
+     ],
+     "answer": "D",
+     "explanation": "By Lagrange's theorem, the order of every element divides the order of the group. The divisors of 35 are 1, 5, 7 and 35. The number 10 does not divide 35, so no element can have order 10. The answer is D."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "msq",
+     "q": "A = {0, 1, 2, 3, …} is the set of non-negative integers. Let F be the set of functions from A to itself. For any two functions, f₁, f₂ ∈ F, we define\n\n(f₁ ⊙ f₂)(n) = f₁(n) + f₂(n)\n\nfor every number n in A. Which of the following is/are CORRECT about the mathematical structure (F, ⊙)?",
+     "options": [
+      "(F, ⊙) is an Abelian group.",
+      "(F, ⊙) is an Abelian monoid.",
+      "(F, ⊙) is a non-Abelian group.",
+      "(F, ⊙) is a non-Abelian monoid."
+     ],
+     "answer": "B",
+     "explanation": "Adding two non negative values gives a non negative value, so ⊙ is closed on F. Addition is associative and commutative, so ⊙ is too, pointwise. The zero function, which sends every n to 0, is the identity. But a function like f(n) = 1 would need an inverse g with 1 + g(n) = 0, so g(n) = −1, which is not allowed because values must be non negative. So not every element has an inverse, and it is not a group. It is a commutative monoid, which is an Abelian monoid. The answer is B.",
+     "source": "https://gateoverflow.in/460041/gate-cse-2025-set-1-question-39"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider the operators ⋄ and □ defined by a ⋄ b = a + 2b, a □ b = ab, for positive integers. Which of the following statements is/are TRUE?",
+     "options": [
+      "Operator ⋄ obeys the associative law",
+      "Operator □ obeys the associative law",
+      "Operator ⋄ over the operator □ obeys the distributive law",
+      "Operator □ over the operator ⋄ obeys the distributive law"
+     ],
+     "answer": "B;D",
+     "explanation": "For ⋄, (a ⋄ b) ⋄ c = (a + 2b) + 2c = a + 2b + 2c, while a ⋄ (b ⋄ c) = a + 2(b + 2c) = a + 2b + 4c. These differ, so A is false. Ordinary multiplication is associative, so B is true. For C, a ⋄ (b □ c) = a + 2bc, while (a ⋄ b) □ (a ⋄ c) = (a + 2b)(a + 2c), which is different, so C is false. For D, a □ (b ⋄ c) = a(b + 2c) = ab + 2ac, and (a □ b) ⋄ (a □ c) = ab + 2ac. These match, so D is true. The answer is B and D.",
+     "source": "https://gateoverflow.in/422800/gate-cse-2024-set-1-question-42"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "nat",
+     "q": "Let Zₙ be the group of integers {0, 1, 2, …, n − 1} with addition modulo n as the group operation. The number of elements in the group Z₂ × Z₃ × Z₄ that are their own inverses is ___________.",
+     "options": [],
+     "answer": "4",
+     "explanation": "An element is its own inverse when adding it to itself gives the identity, so each coordinate must satisfy 2x ≡ 0 in its own group. In Z₂, both 0 and 1 work, since 2 · 1 = 2 ≡ 0, which is 2 choices. In Z₃, only 0 works, since 2x ≡ 0 mod 3 forces x = 0, which is 1 choice. In Z₄, 0 and 2 work, since 2 · 2 = 4 ≡ 0, which is 2 choices. Coordinates are independent, so the count is 2 × 1 × 2 = 4.",
+     "source": "https://gateoverflow.in/422844/gate-cse-2024-set-2-question-53"
+    },
+    {
+     "year": 2023,
+     "type": "msq",
+     "q": "Let X be a set and 2ˣ denote the powerset of X. Define a binary operation Δ on 2ˣ as follows:\n\nA Δ B = (A − B) ∪ (B − A).\n\nLet H = (2ˣ, Δ). Which of the following statements about H is/are correct?",
+     "options": [
+      "H is a group.",
+      "Every element in H has an inverse, but H is NOT a group.",
+      "For every A ∈ 2ˣ, the inverse of A is the complement of A.",
+      "For every A ∈ 2ˣ, the inverse of A is A."
+     ],
+     "answer": "A;D",
+     "explanation": "Δ is the symmetric difference, and the result is always a subset of X, so it is closed. Symmetric difference is associative, which you can see by noting that an element lies in A Δ B Δ C exactly when it lies in an odd number of the three sets. The empty set is the identity, because A Δ ∅ = A. Every set is its own inverse, because A Δ A = ∅. So H is a group and the inverse of A is A itself. The complement is not the inverse, since A Δ A′ = X, not ∅. Option B contradicts A. The answer is A and D.",
+     "source": "https://gateoverflow.in/399270/gate-cse-2023-question-41"
+    },
+    {
+     "year": 2020,
+     "type": "nat",
+     "q": "Let G be a group of 35 elements. Then the largest possible size of a subgroup of G other than G itself is _______.",
+     "options": [],
+     "answer": "7",
+     "explanation": "By Lagrange's theorem, the size of any subgroup divides the size of the group. The divisors of 35 are 1, 5, 7 and 35. Leaving out G itself, the largest possible size is 7. A group of order 35 is in fact cyclic, so a subgroup of size 7 really exists. The answer is 7.",
+     "source": "https://gateoverflow.in/333213/gate-cse-2020-question-18"
+    },
+    {
+     "year": 2019,
+     "type": "mcq",
+     "q": "Let G be an arbitrary group. Consider the following relations on G:\n\nR₁: ∀ a, b ∈ G, a R₁ b if and only if ∃ g ∈ G such that a = g⁻¹bg\n\nR₂: ∀ a, b ∈ G, a R₂ b if and only if a = b⁻¹\n\nWhich of the above is/are equivalence relation/relations?",
+     "options": [
+      "R₁ and R₂",
+      "R₁ only",
+      "R₂ only",
+      "Neither R₁ nor R₂"
+     ],
+     "answer": "B",
+     "explanation": "R₁ is reflexive, since a = e⁻¹ae with g = e. It is symmetric, since a = g⁻¹bg gives b = gag⁻¹ = (g⁻¹)⁻¹a(g⁻¹). It is transitive, since a = g⁻¹bg and b = h⁻¹ch give a = (hg)⁻¹c(hg). So R₁ is an equivalence relation, called conjugacy. R₂ is not reflexive in general, because a R₂ a would need a = a⁻¹ for every a. For example, in the integers under addition, 1 ≠ −1. So only R₁ is an equivalence relation, option B.",
+     "source": "https://gateoverflow.in/302838/gate-cse-2019-question-10"
+    }
+   ]
+  }
+ ]
+}

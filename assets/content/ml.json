@@ -1,0 +1,881 @@
+{
+ "id": "ml",
+ "exam": "DA",
+ "title": "Machine Learning",
+ "topics": [
+  {
+   "id": "ml-regression",
+   "title": "Linear and ridge regression",
+   "summary": "Fitting a straight line or a plane to data by least squares, in one variable and many, and taming it with the ridge penalty. GATE asks you to compute least-squares and ridge weights by hand, and to do one step of gradient descent.",
+   "syllabusPoints": [
+    "Supervised Learning: regression and classification problems, simple linear regression, multiple linear regression, ridge regression, logistic regression, k-nearest neighbour, naive Bayes classifier, linear discriminant analysis, support vector machine, decision trees."
+   ],
+   "sections": [
+    {
+     "heading": "Regression versus classification",
+     "body": "Supervised learning means we are given examples whose correct answers are known. Each example has an input x, called the features, and a target y, called the label. We learn a function that maps x to y, so that it also works on new inputs.\n\nIf the target is a real number, like a house price or a temperature, the task is called **regression**. If the target is one of a few categories, like spam or not spam, the task is called **classification**.\n\nTo learn, we pick a family of models and a **loss function** that says how bad a prediction is. For regression the usual loss is the squared error, which is (y − ŷ)², where ŷ is the prediction. We then choose the model parameters that make the total loss on the training data as small as possible."
+    },
+    {
+     "heading": "Simple linear regression",
+     "body": "Simple linear regression has one input. The model is ŷ = w₀ + w₁·x, a straight line with intercept w₀ and slope w₁.\n\n**Least squares** chooses w₀ and w₁ to minimise the sum of squared errors, SSE = ∑ (yᵢ − w₀ − w₁xᵢ)². Setting both partial derivatives to zero gives two simple formulas.\n\n- Slope: w₁ = ∑ (xᵢ − x̄)(yᵢ − ȳ) / ∑ (xᵢ − x̄)². In words, the covariance of x and y divided by the variance of x.\n- Intercept: w₀ = ȳ − w₁·x̄. So the fitted line always passes through the point of means (x̄, ȳ).\n\n**Worked example.** Fit a line to the points (1, 2), (2, 3) and (3, 5).\n\n1. The means are x̄ = 2 and ȳ = 10/3 ≈ 3.333.\n2. The x deviations are −1, 0 and 1. The y deviations are −1.333, −0.333 and 1.667.\n3. The sum of products is (−1)(−1.333) + 0 + (1)(1.667) = 3.\n4. The sum of squared x deviations is 1 + 0 + 1 = 2.\n5. So the slope is w₁ = 3/2 = 1.5.\n6. The intercept is w₀ = 3.333 − 1.5 × 2 = 0.333.\n\nThe fitted line is ŷ = 0.333 + 1.5x. The residuals are 0.167, −0.333 and 0.167, and they add up to zero, as they always do when the model has an intercept.\n\n**Line through the origin.** If the model is ŷ = w·x with no intercept, there is only one derivative to set to zero, and the answer is w = ∑ xᵢyᵢ / ∑ xᵢ². GATE DA 2025 asked exactly this."
+    },
+    {
+     "heading": "Multiple linear regression and the normal equations",
+     "body": "With d features, the model is ŷ = w₀ + w₁x₁ + … + w_d·x_d. We stack the n training inputs as rows of a matrix X, adding a first column of ones so that w₀ acts as the intercept. The targets form a vector y. The predictions are then the vector Xw.\n\nMinimising the squared error ‖y − Xw‖² gives the **normal equations**: XᵀX·w = Xᵀy. When XᵀX is invertible, the unique solution is w = (XᵀX)⁻¹Xᵀy.\n\nGeometrically, Xw is the projection of y onto the space spanned by the columns of X. So the residual vector y − Xw is perpendicular to every column, which is just another way to read Xᵀ(y − Xw) = 0.\n\n**Worked example.** Take two features and no intercept, with rows (1, 0), (0, 1), (1, 1) and targets 1, 2, 4.\n\n1. XᵀX = [[2, 1], [1, 2]] and Xᵀy = [1 + 4, 2 + 4] = [5, 6].\n2. The inverse of [[2, 1], [1, 2]] is (1/3)·[[2, −1], [−1, 2]].\n3. So w = (1/3)·[2·5 − 6, −5 + 2·6] = (1/3)·[4, 7] ≈ [1.333, 2.333].\n4. Check: the predictions are 1.333, 2.333 and 3.667, the residuals are −0.333, −0.333 and 0.333, and Xᵀ times the residuals is zero.\n\nXᵀX fails to be invertible when features are exactly collinear, or when there are more features than examples. Then least squares has infinitely many solutions, which is one reason we add a penalty."
+    },
+    {
+     "heading": "Ridge regression",
+     "body": "Ridge regression adds a penalty on the size of the weights. It minimises ∑ (yᵢ − wᵀxᵢ)² + λ‖w‖², where λ ≥ 0 is a tuning knob and ‖w‖² is the sum of squared weights.\n\nThe solution is w = (XᵀX + λI)⁻¹Xᵀy. Adding λ to the diagonal makes the matrix invertible for any λ > 0, so ridge always has one unique answer.\n\nHow λ behaves:\n\n- λ = 0 gives ordinary least squares.\n- As λ grows, the weights shrink towards zero. They get small but do not become exactly zero.\n- As λ goes to infinity, all penalised weights go to zero.\n- Larger λ means more bias but less variance, so ridge trades a little accuracy on training data for stability on new data.\n\nThe intercept is usually not penalised, and features should be put on similar scales first, because the penalty treats all weights alike. Ridge is also what you get as the most probable weights when each weight has a zero-mean Gaussian prior.\n\n**One-feature case.** For ŷ = w·x with no intercept, the ridge solution is w = ∑ xᵢyᵢ / (∑ xᵢ² + λ). With ∑ xy = 4, ∑ x² = 14 and λ = 2, ordinary least squares gives 4/14 ≈ 0.286, while ridge gives 4/16 = 0.25, a smaller weight.\n\nFor contrast, lasso uses the sum of absolute weights as its penalty, and that one can push weights to exactly zero."
+    },
+    {
+     "heading": "Gradient descent and stochastic gradient descent",
+     "body": "When a closed form is costly or does not exist, we minimise the loss step by step. **Gradient descent** repeats the update w ← w − η·(gradient of the loss with respect to w), where η is the learning rate. The gradient points uphill, so stepping against it goes downhill.\n\n**Stochastic gradient descent (SGD)** uses the gradient from a single example (or a small batch) at each step, instead of the whole dataset. Each step is cheap and noisy, but on average it moves the right way.\n\nFor squared error on one example, the loss is (y − wx)². Its derivative with respect to w is −2x·(y − wx).\n\n**Worked example.** Let w = 0, the example be x = 2, y = 4, and η = 0.1.\n\n1. The prediction is 0 × 2 = 0, so the error y − wx is 4.\n2. The gradient is −2 × 2 × 4 = −16.\n3. The update is w = 0 − 0.1 × (−16) = 1.6.\n\nIf the learning rate is too large, the steps overshoot and the loss can blow up. If it is too small, training crawls. Always read carefully which function the question says is being minimised, and differentiate that one with respect to the parameter."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- The least-squares line passes through (x̄, ȳ). Use this as a quick check.\n- With no intercept, the slope is ∑xy / ∑x², not the covariance formula.\n- Residuals sum to zero only when the model includes an intercept.\n- Ridge shrinks weights but never makes them exactly zero. Lasso can.\n- Ridge with λ > 0 always has a unique solution, even when XᵀX is singular.\n- Increasing λ raises bias and lowers variance. It does not lower training error; training error goes up.\n- In SGD, the gradient is taken with respect to the parameter w, not the input x.\n- Do not forget the factor 2 when differentiating a square, unless the loss was written with a ½ in front."
+    }
+   ],
+   "keyPoints": [
+    "Regression predicts a real number; classification predicts a category.",
+    "Simple linear regression: slope = ∑(x − x̄)(y − ȳ) / ∑(x − x̄)², intercept = ȳ − slope·x̄.",
+    "Through the origin: w = ∑xy / ∑x².",
+    "Normal equations: XᵀX·w = Xᵀy, so w = (XᵀX)⁻¹Xᵀy.",
+    "Least-squares residuals are perpendicular to every column of X.",
+    "Ridge: w = (XᵀX + λI)⁻¹Xᵀy; unique for λ > 0; weights shrink but stay non-zero.",
+    "Larger λ: more bias, less variance.",
+    "Gradient descent step: w ← w − η·∂L/∂w; SGD uses one example per step."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Ridge regression",
+     "url": "https://en.wikipedia.org/wiki/Ridge_regression"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2025 Question 24 (least squares)",
+     "url": "https://gateoverflow.in/460998/gate-da-2025-question-24"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2026 Question 19 (SGD)",
+     "url": "https://db.gateoverflow.in/523196/gate-da-2026-question-19"
+    },
+    {
+     "title": "GATE Overflow – questions tagged machine-learning",
+     "url": "https://db.gateoverflow.in/tag/machine-learning"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A simple linear regression model ŷ = w₀ + w₁x is fitted by least squares to the points (0, 1), (1, 3), (2, 5) and (3, 6). The value of the slope w₁ is ________ (rounded off to one decimal place).",
+     "options": [],
+     "answer": "1.7",
+     "explanation": "The means are x̄ = 1.5 and ȳ = 15/4 = 3.75. The x deviations are −1.5, −0.5, 0.5 and 1.5. The y deviations are −2.75, −0.75, 1.25 and 2.25. The sum of products is 4.125 + 0.375 + 0.625 + 3.375 = 8.5. The sum of squared x deviations is 2.25 + 0.25 + 0.25 + 2.25 = 5. So the slope is 8.5/5 = 1.7."
+    },
+    {
+     "type": "nat",
+     "q": "Ridge regression with penalty λ = 1 is used to fit the model y = wx (no intercept) to the data (1, 2), (2, 3), (3, 7). The value of w is ________ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "1.93",
+     "explanation": "For one weight and no intercept, ridge minimises ∑(yᵢ − wxᵢ)² + λw². Setting the derivative to zero gives w = ∑xᵢyᵢ / (∑xᵢ² + λ). Here ∑xy = 2 + 6 + 21 = 29. And ∑x² = 1 + 4 + 9 = 14. So w = 29 / (14 + 1) = 29/15 ≈ 1.93."
+    },
+    {
+     "type": "mcq",
+     "q": "In ridge regression, as the regularisation parameter λ is increased from 0, which one of the following typically happens?",
+     "options": [
+      "Bias decreases and variance increases",
+      "Bias increases and variance decreases",
+      "Both bias and variance decrease",
+      "Training error decreases"
+     ],
+     "answer": "B",
+     "explanation": "A larger λ pushes the weights towards zero, so the model becomes simpler and less flexible. A simpler model fits the true pattern less closely, so bias rises. It also changes less from one training set to another, so variance falls. Training error rises, because the fit on the training data is now constrained. So the answer is B."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements is/are TRUE about least-squares and ridge regression?",
+     "options": [
+      "If the linear model includes an intercept term, the least-squares residuals sum to zero.",
+      "XᵀX is always invertible.",
+      "For any λ > 0, the ridge regression solution is unique.",
+      "Ridge regression sets some coefficients exactly to zero."
+     ],
+     "answer": "A;C",
+     "explanation": "The normal equation for the intercept says the residuals multiplied by the column of ones sum to zero, so A is true. XᵀX is singular when features are collinear or there are more features than examples, so B is false. XᵀX + λI is positive definite for λ > 0, so the ridge solution is unique and C is true. Ridge only shrinks coefficients; it is lasso that sets some exactly to zero, so D is false."
+    },
+    {
+     "type": "nat",
+     "q": "The loss on one training example is L(w) = (y − wx)². Stochastic gradient descent with learning rate 0.05 starts at w = 1 and uses the example x = 2, y = 5. The value of w after one update is ________ (rounded off to one decimal place).",
+     "options": [],
+     "answer": "1.6",
+     "explanation": "The derivative of the loss is dL/dw = −2x(y − wx). The current error is y − wx = 5 − 1 × 2 = 3. So the gradient is −2 × 2 × 3 = −12. The update is w = 1 − 0.05 × (−12) = 1 + 0.6 = 1.6."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2025,
+     "type": "nat",
+     "q": "Given data {(−1, 1), (2, −5), (3, 5)} of the form (x, y), we fit a model y = wx using linear least-squares regression. The optimal value of w is __________ (Round off to three decimal places)",
+     "options": [],
+     "answer": "0.285 to 0.287",
+     "explanation": "The model has no intercept, so the loss is L(w) = ∑(yᵢ − w·xᵢ)². Setting dL/dw = 0 gives w = ∑xᵢyᵢ / ∑xᵢ². The numerator is (−1)(1) + (2)(−5) + (3)(5) = −1 − 10 + 15 = 4. The denominator is 1 + 4 + 9 = 14. So w = 4/14 = 2/7 ≈ 0.286.",
+     "source": "https://gateoverflow.in/460998/gate-da-2025-question-24"
+    },
+    {
+     "year": 2026,
+     "type": "nat",
+     "q": "Consider that for a supervised learning task, the objective function being minimized is f_w(x) = wx, where x ∈ ℝ is the input and w ∈ ℝ is the parameter. Stochastic Gradient Descent with learning rate of 0.10 is used for parameter updates. Suppose that at the end of iteration i, the value of w becomes 10.00. Let x = 10.00 be the input for iteration (i + 1). The value of w at the end of iteration (i + 1) is ____. (Rounded off to two decimal places)",
+     "options": [],
+     "answer": "8.90 to 9.10",
+     "explanation": "The function being minimised is f = w·x. Its derivative with respect to the parameter w is simply x. At iteration (i + 1) the input is x = 10, so the gradient is 10. The SGD update is w ← w − η × gradient = 10 − 0.10 × 10. That gives w = 9.00.",
+     "source": "https://db.gateoverflow.in/523196/gate-da-2026-question-19"
+    }
+   ]
+  },
+  {
+   "id": "ml-classifiers",
+   "title": "Logistic regression, k-NN, naive Bayes and LDA",
+   "summary": "Four classic classifiers: logistic regression, k-nearest neighbour, the naive Bayes classifier and linear discriminant analysis, with the Bayes decision rule behind them. GATE asks posterior and error calculations, parameter counts, Fisher's criterion and which model is generative or discriminative.",
+   "syllabusPoints": [
+    "Supervised Learning: regression and classification problems, simple linear regression, multiple linear regression, ridge regression, logistic regression, k-nearest neighbour, naive Bayes classifier, linear discriminant analysis, support vector machine, decision trees."
+   ],
+   "sections": [
+    {
+     "heading": "The Bayes decision rule, generative and discriminative models",
+     "body": "A classifier looks at a feature vector x and picks a class. If we knew the posterior probability P(class | x) for every class, the best choice would be the class with the largest posterior. This is the **Bayes decision rule**, and it gives the lowest possible error. For a given x, the chance of being wrong is 1 − (largest posterior).\n\nBayes' theorem connects the posterior to things we can estimate: P(y | x) = P(x | y)·P(y) / P(x). Here P(y) is the **prior**, P(x | y) is the **likelihood**, and P(x) = ∑ over classes of P(x | y)·P(y) is the **evidence**, the same for every class.\n\nModels come in two kinds.\n\n- A **generative** model learns how the data is produced in each class, that is P(x | y) and P(y), and then uses Bayes' theorem. Naive Bayes and LDA are generative.\n- A **discriminative** model learns P(y | x), or just the boundary, directly. Logistic regression, SVMs and neural networks are discriminative.\n\nPCA is neither; it is an unsupervised method for dimensionality reduction."
+    },
+    {
+     "heading": "Logistic regression",
+     "body": "Logistic regression is a classifier, despite its name. It computes a score z = wᵀx + b and squashes it with the **sigmoid** function σ(z) = 1 / (1 + e^(−z)). The output is read as P(y = 1 | x).\n\nUseful facts about the sigmoid:\n\n- σ(0) = 0.5, σ(z) goes to 1 for large z and to 0 for very negative z.\n- σ(−z) = 1 − σ(z).\n- Its derivative is σ(z)·(1 − σ(z)), which is at most 0.25, reached at z = 0.\n\nThe log-odds, ln(p / (1 − p)), equals wᵀx + b, so it is linear in x. We predict class 1 when p ≥ 0.5, that is when wᵀx + b ≥ 0. So the **decision boundary is a straight line, or a flat hyperplane**.\n\nThe weights are learnt by maximising the likelihood, which is the same as minimising the cross-entropy loss −[y·ln p + (1 − y)·ln(1 − p)]. There is no closed form, so we use gradient descent. For one example, the gradient with respect to w is (p − y)·x, a neat formula worth remembering.\n\n**Worked example.** Let w = (2, −1) and b = −1.\n\n1. For x = (1, 1), z = 2 − 1 − 1 = 0, so p = σ(0) = 0.5. The point lies on the boundary.\n2. For x = (2, 1), z = 4 − 1 − 1 = 2, so p = 1 / (1 + e^(−2)) ≈ 1 / 1.135 ≈ 0.881. We predict class 1."
+    },
+    {
+     "heading": "k-nearest neighbour",
+     "body": "k-nearest neighbour (k-NN) does no training at all. It simply stores the data. To classify a new point, it finds the k training points closest to it, usually by Euclidean distance, and takes a majority vote of their labels. For regression, it averages their targets.\n\nThe choice of k controls the bias–variance balance.\n\n- Small k, like 1, follows every quirk of the data. Low bias, high variance, and it overfits.\n- Large k gives smoother boundaries. Higher bias, lower variance. If k equals the whole training set, every point gets the overall majority class.\n- For two classes, an odd k avoids tied votes.\n\nBecause it uses distances, features must be on comparable scales. Prediction is slow, since we compare with every stored point, and in very high dimensions distances become less meaningful.\n\n**Worked example.** Training points: A (1, 1) +, B (2, 2) +, C (4, 4) −, D (5, 4) −, E (3, 1) −. Query Q = (2.5, 2).\n\n1. Distances: B is 0.5, E is √(0.25 + 1) ≈ 1.12, A is √(2.25 + 1) ≈ 1.80, C is √(2.25 + 4) = 2.5, D is √(6.25 + 4) ≈ 3.20.\n2. With k = 1, the nearest is B, so Q is +.\n3. With k = 3, the neighbours are B (+), E (−), A (+), two against one, so Q is +.\n4. With k = 5, we have two + and three −, so Q is −.\n\nThe answer changes with k, which is exactly what GATE likes to test."
+    },
+    {
+     "heading": "The naive Bayes classifier",
+     "body": "Naive Bayes is a generative classifier that makes one bold simplification: **given the class, the features are independent**. Then P(x₁, …, x_d | y) = P(x₁ | y) × … × P(x_d | y), and we choose the class with the largest P(y) × ∏ P(xᵢ | y).\n\nThe assumption is often false, yet the classifier works well, is fast, and needs few parameters.\n\n**Parameter count.** With K binary features and two classes, each class needs one probability per feature, P(xᵢ = 1 | y), since P(xᵢ = 0 | y) follows. That is 2K numbers, plus one for the prior P(y = 1). Total 2K + 1. Without the independence assumption, the full joint table would need 2·(2ᴷ − 1) + 1 numbers.\n\n**Worked example.** Seven emails with two yes/no features, offer and meeting.\n\n- Spam (3 emails): offer appears in all 3; meeting is absent in 2 of them.\n- Ham (4 emails): offer appears in 1; meeting is absent in 1.\n\nClassify an email with offer present and meeting absent.\n\n1. Priors: P(spam) = 3/7 and P(ham) = 4/7.\n2. Spam score: 3/7 × 3/3 × 2/3 = 2/7 ≈ 0.286.\n3. Ham score: 4/7 × 1/4 × 1/4 = 1/28 ≈ 0.036.\n4. Posterior of spam: 0.286 / (0.286 + 0.036) ≈ 0.89. So we predict spam.\n\nNotice that P(offer absent | spam) = 0/3 = 0. A single zero wipes out the whole product. **Laplace smoothing** fixes this by adding one to every count: (count + 1) / (class total + number of values)."
+    },
+    {
+     "heading": "Linear discriminant analysis and Fisher's criterion",
+     "body": "Linear discriminant analysis (LDA) can be seen in two ways that lead to the same direction for two classes.\n\n**As a generative model.** Assume each class is a Gaussian with its own mean but one shared covariance matrix. Then the log of the posterior ratio is linear in x, so the decision boundary is a hyperplane. If each class had its own covariance, the boundary would become quadratic; that is QDA.\n\n**Fisher's view.** Project every point onto a direction u, turning it into a single number. We want the projected class means far apart and each projected class tightly packed. Fisher's criterion is J(u) = (uᵀS_B·u) / (uᵀS_W·u), where S_B is the between-class scatter matrix and S_W the within-class scatter matrix.\n\nSetting the derivative of J to zero gives S_B·u = λ·S_W·u. When S_W is invertible, this is S_W⁻¹S_B·u = λu, an eigenvalue problem, and the best value λ = J(u*) is the largest eigenvalue. For two classes the answer simplifies to u ∝ S_W⁻¹(μ₁ − μ₂).\n\n**Worked example.** Let μ₁ = (1, 2), μ₂ = (3, 3) and S_W = diag(2, 1).\n\n1. μ₁ − μ₂ = (−2, −1).\n2. S_W⁻¹ = diag(0.5, 1).\n3. u ∝ (0.5 × −2, 1 × −1) = (−1, −1), which is the direction (1, 1).\n\n**Nearest-mean classifier.** If S_W is the identity, we just assign x to the closer class mean. The test ‖μ_r − x‖² − ‖μ_g − x‖² looks quadratic, but the ‖x‖² terms cancel, leaving 2(μ_g − μ_r)ᵀx + ‖μ_r‖² − ‖μ_g‖², which is linear in x."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Logistic regression is a classifier, and its boundary is linear in x even though the sigmoid is not.\n- Naive Bayes assumes independence of features given the class, not independence overall.\n- Naive Bayes parameter count for K binary features and C classes: (C − 1) priors plus C·K likelihoods. For two classes this is 2K + 1.\n- The probability of misclassifying x under the Bayes rule is one minus the largest posterior, not the smaller prior.\n- Remember to normalise: divide each class score by their sum to get posteriors.\n- k-NN: larger k means smoother and more biased. k = n always predicts the majority class.\n- Fisher LDA gives S_W⁻¹S_B·u = λu, not S_B·S_W·u.\n- Generative: naive Bayes, LDA. Discriminative: logistic regression, SVM. PCA: dimensionality reduction, not classification."
+    }
+   ],
+   "keyPoints": [
+    "Bayes rule: pick the class with the largest posterior; error at x is 1 − max posterior.",
+    "Generative models learn P(x | y) and P(y); discriminative models learn P(y | x) or the boundary.",
+    "Logistic regression: p = σ(wᵀx + b), linear boundary wᵀx + b = 0; σ' = σ(1 − σ) ≤ 0.25.",
+    "k-NN: small k overfits, large k oversmooths; scale features first.",
+    "Naive Bayes: features independent given the class; 2K + 1 parameters for K binary features, two classes.",
+    "Laplace smoothing adds one to each count to avoid zero probabilities.",
+    "Fisher LDA maximises uᵀS_B·u / uᵀS_W·u, giving S_W⁻¹S_B·u = λu; for two classes u ∝ S_W⁻¹(μ₁ − μ₂).",
+    "A nearest-mean classifier is linear because the ‖x‖² terms cancel."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Linear discriminant analysis",
+     "url": "https://en.wikipedia.org/wiki/Linear_discriminant_analysis"
+    },
+    {
+     "title": "GATE Overflow – GATE DS&AI 2024 Question 12 (Fisher discriminant)",
+     "url": "https://db.gateoverflow.in/422950/gate-ds%26ai-2024-question-12"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2025 Question 25 (naive Bayes)",
+     "url": "https://gateoverflow.in/460997/gate-da-2025-question-25"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2025 Question 45 (nearest-mean classifier)",
+     "url": "https://gateoverflow.in/460977/gate-da-2025-question-45"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Let σ(z) = 1 / (1 + e^(−z)). The value of the derivative of σ at z = 0 is ________ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "0.25",
+     "explanation": "The derivative of the sigmoid is σ(z)·(1 − σ(z)). At z = 0, σ(0) = 1/(1 + 1) = 0.5. So the derivative is 0.5 × 0.5 = 0.25."
+    },
+    {
+     "type": "nat",
+     "q": "In a two-class problem, P(A) = 0.6 and P(B) = 0.4. For a particular feature vector x, P(x | A) = 0.2 and P(x | B) = 0.5. The posterior probability P(A | x) is ________ (rounded off to three decimal places).",
+     "options": [],
+     "answer": "0.375",
+     "explanation": "The joint score for A is 0.6 × 0.2 = 0.12. The joint score for B is 0.4 × 0.5 = 0.20. The evidence is P(x) = 0.12 + 0.20 = 0.32. So P(A | x) = 0.12 / 0.32 = 0.375."
+    },
+    {
+     "type": "mcq",
+     "q": "A k-nearest neighbour classifier is trained on n labelled points, and k is set equal to n. For any new query point, the classifier predicts",
+     "options": [
+      "the label of the single closest training point",
+      "the majority class of the whole training set",
+      "a random class",
+      "the class whose mean is nearest to the query"
+     ],
+     "answer": "B",
+     "explanation": "With k = n, every training point is a neighbour of every query. The vote is therefore the same for all queries. It is simply the most common class in the training set. So the answer is B."
+    },
+    {
+     "type": "nat",
+     "q": "A naive Bayes classifier is built for a 3-class problem with 5 binary features. The number of independent parameters to be estimated is ________.",
+     "options": [],
+     "answer": "17",
+     "explanation": "The class priors need 3 − 1 = 2 numbers, because they sum to one. For each class and each binary feature we need one number, P(feature = 1 | class). That gives 3 × 5 = 15 numbers. The total is 2 + 15 = 17."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements is/are TRUE?",
+     "options": [
+      "The decision boundary of logistic regression is linear in the input features.",
+      "Logistic regression is a generative model.",
+      "LDA with a covariance matrix shared by both classes gives a linear decision boundary.",
+      "Naive Bayes assumes that the features are independent of each other without conditioning on the class."
+     ],
+     "answer": "A;C",
+     "explanation": "Logistic regression predicts class 1 when wᵀx + b ≥ 0, which is a hyperplane, so A is true. It models P(y | x) directly, so it is discriminative and B is false. With a shared covariance, the quadratic terms cancel in the log-posterior ratio, so LDA's boundary is linear and C is true. Naive Bayes assumes independence given the class, not unconditional independence, so D is false."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "Match the items in Column 1 with the items in Column 2 in the following table:\n\n| Column 1 | Column 2 |\n|---|---|\n| (p) Principal Component Analysis | (i) Discriminative Model |\n| (q) Naïve Bayes Classification | (ii) Dimensionality Reduction |\n| (r) Logistic Regression | (iii) Generative Model |",
+     "options": [
+      "(p)−(iii), (q)−(i), (r)−(ii)",
+      "(p)−(ii), (q)−(i), (r)−(iii)",
+      "(p)−(ii), (q)−(iii), (r)−(i)",
+      "(p)−(iii), (q)−(ii), (r)−(i)"
+     ],
+     "answer": "C",
+     "explanation": "Principal component analysis finds a few directions that keep most of the variance, so it is dimensionality reduction, (ii). Naive Bayes models P(x | y) and P(y) and then applies Bayes' theorem, so it is a generative model, (iii). Logistic regression models P(y | x) directly, so it is a discriminative model, (i). The matching (p)−(ii), (q)−(iii), (r)−(i) is option C.",
+     "source": "https://db.gateoverflow.in/422954/gate-ds%26ai-2024-question-8"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "For any binary classification dataset, let S_B ∈ ℝ^(d×d) and S_W ∈ ℝ^(d×d) be the between-class and within-class scatter (covariance) matrices, respectively. The Fisher linear discriminant is defined by u* ∈ ℝᵈ, that maximizes\n\nJ(u) = (uᵀS_B·u) / (uᵀS_W·u)\n\nIf λ = J(u*), S_W is non-singular and S_B ≠ 0, then (u*, λ) must satisfy which ONE of the following equations?\n\nNote: ℝ denotes the set of real numbers.",
+     "options": [
+      "S_W⁻¹S_B·u* = λu*",
+      "S_W·u* = λS_B·u*",
+      "S_B·S_W·u* = λu*",
+      "u*ᵀu* = λ²"
+     ],
+     "answer": "A",
+     "explanation": "J(u) is a ratio of two quadratic forms, so at its maximum the gradient is zero. Differentiating the ratio gives 2S_B·u·(uᵀS_W·u) − 2S_W·u·(uᵀS_B·u) = 0. Dividing by uᵀS_W·u and using λ = J(u) gives S_B·u = λS_W·u. Since S_W is non-singular, multiply both sides by S_W⁻¹ to get S_W⁻¹S_B·u* = λu*. That is option A.",
+     "source": "https://db.gateoverflow.in/422950/gate-ds%26ai-2024-question-12"
+    },
+    {
+     "year": 2025,
+     "type": "nat",
+     "q": "The naive Bayes classifier is used to solve a two-class classification problem with class-labels y₁, y₂. Suppose the prior probabilities are P(y₁) = 1/3 and P(y₂) = 2/3. Assuming a discrete feature space with\n\nP(x | y₁) = 3/4 and P(x | y₂) = 1/4\n\nfor a specific feature vector x. The probability of misclassifying x is ____________ (Round off to two decimal places)",
+     "options": [],
+     "answer": "0.39 to 0.41",
+     "explanation": "The joint score for y₁ is (1/3)(3/4) = 1/4. The joint score for y₂ is (2/3)(1/4) = 1/6. The evidence is P(x) = 1/4 + 1/6 = 5/12. So P(y₁ | x) = (1/4)/(5/12) = 3/5 = 0.6 and P(y₂ | x) = 0.4. The classifier picks the larger posterior, y₁. It is wrong exactly when the true class is y₂, which has probability 0.4.",
+     "source": "https://gateoverflow.in/460997/gate-da-2025-question-25"
+    },
+    {
+     "year": 2025,
+     "type": "msq",
+     "q": "Consider a two-class problem in ℝᵈ with class labels red and green. Let μ_red and μ_green be the means of the two classes. Given test sample x ∈ ℝᵈ, a classifier calculates the squared Euclidean distance (denoted by ‖·‖²) between x and the means of the two classes and assigns the class label that the sample x is closest to. That is, the classifier computes\n\nf(x) = ‖μ_red − x‖² − ‖μ_green − x‖²\n\nand assigns the label red to x if f(x) < 0, and green otherwise. Which of the following statements is/are correct?",
+     "options": [
+      "The sample x = 0 is assigned the label green if ‖μ_red‖ < ‖μ_green‖",
+      "f is a linear function of x",
+      "f(x) = wᵀx + b, where w and b are functions of μ_red and μ_green",
+      "f is a quadratic polynomial in x"
+     ],
+     "answer": "B;C",
+     "explanation": "Expand the first square: ‖μ_red − x‖² = ‖μ_red‖² − 2μ_redᵀx + ‖x‖². Expand the second the same way: ‖μ_green − x‖² = ‖μ_green‖² − 2μ_greenᵀx + ‖x‖². Subtracting, the ‖x‖² terms cancel. So f(x) = 2(μ_green − μ_red)ᵀx + ‖μ_red‖² − ‖μ_green‖², which is linear, with w and b depending only on the means. So B and C are correct, and D is wrong. At x = 0, f = ‖μ_red‖² − ‖μ_green‖², which is negative when ‖μ_red‖ < ‖μ_green‖, so x = 0 gets red, and A is wrong.",
+     "source": "https://gateoverflow.in/460977/gate-da-2025-question-45"
+    },
+    {
+     "year": 2026,
+     "type": "msq",
+     "q": "In the following table, the Task column lists a few tasks related to machine learning. The Algorithm column lists a few algorithms. Each entry “t” from the Task column is to be matched with an appropriate entry “a” from the Algorithm column such that the task “t” can be solved using the algorithm “a”. Denote such a match as t : a\n\n| Task | Algorithm |\n|---|---|\n| T1 – Clustering | A1 – Markov Chain Monte Carlo |\n| T2 – Classification | A2 – K-Medoid |\n| T3 – Sampling | A3 – Linear Discriminant Analysis |\n| T4 – Feature Extraction | A4 – Naive Bayes |\n\nWhich of the following options is/are the correct matching(s)?",
+     "options": [
+      "T1:A4, T2:A3, T3:A1, T4:A2",
+      "T1:A2, T2:A4, T3:A1, T4:A3",
+      "T1:A3, T2:A4, T3:A1, T4:A2",
+      "T1:A4, T2:A2, T3:A1, T4:A3"
+     ],
+     "answer": "B",
+     "explanation": "K-medoid groups points around representative data points, so clustering goes with A2. Naive Bayes is a classifier, so classification goes with A4. Markov Chain Monte Carlo draws samples from a distribution, so sampling goes with A1. LDA projects data onto a few discriminative directions, so feature extraction goes with A3. The matching T1:A2, T2:A4, T3:A1, T4:A3 is option B.",
+     "source": "https://db.gateoverflow.in/523202/gate-da-2026-question-13"
+    }
+   ]
+  },
+  {
+   "id": "ml-svm-trees",
+   "title": "Support vector machines and decision trees",
+   "summary": "Maximum-margin linear classifiers and the support vectors that define them, soft margins and kernels, and decision trees built with entropy, information gain and Gini impurity. GATE asks you to spot support vectors and to compute information gain from a small table.",
+   "syllabusPoints": [
+    "Supervised Learning: regression and classification problems, simple linear regression, multiple linear regression, ridge regression, logistic regression, k-nearest neighbour, naive Bayes classifier, linear discriminant analysis, support vector machine, decision trees."
+   ],
+   "sections": [
+    {
+     "heading": "Hyperplanes and margins",
+     "body": "A linear classifier separates two classes with a hyperplane wᵀx + b = 0. In two dimensions this is a line. Points with wᵀx + b > 0 get label +1, and points with wᵀx + b < 0 get label −1.\n\nThe distance of a point x from the hyperplane is |wᵀx + b| / ‖w‖. The **margin** of a classifier is the distance from the hyperplane to the closest training point.\n\nWhen data is linearly separable, there are many lines that separate it. Some pass very close to a point and would misclassify a slightly moved copy of it. The support vector machine picks the line that is as far as possible from both classes, so it has the widest safe corridor. Intuitively, a wide corridor makes the classifier more robust on new data.\n\nA dataset is **linearly separable** if some hyperplane puts every positive point on one side and every negative point on the other. AND and OR on two bits are separable. XOR is not: no single line can separate (0, 1) and (1, 0) from (0, 0) and (1, 1)."
+    },
+    {
+     "heading": "Hard-margin SVM and support vectors",
+     "body": "We scale w and b so that the closest points satisfy |wᵀx + b| = 1. Then every training point must satisfy yᵢ(wᵀxᵢ + b) ≥ 1, and the margin on each side is 1/‖w‖, so the full corridor is 2/‖w‖ wide.\n\nMaximising the corridor is the same as minimising ½‖w‖², subject to yᵢ(wᵀxᵢ + b) ≥ 1 for every i. This is a convex problem with one global answer.\n\nThe **support vectors** are the points that sit exactly on the edges of the corridor, where yᵢ(wᵀxᵢ + b) = 1. In the dual form, w = ∑ αᵢyᵢxᵢ, and only support vectors have αᵢ > 0. So the solution depends only on them. Moving or removing any other point, as long as it stays outside the corridor, changes nothing.\n\n**Worked example in one dimension.** Positives at x = 3 and 4, negatives at x = 0 and 1.\n\n1. The closest opposite pair is 1 and 3, so the boundary is their midpoint, x = 2.\n2. Write the classifier as w(x − 2). Requiring w(3 − 2) = 1 gives w = 1 and b = −2.\n3. The corridor width is 2/‖w‖ = 2, which matches the gap between 1 and 3.\n4. The support vectors are x = 1 and x = 3.\n\n**Worked example in two dimensions.** One positive at (2, 2) and one negative at (0, 0).\n\n1. By symmetry, w points along (1, 1), so w = (a, a), and the boundary passes through the midpoint (1, 1).\n2. For (2, 2): 4a + b = 1. For (0, 0): b = −1. So a = 0.5.\n3. ‖w‖ = 0.5√2 ≈ 0.707, so the corridor is 2/0.707 ≈ 2.83 wide, which equals the distance √8 between the two points."
+    },
+    {
+     "heading": "Soft margins and kernels",
+     "body": "Real data is rarely perfectly separable. The **soft-margin SVM** lets some points enter the corridor or even cross the boundary, by giving each point a slack ξᵢ ≥ 0. It minimises ½‖w‖² + C·∑ ξᵢ.\n\n- A large C punishes violations heavily. The corridor becomes narrow and the model fits the training data closely, with risk of overfitting.\n- A small C tolerates violations. The corridor is wider and the model is smoother.\n\nIn the soft-margin case, support vectors include the points on the edges and the points inside the corridor or on the wrong side.\n\n**Kernels.** The SVM's dual form uses the data only through dot products xᵢᵀxⱼ. Replacing each dot product with a kernel K(xᵢ, xⱼ) = φ(xᵢ)ᵀφ(xⱼ) trains a linear SVM in a richer feature space without ever computing φ. Common choices are the polynomial kernel (1 + xᵀz)ᵖ and the Gaussian or RBF kernel exp(−γ‖x − z‖²). A kernel lets an SVM draw curved boundaries, for example a circle around one class, which a plain linear SVM cannot."
+    },
+    {
+     "heading": "Decision trees and impurity measures",
+     "body": "A decision tree asks a sequence of simple questions, like \"is the pitch spin-friendly?\", and follows a branch for each answer until it reaches a leaf that gives the prediction, usually the majority class at that leaf.\n\nTrees are grown greedily, top-down. At each node we try every attribute and pick the one that makes the child nodes purest. Purity is measured by an **impurity** function of the class proportions p₁, p₂, … at a node.\n\n- **Entropy**: H = −∑ pᵢ·log₂ pᵢ. It is 0 for a pure node and 1 for a 50:50 split of two classes.\n- **Gini impurity**: G = 1 − ∑ pᵢ². It is 0 for a pure node and 0.5 for a 50:50 split.\n- **Misclassification error**: 1 − max pᵢ.\n\n**Information gain** of splitting S on attribute A is H(S) − ∑ (|Sᵥ| / |S|)·H(Sᵥ), the parent entropy minus the weighted average entropy of the children. We choose the attribute with the largest gain.\n\nHandy entropy values for two classes: H(1/2) = 1, H(1/4) = H(3/4) ≈ 0.811, H(1/3) ≈ 0.918, H(2/5) ≈ 0.971, H(1/5) ≈ 0.722.\n\nGrown fully, a tree can memorise noise. We control this by limiting depth, requiring a minimum number of points per leaf, or **pruning** branches that do not help on validation data. Numeric attributes are split with thresholds like x ≤ 2.5."
+    },
+    {
+     "heading": "Worked example: information gain and Gini",
+     "body": "Eight days, with target Play (yes or no). There are 4 yes and 4 no, so the parent entropy is H = 1 and the parent Gini is 1 − (0.25 + 0.25) = 0.5.\n\n**Split on Windy.**\n\n1. Windy = yes has 4 days: 1 yes, 3 no. Its entropy is H(1/4) ≈ 0.811.\n2. Windy = no has 4 days: 3 yes, 1 no. Its entropy is also ≈ 0.811.\n3. Weighted child entropy: (4/8)(0.811) + (4/8)(0.811) = 0.811.\n4. Gain = 1 − 0.811 = 0.189.\n\n**Split on Humidity.**\n\n1. Humidity = high has 3 days: 0 yes, 3 no. Its entropy is 0.\n2. Humidity = normal has 5 days: 4 yes, 1 no. Its entropy is H(1/5) ≈ 0.722.\n3. Weighted child entropy: (3/8)(0) + (5/8)(0.722) ≈ 0.451.\n4. Gain = 1 − 0.451 = 0.549.\n\nHumidity has the larger gain, so the tree splits on Humidity first.\n\n**The same choice with Gini.** For Humidity, the high node has Gini 0 and the normal node has 1 − (0.64 + 0.04) = 0.32. The weighted Gini is (5/8)(0.32) = 0.2, a drop of 0.3 from the parent. For Windy, each child has Gini 1 − (0.0625 + 0.5625) = 0.375, a drop of only 0.125. Both measures pick Humidity."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Margin width is 2/‖w‖ for the full corridor, 1/‖w‖ on each side.\n- Support vectors are only the points on the margin (and, for soft margins, inside it or misclassified). Far-away points are never support vectors.\n- A possible set of support vectors must contain points from both classes.\n- Large C in a soft-margin SVM means a narrower margin and fewer training errors, not more.\n- In information gain, weight each child's entropy by its share of the points.\n- Use log base 2 for entropy unless told otherwise; then a 50:50 node has entropy exactly 1.\n- If a question does not name the impurity measure for information gain, use entropy.\n- An attribute with a unique value per row (like an ID) gives maximum gain but is useless; that is why gain ratio exists."
+    }
+   ],
+   "keyPoints": [
+    "Distance of x from the hyperplane wᵀx + b = 0 is |wᵀx + b| / ‖w‖.",
+    "Hard-margin SVM: minimise ½‖w‖² subject to yᵢ(wᵀxᵢ + b) ≥ 1; corridor width 2/‖w‖.",
+    "Support vectors satisfy yᵢ(wᵀxᵢ + b) = 1 and have αᵢ > 0; other points do not affect the solution.",
+    "Soft margin: large C means narrow margin and close fit; small C means wide margin.",
+    "Kernels replace dot products, giving non-linear boundaries.",
+    "Entropy H = −∑ p·log₂ p; Gini = 1 − ∑ p².",
+    "Information gain = parent entropy − weighted child entropy; split on the largest gain.",
+    "Prune or limit depth to stop a tree from overfitting."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – GATE DS&AI 2024 Question 7 (support vectors)",
+     "url": "https://db.gateoverflow.in/422955/gate-ds%26ai-2024-question-7"
+    },
+    {
+     "title": "GATE Overflow – GATE DS&AI 2024 Question 52 (information gain)",
+     "url": "https://db.gateoverflow.in/422910/gate-ds%26ai-2024-question-52"
+    },
+    {
+     "title": "GATE Overflow – GATE DS&AI 2024 Question 43 (linear separability)",
+     "url": "https://db.gateoverflow.in/422919/gate-ds%26ai-2024-question-43"
+    },
+    {
+     "title": "GATE Overflow – questions tagged machine-learning",
+     "url": "https://db.gateoverflow.in/tag/machine-learning"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A node of a decision tree contains 2 positive and 6 negative examples. Its entropy (using log base 2) is ________ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "0.81",
+     "explanation": "The class proportions are 2/8 = 0.25 and 6/8 = 0.75. The entropy is −0.25·log₂ 0.25 − 0.75·log₂ 0.75. The first term is 0.25 × 2 = 0.5. The second term is 0.75 × 0.415 ≈ 0.311. The total is about 0.811, which rounds to 0.81."
+    },
+    {
+     "type": "nat",
+     "q": "A node contains examples from three classes in the counts 5, 3 and 2. The Gini impurity of the node is ________ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "0.62",
+     "explanation": "There are 10 examples, so the proportions are 0.5, 0.3 and 0.2. The sum of squares is 0.25 + 0.09 + 0.04 = 0.38. The Gini impurity is 1 − 0.38 = 0.62."
+    },
+    {
+     "type": "nat",
+     "q": "A hard-margin linear SVM in two dimensions has weight vector w = (3, 4). The width of the full margin (the distance between the two supporting hyperplanes) is ________ (rounded off to one decimal place).",
+     "options": [],
+     "answer": "0.4",
+     "explanation": "The full margin width is 2/‖w‖. Here ‖w‖ = √(9 + 16) = 5. So the width is 2/5 = 0.4."
+    },
+    {
+     "type": "mcq",
+     "q": "A hard-margin linear SVM has been trained on a separable dataset. One training point that is NOT a support vector is removed and the SVM is retrained. Which one of the following is true?",
+     "options": [
+      "The hyperplane always changes",
+      "The hyperplane stays the same",
+      "The margin always becomes wider",
+      "The margin always becomes narrower"
+     ],
+     "answer": "B",
+     "explanation": "The SVM solution is w = ∑ αᵢyᵢxᵢ, and only support vectors have αᵢ > 0. A non-support vector lies strictly outside the margin and its constraint is not active. Removing it leaves the same optimisation answer feasible and optimal. So the hyperplane and margin stay the same, option B."
+    },
+    {
+     "type": "msq",
+     "q": "Consider two-dimensional points with two classes. Which of the following datasets is/are linearly separable?",
+     "options": [
+      "The AND function on inputs in {0, 1}²: class 1 only for (1, 1)",
+      "The XOR function on inputs in {0, 1}²: class 1 for (0, 1) and (1, 0)",
+      "The OR function on inputs in {0, 1}²: class 0 only for (0, 0)",
+      "Class 1 is every point inside the unit circle and class 0 is points on a larger ring around it"
+     ],
+     "answer": "A;C",
+     "explanation": "For AND, the line x₁ + x₂ = 1.5 puts only (1, 1) above it, so A is separable. For OR, the line x₁ + x₂ = 0.5 puts only (0, 0) below it, so C is separable. For XOR, any line that separates (0, 1) from (0, 0) and (1, 1) also leaves (1, 0) on the wrong side, so B is not separable. A disc surrounded by a ring cannot be split by one straight line, so D is not separable."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "Consider the dataset with six datapoints: {(x₁, y₁), (x₂, y₂), …, (x₆, y₆)}, where x₁ = [1, 0]ᵀ, x₂ = [0, 1]ᵀ, x₃ = [0, −1]ᵀ, x₄ = [−1, 0]ᵀ, x₅ = [2, 2]ᵀ, x₆ = [−2, −2]ᵀ and the labels are given by y₁ = y₂ = y₅ = 1, and y₃ = y₄ = y₆ = −1. A hard margin linear support vector machine is trained on the above dataset.\n\nWhich ONE of the following sets is a possible set of support vectors?",
+     "options": [
+      "{x₁, x₂, x₅}",
+      "{x₃, x₄, x₅}",
+      "{x₄, x₅}",
+      "{x₁, x₂, x₃, x₄}"
+     ],
+     "answer": "D",
+     "explanation": "The positive points (1, 0) and (0, 1) lie on the line x₁ + x₂ = 1. The negative points (0, −1) and (−1, 0) lie on the line x₁ + x₂ = −1. The point (2, 2) is further out on the positive side and (−2, −2) further out on the negative side. So the widest corridor is between the lines x₁ + x₂ = 1 and x₁ + x₂ = −1, with boundary x₁ + x₂ = 0, that is w = (1, 1) and b = 0. Check: yᵢ(wᵀxᵢ + b) equals 1 for x₁, x₂, x₃ and x₄, but 4 for x₅ and x₆. So the support vectors are x₁, x₂, x₃ and x₄. Every other option contains x₅, which is not on the margin, and option C also lacks enough points to fix the boundary. The answer is D.",
+     "source": "https://db.gateoverflow.in/422955/gate-ds%26ai-2024-question-7"
+    },
+    {
+     "year": 2024,
+     "type": "nat",
+     "q": "Details of ten international cricket games between two teams \"Green\" and \"Blue\" are given in Table C. This table consists of matches played on different pitches, across formats along with their winners. The attribute Pitch can take one of two values: spin-friendly (represented as S) or pace-friendly (represented as F). The attribute Format can take one of two values: one-day match (represented as O) or test match (represented as T).\n\nA cricket organization would like to use the information given in Table C to develop a decision-tree model to predict outcomes of future games between these two teams. To develop such a model, the computed InformationGain(C, Pitch) with respect to the Target is ________ (rounded off to two decimal places).\n\nTable C:\n\n| Match Number | Pitch | Format | Winner (Target) |\n|---|---|---|---|\n| 1 | S | T | Green |\n| 2 | S | T | Blue |\n| 3 | F | O | Blue |\n| 4 | S | O | Blue |\n| 5 | F | T | Green |\n| 6 | F | O | Blue |\n| 7 | S | O | Green |\n| 8 | F | T | Blue |\n| 9 | F | O | Blue |\n| 10 | S | O | Green |",
+     "options": [],
+     "answer": "0.12 to 0.13",
+     "explanation": "Overall there are 4 Green wins (matches 1, 5, 7, 10) and 6 Blue wins. The parent entropy is H(0.4) = −0.4·log₂ 0.4 − 0.6·log₂ 0.6 ≈ 0.529 + 0.442 = 0.971. Pitch S covers matches 1, 2, 4, 7, 10, with 3 Green and 2 Blue, so its entropy is also about 0.971. Pitch F covers matches 3, 5, 6, 8, 9, with 1 Green and 4 Blue, so its entropy is H(0.2) ≈ 0.464 + 0.258 = 0.722. Each branch holds half the matches, so the weighted child entropy is 0.5 × 0.971 + 0.5 × 0.722 ≈ 0.846. The information gain is 0.971 − 0.846 ≈ 0.125, which lies in 0.12 to 0.13.",
+     "source": "https://db.gateoverflow.in/422910/gate-ds%26ai-2024-question-52"
+    }
+   ]
+  },
+  {
+   "id": "ml-evaluation",
+   "title": "Bias–variance, cross-validation and metrics",
+   "summary": "How to judge a model honestly: training versus test error, the bias–variance trade-off, hold-out, k-fold and leave-one-out cross-validation, and the confusion-matrix metrics. GATE asks how many splits or models a scheme needs and asks you to compute accuracy, precision and recall.",
+   "syllabusPoints": [
+    "Supervised Learning (model evaluation): bias-variance trade-off, cross-validation methods such as leave-one-out (LOO) cross-validation, k-folds cross-validation."
+   ],
+   "sections": [
+    {
+     "heading": "Training error, test error and generalisation",
+     "body": "A model is useful only if it works on data it has not seen. The error on the training data is usually optimistic, because the model was tuned to it. What we really care about is the **generalisation error**, the expected error on fresh data from the same source.\n\n- **Underfitting**: the model is too simple. Training error and test error are both high. A straight line fitted to a curved pattern is an example.\n- **Overfitting**: the model is too flexible. Training error is very low but test error is high, because the model has memorised noise. A degree-ten polynomial through eleven noisy points is an example.\n\nAs model complexity grows, training error keeps falling, but test error first falls and then rises, giving a U shape. The best model sits near the bottom of that U. To find it, we need an honest estimate of test error, which is what validation and cross-validation provide."
+    },
+    {
+     "heading": "The bias–variance trade-off",
+     "body": "Imagine training the same kind of model on many different training sets drawn from the same source, and looking at its prediction at one fixed input x.\n\n- **Bias** is how far the average prediction is from the true value. It measures systematic error from wrong assumptions.\n- **Variance** is how much the predictions spread around their own average. It measures sensitivity to the particular training set.\n\nFor squared error, the expected test error at x splits neatly into three parts: expected error = bias² + variance + noise. The noise term, σ², comes from randomness in y itself and no model can remove it.\n\n**Worked example.** The true value at x is 5. Model P, trained on four different datasets, predicts 4, 6, 7 and 3. Model Q predicts 6, 6, 7 and 7.\n\n1. Model P's mean prediction is 20/4 = 5, so its bias is 0. Its variance is (1 + 1 + 4 + 4)/4 = 2.5.\n2. Model Q's mean prediction is 26/4 = 6.5, so its bias is 1.5 and bias² is 2.25. Its variance is (0.25 + 0.25 + 0.25 + 0.25)/4 = 0.25.\n3. Both have bias² + variance = 2.5. P is unbiased but jumpy; Q is steady but off-target.\n\nTypical knobs:\n\n| Knob | More flexible direction | Effect |\n|---|---|---|\n| k in k-NN | smaller k | bias down, variance up |\n| λ in ridge | smaller λ | bias down, variance up |\n| Tree depth | deeper | bias down, variance up |\n| Polynomial degree | higher | bias down, variance up |\n\nMore training data lowers variance but does not fix bias. A more flexible model lowers bias but raises variance."
+    },
+    {
+     "heading": "Hold-out validation and k-fold cross-validation",
+     "body": "The simplest honest check is **hold-out validation**: keep aside part of the data, train on the rest, and measure error on the held-out part. It is quick but wasteful, and the estimate depends on which points happened to be held out.\n\n**k-fold cross-validation** uses the data more fully.\n\n1. Shuffle the data and split it into k equal folds.\n2. For each fold in turn, train on the other k − 1 folds and measure error on this fold.\n3. Average the k errors.\n\nSo k models are trained, every point is used for validation exactly once, and each model trains on a fraction (k − 1)/k of the data. With 1000 points and k = 10, each model trains on 900 points and validates on 100.\n\nCommon choices are k = 5 or k = 10. **Stratified** k-fold keeps the class proportions the same in every fold, which matters for imbalanced data.\n\nCross-validation is used to choose between models or hyperparameters, such as k in k-NN or λ in ridge. After choosing, we retrain on all the training data. A separate **test set**, never touched during selection, gives the final unbiased score. Cross-validation is applied only to the data available for training, never to the test set."
+    },
+    {
+     "heading": "Leave-one-out cross-validation",
+     "body": "**Leave-one-out cross-validation (LOOCV)** is k-fold with k equal to n, the number of training points. Each round leaves out exactly one point, trains on the other n − 1, and tests on that one point.\n\n- It needs n training runs, so it is expensive for big data or slow models.\n- Each model trains on almost all the data, so the error estimate has very little bias.\n- The n training sets overlap almost completely, so the estimate can have high variance.\n- There is no randomness: the splits are fixed, so LOOCV always gives the same answer on the same data.\n\n**Worked example.** One-nearest-neighbour on a line with points 1 (A), 2 (A), 4 (B), 5 (A), 7 (B).\n\n1. Leave out 1: its nearest remaining point is 2, label A. Correct.\n2. Leave out 2: nearest is 1 at distance 1, label A. Correct.\n3. Leave out 4: nearest is 5 at distance 1, label A, but the truth is B. Wrong.\n4. Leave out 5: nearest is 4 at distance 1, label B, but the truth is A. Wrong.\n5. Leave out 7: nearest is 5 at distance 2, label A, but the truth is B. Wrong.\n\nThe LOOCV error is 3 out of 5, which is 0.6.\n\nIf some data is first set aside for testing, LOOCV runs only on the remaining training points. With 1000 samples and 100 held out for testing, LOOCV makes 900 splits."
+    },
+    {
+     "heading": "Classification metrics",
+     "body": "For two classes, call one class positive. The **confusion matrix** counts four outcomes: true positives (TP), false positives (FP), false negatives (FN) and true negatives (TN).\n\n- **Accuracy** = (TP + TN) / total.\n- **Precision** = TP / (TP + FP): of the points we called positive, how many really are.\n- **Recall** (sensitivity) = TP / (TP + FN): of the real positives, how many we caught.\n- **Specificity** = TN / (TN + FP).\n- **F1 score** = 2·precision·recall / (precision + recall), their harmonic mean.\n\n**Worked example.** TP = 40, FP = 10, FN = 20, TN = 30.\n\n1. Accuracy = 70/100 = 0.7.\n2. Precision = 40/50 = 0.8.\n3. Recall = 40/60 ≈ 0.667.\n4. F1 = 2 × 0.8 × 0.667 / (0.8 + 0.667) ≈ 1.067 / 1.467 ≈ 0.727.\n\nWith several classes, precision and recall are computed per class, treating that class as positive and the rest as negative. Accuracy can mislead on imbalanced data: if 95% of emails are normal, a model that always says normal is 95% accurate and useless.\n\nFor regression we use mean squared error, mean absolute error, and R² = 1 − SSE/SST, the fraction of variance explained."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Expected squared error = bias² + variance + irreducible noise. Squared bias, not bias.\n- k-fold trains k models; LOOCV trains n models, where n is the number of training points only.\n- Each k-fold model trains on (k − 1)/k of the data.\n- LOOCV is deterministic; k-fold depends on the random shuffle.\n- Never tune hyperparameters on the test set. Fit scaling or feature selection inside each training fold, or you leak information.\n- Precision divides by predicted positives; recall divides by actual positives. Swap them and you lose marks.\n- For per-class precision in a two-class problem, the false positives of class X are the class-Y points predicted as X.\n- More data helps a high-variance model; it does not help a high-bias one."
+    }
+   ],
+   "keyPoints": [
+    "Overfitting: low training error, high test error. Underfitting: both high.",
+    "Expected squared error = bias² + variance + noise.",
+    "More flexible model: lower bias, higher variance.",
+    "k-fold CV trains k models; each trains on (k − 1)/k of the data and validates on the rest.",
+    "LOOCV is k-fold with k = n: n fits, low bias, high variance, deterministic.",
+    "Precision = TP/(TP + FP); recall = TP/(TP + FN); accuracy = (TP + TN)/total.",
+    "F1 = 2PR/(P + R).",
+    "Keep the test set out of all model selection."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – GATE DA 2026 Question 2 (LOOCV)",
+     "url": "https://db.gateoverflow.in/523213/gate-da-2026-question-2"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2026 Question 37 (precision and recall)",
+     "url": "https://db.gateoverflow.in/523178/gate-da-2026-question-37"
+    },
+    {
+     "title": "GATE Overflow – questions tagged gateda-2026",
+     "url": "https://db.gateoverflow.in/tag/gateda-2026"
+    },
+    {
+     "title": "GATE Overflow – questions tagged machine-learning",
+     "url": "https://db.gateoverflow.in/tag/machine-learning"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "10-fold cross-validation is performed on a training set of 500 samples. The number of samples used to train each of the 10 models is ________.",
+     "options": [],
+     "answer": "450",
+     "explanation": "The 500 samples are split into 10 folds of 50. Each model is trained on the other 9 folds. That is 9 × 50 = 450 samples."
+    },
+    {
+     "type": "mcq",
+     "q": "In a k-nearest neighbour classifier, increasing k (with plenty of data) typically",
+     "options": [
+      "decreases bias and increases variance",
+      "increases bias and decreases variance",
+      "decreases both bias and variance",
+      "has no effect on bias or variance"
+     ],
+     "answer": "B",
+     "explanation": "A larger k averages over more neighbours. The decision boundary becomes smoother and less sensitive to individual points, so variance falls. But it also blurs real detail in the boundary, so bias rises. The answer is B."
+    },
+    {
+     "type": "nat",
+     "q": "A classifier makes 40 positive predictions, of which 30 are correct. The precision of the classifier is ________ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "0.75",
+     "explanation": "Precision is true positives divided by all predicted positives. Here TP = 30 and the predicted positives are 40. So precision = 30/40 = 0.75."
+    },
+    {
+     "type": "nat",
+     "q": "A classifier has precision 0.6 and recall 0.4. Its F1 score is ________ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "0.48",
+     "explanation": "F1 is the harmonic mean, 2PR/(P + R). The numerator is 2 × 0.6 × 0.4 = 0.48. The denominator is 0.6 + 0.4 = 1.0. So F1 = 0.48."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about leave-one-out cross-validation (LOOCV) on n training points is/are TRUE?",
+     "options": [
+      "It requires fitting the model n times.",
+      "Each validation set contains exactly one point.",
+      "It is the same as k-fold cross-validation with k = 2.",
+      "Its result changes from run to run because of random shuffling."
+     ],
+     "answer": "A;B",
+     "explanation": "Each of the n points is left out once, so n models are fitted and A is true. Each round validates on the single point left out, so B is true. LOOCV is k-fold with k = n, not k = 2, so C is false. The splits are fully determined by the data, so the result does not change between runs and D is false."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Consider that you are training a classifier for a 10-class classification problem. Each input is represented as a 512-dimensional vector. There are 1000 samples, out of which first 100 will be used for testing. Let Leave-One-Out-CrossValidation (LOOCV) be used for selection of the classifier model before testing. Which of the following options is the correct number of validation splits that will be generated?",
+     "options": [
+      "10",
+      "512",
+      "900",
+      "1000"
+     ],
+     "answer": "C",
+     "explanation": "LOOCV is applied only to the data used for model selection, not to the test set. The first 100 samples are kept for testing, so 1000 − 100 = 900 samples remain for training and validation. LOOCV leaves out one sample at a time, so it creates one split per training sample. The number of classes (10) and the dimension (512) do not matter. So there are 900 validation splits, option C.",
+     "source": "https://db.gateoverflow.in/523213/gate-da-2026-question-2"
+    },
+    {
+     "year": 2026,
+     "type": "msq",
+     "q": "Consider that 20 stories of Author X and 10 stories of Author Y were kept together without mentioning the names of the authors. A classifier was then asked to predict the author (X or Y) of each of these stories. Let, out of X's stories, 6 were classified as that of Y. On the other hand, out of Y's stories, 2 were classified as that of X. Considering X and Y as two classes, which of the following statements is/are true?",
+     "options": [
+      "Accuracy of the classifier is 11/15.",
+      "Precision of Class X is higher than the Precision of Class Y.",
+      "Recall of Class X is higher than the Recall of Class Y.",
+      "Accuracy of the classifier is 14/15."
+     ],
+     "answer": "A;B",
+     "explanation": "Of X's 20 stories, 14 were labelled X and 6 were labelled Y. Of Y's 10 stories, 8 were labelled Y and 2 were labelled X. Correct predictions are 14 + 8 = 22 out of 30, so accuracy is 22/30 = 11/15; A is true and D is false. Predicted X has 14 + 2 = 16 stories, so precision of X is 14/16 = 0.875. Predicted Y has 8 + 6 = 14 stories, so precision of Y is 8/14 ≈ 0.571, and B is true. Recall of X is 14/20 = 0.7 and recall of Y is 8/10 = 0.8, so C is false. The answer is A and B.",
+     "source": "https://db.gateoverflow.in/523178/gate-da-2026-question-37"
+    }
+   ]
+  },
+  {
+   "id": "ml-neural-networks",
+   "title": "Perceptron and feed-forward neural networks",
+   "summary": "From a single neuron and the perceptron learning rule to multi-layer perceptrons: activation functions, forward passes, counting parameters and the chain-rule idea behind backpropagation. GATE asks sigmoid derivatives, parameter counts and short forward or gradient calculations.",
+   "syllabusPoints": [
+    "Supervised Learning (neural networks): multi-layer perceptron, feed-forward neural network."
+   ],
+   "sections": [
+    {
+     "heading": "A single neuron and the perceptron",
+     "body": "An artificial neuron takes inputs x₁ … x_d, multiplies each by a weight, adds a bias, and passes the total through an **activation function**: z = wᵀx + b, output a = g(z).\n\nThe **perceptron** uses a step activation: it outputs +1 if z ≥ 0 and −1 otherwise. So it is a linear classifier, and its boundary is the hyperplane wᵀx + b = 0.\n\n**Perceptron learning rule.** Go through the examples. If an example is classified correctly, do nothing. If it is wrong, that is if y·(wᵀx + b) ≤ 0, update w ← w + y·x and b ← b + y (sometimes with a learning rate η multiplying the change). If the data is linearly separable, this is guaranteed to stop after a finite number of mistakes. If it is not separable, it never settles.\n\n**Worked example.** Start with w = (0, 0), b = 0.\n\n1. Example x = (1, 2), y = +1. Score 0, so y·score = 0 ≤ 0, a mistake. Update w = (1, 2), b = 1.\n2. Example x = (2, −1), y = −1. Score = 2 − 2 + 1 = 1, so y·score = −1 ≤ 0, a mistake. Update w = (1 − 2, 2 + 1) = (−1, 3), b = 1 − 1 = 0.\n\nA perceptron can compute AND, for example with w = (1, 1) and b = −1.5 on inputs 0 or 1. It cannot compute XOR, because XOR is not linearly separable."
+    },
+    {
+     "heading": "Activation functions",
+     "body": "Without a non-linear activation, stacking layers is pointless: a linear function of a linear function is still linear, so a deep network would collapse into one linear layer. The activation gives networks their power.\n\n| Activation | Formula | Output range | Derivative |\n|---|---|---|---|\n| Sigmoid | 1/(1 + e^(−z)) | 0 to 1 | σ(1 − σ), at most 0.25 |\n| Tanh | (eᶻ − e^(−z))/(eᶻ + e^(−z)) | −1 to 1 | 1 − tanh², at most 1 |\n| ReLU | max(0, z) | 0 to ∞ | 1 if z > 0, 0 if z < 0 |\n| Linear | z | all reals | 1 |\n\n**Sigmoid trick.** If you know the output σ(z), you can get the derivative without finding z: it is σ·(1 − σ). For σ = 0.8, the derivative is 0.8 × 0.2 = 0.16.\n\n**Softmax** turns a vector of scores into class probabilities: pᵢ = e^(zᵢ) / ∑ⱼ e^(zⱼ). It is used in the output layer for multi-class problems.\n\nSigmoid and tanh saturate: for large |z| their slope is nearly zero, so gradients shrink as they pass back through many layers. This is the **vanishing gradient** problem. ReLU avoids it for positive inputs, which is why it is the default in hidden layers. Its weakness is that a unit whose input is always negative gets zero gradient and stops learning."
+    },
+    {
+     "heading": "Multi-layer perceptrons and feed-forward networks",
+     "body": "A **feed-forward neural network** arranges neurons in layers: an input layer, one or more hidden layers, and an output layer. Signals flow only forward, from each layer to the next, with no loops. A **multi-layer perceptron (MLP)** is such a network where every neuron in one layer connects to every neuron in the next, which is called fully connected.\n\n**Counting parameters.** Between a layer with m neurons and the next with n neurons there are m × n weights, plus n biases if biases are used.\n\n**Worked example.** A 4–5–3 network with biases.\n\n1. Input to hidden: 4 × 5 = 20 weights plus 5 biases, so 25.\n2. Hidden to output: 5 × 3 = 15 weights plus 3 biases, so 18.\n3. Total: 25 + 18 = 43 parameters. Without biases it would be 20 + 15 = 35.\n\nThe input layer just holds the features; it has no weights of its own.\n\n**Why hidden layers help.** One hidden layer can solve XOR. Let h₁ = step(x₁ + x₂ − 0.5), which is OR, and h₂ = step(x₁ + x₂ − 1.5), which is AND. Then y = step(h₁ − h₂ − 0.5) fires when OR is true but AND is false, which is XOR. More generally, the **universal approximation theorem** says one hidden layer with enough non-linear units can approximate any continuous function on a bounded region."
+    },
+    {
+     "heading": "The forward pass, step by step",
+     "body": "Computing the output of a network is called the forward pass. Do it layer by layer: weighted sum, add bias, apply activation.\n\n**Worked example.** Inputs x = (1, 2). Two hidden ReLU units with no bias: unit 1 has weights (1, −1) and unit 2 has weights (0.5, 0.5). The output is linear: y = 2·h₁ + 1·h₂.\n\n1. Unit 1: z₁ = 1·1 + (−1)·2 = −1, so h₁ = ReLU(−1) = 0.\n2. Unit 2: z₂ = 0.5·1 + 0.5·2 = 1.5, so h₂ = ReLU(1.5) = 1.5.\n3. Output: y = 2 × 0 + 1 × 1.5 = 1.5.\n\n**A shortcut GATE likes.** If all inputs are positive, all weights are positive and biases are zero, every pre-activation is positive. Then ReLU acts like the identity, and the whole network is just a linear function. You can multiply the weight matrices together to get the overall coefficient of each input. For example, if x feeds a hidden unit with weight 2 and that unit feeds the output with weight 3, the path contributes 2 × 3 = 6 to the coefficient of x, and you add up all such paths."
+    },
+    {
+     "heading": "Training: loss, gradient descent and backpropagation",
+     "body": "We train a network by choosing a loss, such as squared error for regression or cross-entropy for classification, and lowering it by gradient descent on all weights.\n\n**Backpropagation** is the efficient way to get all those gradients. It is the chain rule applied from the output backwards. Each weight's gradient is the product of the local derivatives along the path from the loss back to that weight. Values from the forward pass are reused, so the backward pass costs about the same as the forward pass.\n\n**Worked example: one sigmoid neuron.** Let y = σ(wx + b), the loss L = ½(y − t)², with w = 0, b = 0, x = 2, target t = 1 and learning rate 1.\n\n1. Forward: z = 0, so y = σ(0) = 0.5.\n2. dL/dy = y − t = −0.5.\n3. dy/dz = y(1 − y) = 0.25.\n4. dz/dw = x = 2.\n5. Chain rule: dL/dw = (−0.5)(0.25)(2) = −0.25.\n6. Update: w = 0 − 1 × (−0.25) = 0.25.\n\n**ReLU and zero gradients.** If a ReLU unit's input is negative, its derivative is 0. So every weight that reaches the output only through that unit gets zero gradient for this example. When a GATE question asks for ∂y/∂(some weight), first check whether the path passes through a ReLU that is switched off."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Stacking layers with linear (or no) activations gives just a linear model.\n- Count weights between consecutive layers only: m × n each, plus n biases if allowed. The input layer has no parameters.\n- Sigmoid derivative is σ(1 − σ), maximum 0.25; tanh derivative is 1 − tanh², maximum 1.\n- ReLU's derivative is 0 for negative inputs, so gradients through an inactive unit vanish.\n- A single perceptron cannot learn XOR; one hidden layer can.\n- The perceptron rule converges only for linearly separable data.\n- In backpropagation, multiply the local derivatives along the path; if several paths lead to a weight, add their contributions.\n- Read whether the loss has ½ in front; it changes the gradient by a factor of 2."
+    }
+   ],
+   "keyPoints": [
+    "Neuron: z = wᵀx + b, output g(z).",
+    "Perceptron update on a mistake: w ← w + y·x, b ← b + y; converges if data is linearly separable.",
+    "A single perceptron cannot represent XOR; a one-hidden-layer network can.",
+    "Sigmoid' = σ(1 − σ) ≤ 0.25; tanh' = 1 − tanh² ≤ 1; ReLU' = 1 for z > 0, 0 for z < 0.",
+    "Without non-linear activations, a deep network collapses to one linear map.",
+    "Parameters between layers of sizes m and n: m·n weights plus n biases.",
+    "Backpropagation is the chain rule run from output to input, reusing forward-pass values.",
+    "Vanishing gradients come from saturating activations like sigmoid and tanh."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – GATE DS&AI 2024 Question 23 (sigmoid derivative)",
+     "url": "https://db.gateoverflow.in/422939/gate-ds%26ai-2024-question-23"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2026 Question 46 (MLP parameters)",
+     "url": "https://db.gateoverflow.in/523168/gate-da-2026-question-46"
+    },
+    {
+     "title": "GATE Overflow – GATE DS&AI 2024 Question 33 (ReLU networks)",
+     "url": "https://db.gateoverflow.in/422929/gate-ds%26ai-2024-question-33"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2025 Question 32 (ReLU gradients)",
+     "url": "https://gateoverflow.in/460990/gate-da-2025-question-32"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A fully connected feed-forward network has layer sizes 10 (input), 8, 4 and 1 (output), and every non-input neuron has a bias. The total number of learnable parameters is ________.",
+     "options": [],
+     "answer": "129",
+     "explanation": "Between 10 and 8 there are 10 × 8 = 80 weights and 8 biases, so 88. Between 8 and 4 there are 32 weights and 4 biases, so 36. Between 4 and 1 there are 4 weights and 1 bias, so 5. The total is 88 + 36 + 5 = 129."
+    },
+    {
+     "type": "nat",
+     "q": "A sigmoid neuron outputs σ(z) = 0.8 for some input. The derivative of σ at that z is ________ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "0.16",
+     "explanation": "The sigmoid derivative can be written using its own output: σ'(z) = σ(z)·(1 − σ(z)). Substituting σ = 0.8 gives 0.8 × 0.2. That equals 0.16."
+    },
+    {
+     "type": "mcq",
+     "q": "A feed-forward network has three hidden layers, but every neuron uses the identity (linear) activation. Which one of the following is true?",
+     "options": [
+      "It can represent any continuous function",
+      "It is equivalent to a single linear layer",
+      "It can solve the XOR problem",
+      "It has no learnable parameters"
+     ],
+     "answer": "B",
+     "explanation": "Each layer computes a linear map of its input. A composition of linear maps is itself one linear map, obtained by multiplying the weight matrices. So the network is equivalent to a single linear layer, option B. That is why it cannot solve XOR or approximate arbitrary functions."
+    },
+    {
+     "type": "nat",
+     "q": "A perceptron uses labels ±1 and the rule: if y(wᵀx + b) ≤ 0 then w ← w + y·x and b ← b + y. Currently w = (1, −1) and b = 0. It receives x = (2, 3) with y = +1. After processing this example, the value of w₁ + w₂ + b is ________.",
+     "options": [],
+     "answer": "6",
+     "explanation": "The score is wᵀx + b = 1·2 + (−1)·3 + 0 = −1. Then y × score = −1, which is ≤ 0, so this is a mistake and we update. The new weights are w = (1 + 2, −1 + 3) = (3, 2). The new bias is b = 0 + 1 = 1. So w₁ + w₂ + b = 3 + 2 + 1 = 6."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements is/are TRUE?",
+     "options": [
+      "A single perceptron cannot represent the XOR function.",
+      "The derivative of ReLU is 1 for every positive input.",
+      "The derivative of the sigmoid function can exceed 0.5.",
+      "Backpropagation computes gradients by applying the chain rule."
+     ],
+     "answer": "A;B;D",
+     "explanation": "XOR is not linearly separable and a perceptron draws a single line, so A is true. ReLU equals z for positive z, so its slope there is 1, and B is true. The sigmoid derivative σ(1 − σ) is at most 0.25, so C is false. Backpropagation is exactly the chain rule applied layer by layer from the output back, so D is true."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2024,
+     "type": "nat",
+     "q": "Let f: ℝ → ℝ be the function f(x) = 1 / (1 + e^(−x)). The value of the derivative of f at x where f(x) = 0.4 is _______. (rounded off to two decimal places).\n\nNote: ℝ denotes the set of real numbers.",
+     "options": [],
+     "answer": "0.24",
+     "explanation": "f is the sigmoid function. Its derivative is f'(x) = e^(−x) / (1 + e^(−x))², which simplifies to f(x)·(1 − f(x)). So we do not need to find x. Substituting f(x) = 0.4 gives 0.4 × 0.6 = 0.24.",
+     "source": "https://db.gateoverflow.in/422939/gate-ds%26ai-2024-question-23"
+    },
+    {
+     "year": 2026,
+     "type": "nat",
+     "q": "Consider a fully-connected feed-forward multi-layer perceptron. It has 30 neurons in the input layer, followed by two hidden layers and an output layer. The first hidden layer has 4 neurons and the second hidden layer has 3 neurons. The output layer has only one neuron. Assume that no bias parameters are used. The number of learnable parameters in the multi-layer perceptron is ______. (Answer in integer)",
+     "options": [],
+     "answer": "135",
+     "explanation": "With no biases, the only parameters are the weights between consecutive layers. Input to first hidden layer has 30 × 4 = 120 weights. First to second hidden layer has 4 × 3 = 12 weights. Second hidden layer to output has 3 × 1 = 3 weights. The total is 120 + 12 + 3 = 135.",
+     "source": "https://db.gateoverflow.in/523168/gate-da-2026-question-46"
+    }
+   ]
+  },
+  {
+   "id": "ml-unsupervised",
+   "title": "Clustering and principal component analysis",
+   "summary": "Finding structure without labels: k-means and k-medoids, bottom-up and top-down hierarchical clustering with single and complete linkage, and principal component analysis for dimensionality reduction. GATE asks you to run a merge or an iteration by hand and to read variances from eigenvalues.",
+   "syllabusPoints": [
+    "Unsupervised Learning: clustering algorithms, k-means/k-medoid, hierarchical clustering, top-down, bottom-up: single-linkage, multiple-linkage.",
+    "Unsupervised Learning (dimensionality reduction): dimensionality reduction, principal component analysis."
+   ],
+   "sections": [
+    {
+     "heading": "Unsupervised learning and distances",
+     "body": "In unsupervised learning there are no labels. We only have the inputs, and we look for structure in them: groups of similar points, which is **clustering**, or a few directions that capture most of the spread, which is **dimensionality reduction**.\n\nClustering needs a way to measure how different two points are.\n\n- **Euclidean distance**: the straight-line distance, √(∑ (aᵢ − bᵢ)²).\n- **Manhattan distance**: the sum of absolute differences, ∑ |aᵢ − bᵢ|, like walking along city blocks.\n\nFor example, between (2, 3, −1) and (3, 3, 3), the Manhattan distance is 1 + 0 + 4 = 5 and the Euclidean distance is √(1 + 0 + 16) = √17 ≈ 4.12.\n\nBecause distances add up across features, a feature measured in large units can dominate. So we usually standardise features before clustering or PCA."
+    },
+    {
+     "heading": "k-means clustering",
+     "body": "k-means splits the data into k clusters, each represented by its mean, called the centroid. It tries to minimise the **within-cluster sum of squares**: the total squared distance from each point to its own centroid.\n\n**Lloyd's algorithm.**\n\n1. Choose k initial centroids, for example k random data points.\n2. Assignment step: put each point in the cluster of its nearest centroid.\n3. Update step: move each centroid to the mean of the points assigned to it.\n4. Repeat steps 2 and 3 until the assignments stop changing.\n\nEach step can only lower or keep the objective, so the algorithm always stops. But it stops at a local minimum that depends on the starting centroids. In practice we run it several times, or use k-means++ to spread out the initial centroids. The number k is chosen by the user, often with the elbow method.\n\n**Worked example.** Points 1, 2, 4, 7, 8, 10 on a line, k = 2, initial centroids 1 and 10.\n\n1. Assign: 1, 2 and 4 are closer to 1; 7, 8 and 10 are closer to 10.\n2. Update: new centroids are (1 + 2 + 4)/3 ≈ 2.33 and (7 + 8 + 10)/3 ≈ 8.33.\n3. Assign again: 4 is 1.67 from 2.33 and 4.33 from 8.33, so it stays. 7 is closer to 8.33. Nothing changes, so we stop.\n\n**Geometry.** The final clusters are the cells of a Voronoi diagram: the region of each centroid is bounded by perpendicular bisectors, so it is convex. If two points belong to the same cluster, every point on the segment between them, such as their midpoint, also lies in that cluster's region. k-means therefore finds roughly round, convex clusters and struggles with long or curved shapes."
+    },
+    {
+     "heading": "k-medoids",
+     "body": "k-medoids is like k-means, but each cluster's centre must be an actual data point, called the **medoid**. The medoid is the point in the cluster with the smallest total distance to all the others.\n\nWhy use it?\n\n- It is robust to outliers, because one extreme point cannot drag a medoid far away the way it drags a mean.\n- It works with any dissimilarity, even when a mean makes no sense, for example for strings or categories.\n- The centre is a real example, which is easy to interpret.\n\nThe classic algorithm, PAM (Partitioning Around Medoids), repeatedly tries swapping a medoid with a non-medoid and keeps the swap if the total cost drops. It is slower than k-means.\n\n**Worked example.** One cluster with points 1, 2, 3, 4 and 20.\n\n1. The mean is 30/5 = 6, pulled up by the outlier 20, and 6 is not even a data point.\n2. Total distance with 3 as centre: 2 + 1 + 0 + 1 + 17 = 21.\n3. Total distance with 2 as centre: 1 + 0 + 1 + 2 + 18 = 22.\n4. Total distance with 4 as centre: 3 + 2 + 1 + 0 + 16 = 22.\n\nSo the medoid is 3, which sits right in the middle of the main group."
+    },
+    {
+     "heading": "Hierarchical clustering and linkages",
+     "body": "Hierarchical clustering builds a whole tree of clusters, drawn as a **dendrogram**. Cutting the tree at some height gives any number of clusters, so k need not be fixed in advance.\n\n- **Agglomerative, or bottom-up**: start with every point as its own cluster, and repeatedly merge the two closest clusters until one remains.\n- **Divisive, or top-down**: start with everything in one cluster, and repeatedly split a cluster in two, for example with 2-means, until each point stands alone.\n\nThe distance between two clusters is defined by a **linkage**.\n\n- **Single linkage**: the minimum distance over all pairs, one from each cluster. It can follow chains of close points and produce long, stringy clusters.\n- **Complete linkage**: the maximum distance over all pairs. It prefers compact clusters.\n- **Average linkage**: the average over all pairs.\n- **Centroid linkage**: the distance between cluster means.\n\n**Worked example.** Four points with distances A–B 2, A–C 6, A–D 10, B–C 5, B–D 9, C–D 4.\n\nSingle linkage:\n\n1. Merge A and B at height 2.\n2. d({A,B}, C) = min(6, 5) = 5, d({A,B}, D) = min(10, 9) = 9, d(C, D) = 4. Merge C and D at height 4.\n3. d({A,B}, {C,D}) = min(6, 10, 5, 9) = 5. Final merge at height 5.\n\nComplete linkage:\n\n1. Merge A and B at height 2.\n2. d({A,B}, C) = max(6, 5) = 6, d({A,B}, D) = 10, d(C, D) = 4. Merge C and D at height 4.\n3. d({A,B}, {C,D}) = max(6, 10, 5, 9) = 10. Final merge at height 10.\n\nThe groups are the same here, but the merge heights differ, and on other data the groups can differ too."
+    },
+    {
+     "heading": "Principal component analysis",
+     "body": "PCA finds new axes for the data, ordered by how much of the spread they capture. Keeping only the first few axes reduces the number of features while losing as little information as possible.\n\n**Steps.**\n\n1. Centre the data by subtracting the mean of each feature.\n2. Compute the covariance matrix Σ = (1/n)·∑ xᵢxᵢᵀ.\n3. Find its eigenvalues λ₁ ≥ λ₂ ≥ … and unit eigenvectors u₁, u₂, ….\n4. Project each point onto the first m eigenvectors: its new coordinates are u₁ᵀx, …, uₘᵀx.\n\n**Why eigenvectors?** The variance of the data projected on a unit direction u is (1/n)·∑ (uᵀxᵢ)² = uᵀΣu. Maximising this subject to uᵀu = 1 gives Σu = λu. So the best direction is the top eigenvector, and the variance along it equals the top eigenvalue λ₁.\n\nThe principal components are orthogonal, and the projected coordinates are uncorrelated. The fraction of variance kept by the first m components is (λ₁ + … + λₘ) / (λ₁ + … + λ_d). The average squared reconstruction error equals the sum of the eigenvalues you threw away.\n\n**Worked example.** The covariance matrix is [[2, 1], [1, 2]].\n\n1. Eigenvalues solve (2 − λ)² − 1 = 0, so λ = 3 and λ = 1.\n2. The eigenvector for 3 is (1, 1)/√2; for 1 it is (1, −1)/√2.\n3. The first component keeps 3/(3 + 1) = 75% of the variance.\n4. A centred point (2, 0) has first coordinate (1, 1)·(2, 0)/√2 = 2/√2 ≈ 1.414.\n\nPCA ignores labels, assumes the important structure is linear, and is sensitive to feature scales."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- k-means minimises squared distances to centroids; it converges, but only to a local minimum that depends on initialisation.\n- k-means clusters are convex: the midpoint of two points in a cluster lies in the same cluster region.\n- A medoid must be a data point; a centroid need not be.\n- Single linkage uses the minimum pairwise distance; complete linkage uses the maximum.\n- Agglomerative means bottom-up (merging); divisive means top-down (splitting).\n- After each merge, recompute cluster distances with the chosen linkage before picking the next merge.\n- Variance along a unit direction u of centred data is uᵀΣu; along the top principal component it equals the largest eigenvalue.\n- Fraction of variance explained uses eigenvalues, not their square roots.\n- Centre the data before PCA, or the first component may just point at the mean."
+    }
+   ],
+   "keyPoints": [
+    "k-means alternates assign-to-nearest-centroid and recompute-means; it never increases the within-cluster sum of squares.",
+    "k-means stops at a local minimum; results depend on the initial centroids.",
+    "k-medoids uses actual data points as centres and is robust to outliers.",
+    "Agglomerative clustering is bottom-up merging; divisive clustering is top-down splitting.",
+    "Single linkage = minimum pairwise distance; complete linkage = maximum; average linkage = mean.",
+    "PCA: eigenvectors of the covariance matrix are the principal directions; eigenvalues are the variances along them.",
+    "Variance of centred data along unit u is uᵀΣu; the maximum is the largest eigenvalue.",
+    "Fraction of variance kept by m components = (sum of top m eigenvalues) / (sum of all eigenvalues)."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – GATE DS&AI 2024 Question 9 (k-means)",
+     "url": "https://db.gateoverflow.in/422953/gate-ds%26ai-2024-question-9"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2025 Question 20 (linkages)",
+     "url": "https://gateoverflow.in/461002/gate-da-2025-question-20"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2025 Question 50 (PCA)",
+     "url": "https://gateoverflow.in/460972/gate-da-2025-question-50"
+    },
+    {
+     "title": "GATE Overflow – GATE DS&AI 2024 Question 32 (single linkage)",
+     "url": "https://db.gateoverflow.in/422930/gate-ds%26ai-2024-question-32"
+    },
+    {
+     "title": "GATE Overflow – questions tagged gateda-2025",
+     "url": "https://gateoverflow.in/tag/gateda-2025"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "k-means with k = 2 is run on the points 0, 2, 3, 9 and 11 on a line, with initial centroids 0 and 11. After one assignment step and one update step, the centroid of the cluster that started at 0 is ________ (rounded off to two decimal places).",
+     "options": [],
+     "answer": "1.67",
+     "explanation": "Assign each point to the nearer centroid. 0, 2 and 3 are nearer to 0 than to 11. 9 and 11 are nearer to 11. The new centroid of the first cluster is (0 + 2 + 3)/3 = 5/3. That is about 1.67."
+    },
+    {
+     "type": "nat",
+     "q": "The covariance matrix of a centred 3-dimensional dataset has eigenvalues 6, 3 and 1. The fraction of the total variance retained by projecting onto the first two principal components is ________ (rounded off to one decimal place).",
+     "options": [],
+     "answer": "0.9",
+     "explanation": "The total variance is the sum of all eigenvalues, 6 + 3 + 1 = 10. The first two components keep 6 + 3 = 9. The fraction is 9/10 = 0.9."
+    },
+    {
+     "type": "mcq",
+     "q": "Points lie on a number line. Using complete linkage with absolute difference as the distance, the distance between the clusters {1, 2} and {5, 9} is",
+     "options": [
+      "3",
+      "5.5",
+      "7",
+      "8"
+     ],
+     "answer": "D",
+     "explanation": "Complete linkage takes the largest distance between a point of one cluster and a point of the other. The pairwise distances are 4, 8, 3 and 7. The largest is |1 − 9| = 8. So the answer is D."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements is/are TRUE?",
+     "options": [
+      "In k-means, the within-cluster sum of squared distances never increases from one iteration to the next.",
+      "k-means always finds the global minimum of its objective.",
+      "The result of k-means can depend on the choice of initial centroids.",
+      "In k-medoids, each cluster centre is one of the data points."
+     ],
+     "answer": "A;C;D",
+     "explanation": "Both the assignment and the update step can only lower or keep the objective, so A is true. Because of that greedy behaviour, k-means can get stuck at a local minimum, so B is false. Different starting centroids can lead to different local minima, so C is true. By definition a medoid is a data point, so D is true."
+    },
+    {
+     "type": "nat",
+     "q": "Agglomerative clustering with single linkage is run on the points 0, 1, 3 and 7 on a line, using absolute difference as the distance. The distance at which the final merge happens is ________.",
+     "options": [],
+     "answer": "4",
+     "explanation": "The closest pair is 0 and 1 at distance 1, so they merge first. Next, the single-linkage distance from {0, 1} to 3 is min(3, 2) = 2, and from 3 to 7 is 4, so 3 joins {0, 1} at distance 2. Finally, the distance from {0, 1, 3} to 7 is the smallest gap, 7 − 3 = 4. So the final merge happens at 4."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "Euclidean distance based k-means clustering algorithm was run on a dataset of 100 points with k = 3. If the points [1, 1]ᵀ and [−1, 1]ᵀ are both part of cluster 3, then which ONE of the following points is necessarily also part of cluster 3?",
+     "options": [
+      "[0, 0]ᵀ",
+      "[0, 2]ᵀ",
+      "[2, 0]ᵀ",
+      "[0, 1]ᵀ"
+     ],
+     "answer": "D",
+     "explanation": "In k-means, each point goes to its nearest centroid. The set of locations nearer to centroid 3 than to the other centroids is an intersection of half-planes, so it is convex. Both [1, 1] and [−1, 1] lie in this region. A convex region contains the whole segment between any two of its points, including the midpoint [0, 1]. The other three points are off that segment, so they could fall in another cluster. So [0, 1] is necessarily in cluster 3, option D.",
+     "source": "https://db.gateoverflow.in/422953/gate-ds%26ai-2024-question-9"
+    },
+    {
+     "year": 2025,
+     "type": "msq",
+     "q": "Let C₁ and C₂ be two sets of objects. Let D(x, y) be a measure of dissimilarity between two objects x and y. Consider the following definitions of dissimilarity between C₁ and C₂.\n\nDIS-1(C₁, C₂) = max over x ∈ C₁, y ∈ C₂ of D(x, y)\n\nDIS-2(C₁, C₂) = min over x ∈ C₁, y ∈ C₂ of D(x, y)\n\nWhich of the following statements is/are correct?",
+     "options": [
+      "Single Linkage Clustering uses DIS-1",
+      "Single Linkage Clustering uses DIS-2",
+      "Complete Linkage Clustering uses DIS-2",
+      "Complete Linkage Clustering uses DIS-1"
+     ],
+     "answer": "B;D",
+     "explanation": "DIS-1 is the largest dissimilarity between a member of C₁ and a member of C₂. DIS-2 is the smallest such dissimilarity. Single linkage measures two clusters by their closest pair, which is the minimum, DIS-2. Complete linkage measures them by their farthest pair, which is the maximum, DIS-1. So B and D are correct.",
+     "source": "https://gateoverflow.in/461002/gate-da-2025-question-20"
+    },
+    {
+     "year": 2025,
+     "type": "nat",
+     "q": "Let D = {x⁽¹⁾, …, x⁽ⁿ⁾} be a dataset of n observations where each x⁽ⁱ⁾ ∈ ℝ¹⁰⁰. It is given that ∑ᵢ₌₁ⁿ x⁽ⁱ⁾ = 0. The covariance matrix computed from D has eigenvalues λᵢ = 100^(2 − i), 1 ≤ i ≤ 100. Let u ∈ ℝ¹⁰⁰ be the direction of maximum variance with uᵀu = 1. The value of\n\n(1/n) ∑ᵢ₌₁ⁿ (uᵀx⁽ⁱ⁾)² = ______\n\n(Answer in integer)",
+     "options": [],
+     "answer": "100",
+     "explanation": "The data sums to zero, so it is already centred. Then (1/n)∑(uᵀx⁽ⁱ⁾)² = uᵀ[(1/n)∑ x⁽ⁱ⁾x⁽ⁱ⁾ᵀ]u = uᵀΣu, the variance along u. The direction of maximum variance is the top eigenvector of Σ, and the variance along it is the largest eigenvalue. The eigenvalues 100^(2 − i) decrease with i, so the largest is at i = 1, giving 100¹ = 100. So the value is 100.",
+     "source": "https://gateoverflow.in/460972/gate-da-2025-question-50"
+    },
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Let four points in three-dimensional space be: P1: [2, 3, −1], P2: [3, 1, 1], P3: [5, −2, 3] and P4: [3, 3, 3]. Hierarchical Agglomerative Clustering is used to cluster the above points. If Manhattan Distance is used as the distance metric during clustering, which of the following options indicates the two points that will be merged first?",
+     "options": [
+      "P1, P2",
+      "P2, P3",
+      "P3, P4",
+      "P2, P4"
+     ],
+     "answer": "D",
+     "explanation": "Agglomerative clustering first merges the closest pair, so compute all six Manhattan distances. P1–P2: 1 + 2 + 2 = 5. P1–P3: 3 + 5 + 4 = 12. P1–P4: 1 + 0 + 4 = 5. P2–P3: 2 + 3 + 2 = 7. P2–P4: 0 + 2 + 2 = 4. P3–P4: 2 + 5 + 0 = 7. The smallest is P2–P4 at 4, so P2 and P4 merge first, option D.",
+     "source": "https://db.gateoverflow.in/523189/gate-da-2026-question-26"
+    }
+   ]
+  }
+ ]
+}

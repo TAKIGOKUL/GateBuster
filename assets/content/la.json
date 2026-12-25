@@ -1,0 +1,1239 @@
+{
+ "id": "la",
+ "exam": "DA",
+ "title": "Linear Algebra",
+ "topics": [
+  {
+   "id": "la-vector-spaces",
+   "title": "Vector Spaces, Subspaces and Independence",
+   "summary": "What a vector space is, how to test whether a set is a subspace, and how span, linear independence, basis and dimension fit together. GATE asks subspace tests, independence checks, dimension counts and orthonormal-set facts.",
+   "syllabusPoints": [
+    "Vector space, subspaces, linear dependence and independence of vectors."
+   ],
+   "sections": [
+    {
+     "heading": "What a vector space is",
+     "body": "A vector space is a collection of objects, called vectors, that you can add together and multiply by numbers, called scalars, and always stay inside the collection.\n\nThe familiar example is Rⁿ, the set of all lists of n real numbers. Adding (1, 2) and (3, 4) gives (4, 6), and multiplying (1, 2) by 3 gives (3, 6). Both answers are again pairs of real numbers, so we never leave R².\n\nThe rules a vector space must follow are the ones you already use without thinking: addition is commutative and associative, there is a zero vector, every vector has a negative, and scalar multiplication spreads over addition.\n\nOther useful vector spaces:\n\n- All polynomials of degree at most n, such as a + bx + cx². Adding two of them gives another one.\n- All m × n real matrices.\n- All real functions on an interval, with the usual addition of functions.\n\nThe point of the abstract idea is that everything we learn about Rⁿ, like independence and dimension, works the same way for polynomials and matrices too."
+    },
+    {
+     "heading": "Subspaces and the three-step test",
+     "body": "A subspace is a subset of a vector space that is a vector space on its own. You do not need to check all the rules again. Three checks are enough.\n\n1. The zero vector is in the set.\n2. If u and v are in the set, then u + v is in the set.\n3. If u is in the set and c is any scalar, then c·u is in the set.\n\nChecks 2 and 3 together are called closure.\n\n**Examples in R².**\n\n- The line y = 2x is a subspace. It passes through the origin, and adding or scaling points on it keeps you on it.\n- The line y = 2x + 1 is not. The zero vector (0, 0) is not on it, so check 1 fails at once.\n- The set where x·y = 0 is the union of the two axes. It contains zero and is closed under scaling, but (1, 0) + (0, 1) = (1, 1) is not in it. So it is not a subspace.\n- The first quadrant, where x ≥ 0 and y ≥ 0, is closed under addition but not under multiplying by −1. Not a subspace.\n\n**Solution sets.** The solutions of a homogeneous system A·x = 0 always form a subspace, called the null space. The solutions of A·x = b with b not zero never form a subspace, because x = 0 is not a solution.\n\n**Combining subspaces.** The intersection of two subspaces is always a subspace. Their union usually is not, unless one already contains the other. The right way to join two subspaces U and W is their sum U + W, the set of all u + w. Its dimension obeys dim(U + W) = dim U + dim W − dim(U ∩ W)."
+    },
+    {
+     "heading": "Linear combinations, span and independence",
+     "body": "A linear combination of vectors v₁, v₂, …, vₖ is any sum c₁v₁ + c₂v₂ + … + cₖvₖ with scalar weights. The span of the vectors is the set of all their linear combinations. A span is always a subspace.\n\nThe vectors are **linearly independent** if the only way to get the zero vector is to choose every weight equal to zero. If some other choice of weights gives zero, they are **dependent**, which means at least one of them is a combination of the others and adds nothing new.\n\nQuick facts:\n\n- Any set that contains the zero vector is dependent.\n- Two vectors are dependent exactly when one is a multiple of the other.\n- More than n vectors in Rⁿ are always dependent.\n- n vectors in Rⁿ are independent exactly when the matrix with those vectors as columns has a non-zero determinant, or equivalently has rank n.\n\n**Worked example.** Are (1, 2, 3), (4, 5, 6) and (7, 8, 9) independent?\n\nPut them as the rows of a matrix and compute the determinant.\n\ndet = 1·(5·9 − 6·8) − 2·(4·9 − 6·7) + 3·(4·8 − 5·7)\n\n= 1·(45 − 48) − 2·(36 − 42) + 3·(32 − 35)\n\n= −3 + 12 − 9 = 0.\n\nThe determinant is zero, so they are dependent. Indeed, (7, 8, 9) = 2·(4, 5, 6) − (1, 2, 3).\n\nFor a non-square set, row reduce the matrix and count pivots. The number of pivots is the number of independent vectors."
+    },
+    {
+     "heading": "Basis and dimension",
+     "body": "A **basis** of a vector space is a set of vectors that is independent and also spans the whole space. Every vector can then be written as a combination of basis vectors in exactly one way.\n\nA space can have many different bases, but they always contain the same number of vectors. That number is the **dimension**.\n\nStandard dimensions to remember:\n\n| Space | Dimension |\n|---|---|\n| Rⁿ | n |\n| Polynomials of degree at most n | n + 1 |\n| All m × n matrices | m·n |\n| Symmetric n × n matrices | n(n + 1)/2 |\n| Skew-symmetric n × n matrices | n(n − 1)/2 |\n| Upper triangular n × n matrices | n(n + 1)/2 |\n| Diagonal n × n matrices | n |\n\nFor symmetric matrices, you choose the diagonal and the entries above it freely, and the entries below are copies. That is n + (n² − n)/2 = n(n + 1)/2 free choices.\n\n**Worked example.** Find the dimension of the set of vectors (x, y, z, w) in R⁴ with x + y + z + w = 0.\n\nOne equation removes one degree of freedom. We may choose y, z and w freely and then x = −y − z − w. So the dimension is 4 − 1 = 3. A basis is (−1, 1, 0, 0), (−1, 0, 1, 0), (−1, 0, 0, 1).\n\nIn general, the solution set of r independent homogeneous equations in n unknowns has dimension n − r.\n\nTwo handy shortcuts: in an n-dimensional space, any n independent vectors already form a basis, and any n vectors that span also form a basis."
+    },
+    {
+     "heading": "Column space, null space and rank–nullity",
+     "body": "Every m × n matrix A comes with natural subspaces.\n\n- The **column space** is the span of the columns. It lives in Rᵐ. A system A·x = b has a solution exactly when b is in the column space.\n- The **row space** is the span of the rows. It lives in Rⁿ.\n- The **null space** is the set of all x with A·x = 0. It lives in Rⁿ.\n\nThe dimension of the column space equals the dimension of the row space. That common number is the **rank** of A. The dimension of the null space is the **nullity**.\n\n**Rank–nullity theorem.** For an m × n matrix, rank + nullity = n, the number of columns.\n\nIn words: each column either brings a new direction, adding to the rank, or is a combination of earlier columns, giving one free variable in A·x = 0.\n\n**Worked example.** Let A be the 3 × 4 matrix with rows (1, 2, 0, 1), (2, 4, 1, 3) and (3, 6, 1, 4).\n\nRow 3 equals row 1 plus row 2, so at most two rows are independent. Rows 1 and 2 are not multiples of each other, so the rank is 2.\n\nBy rank–nullity, the nullity is 4 − 2 = 2. So A·x = 0 has a two-parameter family of solutions.\n\nA common GATE form: if every solution of A·x = 0 is a multiple of one fixed non-zero vector, the nullity is 1, so the rank is (number of columns) − 1."
+    },
+    {
+     "heading": "Dot products, orthogonal and orthonormal sets",
+     "body": "The dot product of u and v in Rⁿ is u·v = u₁v₁ + u₂v₂ + … + uₙvₙ. The length, or norm, of v is ‖v‖ = √(v·v).\n\nTwo vectors are **orthogonal** when their dot product is zero. A set is **orthonormal** when every vector has length 1 and every pair is orthogonal.\n\nImportant facts:\n\n- Non-zero orthogonal vectors are always linearly independent. So n non-zero orthogonal vectors in Rⁿ form a basis.\n- In an orthonormal basis q₁, …, qₙ, the coordinates of any vector v are simply the dot products: v = (v·q₁)q₁ + … + (v·qₙ)qₙ.\n- Pythagoras holds: if u and v are orthogonal, ‖u + v‖² = ‖u‖² + ‖v‖².\n- If the columns of a matrix Q are orthonormal, then QᵀQ = I.\n\n**Gram–Schmidt** turns any independent set into an orthonormal one with the same span. Take a₁ = (1, 1, 0) and a₂ = (1, 0, 1).\n\nStep 1: q₁ = a₁ divided by its length √2, so q₁ = (1, 1, 0)/√2.\n\nStep 2: remove from a₂ its part along q₁. The dot product a₂·q₁ is 1/√2. Subtracting (1/√2)·q₁ = (1/2, 1/2, 0) leaves (1/2, −1/2, 1).\n\nStep 3: divide by its length, which is √(1/4 + 1/4 + 1) = √(3/2). The result is q₂ = (1, −1, 2)/√6.\n\nCheck: q₁·q₂ = (1 − 1 + 0)/(√2·√6) = 0. Good."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- A set that does not contain the zero vector is never a subspace. Check this first; it settles many questions in one line.\n- Closure under addition alone is not enough. The first quadrant is closed under addition but not under scaling by −1.\n- The union of two subspaces is usually not a subspace; the intersection always is.\n- Solutions of A·x = b with b ≠ 0 do not form a subspace, but they are a shifted copy of the null space.\n- Rank–nullity uses the number of columns, not the number of rows.\n- Orthogonal non-zero vectors are independent, but independent vectors need not be orthogonal.\n- When a question asks for the dimension of a matrix space with a condition, count the free entries. For symmetric 3 × 3 matrices the answer is 6, for skew-symmetric 3 × 3 it is 3, and for 3 × 3 matrices with trace zero it is 9 − 1 = 8."
+    }
+   ],
+   "keyPoints": [
+    "Subspace test: contains zero, closed under addition, closed under scalar multiplication.",
+    "Null space of A is a subspace; solutions of A·x = b with b ≠ 0 are not.",
+    "Intersection of subspaces is a subspace; a union generally is not.",
+    "dim(U + W) = dim U + dim W − dim(U ∩ W).",
+    "More than n vectors in Rⁿ are always dependent; n vectors are independent iff their determinant is non-zero.",
+    "Rank–nullity: rank + nullity = number of columns.",
+    "Dimensions: symmetric n(n+1)/2, skew-symmetric n(n−1)/2, polynomials of degree ≤ n give n + 1.",
+    "Non-zero orthogonal vectors are linearly independent.",
+    "Coordinates in an orthonormal basis are just dot products."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Vector space",
+     "url": "https://en.wikipedia.org/wiki/Vector_space"
+    },
+    {
+     "title": "Wikipedia – Linear subspace",
+     "url": "https://en.wikipedia.org/wiki/Linear_subspace"
+    },
+    {
+     "title": "Wikipedia – Rank–nullity theorem",
+     "url": "https://en.wikipedia.org/wiki/Rank%E2%80%93nullity_theorem"
+    },
+    {
+     "title": "GATE Overflow – questions tagged vector-space",
+     "url": "https://gateoverflow.in/tag/vector-space"
+    }
+   ],
+   "practice": [
+    {
+     "type": "msq",
+     "q": "Which of the following subsets of R³ are subspaces?",
+     "options": [
+      "{(x, y, z) : x + 2y − z = 0}",
+      "{(x, y, z) : x + y + z = 1}",
+      "{(x, y, z) : x = y = z}",
+      "{(x, y, z) : x·y = 0}"
+     ],
+     "answer": "A;C",
+     "explanation": "A plane through the origin defined by one homogeneous equation contains zero and is closed under addition and scaling, so A is a subspace. In B the zero vector gives 0 + 0 + 0 = 0, not 1, so B fails at once. C is the line through the origin in direction (1, 1, 1), which is a subspace. In D, (1, 0, 0) and (0, 1, 0) both satisfy x·y = 0, but their sum (1, 1, 0) gives 1·1 = 1, so D is not closed under addition. The answer is A and C."
+    },
+    {
+     "type": "nat",
+     "q": "What is the dimension of the vector space of all 4 × 4 real symmetric matrices?",
+     "options": [],
+     "answer": "10",
+     "explanation": "A symmetric matrix is fixed once we choose the diagonal and the entries above it. There are 4 diagonal entries. Above the diagonal there are (16 − 4)/2 = 6 entries. So there are 4 + 6 = 10 free entries, and the dimension is 10, which matches n(n + 1)/2 = 4·5/2."
+    },
+    {
+     "type": "nat",
+     "q": "For what value of k are the vectors (1, 1, 0), (0, 1, 1) and (1, 0, k) linearly dependent?",
+     "options": [],
+     "answer": "-1",
+     "explanation": "Three vectors in R³ are dependent exactly when the determinant of the matrix with these rows is zero. Expanding along the first row gives 1·(1·k − 1·0) − 1·(0·k − 1·1) + 0 = k + 1. Setting k + 1 = 0 gives k = −1. Check: with k = −1, (1, 1, 0) − (0, 1, 1) = (1, 0, −1), which is the third vector."
+    },
+    {
+     "type": "nat",
+     "q": "A is a 5 × 7 real matrix of rank 3. What is the dimension of the solution space of A·x = 0?",
+     "options": [],
+     "answer": "4",
+     "explanation": "The unknown vector x has 7 components, one for each column. By rank–nullity, rank + nullity = 7. With rank 3, the nullity is 7 − 3 = 4, so the solution space of A·x = 0 has dimension 4."
+    },
+    {
+     "type": "mcq",
+     "q": "Let u₁, u₂, u₃ be an orthonormal basis of R³ and let v = 2u₁ − u₂ + 2u₃. What is ‖v‖?",
+     "options": [
+      "1",
+      "3",
+      "5",
+      "9"
+     ],
+     "answer": "B",
+     "explanation": "In an orthonormal basis, the cross terms in v·v vanish because uᵢ·uⱼ = 0 for i ≠ j, and each uᵢ·uᵢ = 1. So ‖v‖² = 2² + (−1)² + 2² = 4 + 1 + 4 = 9. Taking the square root gives ‖v‖ = 3."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Consider a set S₁ = {x = (x₁, x₂, x₃)ᵀ ∈ ℝ³ | xᵀx ≤ 16}. Let S₂ be another set which is a subspace of ℝ³ with dimension two.\n\nWhich of the following gives the area of S₁ ∩ S₂?",
+     "options": [
+      "16π",
+      "4π",
+      "4π²",
+      "16π²"
+     ],
+     "answer": "A",
+     "explanation": "S₁ is the solid ball of radius 4 centred at the origin, because xᵀx ≤ 16 means the length of x is at most 4. A two-dimensional subspace of ℝ³ is a plane that passes through the origin. A plane through the centre of a ball cuts it in a full disc of the same radius, 4. The area of that disc is π × 4² = 16π.",
+     "source": "https://db.gateoverflow.in/523203/gate-da-2026-question-12"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "msq",
+     "q": "Let n > 1. Consider an n × n matrix M with its elements from ℝ. Let the vector (0, 1, 0, 0, …, 0) ∈ ℝⁿ be in the null space of M. Which of the following options is/are always correct?",
+     "options": [
+      "Determinant of M is 1",
+      "Determinant of M is 0",
+      "Rank of M is 1",
+      "There are at least two non-zero vectors in the null space of M"
+     ],
+     "answer": "B;D",
+     "explanation": "A non-zero vector v with M·v = 0 means the null space is not just the zero vector. So M is singular and det(M) = 0; B is true and A is false. Rank–nullity only tells us the rank is at most n − 1; the zero matrix has rank 0, so C is not always true. The null space is a subspace, so with v it also contains 2v, a second non-zero vector; D is true. The answer is B and D.",
+     "source": "https://gateoverflow.in/523070/gate-cse-2026-set-1-question-10"
+    },
+    {
+     "year": 2025,
+     "type": "msq",
+     "q": "Which of the following statements is/are correct?",
+     "options": [
+      "ℝⁿ has a unique set of orthonormal basis vectors",
+      "ℝⁿ does not have a unique set of orthonormal basis vectors",
+      "Linearly independent vectors in ℝⁿ are orthonormal",
+      "Orthonormal vectors in ℝⁿ are linearly independent"
+     ],
+     "answer": "B;D",
+     "explanation": "Rotate the standard basis of ℝ² by any angle and you get another orthonormal basis, so orthonormal bases are not unique; A is false and B is true. The vectors (1, 0) and (1, 1) are independent but not orthogonal, so C is false. If orthonormal vectors combine to zero, taking the dot product with any one of them leaves only its own weight, so every weight is zero; D is true. The answer is B and D.",
+     "source": "https://gateoverflow.in/461007/gate-da-2025-question-15"
+    },
+    {
+     "year": 2025,
+     "type": "mcq",
+     "q": "Let {x₁, x₂, …, xₙ} be a set of linearly independent vectors in ℝⁿ. Let the (i, j)-th element of matrix A ∈ ℝⁿˣⁿ be given by Aᵢⱼ = xᵢᵀxⱼ, 1 ≤ i, j ≤ n. Which one of the following statements is correct?",
+     "options": [
+      "A is invertible",
+      "0 is a singular value of A",
+      "Determinant of A is 0",
+      "zᵀAz = 0 for some non-zero z ∈ ℝⁿ"
+     ],
+     "answer": "A",
+     "explanation": "Put the vectors as the columns of a matrix X. Then the entries xᵢᵀxⱼ are exactly the entries of XᵀX, so A = XᵀX. For any z, zᵀAz = zᵀXᵀXz = ‖Xz‖². Because the columns are independent, Xz is non-zero whenever z is non-zero, so zᵀAz > 0 and option D fails. So A is positive definite, all its eigenvalues are positive, and it is invertible. Then its determinant is not 0 and 0 is not a singular value. The answer is A.",
+     "source": "https://gateoverflow.in/460994/gate-da-2025-question-28"
+    },
+    {
+     "year": 2024,
+     "type": "msq",
+     "q": "Select all choices that are subspaces of ℝ³.\n\nNote: ℝ denotes the set of real numbers.",
+     "options": [
+      "{x ∈ ℝ³ : x = α·(1, 1, 0)ᵀ + β·(1, 0, 0)ᵀ, α, β ∈ ℝ}",
+      "{x ∈ ℝ³ : x = α²·(1, 2, 0)ᵀ + β²·(1, 0, 1)ᵀ, α, β ∈ ℝ}",
+      "{x ∈ ℝ³ : 5x₁ + 2x₃ = 0, 4x₁ − 2x₂ + 3x₃ = 0}",
+      "{x ∈ ℝ³ : 5x₁ + 2x₃ + 4 = 0}"
+     ],
+     "answer": "A;C",
+     "explanation": "A is the span of two vectors, and every span is a subspace. In B the weights α² and β² can never be negative, so the set contains (1, 2, 0) but not its negative (−1, −2, 0); it fails closure under scaling by −1. C is the solution set of a homogeneous system, which is always a subspace, the null space. In D, the zero vector gives 0 + 0 + 4 = 4, not 0, so zero is missing and D is not a subspace. The answer is A and C.",
+     "source": "https://db.gateoverflow.in/422925/gate-ds%26ai-2024-question-37"
+    }
+   ]
+  },
+  {
+   "id": "la-matrices",
+   "title": "Matrices, Determinants, Rank and Quadratic Forms",
+   "summary": "Special matrices and their properties, the rules for determinants, rank and nullity, partitioned matrices, and quadratic forms with definiteness tests. GATE regularly asks determinant tricks, rank facts and true-or-false statements about matrix products.",
+   "syllabusPoints": [
+    "Matrices, projection matrix, orthogonal matrix, idempotent matrix, partition matrix and their properties, quadratic forms.",
+    "Eigenvalues and eigenvectors, determinant, rank, nullity, projections.",
+    "Linear Algebra: Matrices, determinants, system of linear equations, eigenvalues and eigenvectors, LU decomposition."
+   ],
+   "sections": [
+    {
+     "heading": "A tour of special matrices",
+     "body": "A matrix is a rectangular table of numbers. These square types appear again and again.\n\n| Name | Defining rule | Quick fact |\n|---|---|---|\n| Diagonal | zero off the diagonal | powers act entry by entry |\n| Upper triangular | zero below the diagonal | determinant is the product of the diagonal |\n| Symmetric | Aᵀ = A | real eigenvalues |\n| Skew-symmetric | Aᵀ = −A | diagonal entries are 0 |\n| Orthogonal | AᵀA = I | inverse equals transpose |\n| Idempotent | A² = A | eigenvalues are 0 or 1 |\n| Nilpotent | Aᵏ = 0 for some k | all eigenvalues are 0 |\n| Involutory | A² = I | eigenvalues are 1 or −1 |\n\nEvery square matrix splits uniquely into a symmetric part and a skew-symmetric part:\n\nA = (A + Aᵀ)/2 + (A − Aᵀ)/2.\n\nA skew-symmetric matrix of odd order always has determinant 0. The reason: det(A) = det(Aᵀ) = det(−A) = (−1)ⁿ·det(A), and for odd n this forces det(A) = −det(A), so det(A) = 0."
+    },
+    {
+     "heading": "Rules of matrix algebra that GATE tests",
+     "body": "Matrix multiplication is the place where intuition from ordinary numbers breaks.\n\n- AB is usually not equal to BA.\n- AB = 0 does not force A = 0 or B = 0. For example, A with rows (0, 1) and (0, 0) satisfies A·A = 0.\n- AB = AC does not let you cancel A unless A is invertible.\n- (AB)ᵀ = BᵀAᵀ and (AB)⁻¹ = B⁻¹A⁻¹. The order reverses.\n- trace(AB) = trace(BA), even when AB ≠ BA. The trace is the sum of the diagonal entries.\n- trace(A + B) = trace(A) + trace(B), but the trace of a product is not the product of traces.\n\n**Outer products.** If u and v are non-zero column vectors, the matrix uvᵀ has every row a multiple of vᵀ, so its rank is exactly 1. Its trace is vᵀu, the dot product.\n\n**Powers of a rank-one matrix.** (uvᵀ)² = u(vᵀu)vᵀ = (vᵀu)·uvᵀ. So squaring just multiplies by the number vᵀu. This shortcut makes questions about A⁵ or A¹⁰ easy when A is rank one."
+    },
+    {
+     "heading": "Determinants and their properties",
+     "body": "For a 2 × 2 matrix with rows (a, b) and (c, d), the determinant is ad − bc. For larger matrices, expand along any row or column using cofactors, choosing the row with the most zeros.\n\nThe properties matter more than the formula.\n\n1. det(AB) = det(A)·det(B).\n2. det(Aᵀ) = det(A).\n3. det(kA) = kⁿ·det(A) for an n × n matrix. Every one of the n rows gets multiplied by k.\n4. Swapping two rows changes the sign.\n5. Adding a multiple of one row to another leaves the determinant unchanged.\n6. A matrix with two equal rows, or a zero row, has determinant 0.\n7. For a triangular matrix, the determinant is the product of the diagonal entries.\n8. det(A⁻¹) = 1/det(A), and det(A) is the product of the eigenvalues.\n9. For the adjugate, A·adj(A) = det(A)·I, and det(adj A) = det(A)ⁿ⁻¹.\n\n**Worked example.** Find the determinant of the matrix with rows (2, 4, 6), (1, 3, 5) and (3, 7, 12).\n\nStep 1: take the factor 2 out of row 1, leaving rows (1, 2, 3), (1, 3, 5), (3, 7, 12) and a factor 2 in front.\n\nStep 2: subtract row 1 from row 2, giving (0, 1, 2). Subtract 3 times row 1 from row 3, giving (0, 1, 3).\n\nStep 3: subtract the new row 2 from the new row 3, giving (0, 0, 1).\n\nStep 4: the matrix is now triangular with diagonal 1, 1, 1, so its determinant is 1. Multiply by the factor 2: the answer is 2.\n\n**Worked example with scaling.** If A is 3 × 3 with det(A) = 4, then det(2A) = 2³·4 = 32, and det(adj A) = 4² = 16."
+    },
+    {
+     "heading": "Rank and nullity of a matrix",
+     "body": "The rank of a matrix is the number of independent rows, which always equals the number of independent columns. Three equivalent ways to find it:\n\n1. Row reduce to echelon form and count the non-zero rows, called pivots.\n2. Find the largest square submatrix with a non-zero determinant; its size is the rank.\n3. Count the non-zero eigenvalues, but only for diagonalisable matrices such as symmetric ones.\n\nThe nullity is (number of columns) − rank.\n\n**Rank facts that GATE likes.**\n\n- rank(AB) ≤ min(rank A, rank B).\n- rank(A + B) ≤ rank A + rank B.\n- rank(A) = rank(Aᵀ) = rank(AᵀA).\n- Multiplying by an invertible matrix does not change the rank.\n- An n × n matrix is invertible exactly when its rank is n, which happens exactly when its determinant is non-zero.\n\n**Worked example.** Find the rank of the matrix with rows (1, 2, 3), (2, 4, 7) and (3, 6, 10).\n\nSubtract 2 times row 1 from row 2: (0, 0, 1).\n\nSubtract 3 times row 1 from row 3: (0, 0, 1).\n\nSubtract the new row 2 from the new row 3: (0, 0, 0).\n\nTwo non-zero rows remain, so the rank is 2 and the nullity is 3 − 2 = 1.\n\n**A matrix whose entries follow a pattern.** If aᵢⱼ = i + j, then every row is (i + 1, i + 2, …), and row i minus row 1 is the constant row (i − 1)·(1, 1, …, 1). So every row is a combination of row 1 and the all-ones row, and the rank is 2 for n ≥ 2."
+    },
+    {
+     "heading": "Partitioned (block) matrices",
+     "body": "A partitioned matrix is a matrix cut into smaller blocks by horizontal and vertical lines. Blocks behave like numbers in multiplication as long as their sizes fit, except that the order of multiplication must be kept.\n\nIf M has blocks A, B in the top row and C, D in the bottom row, and N has blocks E, F and G, H, then the top-left block of MN is AE + BG.\n\n**Determinants of block matrices.**\n\n- Block diagonal: if M has A and D on the diagonal and zero blocks elsewhere, det(M) = det(A)·det(D).\n- Block triangular: if the block C below the diagonal is zero, it is still det(A)·det(D).\n- General case with A invertible: det(M) = det(A)·det(D − C·A⁻¹·B). The matrix D − C·A⁻¹·B is called the Schur complement of A.\n\n**Inverse of a block diagonal matrix.** Invert each diagonal block separately.\n\n**Eigenvalues of a block triangular matrix** are the eigenvalues of A together with those of D.\n\n**Worked example.** Let M be 4 × 4 with top-left block having rows (1, 2), (3, 4), bottom-right block having rows (2, 0), (1, 5), top-right block anything, and bottom-left block zero.\n\ndet of the top-left block is 1·4 − 2·3 = −2. det of the bottom-right block is 2·5 − 0·1 = 10. So det(M) = −2 × 10 = −20, no matter what the top-right block holds."
+    },
+    {
+     "heading": "Quadratic forms and definiteness",
+     "body": "A quadratic form in variables x₁, …, xₙ is a sum of terms of degree exactly two, such as Q = 3x² + 4xy + 5y². Every quadratic form can be written as Q = xᵀAx with a symmetric matrix A.\n\n**Building A.** Put the coefficient of xᵢ² on the diagonal. Split the coefficient of each cross term xᵢxⱼ into two equal halves and place one half in position (i, j) and one in (j, i). For Q = 3x² + 4xy + 5y², A has rows (3, 2) and (2, 5).\n\n**Definiteness.**\n\n- Positive definite: Q > 0 for every non-zero x. Equivalent to all eigenvalues of A being positive, and also to all leading principal minors being positive.\n- Positive semidefinite: Q ≥ 0 always. All eigenvalues are at least 0.\n- Negative definite: all eigenvalues negative. The leading minors alternate in sign, starting negative.\n- Indefinite: some eigenvalues positive and some negative, so Q takes both signs.\n\n**Worked example.** Classify Q = 2x² + 2xy + 2y².\n\nStep 1: A has rows (2, 1) and (1, 2).\n\nStep 2: the leading minors are 2 and 2·2 − 1·1 = 3. Both are positive.\n\nStep 3: so Q is positive definite. As a check, the eigenvalues are 1 and 3, both positive.\n\n**Extreme values on the unit circle.** For a unit vector x, the value xᵀAx always lies between the smallest and largest eigenvalue of A. For the example above, Q ranges from 1 to 3 on the circle x² + y² = 1.\n\nA matrix of the form AᵀA is always positive semidefinite, because xᵀAᵀAx = ‖Ax‖² ≥ 0."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- det(kA) is kⁿ·det(A), not k·det(A).\n- det(A + B) is not det(A) + det(B).\n- trace(AB) = trace(BA) always, but det and trace do not split over sums and products in other ways.\n- AB = 0 does not mean one of them is zero. But if A is invertible, AB = 0 does force B = 0.\n- rank(AB) can be strictly smaller than both ranks.\n- When forming the matrix of a quadratic form, halve the cross-term coefficient. Forgetting this changes every eigenvalue.\n- A skew-symmetric matrix of odd order is always singular.\n- The determinant of a block matrix is det(A)·det(D) − det(B)·det(C) only in very special cases. Use the Schur complement instead."
+    }
+   ],
+   "keyPoints": [
+    "det(AB) = det A·det B; det(kA) = kⁿ det A; det(adj A) = (det A)ⁿ⁻¹.",
+    "Row swap flips the sign; adding a multiple of a row changes nothing.",
+    "trace(AB) = trace(BA); (AB)ᵀ = BᵀAᵀ; (AB)⁻¹ = B⁻¹A⁻¹.",
+    "uvᵀ has rank 1 and trace vᵀu; (uvᵀ)ᵏ = (vᵀu)ᵏ⁻¹·uvᵀ.",
+    "rank(AB) ≤ min(rank A, rank B); rank(AᵀA) = rank A.",
+    "Skew-symmetric of odd order ⇒ determinant 0.",
+    "Block triangular: det = det(A)·det(D); Schur complement: det(A)·det(D − CA⁻¹B).",
+    "Quadratic form xᵀAx: halve cross-term coefficients; positive definite ⇔ all eigenvalues > 0 ⇔ leading minors > 0.",
+    "On the unit sphere, xᵀAx lies between the smallest and largest eigenvalue."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Determinant",
+     "url": "https://en.wikipedia.org/wiki/Determinant"
+    },
+    {
+     "title": "Wikipedia – Rank (linear algebra)",
+     "url": "https://en.wikipedia.org/wiki/Rank_(linear_algebra)"
+    },
+    {
+     "title": "Wikipedia – Block matrix",
+     "url": "https://en.wikipedia.org/wiki/Block_matrix"
+    },
+    {
+     "title": "Wikipedia – Definite quadratic form",
+     "url": "https://en.wikipedia.org/wiki/Definite_quadratic_form"
+    },
+    {
+     "title": "GATE Overflow – questions tagged determinant",
+     "url": "https://gateoverflow.in/tag/determinant"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A is a 4 × 4 real matrix with det(A) = 3. What is det(2·A⁻¹·Aᵀ)?",
+     "options": [],
+     "answer": "16",
+     "explanation": "The factor 2 multiplies all four rows, giving 2⁴ = 16. det(A⁻¹) = 1/3 and det(Aᵀ) = 3. So the determinant is 16 × (1/3) × 3 = 16."
+    },
+    {
+     "type": "nat",
+     "q": "Let u = (1, 2, 3)ᵀ and v = (1, 1, 1)ᵀ, and let A = u·vᵀ, a 3 × 3 matrix. What is the trace of A³?",
+     "options": [],
+     "answer": "216",
+     "explanation": "vᵀu = 1 + 2 + 3 = 6. For a rank-one matrix, A² = u(vᵀu)vᵀ = 6A, so A³ = 6·A² = 36A. The trace of A is vᵀu = 6. So trace(A³) = 36 × 6 = 216."
+    },
+    {
+     "type": "mcq",
+     "q": "The quadratic form Q(x, y) = x² + 6xy + y² is",
+     "options": [
+      "positive definite",
+      "positive semidefinite but not definite",
+      "negative definite",
+      "indefinite"
+     ],
+     "answer": "D",
+     "explanation": "Halve the cross-term coefficient: the matrix has rows (1, 3) and (3, 1). Its determinant is 1 − 9 = −8, which is negative. The determinant is the product of the two eigenvalues, so one eigenvalue is positive and one is negative. They are 4 and −2. So Q takes both signs and is indefinite. For example Q(1, −1) = 1 − 6 + 1 = −4 while Q(1, 1) = 8."
+    },
+    {
+     "type": "msq",
+     "q": "Let A and B be n × n real matrices. Which statements are always true?",
+     "options": [
+      "trace(AB) = trace(BA)",
+      "det(A + B) = det(A) + det(B)",
+      "rank(AB) ≤ rank(A)",
+      "If AB = 0 then A = 0 or B = 0"
+     ],
+     "answer": "A;C",
+     "explanation": "A is a standard identity: both traces equal the sum over i and j of aᵢⱼbⱼᵢ. B fails: take A = B = I with n = 2; det(2I) = 4 but det(I) + det(I) = 2. C holds because every column of AB is a combination of the columns of A, so the column space of AB sits inside that of A. D fails: the 2 × 2 matrix with rows (0, 1) and (0, 0) squares to zero. So A and C."
+    },
+    {
+     "type": "nat",
+     "q": "Find the rank of the 4 × 4 matrix whose (i, j) entry is i·j, for i, j = 1, 2, 3, 4.",
+     "options": [],
+     "answer": "1",
+     "explanation": "Row i is i times the row (1, 2, 3, 4). Every row is a multiple of the same row, so only one row is independent. The matrix is the outer product of (1, 2, 3, 4) with itself, and its rank is 1."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2025,
+     "type": "mcq",
+     "q": "Let A ∈ ℝⁿˣⁿ be such that A³ = A. Which one of the following statements is ALWAYS correct?",
+     "options": [
+      "A is invertible",
+      "Determinant of A is 0",
+      "The sum of the diagonal elements of A is 1",
+      "A and A² have the same rank"
+     ],
+     "answer": "D",
+     "explanation": "Test the simple case A = I. It satisfies A³ = A, is invertible, has determinant 1 and trace n, so B and C are not always true. Test A = 0. It satisfies A³ = A but is not invertible, so A is not always true. For D, the rank of a product never exceeds the rank of a factor, so rank(A) = rank(A³) = rank(A·A²) ≤ rank(A²) ≤ rank(A). Both ends are rank(A), so rank(A²) = rank(A). The answer is D.",
+     "source": "https://gateoverflow.in/460995/gate-da-2025-question-27"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "mcq",
+     "q": "Let L, M, and N be non-singular matrices of order 3 satisfying the equations L² = L⁻¹, M = L⁸ and N = L². Which ONE of the following is the value of the determinant of (M − N)?",
+     "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "answer": "A",
+     "explanation": "Multiply both sides of L² = L⁻¹ by L to get L³ = I. Then L⁸ = L⁶·L² = (L³)²·L² = L². So M = L⁸ = L² = N. Therefore M − N is the zero matrix. The determinant of the zero matrix is 0.",
+     "source": "https://gateoverflow.in/460831/gate-cse-2025-set-2-question-4"
+    },
+    {
+     "year": 2024,
+     "type": "nat",
+     "q": "Consider the 3 × 3 matrix M with rows (1, 2, 3), (3, 1, 3) and (4, 3, 6).\n\nThe determinant of (M² + 12M) is ________.",
+     "options": [],
+     "answer": "0",
+     "explanation": "Factor the expression as M² + 12M = M(M + 12I). By the product rule, det(M² + 12M) = det(M)·det(M + 12I). Expand det(M) along the first row: 1·(1·6 − 3·3) − 2·(3·6 − 3·4) + 3·(3·3 − 1·4). That is 1·(−3) − 2·6 + 3·5 = −3 − 12 + 15 = 0. Since det(M) = 0, the whole product is 0. In fact row 3 equals row 1 plus row 2.",
+     "source": "https://db.gateoverflow.in/422937/gate-ds%26ai-2024-question-25"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "msq",
+     "q": "Let A be an n × n matrix over the set of all real numbers ℝ. Let B be a matrix obtained from A by swapping two rows. Which of the following statements is/are TRUE?",
+     "options": [
+      "The determinant of B is the negative of the determinant of A",
+      "If A is invertible, then B is also invertible",
+      "If A is symmetric, then B is also symmetric",
+      "If the trace of A is zero, then the trace of B is also zero"
+     ],
+     "answer": "A;B",
+     "explanation": "Swapping two rows flips the sign of the determinant, so A is true. Then det(B) is non-zero exactly when det(A) is, so B is true. For C, take the symmetric A with rows (1, 2) and (2, 3); swapping gives rows (2, 3) and (1, 2), which is not symmetric, so C fails. For D, take A with rows (0, 1) and (1, 0), whose trace is 0; swapping gives the identity, whose trace is 2, so D fails. The answer is A and B.",
+     "source": "https://gateoverflow.in/422860/gate-cse-2024-set-2-question-37"
+    },
+    {
+     "year": 2023,
+     "type": "mcq",
+     "q": "Let A be the 4 × 4 matrix with rows (1, 2, 3, 4), (4, 1, 2, 3), (3, 4, 1, 2), (2, 3, 4, 1), and let B be the 4 × 4 matrix with rows (3, 4, 1, 2), (4, 1, 2, 3), (1, 2, 3, 4), (2, 3, 4, 1).\n\nLet det(A) and det(B) denote the determinants of the matrices A and B, respectively. Which one of the options given below is TRUE?",
+     "options": [
+      "det(A) = det(B)",
+      "det(B) = −det(A)",
+      "det(A) = 0",
+      "det(AB) = det(A) + det(B)"
+     ],
+     "answer": "B",
+     "explanation": "Compare the rows. Row 1 of B is row 3 of A, row 3 of B is row 1 of A, and rows 2 and 4 are the same. So B is A with rows 1 and 3 swapped. One row swap changes the sign of the determinant, so det(B) = −det(A). det(A) is not zero here: for instance, every row adds to 10, so 10 is an eigenvalue, and the other eigenvalues are also non-zero. So the answer is B.",
+     "source": "https://gateoverflow.in/399304/gate-cse-2023-question-8"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "Consider the following two statements with respect to the matrices Aₘₓₙ, Bₙₓₘ, Cₙₓₙ and Dₙₓₙ.\n\nStatement 1: tr(AB) = tr(BA)\n\nStatement 2: tr(CD) = tr(DC)\n\nwhere tr( ) represents the trace of a matrix. Which one of the following holds?",
+     "options": [
+      "Statement 1 is correct and Statement 2 is wrong.",
+      "Statement 1 is wrong and Statement 2 is correct.",
+      "Both Statement 1 and Statement 2 are correct.",
+      "Both Statement 1 and Statement 2 are wrong."
+     ],
+     "answer": "C",
+     "explanation": "AB is m × m and BA is n × n, so both traces are defined. The trace of AB is the sum over i of (AB)ᵢᵢ, which is the sum over i and k of aᵢₖbₖᵢ. The trace of BA is the sum over k and i of bₖᵢaᵢₖ, the very same terms in a different order. So tr(AB) = tr(BA) even for rectangular matrices. Statement 2 is the square special case. Both are correct.",
+     "source": "https://gateoverflow.in/371926/gate-cse-2022-question-10"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "nat",
+     "q": "Suppose that P is a 4 × 5 matrix such that every solution of the equation Px = 0 is a scalar multiple of (2, 5, 4, 3, 1)ᵀ. The rank of P is ________.",
+     "options": [],
+     "answer": "4",
+     "explanation": "The solutions of Px = 0 form the null space. Here every solution is a multiple of one non-zero vector, so the null space has dimension 1. P has 5 columns. By rank–nullity, rank + nullity = 5. So rank(P) = 5 − 1 = 4.",
+     "source": "https://gateoverflow.in/357516/gate-cse-2021-set-2-question-24"
+    },
+    {
+     "year": 2020,
+     "type": "mcq",
+     "q": "Let A and B be two n × n matrices over real numbers. Let rank(M) and det(M) denote the rank and determinant of a matrix M, respectively. Consider the following statements.\n\nI. rank(AB) = rank(A)·rank(B)\n\nII. det(AB) = det(A)·det(B)\n\nIII. rank(A + B) ≤ rank(A) + rank(B)\n\nIV. det(A + B) ≤ det(A) + det(B)\n\nWhich of the above statements are TRUE?",
+     "options": [
+      "I and II only",
+      "I and IV only",
+      "II and III only",
+      "III and IV only"
+     ],
+     "answer": "C",
+     "explanation": "Statement I fails: with A = B = I of size 2, rank(AB) = 2 but rank(A)·rank(B) = 4. Statement II is the product rule for determinants, always true. Statement III holds because the column space of A + B lies inside the sum of the column spaces of A and B. Statement IV fails: with A = B = I of size 2, det(2I) = 4 but det(A) + det(B) = 2. So II and III only.",
+     "source": "https://gateoverflow.in/333204/gate-cse-2020-question-27"
+    },
+    {
+     "year": 2019,
+     "type": "mcq",
+     "q": "Let X be a square matrix. Consider the following two statements on X.\n\nI. X is invertible.\n\nII. Determinant of X is non-zero.\n\nWhich one of the following is TRUE?",
+     "options": [
+      "I implies II; II does not imply I.",
+      "II implies I; I does not imply II.",
+      "I does not imply II; II does not imply I.",
+      "I and II are equivalent statements."
+     ],
+     "answer": "D",
+     "explanation": "If X is invertible, then det(X)·det(X⁻¹) = det(I) = 1, so det(X) cannot be zero. So I implies II. If det(X) is non-zero, the formula X⁻¹ = adj(X)/det(X) gives an inverse. So II implies I. The two statements are equivalent.",
+     "source": "https://gateoverflow.in/302839/gate-cse-2019-question-9"
+    },
+    {
+     "year": 2019,
+     "type": "nat",
+     "q": "Consider the following matrix:\n\nR has rows (1, 2, 4, 8), (1, 3, 9, 27), (1, 4, 16, 64), (1, 5, 25, 125).\n\nThe absolute value of the product of Eigen values of R is ________.",
+     "options": [],
+     "answer": "12",
+     "explanation": "The product of the eigenvalues is the determinant. R is a Vandermonde matrix: row i is 1, a, a², a³ with a = 2, 3, 4, 5. Its determinant is the product of all differences aⱼ − aᵢ with j after i. That is (3 − 2)(4 − 2)(5 − 2)(4 − 3)(5 − 3)(5 − 4) = 1·2·3·1·2·1 = 12. The absolute value is 12.",
+     "source": "https://gateoverflow.in/302804/gate-cse-2019-question-44"
+    }
+   ]
+  },
+  {
+   "id": "la-linear-systems",
+   "title": "Systems of Linear Equations and Gaussian Elimination",
+   "summary": "How to solve A·x = b by Gaussian elimination, how ranks decide whether a system has no solution, one solution or infinitely many, homogeneous systems, and the cost of elimination. GATE asks parameter questions, solution-count questions and true-or-false statements.",
+   "syllabusPoints": [
+    "Systems of linear equations and solutions; Gaussian elimination.",
+    "Linear Algebra: Matrices, determinants, system of linear equations, eigenvalues and eigenvectors, LU decomposition."
+   ],
+   "sections": [
+    {
+     "heading": "Writing a system as A·x = b",
+     "body": "A system of m linear equations in n unknowns can be packed into one matrix equation A·x = b. The m × n matrix A holds the coefficients, x is the column of unknowns, and b is the column of right-hand sides.\n\nThe **augmented matrix** [A | b] is A with b attached as an extra column. All the work of elimination is done on it.\n\nThere are two useful pictures.\n\n- **Row picture.** Each equation is a line in 2D, or a plane in 3D. A solution is a point lying on all of them at once. Two lines can meet in one point, be parallel and never meet, or be the same line.\n- **Column picture.** A·x is a combination of the columns of A with weights x₁, …, xₙ. Solving A·x = b asks which combination of the columns gives b. So a solution exists exactly when b lies in the column space of A.\n\nEither way there are only three possible outcomes: no solution, exactly one solution, or infinitely many. A linear system can never have exactly two solutions, because if x and y both work, then every point (1 − t)·x + t·y on the line through them works too."
+    },
+    {
+     "heading": "Gaussian elimination step by step",
+     "body": "Gaussian elimination uses three row operations, none of which change the solution set:\n\n1. swap two rows,\n2. multiply a row by a non-zero number,\n3. add a multiple of one row to another.\n\nThe goal is **row echelon form**: each row's first non-zero entry, the pivot, sits to the right of the pivot above it, and zero rows are at the bottom. Then **back substitution** solves from the last equation upward.\n\n**Worked example.** Solve\n\nx + y + z = 6\n\n2x + y − z = 1\n\nx + 2y + 3z = 14\n\nStep 1: use row 1 to clear x from the others. Row 2 minus 2 × row 1 gives −y − 3z = −11. Row 3 minus row 1 gives y + 2z = 8.\n\nStep 2: use the new row 2 to clear y from row 3. Adding the two gives −z = −3.\n\nStep 3: back substitute. From −z = −3, z = 3.\n\nStep 4: from y + 2z = 8, y = 8 − 6 = 2.\n\nStep 5: from x + y + z = 6, x = 6 − 2 − 3 = 1.\n\nThe solution is x = 1, y = 2, z = 3. Check the second equation: 2 + 2 − 3 = 1. Correct.\n\n**Gauss–Jordan** continues further, clearing entries above each pivot too and scaling pivots to 1, giving reduced row echelon form. Running it on [A | I] turns it into [I | A⁻¹], which is how inverses are computed by hand."
+    },
+    {
+     "heading": "Rank decides the number of solutions",
+     "body": "Let r be the rank of A and r′ the rank of the augmented matrix [A | b], with n unknowns.\n\n- If r < r′, the system is **inconsistent**: no solution. Elimination produces a row like 0 = 5.\n- If r = r′ = n, there is **exactly one** solution.\n- If r = r′ < n, there are **infinitely many** solutions, with n − r free variables.\n\nFor a square system, a non-zero determinant means rank n, so there is always exactly one solution, whatever b is.\n\n**Worked example with parameters.** For which k and μ does this system have no solution, one solution, or infinitely many?\n\nx + y + z = 1\n\nx + 2y + 3z = 2\n\nx + 3y + kz = μ\n\nStep 1: row 2 minus row 1 gives y + 2z = 1. Row 3 minus row 1 gives 2y + (k − 1)z = μ − 1.\n\nStep 2: the new row 3 minus 2 × the new row 2 gives (k − 5)z = μ − 3.\n\nStep 3: read off the cases.\n\n- If k ≠ 5, we can solve for z, then y and x. Exactly one solution.\n- If k = 5 and μ ≠ 3, the last row says 0 = μ − 3 ≠ 0. No solution.\n- If k = 5 and μ = 3, the last row is 0 = 0, leaving two equations in three unknowns. Infinitely many solutions, with one free variable."
+    },
+    {
+     "heading": "Homogeneous systems",
+     "body": "A system A·x = 0 is called homogeneous. It always has the trivial solution x = 0, so it is never inconsistent. The only question is whether it has other, non-trivial solutions.\n\n- It has a non-trivial solution exactly when rank(A) < n.\n- For a square matrix, that means det(A) = 0.\n- If there are more unknowns than equations, n > m, then rank(A) ≤ m < n, so a non-trivial solution always exists.\n\nThe solutions form the null space, a subspace of dimension n − rank(A).\n\n**Structure of all solutions.** If x_p is any one solution of A·x = b, then every solution is x_p + x_h, where x_h runs over the null space. So the solution set of a consistent system is the null space shifted by one particular solution. It has the same \"size\" as the null space.\n\n**Worked example.** For which λ does the system\n\nλx + y = 0\n\nx + λy = 0\n\nhave a non-trivial solution?\n\nThe determinant is λ·λ − 1·1 = λ² − 1. Setting it to zero gives λ = 1 or λ = −1. For λ = 1, every multiple of (1, −1) is a solution."
+    },
+    {
+     "heading": "How much work elimination takes",
+     "body": "Counting arithmetic operations is a favourite GATE angle, especially in the DA paper.\n\n**Forward elimination on an n × n matrix.** To clear column 1 we update the n − 1 rows below, each with about n entries. Then column 2 needs about (n − 1)², and so on. The total is about 1² + 2² + … + n², which is roughly n³/3 multiplications and the same number of additions. So elimination costs Θ(n³).\n\n**Back substitution on a triangular system.** Solving for the last unknown takes one division. The one before takes one multiplication, one subtraction and a division, and so on. The total is about 1 + 2 + … + n = n(n + 1)/2 operations, which is Θ(n²).\n\nSo:\n\n- A full system by elimination: O(n³).\n- A system that is already upper or lower triangular: O(n²), because only substitution is needed.\n- A diagonal system: O(n), one division per unknown.\n- Inverting a matrix by Gauss–Jordan: O(n³).\n\n**Partial pivoting.** In practice, before clearing a column we swap in the row with the largest pivot. This avoids dividing by zero or by tiny numbers, which would blow up rounding errors. It does not change the order of the cost."
+    },
+    {
+     "heading": "Cramer's rule and when to use it",
+     "body": "For a square system with det(A) ≠ 0, Cramer's rule gives each unknown as a ratio of determinants:\n\nxᵢ = det(Aᵢ) / det(A),\n\nwhere Aᵢ is A with its i-th column replaced by b.\n\n**Worked example.** Solve 2x + y = 5 and x + 3y = 10.\n\ndet(A) = 2·3 − 1·1 = 5.\n\nFor x, replace column 1 by (5, 10): det = 5·3 − 1·10 = 5, so x = 5/5 = 1.\n\nFor y, replace column 2 by (5, 10): det = 2·10 − 5·1 = 15, so y = 15/5 = 3.\n\nCheck: 2 + 3 = 5 and 1 + 9 = 10. Correct.\n\nCramer's rule is neat for 2 × 2 and 3 × 3 systems, or when you need only one unknown. For larger systems it is far slower than elimination, because each determinant is itself an O(n³) job.\n\nCramer's rule says nothing useful when det(A) = 0. Then you must compare ranks to decide between no solution and infinitely many."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- A linear system never has exactly two or exactly three solutions. It is zero, one or infinitely many.\n- det(A) = 0 does not mean \"no solution\". It means either no solution or infinitely many; compare rank(A) with rank([A | b]).\n- A homogeneous system always has at least the zero solution.\n- More unknowns than equations: a homogeneous system has infinitely many solutions, but a non-homogeneous one may still have none.\n- More equations than unknowns does not by itself mean no solution; the equations may be consistent.\n- In parameter questions, do the elimination carefully and look only at the last row. Write it as (something)·z = (something else) and split into cases.\n- Gaussian elimination on a full matrix is O(n³); on an already triangular matrix only back substitution remains, O(n²)."
+    }
+   ],
+   "keyPoints": [
+    "Three outcomes only: no solution, a unique solution, or infinitely many.",
+    "rank(A) < rank([A|b]) ⇒ inconsistent; equal ranks = n ⇒ unique; equal ranks < n ⇒ infinitely many with n − r free variables.",
+    "Square A with det ≠ 0 ⇒ unique solution for every b.",
+    "A·x = 0 has a non-trivial solution ⇔ rank(A) < n ⇔ det A = 0 for square A.",
+    "More unknowns than equations ⇒ the homogeneous system has non-trivial solutions.",
+    "General solution = particular solution + null-space vector.",
+    "Elimination costs about n³/3 multiplications: Θ(n³). Back substitution on a triangular system: Θ(n²).",
+    "Cramer's rule: xᵢ = det(Aᵢ)/det(A), valid only when det(A) ≠ 0."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Gaussian elimination",
+     "url": "https://en.wikipedia.org/wiki/Gaussian_elimination"
+    },
+    {
+     "title": "Wikipedia – Rouché–Capelli theorem",
+     "url": "https://en.wikipedia.org/wiki/Rouch%C3%A9%E2%80%93Capelli_theorem"
+    },
+    {
+     "title": "Wikipedia – Cramer's rule",
+     "url": "https://en.wikipedia.org/wiki/Cramer%27s_rule"
+    },
+    {
+     "title": "GATE Overflow – questions tagged system-of-equations",
+     "url": "https://gateoverflow.in/tag/system-of-equations"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "For what value of k does the system x + 2y = 3, 2x + ky = 7 have no solution?",
+     "options": [],
+     "answer": "4",
+     "explanation": "The system has no unique solution when the determinant 1·k − 2·2 = k − 4 is zero, so k = 4. With k = 4, the left side of the second equation is twice the first, 2x + 4y, which would have to equal 6, but the right side is 7. So the equations contradict each other and there is no solution."
+    },
+    {
+     "type": "mcq",
+     "q": "A is a 3 × 5 real matrix of rank 3. For every b in R³, the system A·x = b has",
+     "options": [
+      "no solution",
+      "exactly one solution",
+      "infinitely many solutions",
+      "either no solution or exactly one, depending on b"
+     ],
+     "answer": "C",
+     "explanation": "The rank is 3, equal to the number of rows, so the columns span all of R³ and every b is reachable. Adding b as a column cannot raise the rank above 3, so the system is consistent. There are 5 unknowns and rank 3, so 5 − 3 = 2 variables are free. Hence infinitely many solutions for every b."
+    },
+    {
+     "type": "nat",
+     "q": "How many free variables appear in the general solution of the homogeneous system x + y + z + w = 0, 2x + 2y + 3z + 3w = 0, 3x + 3y + 4z + 4w = 0?",
+     "options": [],
+     "answer": "2",
+     "explanation": "Subtract 2 × row 1 from row 2 to get z + w = 0. Subtract 3 × row 1 from row 3 to get z + w = 0 again. The third equation is now a repeat, so the rank is 2. With 4 unknowns, the number of free variables is 4 − 2 = 2. We can take y and w free, then z = −w and x = −y."
+    },
+    {
+     "type": "mcq",
+     "q": "Solving an n × n upper triangular system U·x = b by back substitution needs a number of arithmetic operations of the order of",
+     "options": [
+      "n",
+      "n log n",
+      "n²",
+      "n³"
+     ],
+     "answer": "C",
+     "explanation": "The last unknown needs one division. The unknown above it needs one multiplication, one subtraction and one division. In general the k-th unknown from the bottom needs about 2k operations. Adding over k from 1 to n gives about n², so the cost is of order n²."
+    },
+    {
+     "type": "nat",
+     "q": "Using Cramer's rule, find x for the system 3x + 2y = 12, x − y = −1.",
+     "options": [],
+     "answer": "2",
+     "explanation": "det(A) = 3·(−1) − 2·1 = −5. Replace the first column with (12, −1): det = 12·(−1) − 2·(−1) = −12 + 2 = −10. So x = −10/−5 = 2. Then y = x + 1 = 3, and 3·2 + 2·3 = 12 checks out."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider the system of linear equations given below.\n\nax + y = b\n\n16x + ay = 24\n\nSuppose the values of a and b are chosen such that the system of linear equations produces multiple solutions. Then the product of a and b is ________. (answer in integer)",
+     "options": [],
+     "answer": "24",
+     "explanation": "Multiple solutions need the coefficient determinant to vanish: a·a − 1·16 = 0, so a = 4 or a = −4. They also need the two equations to be the same line, so the second equation must be a multiple of the first, right-hand sides included. For a = 4, the second equation 16x + 4y = 24 is 4 times 4x + y = 6, so b = 6 and ab = 24. For a = −4, 16x − 4y = 24 is −4 times −4x + y = −6, so b = −6 and ab = 24 again. Either way, ab = 24.",
+     "source": "https://gateoverflow.in/523125/gate-cse-2026-set-2-question-21"
+    },
+    {
+     "year": 2025,
+     "type": "mcq",
+     "q": "The number of additions and multiplications involved in performing Gaussian elimination on any n × n upper triangular matrix is of the order",
+     "options": [
+      "O(n)",
+      "O(n²)",
+      "O(n³)",
+      "O(n⁴)"
+     ],
+     "answer": "B",
+     "explanation": "An upper triangular matrix already has zeros below the diagonal, so no forward elimination steps are needed. What remains is back substitution. Solving for the k-th unknown from the bottom needs about k multiplications and k additions. Summing over k from 1 to n gives about n(n + 1)/2 of each. So the work is of order n², option B.",
+     "source": "https://gateoverflow.in/461020/gate-da-2025-question-2"
+    },
+    {
+     "year": 2025,
+     "type": "mcq",
+     "q": "The sum of the elements in each row of A ∈ ℝⁿˣⁿ is 1. If B = A³ − 2A² + A, which one of the following statements is correct (for x ∈ ℝⁿ)?",
+     "options": [
+      "The equation Bx = 0 has no solution",
+      "The equation Bx = 0 has exactly two solutions",
+      "The equation Bx = 0 has infinitely many solutions",
+      "The equation Bx = 0 has a unique solution"
+     ],
+     "answer": "C",
+     "explanation": "Let 1 be the all-ones vector. Each row of A adds to 1, so A·1 = 1. Then A²·1 = 1 and A³·1 = 1 as well. So B·1 = 1 − 2·1 + 1 = 0. Hence the non-zero vector 1 solves Bx = 0. A homogeneous system with one non-zero solution has every multiple of it as a solution, so there are infinitely many solutions.",
+     "source": "https://gateoverflow.in/461019/gate-da-2025-question-3"
+    },
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider the system of linear equations in variables x and y, where k is a real-valued constant:\n\nx + ky = 1\n\nkx + y = −1\n\nWhich of the following option(s) is/are CORRECT?",
+     "options": [
+      "There is exactly one value of k for which the above system of equations has no solution.",
+      "There exist an infinite number of values of k for which the system of equations has no solution.",
+      "There exists exactly one value of k for which the system of equations has exactly one solution.",
+      "There exists exactly one value of k for which the system of equations has an infinite number of solutions."
+     ],
+     "answer": "A;D",
+     "explanation": "The determinant is 1·1 − k·k = 1 − k². When k is not 1 or −1, the determinant is non-zero and there is exactly one solution, so infinitely many k give one solution and C is false. For k = 1 the equations are x + y = 1 and x + y = −1, which contradict each other: no solution. For k = −1 they are x − y = 1 and −x + y = −1, the same line: infinitely many solutions. So exactly one k gives no solution and exactly one k gives infinitely many. The answer is A and D.",
+     "source": "https://gateoverflow.in/460067/gate-cse-2025-set-1-question-13"
+    },
+    {
+     "year": 2024,
+     "type": "msq",
+     "q": "Which of the following statements is/are TRUE?\n\nNote: ℝ denotes the set of real numbers.",
+     "options": [
+      "There exist M ∈ ℝ³ˣ³, p ∈ ℝ³, and q ∈ ℝ³ such that Mx = p has a unique solution and Mx = q has infinite solutions.",
+      "There exist M ∈ ℝ³ˣ³, p ∈ ℝ³, and q ∈ ℝ³ such that Mx = p has no solutions and Mx = q has infinite solutions.",
+      "There exist M ∈ ℝ²ˣ³, p ∈ ℝ², and q ∈ ℝ² such that Mx = p has a unique solution and Mx = q has infinite solutions.",
+      "There exist M ∈ ℝ³ˣ², p ∈ ℝ³, and q ∈ ℝ³ such that Mx = p has a unique solution and Mx = q has no solutions."
+     ],
+     "answer": "B;D",
+     "explanation": "A: a unique solution for a square M means M is invertible, and then every right-hand side has a unique solution, so A is false. B: a singular M, such as the zero matrix with p non-zero and q = 0, gives no solution for p and infinitely many for q; B is true. C: a 2 × 3 system has at most rank 2 with 3 unknowns, so it always has a free variable and can never have a unique solution; C is false. D: take M with independent columns (rank 2); if p is in its column space the solution is unique, and a q outside the 2-dimensional column space has no solution; D is true. The answer is B and D.",
+     "source": "https://db.gateoverflow.in/422924/gate-ds%26ai-2024-question-38"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "msq",
+     "q": "Let A be any n × m matrix, where m > n. Which of the following statements is/are TRUE about the system of linear equations Ax = 0?",
+     "options": [
+      "There exist at least m − n linearly independent solutions to this system",
+      "There exist m − n linearly independent vectors such that every solution is a linear combination of these vectors",
+      "There exists a non-zero solution in which at least m − n variables are 0",
+      "There exists a solution in which at least n variables are non-zero"
+     ],
+     "answer": "A",
+     "explanation": "The rank r of A is at most n, the number of rows. The null space has dimension m − r, which is at least m − n, so A is true. If r is less than n, the null space has dimension more than m − n, so m − n vectors cannot span it; B is false. For C, take A = [1 1], with n = 1 and m = 2; every non-zero solution is (t, −t), with no zero entry, so C is false. For D, take A = [I₂ | 0] with n = 2 and m = 3; every solution is (0, 0, t), with at most one non-zero entry, so D is false. Only A is true.",
+     "source": "https://gateoverflow.in/422803/gate-cse-2024-set-1-question-39"
+    }
+   ]
+  },
+  {
+   "id": "la-eigen",
+   "title": "Eigenvalues and Eigenvectors",
+   "summary": "The characteristic equation, the trace and determinant shortcuts, how eigenvalues change under powers, inverses and shifts, eigenvalues of special matrices, diagonalisation and the Cayley–Hamilton theorem. This is the most frequently asked linear algebra topic in both CSE and DA.",
+   "syllabusPoints": [
+    "Eigenvalues and eigenvectors, determinant, rank, nullity, projections.",
+    "Linear Algebra: Matrices, determinants, system of linear equations, eigenvalues and eigenvectors, LU decomposition."
+   ],
+   "sections": [
+    {
+     "heading": "What an eigenvector is",
+     "body": "Most vectors change direction when a matrix acts on them. An **eigenvector** of a square matrix A is a non-zero vector v that keeps its direction: A·v is just a multiple of v.\n\nA·v = λ·v.\n\nThe number λ is the **eigenvalue** belonging to v. It tells how much v is stretched. If λ = 2, v doubles. If λ = −1, v flips. If λ = 0, v is squashed to zero, which means A is singular.\n\nTo find eigenvalues, rewrite the equation as (A − λI)·v = 0. A non-zero solution v exists only if the matrix A − λI is singular, so\n\ndet(A − λI) = 0.\n\nThis is the **characteristic equation**. For an n × n matrix it is a polynomial of degree n in λ, so there are exactly n eigenvalues counted with repetition, possibly complex.\n\nOnce λ is known, the eigenvectors are the non-zero solutions of (A − λI)·v = 0, that is, the null space of A − λI. Any non-zero multiple of an eigenvector is again an eigenvector."
+    },
+    {
+     "heading": "Worked example: a 2 × 2 matrix",
+     "body": "Let A have rows (4, 1) and (2, 3).\n\n**Step 1: characteristic equation.** For a 2 × 2 matrix there is a shortcut: λ² − (trace)·λ + (determinant) = 0. Here the trace is 4 + 3 = 7 and the determinant is 4·3 − 1·2 = 10. So λ² − 7λ + 10 = 0.\n\n**Step 2: solve.** It factors as (λ − 5)(λ − 2) = 0, so the eigenvalues are 5 and 2.\n\n**Step 3: eigenvector for λ = 5.** A − 5I has rows (−1, 1) and (2, −2). The first row says −x + y = 0, so y = x. An eigenvector is (1, 1). Check: A·(1, 1) = (4 + 1, 2 + 3) = (5, 5) = 5·(1, 1).\n\n**Step 4: eigenvector for λ = 2.** A − 2I has rows (2, 1) and (2, 1). The row says 2x + y = 0, so y = −2x. An eigenvector is (1, −2). Check: A·(1, −2) = (4 − 2, 2 − 6) = (2, −4) = 2·(1, −2).\n\nFor a 3 × 3 matrix the characteristic polynomial is\n\nλ³ − (trace)λ² + (sum of the three 2 × 2 principal minors)λ − det = 0.\n\nA principal minor is the determinant you get by keeping the same set of rows and columns."
+    },
+    {
+     "heading": "Properties that save time",
+     "body": "These facts answer most GATE questions without solving any polynomial.\n\n1. The sum of the eigenvalues equals the trace.\n2. The product of the eigenvalues equals the determinant. So A is singular exactly when 0 is an eigenvalue.\n3. For a triangular or diagonal matrix, the eigenvalues are the diagonal entries.\n4. A and Aᵀ have the same eigenvalues, though usually different eigenvectors.\n5. If A·v = λ·v, then with the same eigenvector v:\n   - Aᵏ has eigenvalue λᵏ,\n   - A⁻¹ has eigenvalue 1/λ, when A is invertible,\n   - A + cI has eigenvalue λ + c,\n   - cA has eigenvalue cλ,\n   - any polynomial p(A) has eigenvalue p(λ).\n6. AB and BA have the same eigenvalues.\n7. Similar matrices, B = P⁻¹AP, have the same eigenvalues, trace, determinant and rank.\n8. Eigenvectors for different eigenvalues are linearly independent.\n\n**Worked example.** A 3 × 3 matrix has eigenvalues 1, 2 and 3. Find det(A² + I).\n\nThe eigenvalues of A² + I are 1² + 1 = 2, 2² + 1 = 5 and 3² + 1 = 10. The determinant is their product, 2 × 5 × 10 = 100.\n\n**Rank-one matrices.** For A = u·vᵀ with non-zero u and v, A·u = u(vᵀu) = (vᵀu)·u. So u is an eigenvector with eigenvalue vᵀu, and the other n − 1 eigenvalues are 0, since the rank is 1. For the n × n all-ones matrix, the eigenvalues are n once and 0 repeated n − 1 times."
+    },
+    {
+     "heading": "Eigenvalues of special matrices",
+     "body": "| Matrix type | Eigenvalues |\n|---|---|\n| Real symmetric | all real; eigenvectors of distinct eigenvalues are orthogonal |\n| Real skew-symmetric | zero or purely imaginary |\n| Orthogonal | absolute value 1 |\n| Idempotent (A² = A) | only 0 or 1 |\n| Involutory (A² = I) | only 1 or −1 |\n| Nilpotent (Aᵏ = 0) | all 0 |\n| Positive definite | all positive |\n| Stochastic (rows sum to 1) | 1 is always an eigenvalue |\n\nThese follow from property 5. For example, if A² = A and A·v = λv, then A²v = λ²v must equal Av = λv. So λ² = λ, giving λ = 0 or 1.\n\n**Rows with a constant sum.** If every row of A adds up to the same number s, then A·(1, 1, …, 1) = s·(1, 1, …, 1). So s is an eigenvalue with the all-ones eigenvector. This trick appears often.\n\n**A 2 × 2 rotation** by an angle θ, with rows (cos θ, −sin θ) and (sin θ, cos θ), has eigenvalues cos θ ± i·sin θ. Unless θ is a multiple of π, no real vector keeps its direction, which makes sense for a rotation."
+    },
+    {
+     "heading": "Multiplicity and diagonalisation",
+     "body": "An eigenvalue that is a repeated root of the characteristic polynomial has **algebraic multiplicity** greater than 1. The number of independent eigenvectors for it is its **geometric multiplicity**, which equals n − rank(A − λI). Always,\n\n1 ≤ geometric multiplicity ≤ algebraic multiplicity.\n\nA matrix is **diagonalisable** when it has n independent eigenvectors. Then A = P·D·P⁻¹, where the columns of P are the eigenvectors and D is diagonal with the eigenvalues.\n\n- Distinct eigenvalues ⇒ diagonalisable.\n- Real symmetric ⇒ always diagonalisable, and P can be chosen orthogonal: A = Q·D·Qᵀ.\n- A repeated eigenvalue whose geometric multiplicity is smaller than its algebraic multiplicity ⇒ not diagonalisable.\n\n**Example of failure.** The matrix with rows (1, 1) and (0, 1) has eigenvalue 1 twice. But A − I has rows (0, 1) and (0, 0), of rank 1, so there is only 2 − 1 = 1 independent eigenvector. It is not diagonalisable.\n\n**Powers made easy.** If A = PDP⁻¹, then Aᵏ = P·Dᵏ·P⁻¹, and Dᵏ just raises each eigenvalue to the k-th power. For a symmetric matrix this gives Aᵏ = λ₁ᵏ·q₁q₁ᵀ + … + λₙᵏ·qₙqₙᵀ, using orthonormal eigenvectors qᵢ."
+    },
+    {
+     "heading": "The Cayley–Hamilton theorem",
+     "body": "Every square matrix satisfies its own characteristic equation. If the characteristic polynomial is λ² − 4λ + 3, then A² − 4A + 3I = 0.\n\nThis turns high powers and inverses into small calculations.\n\n**Worked example.** Let A have rows (2, 1) and (1, 2).\n\nStep 1: trace 4, determinant 3, so the characteristic polynomial is λ² − 4λ + 3.\n\nStep 2: by Cayley–Hamilton, A² = 4A − 3I.\n\nStep 3: for the inverse, rewrite as A(4I − A) = 3I, so A⁻¹ = (4I − A)/3. That gives rows (2/3, −1/3) and (−1/3, 2/3).\n\nStep 4: for A³, multiply A² = 4A − 3I by A: A³ = 4A² − 3A = 4(4A − 3I) − 3A = 13A − 12I.\n\n**Using eigenvalues for powers.** The eigenvalues here are 1 and 3, so A¹⁰ has eigenvalues 1 and 3¹⁰. Its trace is 1 + 3¹⁰ = 59050, and its determinant is 3¹⁰ = 59049.\n\n**A special case worth knowing.** If A² = cI for some number c, then A⁸ = c⁴·I immediately. Check whether A² is a multiple of I before doing long multiplication."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Eigenvectors must be non-zero. The zero vector is never called an eigenvector.\n- Row operations change eigenvalues. Do not row reduce A before finding its eigenvalues.\n- A and Aᵀ share eigenvalues but not eigenvectors.\n- The eigenvalues of A + B are not the sums of eigenvalues of A and B in general. The trace still adds, though.\n- Rank is the number of non-zero eigenvalues only for diagonalisable matrices. A nilpotent matrix with rows (0, 1) and (0, 0) has rank 1 but both eigenvalues zero.\n- The maximum multiplicity of an eigenvalue of an n × n matrix is n, as for the identity matrix.\n- For 3 × 3 questions, use trace and determinant first. Often you know two eigenvalues and can get the third from the trace alone.\n- Real matrices can have complex eigenvalues, and they then come in conjugate pairs."
+    }
+   ],
+   "keyPoints": [
+    "det(A − λI) = 0 gives the eigenvalues; eigenvectors span the null space of A − λI.",
+    "Sum of eigenvalues = trace; product = determinant; singular ⇔ 0 is an eigenvalue.",
+    "Triangular matrix: eigenvalues are the diagonal entries.",
+    "Aᵏ → λᵏ, A⁻¹ → 1/λ, A + cI → λ + c, p(A) → p(λ), same eigenvectors.",
+    "Symmetric → real eigenvalues, orthogonal eigenvectors; idempotent → 0 or 1; orthogonal → |λ| = 1; nilpotent → 0.",
+    "Constant row sum s ⇒ s is an eigenvalue with the all-ones eigenvector.",
+    "uvᵀ has eigenvalue vᵀu once and 0 repeated n − 1 times.",
+    "Diagonalisable ⇔ n independent eigenvectors; distinct eigenvalues suffice.",
+    "Cayley–Hamilton: A satisfies its characteristic polynomial; use it for A⁻¹ and high powers."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Eigenvalues and eigenvectors",
+     "url": "https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors"
+    },
+    {
+     "title": "Wikipedia – Cayley–Hamilton theorem",
+     "url": "https://en.wikipedia.org/wiki/Cayley%E2%80%93Hamilton_theorem"
+    },
+    {
+     "title": "Wikipedia – Diagonalizable matrix",
+     "url": "https://en.wikipedia.org/wiki/Diagonalizable_matrix"
+    },
+    {
+     "title": "GATE Overflow – questions tagged eigen-value",
+     "url": "https://gateoverflow.in/tag/eigen-value"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A 3 × 3 real matrix has trace 9 and two of its eigenvalues are 2 and 3. What is its determinant?",
+     "options": [],
+     "answer": "24",
+     "explanation": "The eigenvalues add up to the trace, so the third eigenvalue is 9 − 2 − 3 = 4. The determinant is the product of the eigenvalues, 2 × 3 × 4 = 24."
+    },
+    {
+     "type": "nat",
+     "q": "Find the largest eigenvalue of the matrix with rows (2, 1, 1), (1, 2, 1) and (1, 1, 2).",
+     "options": [],
+     "answer": "4",
+     "explanation": "Each row adds up to 4, so the all-ones vector is an eigenvector with eigenvalue 4. The matrix equals I + J, where J is the all-ones matrix with eigenvalues 3, 0, 0. So the eigenvalues are 1 + 3 = 4, 1 and 1. The largest is 4. Check: the trace is 6 = 4 + 1 + 1."
+    },
+    {
+     "type": "msq",
+     "q": "A is a 3 × 3 real matrix with A² = A, A ≠ 0 and A ≠ I. Which statements must be true?",
+     "options": [
+      "Every eigenvalue of A is 0 or 1",
+      "A is invertible",
+      "trace(A) equals rank(A)",
+      "I − A also satisfies (I − A)² = I − A"
+     ],
+     "answer": "A;C;D",
+     "explanation": "If A·v = λv then A²v = λ²v, and A² = A gives λ² = λ, so λ is 0 or 1; A is true. Since A ≠ I and an idempotent matrix is diagonalisable, some eigenvalue is 0, so A is singular and B is false. For an idempotent matrix the eigenvalues are 1 exactly r times, where r is the rank, so the trace equals the rank; C is true. (I − A)² = I − 2A + A² = I − 2A + A = I − A, so D is true."
+    },
+    {
+     "type": "nat",
+     "q": "A 2 × 2 matrix A has eigenvalues 1 and −2. What is the trace of A⁻¹ + A²?",
+     "options": [],
+     "answer": "5.5",
+     "explanation": "A⁻¹ + A² has the same eigenvectors as A, with eigenvalues 1/λ + λ². For λ = 1 this is 1 + 1 = 2. For λ = −2 it is −1/2 + 4 = 3.5. The trace is the sum, 2 + 3.5 = 5.5."
+    },
+    {
+     "type": "mcq",
+     "q": "Which matrix is NOT diagonalisable over the real numbers?",
+     "options": [
+      "Rows (2, 0) and (0, 2)",
+      "Rows (2, 1) and (0, 3)",
+      "Rows (2, 1) and (0, 2)",
+      "Rows (1, 2) and (2, 1)"
+     ],
+     "answer": "C",
+     "explanation": "A is already diagonal. B is triangular with distinct eigenvalues 2 and 3, so it is diagonalisable. D is symmetric, so it is diagonalisable. C has eigenvalue 2 twice, and C − 2I has rows (0, 1) and (0, 0), of rank 1. That gives only 2 − 1 = 1 independent eigenvector, fewer than the 2 needed, so C is not diagonalisable."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Let γ₁, γ₂, γ₃ be the eigenvalues of the matrix with rows (1, 0, 0), (0, cos t, sin t), (0, −sin t, cos t), where t ∈ [−π, π] is in radians. Which one of the following options lists all the possible values of t satisfying γ₁ + γ₂ + γ₃ = 1 + √2?",
+     "options": [
+      "{π/3, −π/4}",
+      "{π/4, −π/3}",
+      "{π/4, −π/4}",
+      "{π/3, −π/3}"
+     ],
+     "answer": "C",
+     "explanation": "The sum of the eigenvalues equals the trace. The trace is 1 + cos t + cos t = 1 + 2cos t. Setting 1 + 2cos t = 1 + √2 gives cos t = √2/2 = 1/√2. In the interval from −π to π, this happens at t = π/4 and t = −π/4. The answer is C.",
+     "source": "https://db.gateoverflow.in/523179/gate-da-2026-question-36"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "For n > 1, the maximum multiplicity of any eigenvalue of an n × n matrix with elements from ℝ is:",
+     "options": [
+      "n",
+      "n − 1",
+      "1",
+      "n + 1"
+     ],
+     "answer": "A",
+     "explanation": "The characteristic polynomial of an n × n matrix has degree n, so an eigenvalue can be a root at most n times. The identity matrix reaches this bound: its characteristic polynomial is (1 − λ)ⁿ, so the eigenvalue 1 has multiplicity n. The answer is n.",
+     "source": "https://gateoverflow.in/523077/gate-cse-2026-set-1-question-3"
+    },
+    {
+     "year": 2025,
+     "type": "msq",
+     "q": "Let A = Iₙ + xxᵀ, where Iₙ is the n × n identity matrix, x ∈ ℝⁿ, xᵀx = 1. Which of the following options is/are correct?",
+     "options": [
+      "Rank of A is n",
+      "A is invertible",
+      "0 is an eigenvalue of A",
+      "A⁻¹ has a negative eigenvalue"
+     ],
+     "answer": "A;B",
+     "explanation": "The rank-one matrix xxᵀ has eigenvalue xᵀx = 1 with eigenvector x, and eigenvalue 0 on the n − 1 directions perpendicular to x. Adding Iₙ adds 1 to every eigenvalue, so A has eigenvalue 2 once and 1 repeated n − 1 times. None of these is 0, so A is invertible with rank n; A and B are true and C is false. The eigenvalues of A⁻¹ are 1/2 and 1, both positive, so D is false. The answer is A and B.",
+     "source": "https://gateoverflow.in/461004/gate-da-2025-question-18"
+    },
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "mcq",
+     "q": "Let A be a 2 × 2 matrix as given: A has rows (1, 1) and (1, −1). What are the eigenvalues of the matrix A¹³?",
+     "options": [
+      "1, −1",
+      "2√2, −2√2",
+      "4√2, −4√2",
+      "64√2, −64√2"
+     ],
+     "answer": "D",
+     "explanation": "A has trace 0 and determinant −1 − 1 = −2, so its characteristic equation is λ² − 2 = 0, giving λ = √2 and −√2. The eigenvalues of A¹³ are the 13th powers. (√2)¹³ = (√2)¹²·√2 = 2⁶·√2 = 64√2. Similarly (−√2)¹³ = −64√2. The answer is D.",
+     "source": "https://gateoverflow.in/460049/gate-cse-2025-set-1-question-31"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "mcq",
+     "q": "If A is the matrix with rows (1, 2) and (2, −1), then which ONE of the following is A⁸?",
+     "options": [
+      "Rows (25, 0) and (0, 25)",
+      "Rows (125, 0) and (0, 125)",
+      "Rows (625, 0) and (0, 625)",
+      "Rows (3125, 0) and (0, 3125)"
+     ],
+     "answer": "C",
+     "explanation": "The trace is 0 and the determinant is −1 − 4 = −5, so the characteristic equation is λ² − 5 = 0. By Cayley–Hamilton, A² = 5I. Then A⁴ = (A²)² = 25I. And A⁸ = (A⁴)² = 625I. That is option C.",
+     "source": "https://gateoverflow.in/460834/gate-cse-2025-set-2-question-1"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "Consider the matrix M with rows (2, −1) and (3, 1). Which ONE of the following statements is TRUE?",
+     "options": [
+      "The eigenvalues of M are non-negative and real.",
+      "The eigenvalues of M are complex conjugate pairs.",
+      "One eigenvalue of M is positive and real, and another eigenvalue of M is zero.",
+      "One eigenvalue of M is non-negative and real, and another eigenvalue of M is negative and real."
+     ],
+     "answer": "B",
+     "explanation": "The trace is 2 + 1 = 3 and the determinant is 2·1 − (−1)·3 = 5. The characteristic equation is λ² − 3λ + 5 = 0. Its discriminant is 9 − 20 = −11, which is negative. So the roots are (3 ± i√11)/2, a complex conjugate pair. The answer is B.",
+     "source": "https://db.gateoverflow.in/422959/gate-ds%26ai-2024-question-3"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "The product of all eigenvalues of the matrix with rows (1, 2, 3), (4, 5, 6), (7, 8, 9) is",
+     "options": [
+      "−1",
+      "0",
+      "1",
+      "2"
+     ],
+     "answer": "B",
+     "explanation": "The product of the eigenvalues equals the determinant. Here row 3 minus row 2 is (3, 3, 3), and row 2 minus row 1 is also (3, 3, 3). So row 3 = 2·row 2 − row 1, the rows are dependent, and the determinant is 0. The product of the eigenvalues is 0.",
+     "source": "https://gateoverflow.in/422840/gate-cse-2024-set-1-question-2"
+    },
+    {
+     "year": 2022,
+     "type": "msq",
+     "q": "Which of the following is/are the eigenvector(s) for the matrix given below?\n\nRows: (−9, −6, −2, −4), (−8, −6, −3, −1), (20, 15, 8, 5), (32, 21, 7, 12)",
+     "options": [
+      "(−1, 1, 0, 1)ᵀ",
+      "(1, 0, −1, 0)ᵀ",
+      "(−1, 0, 2, 2)ᵀ",
+      "(0, 1, −3, 0)ᵀ"
+     ],
+     "answer": "A;C;D",
+     "explanation": "Multiply the matrix by each vector and see whether the result is a multiple of it. For (−1, 1, 0, 1): the rows give 9 − 6 − 4 = −1, 8 − 6 − 1 = 1, −20 + 15 + 5 = 0, −32 + 21 + 12 = 1, which is the same vector, eigenvalue 1. For (1, 0, −1, 0): the first two entries come out as −7 and −5, not a multiple, so it is not an eigenvector. For (−1, 0, 2, 2): we get (−3, 0, 6, 6) = 3 times the vector. For (0, 1, −3, 0): we get (0, 3, −9, 0) = 3 times the vector. The answer is A, C and D.",
+     "source": "https://gateoverflow.in/371893/gate-cse-2022-question-43"
+    },
+    {
+     "year": 2018,
+     "type": "nat",
+     "q": "Consider a matrix A = uvᵀ where u = (1, 2)ᵀ and v = (1, 1)ᵀ. Note that vᵀ denotes the transpose of v. The largest eigenvalue of A is ________.",
+     "options": [],
+     "answer": "3",
+     "explanation": "A·u = u(vᵀu), and vᵀu = 1 + 2 = 3, so u is an eigenvector with eigenvalue 3. A has rank 1, so its other eigenvalue is 0. Check with the trace: A has rows (1, 1) and (2, 2), trace 3 = 3 + 0. The largest eigenvalue is 3.",
+     "source": "https://gateoverflow.in/204091/gate-cse-2018-question-17"
+    },
+    {
+     "year": 2018,
+     "type": "mcq",
+     "q": "Consider a matrix P whose only eigenvectors are the multiples of (1, 4)ᵀ.\n\nConsider the following statements.\n\nI. P does not have an inverse\n\nII. P has a repeated eigenvalue\n\nIII. P cannot be diagonalized\n\nWhich one of the following options is correct?",
+     "options": [
+      "Only I and III are necessarily true",
+      "Only II is necessarily true",
+      "Only I and II are necessarily true",
+      "Only II and III are necessarily true"
+     ],
+     "answer": "D",
+     "explanation": "P is 2 × 2, since its eigenvectors live in ℝ². If it had two different eigenvalues, it would have two independent eigenvectors, but it has only one direction. So its eigenvalue is repeated; II is true. With only one independent eigenvector instead of two, P cannot be diagonalised; III is true. The repeated eigenvalue need not be 0. For example, P with rows (5, −1) and (16, −3) has trace 2 and determinant −15 + 16 = 1, so its eigenvalue is 1 twice, and P − I with rows (4, −1) and (16, −4) has only multiples of (1, 4) in its null space. This P is invertible, so I is not necessarily true. The answer is D.",
+     "source": "https://gateoverflow.in/204100/gate-cse-2018-question-26"
+    }
+   ]
+  },
+  {
+   "id": "la-projections",
+   "title": "Projections, Orthogonal and Idempotent Matrices",
+   "summary": "Projecting a vector onto a line or a subspace, the projection matrix and least squares, and the properties of projection, idempotent, orthogonal and reflection matrices. A DA syllabus favourite that also feeds into regression and PCA.",
+   "syllabusPoints": [
+    "Matrices, projection matrix, orthogonal matrix, idempotent matrix, partition matrix and their properties, quadratic forms.",
+    "Eigenvalues and eigenvectors, determinant, rank, nullity, projections."
+   ],
+   "sections": [
+    {
+     "heading": "Projecting onto a line",
+     "body": "Projection answers a simple question: what is the closest point to b on a given line or plane?\n\nTake a line through the origin in the direction of a non-zero vector a. The closest point p to b on that line is a multiple of a, say p = c·a. The leftover error e = b − p must be perpendicular to a, otherwise we could move along the line and get closer. Setting a·(b − c·a) = 0 gives\n\nc = (a·b)/(a·a), so p = ((a·b)/(a·a))·a.\n\n**Worked example.** Project b = (3, 1) onto the line through a = (1, 1).\n\nStep 1: a·b = 3 + 1 = 4, and a·a = 1 + 1 = 2.\n\nStep 2: c = 4/2 = 2, so p = (2, 2).\n\nStep 3: the error is e = b − p = (1, −1). Check that e is perpendicular to a: 1 − 1 = 0. Good.\n\nThe same projection can be written with a matrix. The **projection matrix onto the line** is\n\nP = (a·aᵀ)/(aᵀa).\n\nFor a = (1, 1), a·aᵀ has rows (1, 1) and (1, 1), and aᵀa = 2, so P has rows (1/2, 1/2) and (1/2, 1/2). Then P·(3, 1) = (2, 2), as before. This P has rank 1."
+    },
+    {
+     "heading": "Projecting onto a subspace and least squares",
+     "body": "Now project b onto the column space of an m × n matrix A with independent columns. The projection is p = A·x̂ for some weights x̂, and the error b − A·x̂ must be perpendicular to every column of A. That condition is\n\nAᵀ(b − A·x̂) = 0, so AᵀA·x̂ = Aᵀb.\n\nThese are the **normal equations**. Since the columns are independent, AᵀA is invertible, and\n\nx̂ = (AᵀA)⁻¹Aᵀb, p = A(AᵀA)⁻¹Aᵀb.\n\nSo the projection matrix onto the column space is **P = A(AᵀA)⁻¹Aᵀ**.\n\nWhen A·x = b has no exact solution, x̂ is the **least squares** solution: it makes ‖b − A·x‖ as small as possible. This is exactly linear regression.\n\n**Worked example.** Fit a line y = c + m·x to the points (0, 1), (1, 3) and (2, 4).\n\nStep 1: the rows of A are (1, 0), (1, 1), (1, 2), and b = (1, 3, 4).\n\nStep 2: AᵀA has rows (3, 3) and (3, 5). Aᵀb = (1 + 3 + 4, 0 + 3 + 8) = (8, 11).\n\nStep 3: solve 3c + 3m = 8 and 3c + 5m = 11. Subtracting gives 2m = 3, so m = 1.5. Then c = (8 − 4.5)/3 = 7/6.\n\nStep 4: the fitted values are 7/6, 8/3 and 25/6. The errors are −1/6, 1/3 and −1/6. They add to zero, and so does their dot product with (0, 1, 2), confirming the error is perpendicular to both columns."
+    },
+    {
+     "heading": "Properties of projection matrices",
+     "body": "An orthogonal projection matrix P has two defining properties:\n\n1. **P² = P.** Projecting twice is the same as projecting once, because a point already on the subspace stays put.\n2. **Pᵀ = P.** It is symmetric.\n\nFrom these follow many facts:\n\n- The eigenvalues are only 0 and 1. Vectors in the subspace have eigenvalue 1, and vectors perpendicular to it have eigenvalue 0.\n- rank(P) = trace(P) = dimension of the subspace being projected onto.\n- I − P is also a projection. It projects onto the orthogonal complement, the set of vectors perpendicular to the subspace.\n- P·(I − P) = 0.\n- Unless P = I, P is singular.\n- If Q has orthonormal columns spanning the subspace, the formula simplifies to P = Q·Qᵀ.\n\n**Worked example.** Find the trace of P = A(AᵀA)⁻¹Aᵀ when A is a 10 × 3 matrix of rank 3.\n\nUsing trace(XY) = trace(YX), trace(P) = trace((AᵀA)⁻¹AᵀA) = trace(I₃) = 3. So P projects onto a 3-dimensional space, and its rank is also 3.\n\nIn regression this P is called the hat matrix, and its trace counts the number of fitted parameters."
+    },
+    {
+     "heading": "Idempotent matrices in general",
+     "body": "A matrix with A² = A is called idempotent. Every projection matrix is idempotent, but an idempotent matrix need not be symmetric. Non-symmetric idempotent matrices are **oblique projections**: they still project onto a subspace, but along a slanted direction rather than straight down.\n\nExample: the matrix with rows (1, 1) and (0, 0). Squaring gives rows (1, 1) and (0, 0) again, so it is idempotent, but it is not symmetric.\n\nFacts true for every idempotent matrix A:\n\n- Each eigenvalue is 0 or 1.\n- A is always diagonalisable.\n- trace(A) = rank(A).\n- I − A is idempotent too, and A(I − A) = 0.\n- rank(A) + rank(I − A) = n.\n- The only invertible idempotent matrix is I. If A is invertible, multiply A² = A by A⁻¹ to get A = I.\n- det(A) is 0 or 1.\n\n**Worked example.** A 4 × 4 idempotent matrix has trace 3. Find det(A + I).\n\nThe eigenvalues of A are 1 three times and 0 once, since the trace counts the ones. The eigenvalues of A + I are 2, 2, 2 and 1. The determinant is 2 × 2 × 2 × 1 = 8."
+    },
+    {
+     "heading": "Orthogonal matrices",
+     "body": "A square matrix Q is **orthogonal** when QᵀQ = I. Equivalently, its columns, and also its rows, form an orthonormal set, and Q⁻¹ = Qᵀ.\n\nOrthogonal matrices are the rigid motions: they keep lengths and angles.\n\n- ‖Q·x‖ = ‖x‖ for every x.\n- (Q·x)·(Q·y) = x·y.\n- det(Q) = +1 or −1. Plus one means a rotation, minus one means a reflection is involved.\n- Every eigenvalue has absolute value 1, so the real ones are ±1.\n- The product of two orthogonal matrices is orthogonal, and so is the inverse.\n\n**Examples.**\n\n- Rotation by θ: rows (cos θ, −sin θ) and (sin θ, cos θ). Determinant cos²θ + sin²θ = 1.\n- Any permutation matrix, which reorders coordinates.\n- Reflection H = I − 2·u·uᵀ for a unit vector u, also called a Householder matrix.\n\n**The reflection H in detail.** H is symmetric and orthogonal, so H² = I. It sends u to −u and leaves every vector perpendicular to u unchanged. So its eigenvalues are −1 once and +1 repeated n − 1 times, its trace is n − 2, and its determinant is −1.\n\nA matrix can be orthogonal without being symmetric, like a rotation, and symmetric without being orthogonal, like 2I. Only matrices with both properties satisfy Q² = I."
+    },
+    {
+     "heading": "Orthonormal columns that are not square",
+     "body": "A tall m × n matrix Q with m > n can have orthonormal columns. Then QᵀQ = I with size n, but QQᵀ is not the identity. Instead, QQᵀ is the m × m projection onto the column space of Q.\n\nThis distinction appears in GATE true-or-false questions.\n\n**Worked example.** Let Q be the 3 × 1 matrix with entries (1, 2, 2)/3.\n\nStep 1: QᵀQ = (1 + 4 + 4)/9 = 1. So the single column is a unit vector.\n\nStep 2: QQᵀ = (1/9)·[rows (1, 2, 2), (2, 4, 4), (2, 4, 4)]. This is a 3 × 3 matrix of rank 1 and trace (1 + 4 + 4)/9 = 1.\n\nStep 3: it is the projection onto the line through (1, 2, 2). Applying it to (1, 2, 2) returns (1, 2, 2), and applying it to (2, −1, 0), which is perpendicular, gives zero.\n\n**Linking to Gram–Schmidt.** Any matrix A with independent columns factors as A = QR, with Q having orthonormal columns and R upper triangular. Then the projection onto the column space of A is simply QQᵀ, which avoids computing (AᵀA)⁻¹."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- P² = P alone does not make P an orthogonal projection. It also needs Pᵀ = P.\n- A projection matrix other than I is singular, so it has no inverse.\n- For a projection, trace = rank. This is the fastest way to get the dimension of the target subspace.\n- QᵀQ = I does not imply QQᵀ = I unless Q is square.\n- Orthogonal matrices have determinant ±1, but a matrix with determinant ±1 need not be orthogonal.\n- The eigenvalues of an orthogonal matrix lie on the unit circle; for a rotation they are complex.\n- In least squares, the error vector is perpendicular to every column of A, so Aᵀ times the error is the zero vector.\n- When projecting onto a line through a, divide by aᵀa. Forgetting this is the most common slip."
+    }
+   ],
+   "keyPoints": [
+    "Projection of b onto a: ((a·b)/(a·a))·a; projection matrix aaᵀ/(aᵀa).",
+    "Projection onto the column space of A: P = A(AᵀA)⁻¹Aᵀ; normal equations AᵀA·x̂ = Aᵀb.",
+    "Orthogonal projection: P² = P and Pᵀ = P; eigenvalues 0 and 1; rank = trace.",
+    "I − P projects onto the orthogonal complement; P(I − P) = 0.",
+    "Idempotent: A² = A; eigenvalues 0 or 1; trace = rank; only invertible one is I.",
+    "Orthogonal: QᵀQ = I, Q⁻¹ = Qᵀ, preserves length, det = ±1, |λ| = 1.",
+    "Householder H = I − 2uuᵀ: symmetric, orthogonal, H² = I, det = −1, trace n − 2.",
+    "Tall Q with orthonormal columns: QᵀQ = I but QQᵀ is a projection, not I."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Projection (linear algebra)",
+     "url": "https://en.wikipedia.org/wiki/Projection_(linear_algebra)"
+    },
+    {
+     "title": "Wikipedia – Orthogonal matrix",
+     "url": "https://en.wikipedia.org/wiki/Orthogonal_matrix"
+    },
+    {
+     "title": "Wikipedia – Idempotent matrix",
+     "url": "https://en.wikipedia.org/wiki/Idempotent_matrix"
+    },
+    {
+     "title": "Wikipedia – Least squares",
+     "url": "https://en.wikipedia.org/wiki/Least_squares"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Let a = (1, 2, 2)ᵀ and P = (a·aᵀ)/(aᵀa). What is the first component of P·(3, 0, 0)ᵀ? Give the answer to two decimal places.",
+     "options": [],
+     "answer": "0.32 to 0.34",
+     "explanation": "aᵀa = 1 + 4 + 4 = 9. P·b = ((a·b)/9)·a. Here a·b = 3·1 = 3, so P·b = (3/9)·(1, 2, 2) = (1/3)·(1, 2, 2). The first component is 1/3 ≈ 0.33."
+    },
+    {
+     "type": "msq",
+     "q": "P is the 5 × 5 matrix of orthogonal projection onto a 2-dimensional subspace of R⁵. Which statements are true?",
+     "options": [
+      "trace(P) = 2",
+      "det(P) = 0",
+      "P has eigenvalue 1 with multiplicity 3",
+      "(I − P)² = I − P"
+     ],
+     "answer": "A;B;D",
+     "explanation": "P has eigenvalue 1 on the 2-dimensional subspace and 0 on its 3-dimensional complement. So the trace is 1 + 1 = 2, making A true, and C false since 1 appears only twice. Because 0 is an eigenvalue, det(P) = 0, so B is true. I − P is the projection onto the complement, and (I − P)² = I − 2P + P² = I − P, so D is true."
+    },
+    {
+     "type": "nat",
+     "q": "Let u be a unit vector in R⁶ and H = I − 2u·uᵀ. What is the trace of H?",
+     "options": [],
+     "answer": "4",
+     "explanation": "trace(I) = 6. trace(u·uᵀ) = uᵀu = 1, since u is a unit vector. So trace(H) = 6 − 2·1 = 4. Equivalently, H has eigenvalue −1 once and +1 five times, and −1 + 5 = 4."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of the following matrices is orthogonal?",
+     "options": [
+      "Rows (1, 1) and (1, −1)",
+      "Rows (0.6, −0.8) and (0.8, 0.6)",
+      "Rows (1, 0) and (1, 1)",
+      "Rows (2, 0) and (0, 0.5)"
+     ],
+     "answer": "B",
+     "explanation": "For B, each column has length √(0.36 + 0.64) = 1, and the dot product of the columns is 0.6·(−0.8) + 0.8·0.6 = 0, so the columns are orthonormal. In A the columns are orthogonal but each has length √2. In C the columns (1, 1) and (0, 1) are not orthogonal. In D the determinant is 1 but the columns have lengths 2 and 0.5. Only B is orthogonal."
+    },
+    {
+     "type": "nat",
+     "q": "Least squares: find the slope m of the best-fit line y = c + m·x through the points (0, 0), (1, 1), (2, 1), (3, 2).",
+     "options": [],
+     "answer": "0.6",
+     "explanation": "AᵀA has rows (4, 6) and (6, 14), since there are 4 points, the x values sum to 6, and their squares sum to 0 + 1 + 4 + 9 = 14. Aᵀb = (0 + 1 + 1 + 2, 0 + 1 + 2 + 6) = (4, 9). Solve 4c + 6m = 4 and 6c + 14m = 9. Multiply the first by 1.5: 6c + 9m = 6. Subtract from the second: 5m = 3, so m = 0.6."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "msq",
+     "q": "Let M = (Iₙ − (1/n)·11ᵀ) be a matrix, where 1 = (1, 1, 1, …, 1)ᵀ ∈ ℝⁿ and Iₙ is the identity matrix of order n. Which of the following options is/are correct?",
+     "options": [
+      "Mᵀ = M",
+      "M² = Iₙ",
+      "Trace(M) = n",
+      "M is a projection matrix"
+     ],
+     "answer": "A;D",
+     "explanation": "Both Iₙ and 11ᵀ are symmetric, so M is symmetric; A is true. Note that 1ᵀ1 = n, so (11ᵀ)² = 1(1ᵀ1)1ᵀ = n·11ᵀ. Then M² = I − (2/n)11ᵀ + (1/n²)·n·11ᵀ = I − (1/n)11ᵀ = M. So M is idempotent and symmetric, an orthogonal projection; D is true, and M² = M ≠ I, so B is false. The trace is n − (1/n)·n = n − 1, so C is false. The answer is A and D.",
+     "source": "https://db.gateoverflow.in/523172/gate-da-2026-question-42"
+    },
+    {
+     "year": 2026,
+     "type": "nat",
+     "q": "Let A = (Iₙ − (1/n)·11ᵀ) be a matrix, where 1 = (1, 1, 1, …, 1)ᵀ ∈ ℝⁿ and Iₙ is the identity matrix of order n.\n\nThe value of max over S of xᵀAx, where S = {x ∈ ℝⁿ | xᵀx = 1}, is ________. (Answer in integer)",
+     "options": [],
+     "answer": "1",
+     "explanation": "A is the projection onto the vectors whose entries add to zero, so it is symmetric with A² = A. Its eigenvalues are therefore only 0 and 1: the all-ones direction gets 0 and every perpendicular direction gets 1. For a unit vector x, xᵀAx lies between the smallest and largest eigenvalue. So the maximum is the largest eigenvalue, 1, reached for example at x = (1, −1, 0, …, 0)/√2.",
+     "source": "https://db.gateoverflow.in/523159/gate-da-2026-question-55"
+    },
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Let M be the 2 × 2 matrix with rows (cos θ, −sin θ) and (sin θ, cos θ), where θ = 2π/5, and I₂ is the 2 × 2 identity matrix. Which of the following options is equal to M²⁰²⁶?",
+     "options": [
+      "M²",
+      "M",
+      "M⁻¹",
+      "I₂"
+     ],
+     "answer": "B",
+     "explanation": "M is the orthogonal matrix of a rotation by θ. Multiplying rotations adds their angles, so Mᵏ is the rotation by kθ. Five rotations by 2π/5 make a full turn of 2π, so M⁵ = I₂. Divide 2026 by 5: 2026 = 5 × 405 + 1. So M²⁰²⁶ = (M⁵)⁴⁰⁵·M = M. The answer is B.",
+     "source": "https://db.gateoverflow.in/523204/gate-da-2026-question-11"
+    },
+    {
+     "year": 2025,
+     "type": "msq",
+     "q": "An n × n matrix A with real entries satisfies the property: ‖Ax‖² = ‖x‖², for all x ∈ ℝⁿ, where ‖·‖ denotes the Euclidean norm. Which of the following statements is/are ALWAYS correct?",
+     "options": [
+      "A must be orthogonal",
+      "A = I, where I denotes the identity matrix, is the only solution",
+      "The eigenvalues of A are either +1 or −1",
+      "A has full rank"
+     ],
+     "answer": "A;D",
+     "explanation": "‖Ax‖² = xᵀAᵀAx and ‖x‖² = xᵀx. Equality for every x forces AᵀA = I, because the symmetric matrix AᵀA − I gives a zero quadratic form only when it is zero. So A is orthogonal; A is true. A rotation by 90 degrees also preserves length, so B is false, and its eigenvalues are ±i, so C is false. An orthogonal matrix has inverse Aᵀ, so it has full rank; D is true. The answer is A and D.",
+     "source": "https://gateoverflow.in/460980/gate-da-2025-question-42"
+    },
+    {
+     "year": 2024,
+     "type": "msq",
+     "q": "Let ℝ be the set of real numbers, U be a subspace of ℝ³ and M ∈ ℝ³ˣ³ be the matrix corresponding to the projection on to the subspace U. Which of the following statements is/are TRUE?",
+     "options": [
+      "If U is a 1-dimensional subspace of ℝ³, then the null space of M is a 1-dimensional subspace.",
+      "If U is a 2-dimensional subspace of ℝ³, then the null space of M is a 1-dimensional subspace.",
+      "M² = M",
+      "M³ = M"
+     ],
+     "answer": "B;C;D",
+     "explanation": "A projection keeps vectors in U and sends their perpendicular complement to zero. So the null space of M is the complement of U, with dimension 3 − dim U. If U is a line, the null space is a plane of dimension 2, so A is false. If U is a plane, the null space is a line of dimension 1, so B is true. Projecting twice is the same as once, so M² = M, and then M³ = M²·M = M·M = M. The answer is B, C and D.",
+     "source": "https://db.gateoverflow.in/422923/gate-ds%26ai-2024-question-39"
+    }
+   ]
+  },
+  {
+   "id": "la-lu-svd",
+   "title": "LU Decomposition and Singular Value Decomposition",
+   "summary": "Factoring a matrix as L times U by recording the steps of elimination, solving systems with it, and the singular value decomposition A = UΣVᵀ with its link to rank, norms and low-rank approximation. LU is on both syllabi; SVD is asked in DA.",
+   "syllabusPoints": [
+    "LU decomposition, singular value decomposition.",
+    "Linear Algebra: Matrices, determinants, system of linear equations, eigenvalues and eigenvectors, LU decomposition."
+   ],
+   "sections": [
+    {
+     "heading": "Why factor a matrix",
+     "body": "Often we need to solve A·x = b for the same A but many different right-hand sides b. Running full elimination each time costs O(n³) every time. Instead we do the elimination once, store what it did, and then each new b costs only O(n²).\n\nThat stored record is the LU decomposition:\n\nA = L·U,\n\nwhere L is lower triangular and U is upper triangular. In the common **Doolittle** form, L has ones on its diagonal.\n\nTriangular matrices are easy to work with. Their determinants are products of diagonal entries, and systems with them are solved by simple substitution. So the factorisation turns one hard problem into two easy ones."
+    },
+    {
+     "heading": "Finding L and U by elimination",
+     "body": "U is simply the row echelon form you reach by Gaussian elimination without row swaps. L stores the multipliers you used.\n\nIf you subtract m times row j from row i, then m goes into position (i, j) of L.\n\n**Worked example.** Factor A with rows (2, 1, 1), (4, 3, 3) and (8, 7, 9).\n\nStep 1: clear column 1. Row 2 minus 2 × row 1 gives (0, 1, 1); the multiplier 2 goes into L at (2, 1). Row 3 minus 4 × row 1 gives (0, 3, 5); the multiplier 4 goes into L at (3, 1).\n\nStep 2: clear column 2. Row 3 minus 3 × row 2 gives (0, 0, 2); the multiplier 3 goes into L at (3, 2).\n\nStep 3: read off the factors.\n\nU has rows (2, 1, 1), (0, 1, 1), (0, 0, 2).\n\nL has rows (1, 0, 0), (2, 1, 0), (4, 3, 1).\n\nStep 4: check the last row of L·U: 4·(2, 1, 1) + 3·(0, 1, 1) + 1·(0, 0, 2) = (8, 7, 9). Correct.\n\n**Bonus:** det(A) = det(L)·det(U) = 1 × (2·1·2) = 4.\n\n**Solving for unknown entries.** GATE sometimes gives L and U with letters and asks you to match A. Multiply out row by row; each product gives one equation, and the first row of U always equals the first row of A when L has a unit diagonal."
+    },
+    {
+     "heading": "Solving a system with LU",
+     "body": "To solve A·x = b with A = L·U, write U·x = y. Then:\n\n1. **Forward substitution:** solve L·y = b from the top down.\n2. **Back substitution:** solve U·x = y from the bottom up.\n\n**Worked example.** With the L and U above, solve A·x = (4, 10, 24).\n\nForward step, L·y = b:\n\n- y₁ = 4.\n- 2y₁ + y₂ = 10, so y₂ = 10 − 8 = 2.\n- 4y₁ + 3y₂ + y₃ = 24, so y₃ = 24 − 16 − 6 = 2.\n\nBack step, U·x = y:\n\n- 2x₃ = 2, so x₃ = 1.\n- x₂ + x₃ = 2, so x₂ = 1.\n- 2x₁ + x₂ + x₃ = 4, so x₁ = 1.\n\nSo x = (1, 1, 1). Check the first equation of A: 2 + 1 + 1 = 4. Correct.\n\n**Costs.** Computing L and U takes about n³/3 multiplications, Θ(n³). Each forward or back substitution takes about n²/2, Θ(n²). So after one factorisation, every extra right-hand side is cheap. Computing an inverse this way means solving for the n columns of I, which is still Θ(n³) overall."
+    },
+    {
+     "heading": "When LU exists, pivoting and variants",
+     "body": "LU without row swaps exists exactly when elimination never meets a zero pivot. A clean test: all leading principal minors (the top-left 1 × 1, 2 × 2, … determinants) must be non-zero for an invertible A.\n\n**Example of failure.** The matrix with rows (0, 1) and (1, 0) has a zero in the first pivot position. No L with unit diagonal and upper U can produce it. The fix is to swap the rows first.\n\n**Pivoting.** With row swaps recorded in a permutation matrix P, every invertible matrix has a factorisation **P·A = L·U**. In practice, partial pivoting swaps in the largest available pivot for numerical stability.\n\n**Variants.**\n\n- **Doolittle:** L has ones on the diagonal. This is the default in most GATE questions.\n- **Crout:** U has ones on the diagonal instead.\n- **LDU:** pull the pivots out of U into a diagonal D, so both L and U have unit diagonals. This form is unique when it exists.\n- **Cholesky:** for a symmetric positive definite A, A = L·Lᵀ with positive diagonal entries in L. It costs about half as much as LU.\n\n**Worked Cholesky example.** A with rows (4, 2) and (2, 5). l₁₁ = √4 = 2. l₂₁ = 2/2 = 1. l₂₂ = √(5 − 1²) = 2. So L has rows (2, 0) and (1, 2), and L·Lᵀ gives back rows (4, 2) and (2, 5)."
+    },
+    {
+     "heading": "The singular value decomposition",
+     "body": "Every real m × n matrix, of any shape and any rank, can be written as\n\nA = U·Σ·Vᵀ,\n\nwhere U is an m × m orthogonal matrix, V is an n × n orthogonal matrix, and Σ is an m × n matrix that is zero except for non-negative numbers σ₁ ≥ σ₂ ≥ … on its diagonal. These σ's are the **singular values**.\n\n**How to compute them.**\n\n1. Form AᵀA, which is n × n, symmetric and positive semidefinite.\n2. Its eigenvalues are σ₁², σ₂², …. Take square roots to get the singular values.\n3. Its orthonormal eigenvectors are the columns of V, called right singular vectors.\n4. For each non-zero σᵢ, the left singular vector is uᵢ = A·vᵢ/σᵢ. These are the columns of U, and they are eigenvectors of AAᵀ.\n\n**Worked example.** Let A have rows (3, 0) and (4, 5).\n\nStep 1: AᵀA has rows (3·3 + 4·4, 3·0 + 4·5) and (20, 0 + 25), that is, rows (25, 20) and (20, 25).\n\nStep 2: its eigenvalues: trace 50 and determinant 625 − 400 = 225, so λ² − 50λ + 225 = 0, giving λ = 45 and λ = 5.\n\nStep 3: the singular values are √45 = 3√5 ≈ 6.71 and √5 ≈ 2.24.\n\nStep 4: check: σ₁·σ₂ = √225 = 15, which equals |det A| = |15 − 0| = 15. For a square matrix, the product of the singular values is always |det A|."
+    },
+    {
+     "heading": "What singular values tell you",
+     "body": "Singular values summarise a matrix very compactly.\n\n- **Rank** = the number of non-zero singular values.\n- **Spectral norm** ‖A‖₂, the largest stretch of any unit vector, equals σ₁.\n- **Frobenius norm**: the sum of squares of all entries of A equals σ₁² + σ₂² + ….\n- **Symmetric matrices**: the singular values are the absolute values of the eigenvalues. For symmetric positive semidefinite matrices, singular values and eigenvalues are the same.\n- **Orthogonal matrices**: all singular values are 1.\n- **Rank-one sum**: A = σ₁u₁v₁ᵀ + σ₂u₂v₂ᵀ + …, one term per non-zero singular value.\n\n**Best low-rank approximation (Eckart–Young).** Keeping only the first k terms of that sum gives the closest rank-k matrix to A. The error in spectral norm is σₖ₊₁. This is the mathematics behind image compression and principal component analysis.\n\n**Worked example.** Find the singular values of the 2 × 3 matrix with rows (1, 1, 0) and (0, 0, 0).\n\nAAᵀ is the 2 × 2 matrix with rows (2, 0) and (0, 0). Its eigenvalues are 2 and 0. The non-zero singular value is √2, and the rank is 1. It is often easier to use AAᵀ when A is wide, because it is smaller; the non-zero eigenvalues of AᵀA and AAᵀ are always the same.\n\n**Pseudo-inverse.** Inverting the non-zero singular values gives A⁺ = V·Σ⁺·Uᵀ, which produces the least squares solution x = A⁺b."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- In Doolittle LU, the diagonal of L is all ones and the pivots sit on the diagonal of U. In Crout it is the other way round.\n- L stores the multipliers with a plus sign, even though you subtracted.\n- Not every invertible matrix has an LU factorisation without row swaps. A zero leading minor blocks it.\n- Singular values are square roots of eigenvalues of AᵀA, not the eigenvalues of A itself, unless A is symmetric positive semidefinite.\n- Singular values are never negative, and they are sorted from largest to smallest.\n- AᵀA and AAᵀ have different sizes but the same non-zero eigenvalues.\n- For a square matrix, the product of the singular values is |det A|, not det A.\n- The number of non-zero singular values is the rank, even for matrices that are not diagonalisable."
+    }
+   ],
+   "keyPoints": [
+    "A = LU: U is the echelon form from elimination; L holds the multipliers with ones on its diagonal (Doolittle).",
+    "Solve A·x = b with LU: forward solve L·y = b, then back solve U·x = y.",
+    "Factorisation Θ(n³); each extra right-hand side Θ(n²).",
+    "LU without pivoting needs non-zero leading principal minors; in general PA = LU.",
+    "Cholesky: symmetric positive definite A = LLᵀ.",
+    "SVD: A = UΣVᵀ with U, V orthogonal; σᵢ = √(eigenvalues of AᵀA).",
+    "Rank = number of non-zero singular values; ‖A‖₂ = σ₁; Frobenius norm² = Σσᵢ².",
+    "Symmetric A: singular values = |eigenvalues|; square A: ∏σᵢ = |det A|.",
+    "Truncated SVD gives the best rank-k approximation (Eckart–Young)."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – LU decomposition",
+     "url": "https://en.wikipedia.org/wiki/LU_decomposition"
+    },
+    {
+     "title": "Wikipedia – Singular value decomposition",
+     "url": "https://en.wikipedia.org/wiki/Singular_value_decomposition"
+    },
+    {
+     "title": "Wikipedia – Cholesky decomposition",
+     "url": "https://en.wikipedia.org/wiki/Cholesky_decomposition"
+    },
+    {
+     "title": "GATE Overflow – questions tagged lu-decomposition",
+     "url": "https://gateoverflow.in/tag/lu-decomposition"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "In the Doolittle LU decomposition of the matrix with rows (3, 1) and (6, 5), what is the (2, 2) entry of U?",
+     "options": [],
+     "answer": "3",
+     "explanation": "The multiplier for row 2 is 6/3 = 2, so l₂₁ = 2. Row 2 minus 2 × row 1 is (6 − 6, 5 − 2) = (0, 3). So U has rows (3, 1) and (0, 3), and its (2, 2) entry is 3. Check: det(A) = 15 − 6 = 9 = 3 × 3."
+    },
+    {
+     "type": "nat",
+     "q": "Find the largest singular value of the matrix with rows (2, 0) and (0, −3).",
+     "options": [],
+     "answer": "3",
+     "explanation": "AᵀA is diagonal with entries 4 and 9. Its eigenvalues are 4 and 9, so the singular values are 2 and 3. The largest is 3. The minus sign on the eigenvalue −3 disappears because singular values are never negative."
+    },
+    {
+     "type": "mcq",
+     "q": "The rank of a 4 × 6 real matrix whose singular values are 5, 2, 0 and 0 is",
+     "options": [
+      "0",
+      "2",
+      "4",
+      "6"
+     ],
+     "answer": "B",
+     "explanation": "The rank equals the number of non-zero singular values. Here 5 and 2 are non-zero, so the rank is 2."
+    },
+    {
+     "type": "nat",
+     "q": "A = LU with L having rows (1, 0) and (2, 1), and U having rows (1, 3) and (0, 4). Solve A·x = (5, 18) and report x₁.",
+     "options": [],
+     "answer": "-1",
+     "explanation": "Forward step: L·y = (5, 18) gives y₁ = 5, then 2·5 + y₂ = 18, so y₂ = 8. Back step: U·x = (5, 8) gives 4x₂ = 8, so x₂ = 2, then x₁ + 3·2 = 5, so x₁ = −1. Check with A = LU, which has rows (1, 3) and (2, 10): 1·(−1) + 3·2 = 5 and 2·(−1) + 10·2 = 18."
+    },
+    {
+     "type": "nat",
+     "q": "The singular values of a 3 × 3 matrix A are 4, 3 and 1. What is the sum of the squares of all nine entries of A?",
+     "options": [],
+     "answer": "26",
+     "explanation": "The sum of squares of all entries is the squared Frobenius norm, which equals the sum of the squared singular values. That is 4² + 3² + 1² = 16 + 9 + 1 = 26."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "msq",
+     "q": "Consider a system of linear equations PX = Q where P ∈ ℝ³ˣ³ and Q ∈ ℝ³ˣ¹. Suppose P has an LU decomposition, P = LU, where L has rows (1, 0, 0), (l₂₁, 1, 0), (l₃₁, l₃₂, 1) and U has rows (u₁₁, u₁₂, u₁₃), (0, u₂₂, u₂₃), (0, 0, u₃₃).\n\nWhich of the following statement(s) is/are TRUE?",
+     "options": [
+      "The system PX = Q can be solved by first solving LY = Q and then UX = Y.",
+      "If P is invertible, then both L and U are invertible.",
+      "If P is singular, then at least one of the diagonal elements of U is zero.",
+      "If P is symmetric, then both L and U are symmetric."
+     ],
+     "answer": "A;B;C",
+     "explanation": "Writing UX = Y turns PX = LUX = Q into LY = Q, so solving LY = Q and then UX = Y works; A is true. det(P) = det(L)·det(U) = 1·u₁₁u₂₂u₃₃. If P is invertible this is non-zero, so U is invertible, and L always is since its diagonal is all ones; B is true. If P is singular, u₁₁u₂₂u₃₃ = 0, so some diagonal entry of U is zero; C is true. L is lower triangular and U upper triangular, so neither is symmetric unless it is diagonal; for a symmetric P the factors are related by U = D·Lᵀ, not symmetric themselves, so D is false. The answer is A, B and C.",
+     "source": "https://gateoverflow.in/460801/gate-cse-2025-set-2-question-34"
+    },
+    {
+     "year": 2024,
+     "type": "nat",
+     "q": "Let u = (1, 2, 3, 4, 5)ᵀ, and let σ₁, σ₂, σ₃, σ₄, σ₅ be the singular values of the matrix M = uuᵀ (where uᵀ is the transpose of u). The value of ∑ (i = 1 to 5) σᵢ is ________.",
+     "options": [],
+     "answer": "55",
+     "explanation": "M = uuᵀ is symmetric with rank 1. Its only non-zero eigenvalue is uᵀu = 1 + 4 + 9 + 16 + 25 = 55, and the other four eigenvalues are 0. For a symmetric positive semidefinite matrix, the singular values equal the eigenvalues. So the singular values are 55, 0, 0, 0, 0, and their sum is 55.",
+     "source": "https://db.gateoverflow.in/422911/gate-ds%26ai-2024-question-51"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "Consider solving the following system of simultaneous equations using LU decomposition.\n\nx₁ + x₂ − 2x₃ = 4\n\nx₁ + 3x₂ − x₃ = 7\n\n2x₁ + x₂ − 5x₃ = 7\n\nwhere L and U are denoted as L with rows (L₁₁, 0, 0), (L₂₁, L₂₂, 0), (L₃₁, L₃₂, L₃₃) and U with rows (U₁₁, U₁₂, U₁₃), (0, U₂₂, U₂₃), (0, 0, U₃₃).\n\nWhich one of the following is the correct combination of values for L₃₂, U₃₃, and x₁?",
+     "options": [
+      "L₃₂ = 2, U₃₃ = −1/2, x₁ = −1",
+      "L₃₂ = 2, U₃₃ = 2, x₁ = −1",
+      "L₃₂ = −1/2, U₃₃ = 2, x₁ = 0",
+      "L₃₂ = −1/2, U₃₃ = −1/2, x₁ = 0"
+     ],
+     "answer": "D",
+     "explanation": "Use the usual Doolittle form, with ones on the diagonal of L. Row 2 minus 1 × row 1 gives (0, 2, 1), so L₂₁ = 1. Row 3 minus 2 × row 1 gives (0, −1, −1), so L₃₁ = 2. To clear the −1 below the pivot 2, subtract (−1/2) × the new row 2, so L₃₂ = −1/2. The new row 3 becomes (0, 0, −1 + 1/2) = (0, 0, −1/2), so U₃₃ = −1/2. Solving the system by back substitution gives x₃ = −1, x₂ = 2 and x₁ = 4 − 2 − 2 = 0. The answer is D.",
+     "source": "https://gateoverflow.in/371901/gate-cse-2022-question-35"
+    },
+    {
+     "year": 2015,
+     "set": 1,
+     "type": "nat",
+     "q": "In the LU decomposition of the matrix with rows (2, 2) and (4, 9), if the diagonal elements of U are both 1, then the lower diagonal entry l₂₂ of L is ________.",
+     "options": [],
+     "answer": "5",
+     "explanation": "With U having ones on its diagonal (the Crout form), write L with rows (l₁₁, 0), (l₂₁, l₂₂) and U with rows (1, u₁₂), (0, 1). Matching the first column of A: l₁₁ = 2 and l₂₁ = 4. Matching the (1, 2) entry: l₁₁·u₁₂ = 2, so u₁₂ = 1. Matching the (2, 2) entry: l₂₁·u₁₂ + l₂₂ = 9, so 4 + l₂₂ = 9 and l₂₂ = 5.",
+     "source": "https://questions.examside.com/past-years/gate/question/in-the-lu-decomposition-of-the-matrix-left-matrix-2015-set-1-marks-1-0wvq0wmfqmfxss1h.htm"
+    }
+   ]
+  }
+ ]
+}

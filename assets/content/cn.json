@@ -1,0 +1,981 @@
+{
+ "id": "cn",
+ "exam": "CSE",
+ "title": "Computer Networks",
+ "topics": [
+  {
+   "id": "cn-layering-switching",
+   "title": "Layering and Switching",
+   "summary": "Why networks are built as a stack of layers, what each OSI and TCP/IP layer does, how circuit, packet and virtual-circuit switching differ, and how to compute delays, throughput and the bandwidth-delay product.",
+   "syllabusPoints": [
+    "Principles of Layering.",
+    "Basics of switching (circuit, packet and virtual circuit) and performance metrics."
+   ],
+   "sections": [
+    {
+     "heading": "Why networks are built in layers",
+     "body": "Sending a message across the world involves many separate problems. Bits must be turned into signals on a wire. Frames must reach the next machine on the same link. Packets must find a path across many networks. And the receiving program must get the data complete and in order.\n\nInstead of solving all of this in one huge program, we split the work into **layers**. Each layer does one job and offers a service to the layer above it. It uses the service of the layer below it, without caring how that layer works inside.\n\nThree ideas make layering work:\n\n- **Service**: what a layer promises to the layer above, for example reliable delivery of bytes.\n- **Interface**: how the layer above asks for that service.\n- **Protocol**: the rules two peer layers on different machines follow when they talk to each other, such as message formats and what to do on a timeout.\n\nThe big benefit is independence. You can replace Wi-Fi with Ethernet at the bottom, and your browser never notices. The cost is some overhead, because every layer adds its own header, and sometimes a little duplicated work, such as error checks at more than one layer."
+    },
+    {
+     "heading": "The OSI reference model",
+     "body": "The OSI model has seven layers. Learn them from the bottom up with the phrase \"Please Do Not Throw Sausage Pizza Away\".\n\n| Layer | Name | Main job | Data unit |\n|---|---|---|---|\n| 1 | Physical | Send raw bits as signals; voltages, cables, bit rate | Bit |\n| 2 | Data link | Framing, error detection, access to a shared link, hop-to-hop delivery | Frame |\n| 3 | Network | Logical addressing and routing across many networks | Packet |\n| 4 | Transport | Process-to-process delivery, reliability, flow and congestion control | Segment |\n| 5 | Session | Opening, managing and closing dialogues; checkpoints | Data |\n| 6 | Presentation | Data format, encoding, compression, encryption | Data |\n| 7 | Application | Services used by programs, such as web and mail | Message |\n\nA key point GATE likes: the **data link layer** delivers between two machines on the **same link** (hop to hop). The **network layer** delivers from the **source host to the destination host**, across many hops. The **transport layer** delivers from a **process on one host to a process on the other host**, using port numbers.\n\nAnother favourite: which layer does what. Routing is layer 3. Framing and MAC addresses are layer 2. Encryption and compression are presentation-layer jobs in OSI. Dialogue control and synchronisation points belong to the session layer."
+    },
+    {
+     "heading": "The TCP/IP stack and encapsulation",
+     "body": "The Internet actually uses the TCP/IP stack. It is usually taught with five layers: physical, data link, network (IP), transport (TCP or UDP) and application. The OSI session and presentation jobs are simply done inside the application, if they are needed at all.\n\n**Encapsulation** is how layers cooperate. On the way down at the sender:\n\n1. The application produces a message, for example an HTTP request.\n2. The transport layer adds a TCP header with port numbers, making a segment.\n3. The network layer adds an IP header with source and destination IP addresses, making a packet, also called a datagram.\n4. The data link layer adds a header with MAC addresses and a trailer with a CRC, making a frame.\n5. The physical layer sends the bits.\n\nAt the receiver the headers are removed in the reverse order. Each layer reads only its own header.\n\nDevices are classified by the highest layer they understand:\n\n- A **hub** or **repeater** works at layer 1. It just copies bits to every port.\n- A **switch** or **bridge** works at layer 2. It reads MAC addresses.\n- A **router** works at layer 3. It reads IP addresses and picks the next hop.\n- Hosts implement all five layers. Gateways and proxies may work up to the application layer.\n\nSo a router along the path processes only the physical, data link and network layers. It does not look at TCP, at least in the pure layered model."
+    },
+    {
+     "heading": "Circuit, packet and virtual-circuit switching",
+     "body": "Switching is about how data moves through the intermediate nodes.\n\n**Circuit switching**, as in the old telephone network, first sets up a dedicated path and reserves capacity on every link of it. Then data flows with no queuing and in order. When the call ends, the circuit is torn down. Reserved capacity is wasted during silence, and the setup takes time.\n\n**Packet switching with datagrams**, as in IP, splits data into packets. Each packet carries the full destination address, and each router forwards it independently. Different packets may take different paths, may be delayed in queues, and may arrive out of order or be lost. There is no setup, and links are shared on demand, which is efficient for bursty traffic.\n\n**Virtual-circuit switching** is a middle path. A route is chosen once, during a setup phase, and every switch on it stores an entry for the connection. Packets then carry only a short **virtual circuit identifier** instead of the full address. All packets follow the same path, so they arrive in order. Resources may or may not be reserved. Examples are ATM, Frame Relay and MPLS.\n\n| Feature | Circuit | Datagram | Virtual circuit |\n|---|---|---|---|\n| Setup phase | Yes | No | Yes |\n| Address in each packet | None | Full address | Short VC number |\n| Path | Fixed | Can change per packet | Fixed |\n| In-order delivery | Yes | Not guaranteed | Yes |\n| Router failure | Call is lost | Packets reroute | VC is lost |\n\n**Store and forward**: in packet switching, a router must receive the whole packet before it starts sending it on the next link. This is why packet size matters for delay."
+    },
+    {
+     "heading": "Delay, throughput and the bandwidth-delay product",
+     "body": "These definitions appear in almost every CN numerical.\n\n- **Transmission delay** is the time to push all bits of a packet onto the link: L/R, where L is the packet length in bits and R is the bit rate. A 1000-bit packet on a 1 Mbps link takes 1 millisecond.\n- **Propagation delay** is the time for one bit to travel the length of the link: d/v, where d is the distance and v is the signal speed, usually 2 × 10⁸ metres per second in cable. 2000 km takes 10 milliseconds.\n- **Queuing delay** is the waiting time in a router buffer. **Processing delay** is the time to read the header and decide where to send the packet. Questions usually say to ignore both.\n- **Round-trip time (RTT)** is the time for a signal to go to the other end and come back, about twice the propagation delay when frames are tiny.\n- **Throughput** is the useful data actually delivered per second. It can never exceed the slowest link on the path, called the bottleneck.\n- **Bandwidth-delay product** is R times the propagation delay. It tells how many bits are on the wire at one moment, in flight. A 100 Mbps link with 20 milliseconds of propagation holds 100 × 10⁶ × 0.02 = 2 × 10⁶ bits.\n\nBe careful with units. In networking, 1 Mbps means 10⁶ bits per second, and 1 KB of data in a file is usually 1000 bytes unless the question says 1024. Always convert bytes to bits by multiplying by 8."
+    },
+    {
+     "heading": "Worked example: circuit versus packet switching",
+     "body": "A file of 8000 bits goes from host A to host B through two routers, so there are three links. Each link is 1 Mbps. Ignore propagation, queuing and processing delays.\n\n**Case 1: one big packet, store and forward.**\n\n1. Transmission time per link is 8000 / 10⁶ = 8 milliseconds.\n2. Each router must receive the whole packet before forwarding it.\n3. So the total is 3 links × 8 ms = 24 milliseconds.\n\n**Case 2: eight packets of 1000 bits each, headers ignored.**\n\n1. One packet takes 1 millisecond per link.\n2. The first packet reaches B after 3 links × 1 ms = 3 ms.\n3. While it moves on, the next packets follow right behind it, one every millisecond, like a pipeline.\n4. The last packet leaves A at the 8 ms mark, and needs 2 more links, arriving at 8 + 2 = 10 milliseconds.\n5. The general formula for n packets over k links is (n + k − 1) × (one packet's transmission time). Here (8 + 3 − 1) × 1 = 10 ms.\n\n**Case 3: circuit switching with a 5 ms setup.**\n\n1. Once the circuit exists, the bits flow through without being stored.\n2. The total is setup plus one transmission: 5 + 8 = 13 milliseconds.\n\nThe lesson: splitting into smaller packets cuts delay because of pipelining. But each packet carries a header, so very small packets waste bandwidth. GATE has asked for the packet size that minimises total time when every packet adds a fixed header; then you write the total time as a function of packet size and pick the best option."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Data link delivers hop to hop; network layer delivers host to host; transport layer delivers process to process. Do not mix them up.\n- Routers do not run TCP in the layered model. They work up to layer 3.\n- A virtual circuit packet carries a short VC identifier, not the full destination address. Only the setup message carries the full address.\n- Datagram packets may arrive out of order; virtual-circuit packets arrive in order.\n- In store-and-forward, add a full transmission time for every link, not just once.\n- For n packets over k links, use (n + k − 1) transmission times, then add k propagation delays if propagation is not zero.\n- Do not forget to multiply bytes by 8, and use 10⁶ for mega when the question talks about link speed.\n- Throughput of a path is limited by its slowest link."
+    }
+   ],
+   "keyPoints": [
+    "OSI layers bottom up: physical, data link, network, transport, session, presentation, application.",
+    "Data units: bit, frame, packet (datagram), segment, message.",
+    "Hub works at layer 1, switch and bridge at layer 2, router at layer 3.",
+    "Data link is hop to hop, network is host to host, transport is process to process.",
+    "Circuit switching reserves a path; datagram switching routes each packet; virtual circuits fix the path and use a short VC number.",
+    "Transmission delay = L/R; propagation delay = d/v.",
+    "Store and forward over k links: n packets take (n + k − 1)·(L/R) plus k propagation delays.",
+    "Bandwidth-delay product = R × propagation delay = bits in flight.",
+    "Throughput is limited by the bottleneck link."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – OSI model",
+     "url": "https://en.wikipedia.org/wiki/OSI_model"
+    },
+    {
+     "title": "Wikipedia – Virtual circuit",
+     "url": "https://en.wikipedia.org/wiki/Virtual_circuit"
+    },
+    {
+     "title": "Wikipedia – Packet switching",
+     "url": "https://en.wikipedia.org/wiki/Packet_switching"
+    },
+    {
+     "title": "Wikipedia – Bandwidth-delay product",
+     "url": "https://en.wikipedia.org/wiki/Bandwidth-delay_product"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A file of 8000 bits is sent from host A to host B over three links in series (two store-and-forward routers in between). Every link runs at 1 Mbps. The file is split into 8 packets of 1000 bits each, and headers, propagation, queuing and processing delays are ignored. How long, in milliseconds, after A starts sending does B receive the last bit?",
+     "options": [],
+     "answer": "10",
+     "explanation": "One packet needs 1000 / 10⁶ = 1 millisecond on each link. The packets move in a pipeline, so n packets over k links take (n + k − 1) packet times. Here n = 8 and k = 3. So the time is (8 + 3 − 1) × 1 = 10 milliseconds."
+    },
+    {
+     "type": "mcq",
+     "q": "Which layer of the OSI model is responsible for delivering data from a process on the source host to the correct process on the destination host?",
+     "options": [
+      "Network layer",
+      "Data link layer",
+      "Transport layer",
+      "Session layer"
+     ],
+     "answer": "C",
+     "explanation": "The network layer only gets a packet from host to host. The data link layer works hop to hop on one link. The transport layer uses port numbers to hand data to the correct process, so it gives process-to-process delivery. The answer is the transport layer."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about virtual-circuit packet switching are TRUE?",
+     "options": [
+      "A path is set up before data packets are sent.",
+      "Every data packet carries the full destination address.",
+      "Packets of one connection arrive in the order they were sent.",
+      "Bandwidth on every link is always reserved exclusively, exactly as in circuit switching."
+     ],
+     "answer": "A;C",
+     "explanation": "A virtual circuit has a setup phase that fixes the route, so A is true. After setup, data packets carry only a short VC identifier, not the full address, so B is false. All packets follow the same path, so they stay in order, and C is true. Reservation of resources is optional in virtual circuits, so D is false. The answer is A and C."
+    },
+    {
+     "type": "nat",
+     "q": "A link has a bit rate of 100 Mbps and a one-way propagation delay of 20 milliseconds. How many bits can be in flight on the link at one time (the bandwidth-delay product)?",
+     "options": [],
+     "answer": "2000000",
+     "explanation": "The bandwidth-delay product is the bit rate times the propagation delay. That is 100 × 10⁶ bits per second times 0.02 seconds. This gives 2 × 10⁶, which is 2000000 bits."
+    },
+    {
+     "type": "mcq",
+     "q": "Which device separates broadcast domains?",
+     "options": [
+      "Hub",
+      "Repeater",
+      "Switch",
+      "Router"
+     ],
+     "answer": "D",
+     "explanation": "A hub and a repeater copy bits to every port, so they separate nothing. A switch gives each port its own collision domain, but it still floods broadcast frames to all ports. A router does not forward layer 2 broadcasts between its interfaces, so each router interface is a separate broadcast domain. The answer is the router."
+    }
+   ],
+   "pyqs": []
+  },
+  {
+   "id": "cn-data-link",
+   "title": "Data Link Layer: Framing, Error Detection and Flow Control",
+   "summary": "How the data link layer marks frame boundaries, detects errors with parity, Hamming codes, checksums and CRC, and keeps a link busy with stop-and-wait, Go-Back-N and Selective Repeat. GATE asks CRC remainders, Hamming bits, efficiency and window or sequence-number sizes.",
+   "syllabusPoints": [
+    "Data link layer: error detection, Medium Access Control, Ethernet.",
+    "Basics of switching (circuit, packet and virtual circuit) and performance metrics."
+   ],
+   "sections": [
+    {
+     "heading": "Framing: where does a frame start and end?",
+     "body": "The physical layer delivers a plain stream of bits. The data link layer must cut this stream into **frames**, so the receiver knows where each one begins and ends. There are three classic methods.\n\n**Character count.** The header says how many bytes follow. It is simple, but if the count gets corrupted, the receiver loses track of every later frame. It is rarely used alone.\n\n**Byte stuffing.** Each frame starts and ends with a special FLAG byte. If the FLAG byte happens to appear inside the data, the sender puts an ESC byte in front of it. If an ESC byte appears in the data, it is escaped too, with another ESC. The receiver removes every ESC that it finds and treats the next byte as plain data.\n\n**Bit stuffing.** Used by HDLC. The flag is the bit pattern 01111110, which is six 1s between two 0s. To stop this pattern from appearing inside the data, the sender inserts a 0 after **every run of five consecutive 1s** in the data. The receiver deletes a 0 that comes right after five 1s.\n\nExample: the data 01111110 becomes 011111010 after stuffing. After the fifth 1, a 0 is inserted, and then the remaining 1 and 0 follow.\n\nA useful count: a run of fourteen 1s gets two stuffed zeros, one after the fifth 1 and one after the tenth. The counter restarts after every stuffed bit."
+    },
+    {
+     "heading": "Error detection basics: parity and Hamming distance",
+     "body": "Noise can flip bits. We add **redundant bits** so the receiver can notice, or even fix, the damage.\n\n**Single parity bit.** Add one bit so that the total number of 1s is even (even parity). It catches any odd number of flipped bits, but misses any even number, such as two flips.\n\n**Two-dimensional parity.** Arrange data in a grid and add a parity bit to every row and every column. It can detect all 1, 2 and 3-bit errors and can correct a single-bit error, because the bad row and the bad column cross at the wrong bit.\n\n**Hamming distance** between two codewords is the number of positions where they differ. For example, 10110 and 11100 differ in two positions, so their distance is 2. The **minimum distance d** of a code is the smallest distance between any two valid codewords. It decides the power of the code:\n\n- To **detect** up to s errors, we need d ≥ s + 1.\n- To **correct** up to t errors, we need d ≥ 2t + 1.\n\nSo a code with minimum distance 4 can detect 3 errors, or correct 1 error. Correcting 2 errors needs a distance of at least 5.\n\n**Bits needed to correct one error.** With m data bits and r check bits, every one of the m + r positions, plus the case \"no error\", needs its own syndrome. So 2ʳ ≥ m + r + 1. For m = 4 this gives r = 3, the (7,4) Hamming code. For m = 8 it gives r = 4, a 12-bit codeword."
+    },
+    {
+     "heading": "Hamming code step by step",
+     "body": "In a Hamming code, check bits sit at the positions that are powers of two: 1, 2, 4, 8 and so on. Every other position holds data. The check bit at position p covers every position whose binary number has the p bit set. With even parity, each check bit makes its group have an even number of 1s.\n\n- Position 1 checks 1, 3, 5, 7, 9, 11.\n- Position 2 checks 2, 3, 6, 7, 10, 11.\n- Position 4 checks 4, 5, 6, 7, 12.\n- Position 8 checks 8, 9, 10, 11, 12.\n\n**Example: encode the data 1011 with the (7,4) code.**\n\n1. Put data bits at positions 3, 5, 6 and 7: position 3 = 1, position 5 = 0, position 6 = 1, position 7 = 1.\n2. Check bit 1 covers positions 3, 5 and 7, holding 1, 0 and 1. That is two 1s, already even, so bit 1 = 0.\n3. Check bit 2 covers 3, 6 and 7, holding 1, 1 and 1. That is three 1s, so bit 2 = 1.\n4. Check bit 4 covers 5, 6 and 7, holding 0, 1 and 1. That is two 1s, so bit 4 = 0.\n5. The codeword, positions 1 to 7, is 0 1 1 0 0 1 1.\n\n**Decoding.** Suppose position 6 flips and we receive 0 1 1 0 0 0 1. Recheck each group. Group 1 (positions 1, 3, 5, 7) has 0, 1, 0, 1, which is even, so it gives 0. Group 2 (positions 2, 3, 6, 7) has 1, 1, 0, 1, which is odd, so it gives 1. Group 4 (positions 4, 5, 6, 7) has 0, 0, 0, 1, which is odd, so it gives 1. Reading the results as group 4, group 2, group 1 gives 110, which is 6. So bit 6 is wrong, and we flip it back."
+    },
+    {
+     "heading": "CRC and the Internet checksum",
+     "body": "**Cyclic redundancy check.** Treat the bits as a polynomial with coefficients 0 or 1. The sender and receiver agree on a **generator** polynomial G of degree r, which has r + 1 bits. To send data D:\n\n1. Append r zeros to D.\n2. Divide by G using modulo-2 arithmetic, which is XOR with no carries or borrows.\n3. The r-bit remainder is the CRC. Replace the appended zeros with it and send.\n4. The receiver divides the whole received frame by G. A remainder of zero means no error was detected.\n\n**Example.** Data 1101011011 with generator 10011, which is x⁴ + x + 1, of degree 4. Append four zeros to get 11010110110000. Do the long division with XOR, bringing down one bit at a time, and the remainder comes out as 1110. So the frame sent is 11010110111110.\n\nWhat CRC catches, with a generator of degree r:\n\n- All single-bit errors, as long as G has more than one term.\n- All burst errors of length r or less.\n- All errors with an odd number of flipped bits, if G has x + 1 as a factor.\n- An error pattern E goes undetected only when E is exactly divisible by G.\n\n**Internet checksum.** Used by IP, TCP and UDP. Split the data into 16-bit words, add them using **one's complement** addition, which means any carry out of the top is added back at the bottom, and send the complement of the sum. A small 8-bit illustration: add 10110011 and 01101110. The sum is 1 0010 0001, nine bits, so wrap the carry around to get 00100010. The complement is 11011101, which is the checksum. The receiver adds all words, including the checksum, wraps carries, and should get all 1s. The checksum is weaker than CRC; for example, swapping two words goes unnoticed."
+    },
+    {
+     "heading": "Flow control: stop-and-wait and sliding windows",
+     "body": "Flow control stops a fast sender from flooding a slow receiver, and recovers lost frames using acknowledgements (ACKs) and timeouts. Let Tt be the transmission time of a frame and Tp the one-way propagation delay. Define a = Tp / Tt.\n\n**Stop-and-wait.** Send one frame, then wait for its ACK. One cycle takes Tt + 2·Tp, ignoring the ACK's own transmission time. The useful part is Tt. So the efficiency is\n\nη = Tt / (Tt + 2·Tp) = 1 / (1 + 2a).\n\nOn a long or fast link, a is large and the link sits idle most of the time. Throughput is η times the bit rate. One sequence bit (frames numbered 0 and 1) is enough.\n\n**Sliding window.** The sender may have up to W frames sent but not yet acknowledged. In one cycle of Tt + 2·Tp, it can send W frames, so\n\nη = min(1, W / (1 + 2a)).\n\nTo keep the link fully busy, W must be at least 1 + 2a.\n\n**Go-Back-N (GBN).** The receiver accepts frames only in order; its window is 1. If a frame is lost, the receiver discards everything after it, and the sender, after a timeout, resends that frame and every frame after it. With k-bit sequence numbers, the sender window can be at most 2ᵏ − 1.\n\n**Selective Repeat (SR).** The receiver buffers out-of-order frames and ACKs each frame separately. Only the lost frame is resent. Sender and receiver windows are equal, and each can be at most 2ᵏ⁻¹, half the sequence space. If the window were larger, an old retransmitted frame could be mistaken for a new one with the same number.\n\nACKs in GBN are usually **cumulative**: ACK n means everything before n arrived."
+    },
+    {
+     "heading": "Worked example: efficiency and sequence numbers",
+     "body": "A link runs at 1 Mbps. Frames are 1000 bits. The one-way propagation delay is 10 milliseconds. Ignore ACK size and processing time.\n\n1. Transmission time Tt = 1000 / 10⁶ seconds = 1 millisecond.\n2. a = Tp / Tt = 10 / 1 = 10.\n3. Stop-and-wait efficiency is 1 / (1 + 2a) = 1 / 21, about 4.76 percent.\n4. Throughput with stop-and-wait is about 0.0476 × 1 Mbps, roughly 47.6 kbps.\n5. For 100 percent efficiency we need W ≥ 1 + 2a = 21 frames.\n6. With Go-Back-N we need 2ᵏ − 1 ≥ 21. Since 2⁴ − 1 = 15 is too small and 2⁵ − 1 = 31 is enough, k = 5 bits.\n7. With Selective Repeat we need 2ᵏ⁻¹ ≥ 21. Since 2⁵ = 32 is enough and 2⁴ = 16 is not, k − 1 = 5, so k = 6 bits.\n\n**Including the ACK.** If the ACK frame is not negligible, the cycle becomes Tt(data) + Tp + Tt(ack) + Tp. Some GATE questions include it, so read the question carefully.\n\n**Counting retransmissions in Go-Back-N.** Suppose the window is 3 and every 5th frame sent is lost, while ACKs never get lost. When a frame is lost, the sender resends it together with the frames after it that were already sent in the window. Write out the sequence of transmissions one by one, counting each send, and mark which ones are lost. Questions of this type are best solved by careful listing rather than a formula."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- In bit stuffing, insert the 0 after five 1s of data, even when the next data bit is a 0.\n- Detect s errors needs distance s + 1; correct t errors needs 2t + 1.\n- For a CRC of degree r, append r zeros, not r + 1. The generator itself has r + 1 bits.\n- CRC uses XOR division. There is no borrowing.\n- Stop-and-wait efficiency uses 2·Tp, the round trip, not one Tp.\n- Go-Back-N window ≤ 2ᵏ − 1. Selective Repeat window ≤ 2ᵏ⁻¹. Do not swap them.\n- When the question gives a window size W and asks for minimum sequence-number bits, the answer for GBN is the smallest k with 2ᵏ ≥ W + 1, and for SR the smallest k with 2ᵏ ≥ 2W.\n- Rounding: when a window must be an integer, round up, because a smaller window will not reach the target utilisation."
+    }
+   ],
+   "keyPoints": [
+    "Bit stuffing: insert a 0 after every five consecutive 1s; the flag is 01111110.",
+    "Detect s errors: minimum distance s + 1. Correct t errors: minimum distance 2t + 1.",
+    "Single-error-correcting Hamming code needs 2ʳ ≥ m + r + 1; check bits sit at positions 1, 2, 4, 8.",
+    "CRC: append r zeros (r = degree of generator), divide with XOR, send the remainder.",
+    "CRC with degree r catches all bursts of length ≤ r.",
+    "Stop-and-wait efficiency = 1/(1 + 2a), with a = Tp/Tt.",
+    "Sliding window efficiency = min(1, W/(1 + 2a)).",
+    "Go-Back-N: sender window ≤ 2ᵏ − 1, receiver window 1. Selective Repeat: both windows ≤ 2ᵏ⁻¹.",
+    "Internet checksum: one's complement sum of 16-bit words, then complement."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Cyclic redundancy check",
+     "url": "https://en.wikipedia.org/wiki/Cyclic_redundancy_check"
+    },
+    {
+     "title": "Wikipedia – Hamming code",
+     "url": "https://en.wikipedia.org/wiki/Hamming_code"
+    },
+    {
+     "title": "Wikipedia – Sliding window protocol",
+     "url": "https://en.wikipedia.org/wiki/Sliding_window_protocol"
+    },
+    {
+     "title": "GATE Overflow – questions tagged sliding-window",
+     "url": "https://gateoverflow.in/tag/sliding-window?start=30"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Bit stuffing (HDLC style, flag 01111110) is applied to a data block consisting of a single 0, followed by fourteen 1s, followed by a single 0. How many bits are stuffed?",
+     "options": [],
+     "answer": "2",
+     "explanation": "The sender inserts a 0 after every run of five consecutive 1s, and the count restarts after each stuffed bit. In fourteen 1s, a 0 is inserted after the 5th 1. The count restarts, and another 0 is inserted after the next five 1s, which is the 10th 1. Only four 1s remain, which is fewer than five, so nothing more is stuffed. The total is 2 stuffed bits."
+    },
+    {
+     "type": "mcq",
+     "q": "The data 101110 is sent using CRC with generator polynomial x³ + 1. What is the CRC (the remainder) appended to the data?",
+     "options": [
+      "011",
+      "101",
+      "110",
+      "001"
+     ],
+     "answer": "A",
+     "explanation": "The generator x³ + 1 is the bit string 1001, of degree 3, so append three zeros: 101110000. Divide with XOR. 1011 XOR 1001 = 0010; bring down bits to get 1010, and 1010 XOR 1001 = 0011. Bring down the next bits to get 1100, and 1100 XOR 1001 = 0101. Bring down the last bit to get 1010, and 1010 XOR 1001 = 0011. The remaining three bits are 011. So the CRC is 011."
+    },
+    {
+     "type": "nat",
+     "q": "A stop-and-wait protocol sends 1000-bit frames over a 1 Mbps link with a one-way propagation delay of 4.5 milliseconds. ACK size and processing time are negligible. What is the link efficiency in percent?",
+     "options": [],
+     "answer": "10",
+     "explanation": "Transmission time Tt = 1000 / 10⁶ = 1 millisecond. a = Tp / Tt = 4.5. Efficiency = 1 / (1 + 2a) = 1 / (1 + 9) = 1/10. That is 10 percent."
+    },
+    {
+     "type": "mcq",
+     "q": "A Selective Repeat protocol uses 4-bit sequence numbers. What is the maximum possible sender window size?",
+     "options": [
+      "7",
+      "8",
+      "15",
+      "16"
+     ],
+     "answer": "B",
+     "explanation": "With k-bit sequence numbers there are 2ᵏ = 16 numbers. In Selective Repeat the window can be at most half of this, 2ᵏ⁻¹, so that a retransmitted old frame is never confused with a new one. Half of 16 is 8. (15 would be the Go-Back-N limit.)"
+    },
+    {
+     "type": "mcq",
+     "q": "What is the minimum Hamming distance a code must have so that it can correct every pattern of up to 2 bit errors?",
+     "options": [
+      "3",
+      "4",
+      "5",
+      "6"
+     ],
+     "answer": "C",
+     "explanation": "To correct t errors, the minimum distance must be at least 2t + 1. With t = 2 this gives 2 × 2 + 1 = 5. With distance 5, a word with 2 errors is still closer to the original codeword than to any other. The answer is 5."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "Assume that a 12-bit Hamming codeword consisting of 8-bit data and 4 check bits is d₈d₇d₆d₅c₈d₄d₃d₂c₄d₁c₂c₁, where the data bits and the check bits are given in the following tables:\n\n| d₈ | d₇ | d₆ | d₅ | d₄ | d₃ | d₂ | d₁ |\n|---|---|---|---|---|---|---|---|\n| 1 | 1 | 0 | x | 0 | 1 | 0 | 1 |\n\n| c₈ | c₄ | c₂ | c₁ |\n|---|---|---|---|\n| y | 0 | 1 | 0 |\n\nWhich one of the following choices gives the correct values of x and y?\n\n(Note: the paper printed d₄ twice in the codeword; the 12-bit codeword above is the intended one.)",
+     "options": [
+      "x is 0 and y is 0",
+      "x is 0 and y is 1",
+      "x is 1 and y is 0",
+      "x is 1 and y is 1"
+     ],
+     "answer": "A",
+     "explanation": "Number the 12 positions from the right: c₁ is position 1, c₂ is 2, d₁ is 3, c₄ is 4, d₂ is 5, d₃ is 6, d₄ is 7, c₈ is 8, d₅ is 9, d₆ is 10, d₇ is 11, d₈ is 12. Check bit c₁ covers the odd positions 3, 5, 7, 9 and 11, which hold d₁ = 1, d₂ = 0, d₄ = 0, d₅ = x and d₇ = 1. With even parity, c₁ = 1 + 0 + 0 + x + 1 taken mod 2, which equals x. Since c₁ = 0, we get x = 0. As a check, c₂ covers 3, 6, 7, 10, 11, holding 1, 1, 0, 0, 1, three 1s, so c₂ = 1, which matches. Check bit c₈ covers positions 9, 10, 11 and 12, holding x = 0, 0, 1 and 1. That is two 1s, already even, so y = c₈ = 0. So x is 0 and y is 0.",
+     "source": "https://gateoverflow.in/357422/gate-cse-2021-set-1-question-29"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the sliding window flow-control protocol operating between a sender and a receiver over a full-duplex error-free link. Assume the following:\n\n- The time taken for processing the data frame by the receiver is negligible.\n- The time taken for processing the acknowledgement frame by the sender is negligible.\n- The sender has infinite number of frames available for transmission.\n- The size of the data frame is 2,000 bits and the size of the acknowledgement frame is 10 bits.\n- The link data rate in each direction is 1 Mbps (= 10⁶ bits per second).\n- One way propagation delay of the link is 100 milliseconds.\n\nThe minimum value of the sender's window size in terms of the number of frames, (rounded to the nearest integer) needed to achieve a link utilization of 50% is _______.",
+     "options": [],
+     "answer": "50 to 52",
+     "explanation": "The transmission time of a data frame is 2000 / 10⁶ seconds, which is 2 milliseconds. The transmission time of an ACK is 10 / 10⁶ seconds, which is 0.01 milliseconds. One full cycle, from the start of the first frame until its ACK is fully received, is 2 + 100 + 0.01 + 100 = 202.01 milliseconds. In that cycle the sender can send W frames, keeping the link busy for 2W milliseconds. Utilisation is 2W / 202.01, and we want this to be 0.5. So W = 0.5 × 202.01 / 2 = 50.5. The window must be a whole number, and 50 frames would fall just short, so the answer is 51, which lies in the official range of 50 to 52.",
+     "source": "https://gateoverflow.in/357402/gate-cse-2021-set-1-question-49"
+    }
+   ]
+  },
+  {
+   "id": "cn-mac-ethernet",
+   "title": "Medium Access Control, Ethernet and Bridging",
+   "summary": "How many stations share one channel: ALOHA, slotted ALOHA, CSMA, CSMA/CD with binary exponential backoff and token passing, then the Ethernet frame, MAC addresses, learning bridges, switches and the spanning tree. GATE asks throughput formulas, minimum frame size and backoff probabilities.",
+   "syllabusPoints": [
+    "Data link layer: error detection, Medium Access Control, Ethernet."
+   ],
+   "sections": [
+    {
+     "heading": "The multiple access problem",
+     "body": "When several stations share one medium, such as a single cable or a radio channel, two of them may transmit at the same time. Their signals overlap and both frames are destroyed. This is a **collision**. The Medium Access Control (MAC) sublayer, the lower part of the data link layer, decides who may send and when.\n\nThere are three families of solutions.\n\n- **Random access**: anyone may send whenever they want, and collisions are handled afterwards. ALOHA, CSMA, CSMA/CD and CSMA/CA belong here.\n- **Controlled access**: stations take turns. A central station can poll each one, or a special frame called the token is passed around, and only the holder may send.\n- **Channelisation**: split the channel itself, by frequency (FDMA), by time slots (TDMA) or by codes (CDMA).\n\nRandom access is simple and works well under light load. Controlled access avoids collisions and gives fair, bounded delay under heavy load, but wastes time passing turns when few stations have data."
+    },
+    {
+     "heading": "Pure and slotted ALOHA",
+     "body": "**Pure ALOHA**: send a frame whenever you have one. If no acknowledgement comes back, wait a random time and resend. Let T be the time to send one frame. A frame is safe only if no other frame starts within T before it or T after it, so the **vulnerable time is 2T**.\n\nLet G be the average number of frames offered by all stations per frame time, counting retries. Using a Poisson model, the throughput S, the number of successful frames per frame time, is:\n\nS = G·e^(−2G).\n\nThis is highest at G = 0.5, where S = 1/(2e), about **0.184, or 18.4 percent**.\n\n**Slotted ALOHA**: time is divided into slots of length T, and a frame may start only at a slot boundary. Now two frames collide only if they choose the same slot, so the **vulnerable time is T**. The throughput is:\n\nS = G·e^(−G),\n\nwhich is highest at G = 1, giving S = 1/e, about **0.368, or 36.8 percent**. Slotting doubles the best throughput.\n\n**Finite number of stations.** If N stations each send in a slot with probability p, the probability that a slot carries exactly one frame, a success, is N·p·(1 − p)^(N−1). For a particular station to succeed, it must send and all others must stay silent: p·(1 − p)^(N−1). The success probability per slot is largest when p = 1/N.\n\nExample: 4 stations, each sending with probability 0.25. Success probability = 4 × 0.25 × 0.75³ = 0.421875."
+    },
+    {
+     "heading": "CSMA and CSMA/CD",
+     "body": "**CSMA, carrier sense multiple access**, means listen before you talk. A station senses the channel and does not start while it hears someone else. Collisions still happen, because a signal takes time to travel. Two stations may both sense an idle channel and start within one propagation delay of each other.\n\nWhat to do when the channel is busy:\n\n- **1-persistent**: keep listening and send the moment it becomes idle. Fast, but if two stations are waiting they collide for sure.\n- **Non-persistent**: if busy, wait a random time and sense again. Fewer collisions, more idle time.\n- **p-persistent**: for slotted channels; when idle, send with probability p, or wait for the next slot with probability 1 − p.\n\n**CSMA/CD, collision detection**, is used by classic Ethernet. While sending, the station keeps listening. If it detects a collision, it stops at once, sends a short jam signal, and backs off.\n\nFor this to work, the sender must still be transmitting when the news of a collision comes back. The worst case is when the collision happens right at the far end, so the evidence needs a full round trip, 2·Tp. So the rule is:\n\n**Transmission time ≥ 2 × propagation delay**, which means **minimum frame size L ≥ 2·Tp·R**, where R is the bit rate.\n\nThe efficiency of CSMA/CD under heavy load is often approximated as 1 / (1 + 6.44a), where a = Tp / Tt. Shorter cables and longer frames make a smaller and the efficiency higher."
+    },
+    {
+     "heading": "Binary exponential backoff",
+     "body": "After a collision, Ethernet does not resend straight away, or the same stations would collide again. It uses **binary exponential backoff**.\n\n1. Time is measured in slot times. A slot time is the round-trip worst case, 512 bit times in classic Ethernet, which is 51.2 microseconds at 10 Mbps.\n2. After the **n-th collision** of the same frame, the station picks a random whole number K from 0 to 2ⁿ − 1, each equally likely.\n3. It waits K slot times and then tries again.\n4. The range stops growing after 10 collisions, so K is at most 1023, and the frame is dropped after 16 failed attempts.\n\nSo after the 1st collision K is 0 or 1. After the 2nd, K is 0, 1, 2 or 3. After the 3rd, K is one of 8 values, 0 to 7.\n\n**Worked example.** Stations A and B collide for the first time. Each picks K from {0, 1}. What is the chance that they collide again right away?\n\n1. They collide again if they pick the same K.\n2. The pairs are (0,0), (0,1), (1,0) and (1,1), all equally likely.\n3. Two of the four pairs match. So the probability of another collision is 2/4 = 0.5.\n\nIf both now collide a second time, each picks from {0, 1, 2, 3}, and the chance of a third collision is 4/16 = 0.25. The growing range is what makes repeated collisions less and less likely.\n\n**Capture effect**: if A wins once, A's next frame starts with a fresh small range while B is still using a larger range, so A tends to keep winning for a while."
+    },
+    {
+     "heading": "The Ethernet frame and MAC addresses",
+     "body": "An Ethernet (IEEE 802.3) frame looks like this:\n\n| Field | Size in bytes | Purpose |\n|---|---|---|\n| Preamble | 7 | Alternating 1s and 0s so the receiver can lock its clock |\n| Start frame delimiter | 1 | 10101011, marks the start |\n| Destination MAC | 6 | Who should receive it |\n| Source MAC | 6 | Who sent it |\n| Type or length | 2 | Which protocol is inside, such as IPv4, or the length |\n| Data | 46 to 1500 | The payload, padded to 46 if shorter |\n| CRC | 4 | Error detection over the frame |\n\nThe **minimum frame size is 64 bytes** and the **maximum is 1518 bytes**, counting from the destination address to the CRC, without the preamble. The 64-byte minimum, which is 512 bits, comes from the CSMA/CD rule for the original 10 Mbps Ethernet. The 1500-byte maximum data size is the familiar Ethernet **MTU**.\n\n**MAC addresses** are 48 bits, written as six pairs of hex digits, such as 3C:22:FB:10:4A:9E. The first 24 bits identify the manufacturer. The address FF:FF:FF:FF:FF:FF is the **broadcast** address. If the lowest bit of the first byte is 1, the address is a multicast address.\n\nClassic 10 Mbps Ethernet used **Manchester encoding**, where every bit has a transition in the middle. This makes the signal rate, the baud rate, twice the bit rate."
+    },
+    {
+     "heading": "Hubs, bridges, switches and the spanning tree",
+     "body": "A **hub** repeats every incoming bit on every other port. All stations on a hub share one collision domain.\n\nA **bridge** or **switch** works at layer 2. It keeps a **forwarding table** of MAC address, port pairs, and learns it by itself:\n\n1. When a frame arrives on port P, the switch records that the **source** MAC lives on port P. Learning always uses the source address.\n2. It then looks up the **destination** MAC.\n3. If the destination is on the same port the frame came from, it drops the frame. This is called filtering.\n4. If the destination is in the table on another port, it forwards the frame only there.\n5. If the destination is unknown, or is the broadcast address, it **floods** the frame on every port except the incoming one.\n\nEvery switch port is its own **collision domain**. But a switch floods broadcasts, so all its ports are in one **broadcast domain**. Only a router, or a VLAN, splits broadcast domains.\n\n**Counting example.** Two hubs, each with three PCs, plug into two ports of one switch. A third switch port goes to a router interface. Each hub, with its three PCs and its link to the switch, is one collision domain, so that gives 2. The switch-to-router link is another, giving 3 collision domains in total. Since nothing here is a router port except the one at the edge, all of it is a single broadcast domain.\n\n**Loops and the spanning tree.** If bridges are connected in a loop, a flooded frame would circle forever. The **Spanning Tree Protocol** fixes this. The bridge with the lowest ID becomes the root. Each other bridge picks its port with the cheapest path to the root as its root port, and each LAN segment picks one designated bridge to forward towards it. All other ports are blocked, leaving a loop-free tree."
+    },
+    {
+     "heading": "Worked example and common traps",
+     "body": "**Example: minimum frame size.** A CSMA/CD network runs at 1 Gbps on a 200 metre cable, with signal speed 2 × 10⁸ metres per second.\n\n1. Propagation delay Tp = 200 / (2 × 10⁸) seconds = 1 microsecond.\n2. The frame must last at least 2·Tp = 2 microseconds.\n3. Minimum frame = 2 × 10⁻⁶ × 10⁹ = 2000 bits, which is 250 bytes.\n\nIf the bit rate goes up ten times, the minimum frame grows ten times, or the cable must get ten times shorter. That is why Gigabit Ethernet on shared media needed tricks such as carrier extension.\n\n**Common traps**\n\n- Pure ALOHA peaks at G = 0.5 with 18.4 percent; slotted ALOHA peaks at G = 1 with 36.8 percent.\n- The vulnerable time is 2T for pure ALOHA and T for slotted ALOHA.\n- Minimum frame size uses the round trip: L = 2·Tp·R, not Tp·R.\n- After the n-th collision, K ranges over 0 to 2ⁿ − 1, giving 2ⁿ choices, not 2ⁿ − 1 choices.\n- The Ethernet minimum of 64 bytes and maximum of 1518 bytes exclude the 8 bytes of preamble and SFD. The data field is 46 to 1500 bytes.\n- Switches learn from the source address and forward using the destination address.\n- A switch separates collision domains, not broadcast domains."
+    }
+   ],
+   "keyPoints": [
+    "Pure ALOHA: S = G·e^(−2G), maximum 1/(2e) ≈ 18.4% at G = 0.5.",
+    "Slotted ALOHA: S = G·e^(−G), maximum 1/e ≈ 36.8% at G = 1.",
+    "N stations sending with probability p: success per slot = N·p·(1 − p)^(N−1).",
+    "CSMA/CD needs transmission time ≥ 2·Tp, so minimum frame = 2·Tp·R.",
+    "Backoff after the n-th collision: K is uniform on 0 to 2ⁿ − 1, wait K slot times.",
+    "Ethernet frame: 64 to 1518 bytes; data 46 to 1500 bytes; 48-bit MAC addresses; 4-byte CRC.",
+    "Broadcast MAC is FF:FF:FF:FF:FF:FF.",
+    "Switches learn from source MACs, forward by destination MAC, flood unknown destinations.",
+    "Each switch port is a separate collision domain; routers separate broadcast domains."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – ALOHAnet",
+     "url": "https://en.wikipedia.org/wiki/ALOHAnet"
+    },
+    {
+     "title": "Wikipedia – Carrier-sense multiple access with collision detection",
+     "url": "https://en.wikipedia.org/wiki/Carrier-sense_multiple_access_with_collision_detection"
+    },
+    {
+     "title": "Wikipedia – Ethernet frame",
+     "url": "https://en.wikipedia.org/wiki/Ethernet_frame"
+    },
+    {
+     "title": "Wikipedia – Spanning Tree Protocol",
+     "url": "https://en.wikipedia.org/wiki/Spanning_Tree_Protocol"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "What is the maximum throughput of pure ALOHA, expressed as a percentage of the channel capacity? (Give your answer to one decimal place.)",
+     "options": [],
+     "answer": "18.3 to 18.5",
+     "explanation": "Pure ALOHA has throughput S = G·e^(−2G). Setting the derivative to zero gives G = 0.5. Then S = 0.5 × e^(−1) = 1/(2e). Since e is about 2.718, 1/(2e) is about 0.184. That is about 18.4 percent."
+    },
+    {
+     "type": "nat",
+     "q": "In a slotted ALOHA system, 4 stations each transmit in a given slot with probability 0.25, independently. What is the probability that the slot carries exactly one frame (a successful slot)? Give the answer to two decimal places.",
+     "options": [],
+     "answer": "0.42 to 0.43",
+     "explanation": "A slot succeeds when exactly one station sends. Pick which station sends: 4 ways. That station sends with probability 0.25, and each of the other 3 stays silent with probability 0.75. So the probability is 4 × 0.25 × 0.75³. 0.75³ = 0.421875, and 4 × 0.25 = 1. The answer is about 0.42."
+    },
+    {
+     "type": "nat",
+     "q": "A CSMA/CD network runs at 1 Gbps over a 200 m cable. The signal propagates at 2 × 10⁸ m/s. What is the minimum frame size in bytes for collisions to be detected reliably?",
+     "options": [],
+     "answer": "250",
+     "explanation": "Propagation delay Tp = 200 / (2 × 10⁸) = 10⁻⁶ seconds. The frame must last at least 2·Tp = 2 × 10⁻⁶ seconds. At 10⁹ bits per second, that is 2 × 10⁻⁶ × 10⁹ = 2000 bits. Dividing by 8 gives 250 bytes."
+    },
+    {
+     "type": "nat",
+     "q": "In Ethernet's binary exponential backoff, a station has just suffered its 3rd consecutive collision for the same frame. From how many different values of K (the number of slot times to wait) does it choose uniformly at random?",
+     "options": [],
+     "answer": "8",
+     "explanation": "After the n-th collision, K is chosen uniformly from 0 to 2ⁿ − 1. With n = 3, the range is 0 to 7. That is 8 possible values."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about hubs, bridges and switches are TRUE?",
+     "options": [
+      "Each port of a switch is a separate collision domain.",
+      "A hub separates collision domains between its ports.",
+      "A switch forwards a broadcast frame out of every port except the one it arrived on.",
+      "A learning bridge builds its table from the destination MAC addresses of incoming frames."
+     ],
+     "answer": "A;C",
+     "explanation": "A switch gives every port its own collision domain, so A is true. A hub just repeats bits to all ports, so all its ports share one collision domain, and B is false. Broadcast frames are flooded on all ports except the incoming one, so C is true. A bridge learns where a station lives from the source address of the frames it sends, not the destination, so D is false. The answer is A and C."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider an Ethernet segment with a transmission speed of 10⁸ bits/sec and a maximum segment length of 500 meters. If the speed of propagation of the signal in the medium is 2 × 10⁸ meters/sec, then the minimum frame size (in bits) required for collision detection is _______.",
+     "options": [],
+     "answer": "500",
+     "explanation": "The worst-case one-way propagation delay is 500 / (2 × 10⁸) seconds, which is 2.5 microseconds. For collision detection, the frame's transmission time must be at least the round trip, 2 × 2.5 = 5 microseconds. At 10⁸ bits per second, 5 microseconds holds 5 × 10⁻⁶ × 10⁸ = 500 bits. So the minimum frame size is 500 bits.",
+     "source": "https://gateoverflow.in/422852/gate-cse-2024-set-2-question-45"
+    }
+   ]
+  },
+  {
+   "id": "cn-ip-addressing",
+   "title": "IPv4, CIDR, Fragmentation, ARP, DHCP, ICMP and NAT",
+   "summary": "The IPv4 header, addresses and masks, subnetting and CIDR blocks, longest prefix match forwarding, how routers fragment datagrams, the helper protocols ARP, DHCP and ICMP, and network address translation. GATE asks subnet and CIDR arithmetic, fragment offsets and header-field questions.",
+   "syllabusPoints": [
+    "IPv4 - Fragmentation, CIDR Notation, Network Address Translation."
+   ],
+   "sections": [
+    {
+     "heading": "The IPv4 header",
+     "body": "IP is the network layer of the Internet. It is **connectionless** and **best effort**: each datagram is routed on its own, and IP makes no promise that it will arrive, arrive once, or arrive in order. The header is 20 bytes without options and at most 60 bytes.\n\n| Field | Bits | Meaning |\n|---|---|---|\n| Version | 4 | 4 for IPv4 |\n| Header length (IHL) | 4 | Header size in 4-byte words; 5 means 20 bytes, 15 means 60 bytes |\n| Type of service | 8 | Priority and congestion marking |\n| Total length | 16 | Header plus data in bytes, at most 65535 |\n| Identification | 16 | Same value in all fragments of one datagram |\n| Flags | 3 | DF (do not fragment) and MF (more fragments) |\n| Fragment offset | 13 | Where this fragment's data starts, in units of 8 bytes |\n| Time to live (TTL) | 8 | Decreased by 1 at every router; the packet is dropped at 0 |\n| Protocol | 8 | What is inside: 1 is ICMP, 6 is TCP, 17 is UDP |\n| Header checksum | 16 | Checks the header only |\n| Source and destination address | 32 each | IPv4 addresses |\n\n**What a router changes.** Every router decreases TTL by one. Because the header changed, it must also **recompute the header checksum**. If it fragments the packet, it also changes total length, flags and offset. Source and destination addresses stay the same, unless a NAT box is involved. The protocol field is never changed in normal forwarding.\n\nTTL stops packets from looping forever. The checksum covers only the header; the data is protected by TCP or UDP."
+    },
+    {
+     "heading": "Addresses, masks and special blocks",
+     "body": "An IPv4 address is 32 bits, written as four decimal numbers from 0 to 255, such as 192.168.10.77. Each address has a **network part** (the prefix) and a **host part**. The **subnet mask** has 1s over the prefix and 0s over the host part. A /24 mask is 255.255.255.0, a /26 is 255.255.255.192, and a /20 is 255.255.240.0.\n\nThe old **classful** scheme fixed the prefix by the first bits:\n\n| Class | First bits | First octet | Default prefix |\n|---|---|---|---|\n| A | 0 | 0 to 127 | /8 |\n| B | 10 | 128 to 191 | /16 |\n| C | 110 | 192 to 223 | /24 |\n| D | 1110 | 224 to 239 | multicast |\n| E | 1111 | 240 to 255 | reserved |\n\nSpecial addresses inside any block:\n\n- Host part all 0s is the **network address**; it names the network and is not given to a host.\n- Host part all 1s is the **directed broadcast** address of that network.\n- 255.255.255.255 is the limited broadcast on the local network.\n- 127.0.0.0/8 is loopback, for talking to yourself.\n\n**Private ranges**, which are not routed on the public Internet and need NAT, are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16.\n\nSo a block with prefix length n has 2^(32 − n) addresses, of which 2^(32 − n) − 2 can be given to hosts."
+    },
+    {
+     "heading": "Subnetting and CIDR",
+     "body": "**CIDR, classless inter-domain routing**, drops the class rules. A block is written as address/prefix length, such as 200.10.16.0/20, and the prefix can be any length. A valid block always starts at an address that is a multiple of its size.\n\n**Finding the network and broadcast address.** Take 192.168.10.77/27.\n\n1. A /27 leaves 5 host bits, so the block size is 2⁵ = 32.\n2. Only the last octet is affected. Blocks start at 0, 32, 64, 96 and so on.\n3. 77 lies between 64 and 95. So the network address is 192.168.10.64.\n4. The broadcast address is the last in the block, 192.168.10.95.\n5. Usable host addresses run from .65 to .94, which is 30 hosts.\n\n**Splitting a block into subnets.** An organisation gets 150.20.0.0/16 and needs 60 subnets. Borrowing s bits gives 2ˢ subnets, and 2⁶ = 64 ≥ 60, so borrow 6 bits. The subnet prefix becomes /22, and each subnet has 2^(32 − 22) − 2 = 1022 usable hosts.\n\n**Variable-length subnets.** Subnets can have different sizes. Hand out the largest first so each one lands on a boundary that is a multiple of its size.\n\n**Aggregation, or supernetting.** The four blocks 200.1.4.0/24, 200.1.5.0/24, 200.1.6.0/24 and 200.1.7.0/24 together cover 200.1.4.0 to 200.1.7.255. That is 1024 addresses starting at a multiple of 4 in the third octet, so a single route 200.1.4.0/22 covers all four. Aggregation keeps routing tables small.\n\nTo check if an address is in a block, AND the address with the mask and compare the result with the block's network address."
+    },
+    {
+     "heading": "Forwarding with longest prefix match",
+     "body": "A router's forwarding table lists prefixes and outgoing interfaces. When a packet arrives, the router checks the destination against every prefix. If several match, it picks the **longest** matching prefix, because that is the most specific route. A default route, 0.0.0.0/0, matches everything and is used only when nothing else matches.\n\n**Example.** The table is:\n\n| Prefix | Interface |\n|---|---|\n| 131.23.0.0/16 | 0 |\n| 131.23.128.0/17 | 1 |\n| 131.23.151.0/24 | 2 |\n| default | 3 |\n\nWhere does 131.23.151.76 go?\n\n1. It matches /16, since the first two octets are 131.23.\n2. The third octet 151 is 10010111 in binary. Its first bit is 1, so it is inside 131.23.128.0/17. It matches /17.\n3. The first three octets are 131.23.151, so it also matches /24.\n4. The longest match is /24. Send it on interface 2.\n\nWhere does 131.23.100.5 go? The third octet 100 is 01100100; its first bit is 0, so /17 fails, and /24 clearly fails. Only /16 matches, so interface 0.\n\nHosts do a simpler version. A host compares the destination with its own network using its mask. If the destination is on the same network, it delivers directly using ARP. Otherwise it sends the packet to its **default gateway** router."
+    },
+    {
+     "heading": "Fragmentation",
+     "body": "Every link has a **maximum transmission unit (MTU)**, the largest IP datagram it can carry. Ethernet's MTU is 1500 bytes. If a router must send a datagram that is larger than the next link's MTU, it **fragments** it, unless DF is set, in which case it drops it and sends an ICMP \"fragmentation needed\" error.\n\nRules:\n\n1. Every fragment gets its own copy of the IP header.\n2. The data in each fragment, except the last, must be a **multiple of 8 bytes**, because the offset counts 8-byte units.\n3. All fragments keep the original **identification** value.\n4. **MF = 1** on every fragment except the last one. The last has MF = 0.\n5. **Offset** = (position of the fragment's first data byte in the original data) ÷ 8.\n6. Fragments are **reassembled only at the final destination**, never at routers. Fragments can be fragmented again further along.\n7. IP never retransmits. If one fragment is lost, the whole datagram is discarded at the destination, and recovery is up to TCP.\n\n**Worked example.** A datagram has a 20-byte header and 2400 bytes of data, so its total length is 2420. The next link's MTU is 1000 bytes.\n\n1. Data space per fragment is 1000 − 20 = 980 bytes. The largest multiple of 8 not above 980 is 976.\n2. Fragment 1 carries bytes 0 to 975. Offset 0, MF = 1, total length 996.\n3. Fragment 2 carries bytes 976 to 1951. Offset 976 / 8 = 122, MF = 1, total length 996.\n4. Fragment 3 carries the remaining 2400 − 1952 = 448 bytes. Offset 1952 / 8 = 244, MF = 0, total length 468.\n\nOnly the first fragment contains the TCP or UDP header, so port numbers are visible only there."
+    },
+    {
+     "heading": "ARP, DHCP and ICMP",
+     "body": "These helper protocols make IP usable.\n\n**ARP, address resolution protocol**, finds the MAC address that belongs to an IP address on the same local network. The host broadcasts an ARP request, \"who has 192.168.1.20?\", to FF:FF:FF:FF:FF:FF. The owner replies directly, by **unicast**, with its MAC address. The answer is stored in an **ARP cache** for a while. To reach a host on another network, a host ARPs for its **default gateway's** MAC, not for the remote host's MAC. As a packet crosses routers, the MAC addresses change on every hop, but the IP addresses stay the same.\n\n**DHCP, dynamic host configuration protocol**, hands out IP addresses automatically. It runs over UDP, server port 67 and client port 68, in four steps often remembered as DORA:\n\n1. Discover: the new client broadcasts, since it has no address yet.\n2. Offer: a server offers an address.\n3. Request: the client asks for that address.\n4. Acknowledge: the server confirms, with a **lease** time, the subnet mask, the default gateway and the DNS server.\n\n**ICMP, internet control message protocol**, carries error and diagnostic messages inside IP packets, with protocol number 1. Examples: echo request and echo reply, used by ping; destination unreachable; **time exceeded**, sent when TTL reaches 0, which traceroute uses by sending packets with TTL 1, 2, 3 and so on; and fragmentation needed when DF is set. ICMP errors are never sent about other ICMP error messages."
+    },
+    {
+     "heading": "Network address translation",
+     "body": "IPv4 has only about four billion addresses, which is not enough. **NAT** lets many hosts with private addresses share one, or a few, public addresses.\n\nThe common form, called NAPT or port address translation, works like this:\n\n1. A home PC, 192.168.1.5, sends a packet from port 5000 to a web server.\n2. The NAT router replaces the source address with its own public address, say 203.0.113.7, and the source port with a free port, say 40001.\n3. It records the mapping 203.0.113.7:40001 ↔ 192.168.1.5:5000 in its **translation table**.\n4. When the reply comes back to 203.0.113.7:40001, the router looks up the table and rewrites the destination back to 192.168.1.5:5000.\n\nBecause it rewrites addresses and ports, NAT must also update the IP header checksum and the TCP or UDP checksum, since those checksums cover a pseudo-header that includes the IP addresses.\n\nConsequences:\n\n- About 65,000 port numbers per public address means one public IP can serve many simultaneous connections.\n- Outside hosts cannot start a connection to an inside host unless a mapping or a **port forwarding** rule exists. This gives some accidental protection.\n- NAT breaks the end-to-end principle, and protocols that write IP addresses inside their data, such as active-mode FTP, need special help."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Fragment offset is in units of 8 bytes. Divide the byte position by 8.\n- Fragment data sizes must be multiples of 8, except the last fragment. Subtract the header from the MTU first, then round down to a multiple of 8.\n- Reassembly happens only at the destination. Routers never reassemble.\n- Usable hosts in a /n block are 2^(32 − n) − 2; the total number of addresses is 2^(32 − n).\n- In longest prefix match, a longer prefix wins even if a shorter one also matches.\n- Every router changes TTL and therefore the header checksum. The source address changes only through NAT.\n- An ARP request is broadcast, the reply is unicast. ARP works only inside one local network.\n- The IHL field counts 4-byte words, and the offset counts 8-byte units; total length counts bytes."
+    }
+   ],
+   "keyPoints": [
+    "IPv4 header: 20 to 60 bytes; IHL in 4-byte words; offset in 8-byte units.",
+    "Routers decrement TTL and recompute the header checksum on every hop.",
+    "A /n block has 2^(32 − n) addresses and 2^(32 − n) − 2 usable hosts.",
+    "Private ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.",
+    "Forwarding picks the longest matching prefix; default route 0.0.0.0/0 is the last resort.",
+    "Fragments: same ID, MF = 1 except the last, data a multiple of 8, reassembled only at the destination.",
+    "ARP request is broadcast, reply is unicast; MAC addresses change per hop, IP addresses do not.",
+    "DHCP: Discover, Offer, Request, Acknowledge over UDP ports 67 and 68.",
+    "ICMP time exceeded (TTL 0) powers traceroute; echo request and reply power ping.",
+    "NAT rewrites source address and port and keeps a translation table."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Classless Inter-Domain Routing",
+     "url": "https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing"
+    },
+    {
+     "title": "Wikipedia – IP fragmentation",
+     "url": "https://en.wikipedia.org/wiki/IP_fragmentation"
+    },
+    {
+     "title": "Wikipedia – Network address translation",
+     "url": "https://en.wikipedia.org/wiki/Network_address_translation"
+    },
+    {
+     "title": "Wikipedia – Address Resolution Protocol",
+     "url": "https://en.wikipedia.org/wiki/Address_Resolution_Protocol"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "How many host addresses can be assigned to hosts in a subnet with prefix length /27?",
+     "options": [],
+     "answer": "30",
+     "explanation": "A /27 prefix leaves 32 − 27 = 5 host bits. That gives 2⁵ = 32 addresses. Two of them, the all-zeros network address and the all-ones broadcast address, cannot be assigned to hosts. So 32 − 2 = 30 hosts."
+    },
+    {
+     "type": "mcq",
+     "q": "What is the directed broadcast address of the subnet that contains the host 172.16.45.130/26?",
+     "options": [
+      "172.16.45.127",
+      "172.16.45.191",
+      "172.16.45.255",
+      "172.16.45.192"
+     ],
+     "answer": "B",
+     "explanation": "A /26 leaves 6 host bits, so each block has 64 addresses. In the last octet, blocks start at 0, 64, 128 and 192. The host 130 lies in the block 128 to 191. The broadcast address is the last address of that block, 172.16.45.191."
+    },
+    {
+     "type": "nat",
+     "q": "An IP datagram has a 20-byte header and 4000 bytes of data. It must cross a link with MTU 1500 bytes, and every fragment carries a 20-byte header. What is the fragment offset field value of the last fragment?",
+     "options": [],
+     "answer": "370",
+     "explanation": "Each fragment can carry at most 1500 − 20 = 1480 bytes of data. 1480 is a multiple of 8, so it can be used as is. The data splits into 1480, 1480 and 1040 bytes. The last fragment starts at byte 1480 + 1480 = 2960 of the original data. The offset is counted in 8-byte units, so it is 2960 / 8 = 370."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about NAT are TRUE?",
+     "options": [
+      "NAT with port translation allows many hosts with private addresses to share one public IP address.",
+      "10.0.0.0/8 is a private address range that is not routed on the public Internet.",
+      "A NAT router never needs to change any checksum field when it rewrites a packet.",
+      "A host on the Internet can always open a new connection to any host behind a NAT without any configuration."
+     ],
+     "answer": "A;B",
+     "explanation": "Port translation maps many private address and port pairs to different ports of one public address, so A is true. 10.0.0.0/8 is one of the three private ranges, so B is true. When NAT rewrites addresses and ports, the IP header checksum and the TCP or UDP checksum must be updated, so C is false. Without an existing mapping or a port forwarding rule, the NAT box does not know which inside host should receive a new incoming connection, so D is false. The answer is A and B."
+    },
+    {
+     "type": "mcq",
+     "q": "Host H1 on network N1 wants to send an IP packet to host H2 on a different network N2. H1's ARP cache is empty. For which IP address does H1 send an ARP request?",
+     "options": [
+      "The IP address of H2",
+      "The IP address of H1's default gateway",
+      "The broadcast address 255.255.255.255",
+      "The IP address of the DNS server"
+     ],
+     "answer": "B",
+     "explanation": "ARP only works within one local network, because its request is a link-layer broadcast. H2 is on another network, so H1 must hand the packet to its default gateway. So H1 sends an ARP request for the gateway's IP address to learn the gateway's MAC address. The IP header still carries H2's address as the destination."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following routing table of a router.\n\n| Subnet Address | Subnet Mask (CIDR) | Interface |\n|---|---|---|\n| 145.36.0.0 | /16 | E1 |\n| 145.36.128.0 | /17 | E2 |\n| 145.36.64.0 | /18 | E3 |\n| 145.36.255.0 | /24 | E4 |\n| Default | – | E5 |\n\nA packet with destination IP address 145.36.109.70 arrives at the router. To which interface will the packet be forwarded?",
+     "options": [
+      "E3",
+      "E1",
+      "E2",
+      "E5"
+     ],
+     "answer": "A",
+     "explanation": "First check /16: the destination starts with 145.36, so it matches E1. Write the third octet 109 in binary: 01101101. For 145.36.128.0/17, the first bit of the third octet must be 1, but it is 0, so E2 does not match. For 145.36.64.0/18, the first two bits of the third octet must be 01, and they are 01, so E3 matches. For 145.36.255.0/24, the third octet must be 255, so E4 does not match. Among the matches, /18 is longer than /16, so longest prefix match picks E3.",
+     "source": "https://gateoverflow.in/460050/gate-cse-2025-set-1-question-30"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "Which one of the following CIDR prefixes exactly represents the range of IP addresses 10.12.2.0 to 10.12.3.255?",
+     "options": [
+      "10.12.2.0/23",
+      "10.12.2.0/24",
+      "10.12.0.0/22",
+      "10.12.2.0/22"
+     ],
+     "answer": "A",
+     "explanation": "The range covers two full values of the third octet, 2 and 3, each with 256 addresses, so 512 addresses in all. 512 is 2⁹, so the host part has 9 bits and the prefix length is 32 − 9 = 23. A /23 block must start at an even third octet, and 2 is even, so 10.12.2.0/23 runs exactly from 10.12.2.0 to 10.12.3.255. A /24 is only half of it, and both /22 options cover 1024 addresses, which is too many. The answer is 10.12.2.0/23.",
+     "source": "https://gateoverflow.in/422869/gate-cse-2024-set-2-question-28"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "msq",
+     "q": "Which of the following statements about IPv4 fragmentation is/are TRUE?",
+     "options": [
+      "The fragmentation of an IP datagram is performed only at the source of the datagram",
+      "The fragmentation of an IP datagram is performed at any IP router which finds that the size of the datagram to be transmitted exceeds the MTU",
+      "The reassembly of fragments is performed only at the destination of the datagram",
+      "The reassembly of fragments is performed at all intermediate routers along the path from the source to the destination"
+     ],
+     "answer": "B;C",
+     "explanation": "In IPv4, any router whose outgoing link has a smaller MTU than the datagram may fragment it, as long as DF is not set. So fragmentation is not limited to the source, and A is false while B is true. Fragments may take different paths, so only the destination is sure to see all of them. Reassembly is therefore done only at the destination, making C true and D false. The answer is B and C.",
+     "source": "https://gateoverflow.in/422879/gate-cse-2024-set-2-question-18"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "msq",
+     "q": "Which of the following fields of an IP header is/are always modified by any router before it forwards the IP packet?",
+     "options": [
+      "Source IP Address",
+      "Protocol",
+      "Time to Live (TTL)",
+      "Header Checksum"
+     ],
+     "answer": "C;D",
+     "explanation": "Every router decreases TTL by one before forwarding, so C is always modified. Because TTL is part of the header, the header checksum must be recomputed every time, so D is always modified too. The source address is changed only by special boxes such as NAT, not by every router, so A is not always modified. The protocol field just says TCP, UDP or ICMP and is never changed in forwarding. The answer is C and D.",
+     "source": "https://gateoverflow.in/422875/gate-cse-2024-set-2-question-22"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider two hosts P and Q connected through a router R. The maximum transfer unit (MTU) value of the link between P and R is 1500 bytes, and between R and Q is 820 bytes. A TCP segment of size 1400 bytes was transferred from P to Q through R, with IP identification value as 0x1234. Assume that the IP header size is 20 bytes. Further, the packet is allowed to be fragmented, i.e., Don't Fragment (DF) flag in the IP header is not set by P. Which of the following statements is/are correct?",
+     "options": [
+      "Two fragments are created at R and the IP datagram size carrying the second fragment is 620 bytes.",
+      "If the second fragment is lost, R will resend the fragment with the IP identification value 0x1234.",
+      "If the second fragment is lost, P is required to resend the whole TCP segment.",
+      "TCP destination port can be determined by analysing only the second fragment."
+     ],
+     "answer": "A;C",
+     "explanation": "P sends a datagram with 1400 bytes of data and a 20-byte header, 1420 bytes in all, which fits the 1500-byte MTU. On the R to Q link, each fragment can carry at most 820 − 20 = 800 bytes of data, and 800 is a multiple of 8. So R makes two fragments with 800 and 600 bytes of data. The second fragment's datagram is 600 + 20 = 620 bytes, so A is true. IP routers do not keep copies or retransmit, so B is false. If a fragment is lost, the destination cannot reassemble the datagram and drops it, so TCP at P must resend the whole segment, and C is true. The TCP header, with the port numbers, travels only in the first fragment, so D is false. The answer is A and C.",
+     "source": "https://gateoverflow.in/357406/gate-cse-2021-set-1-question-45"
+    }
+   ]
+  },
+  {
+   "id": "cn-routing",
+   "title": "Routing: Flooding, Distance Vector and Link State",
+   "summary": "How routers build their forwarding tables: shortest paths, flooding, distance vector routing with the Bellman-Ford update and its count-to-infinity problem, and link state routing with flooded link-state packets and Dijkstra's algorithm. GATE asks for updated distance vectors, next hops and properties of RIP and OSPF.",
+   "syllabusPoints": [
+    "Distance vector and link state routing."
+   ],
+   "sections": [
+    {
+     "heading": "Routing versus forwarding",
+     "body": "Two jobs happen at the network layer.\n\n**Forwarding** is local and fast. A packet arrives, the router looks up its destination in the forwarding table, and sends it out of the right interface. This happens for every packet, in microseconds.\n\n**Routing** is the slower, network-wide job of filling in those tables. Routers exchange information with each other and compute good paths. A routing algorithm treats the network as a **graph**: routers are nodes, links are edges, and each edge has a **cost**, which might be hop count, delay, or an administrator's choice. The goal is usually the **least-cost path** to every destination.\n\nRouting can be:\n\n- **Static**, typed in by hand. Simple, but it does not react to failures.\n- **Dynamic**, computed by a protocol that adapts to changes.\n\nDynamic routing algorithms come in two main kinds.\n\n- **Distance vector**: each router knows only its neighbours and what they tell it. Information spreads step by step. RIP is the classic example.\n- **Link state**: every router learns the whole map of the network, then computes the paths itself. OSPF and IS-IS are examples.\n\nInside one organisation, called an autonomous system, we use an interior protocol such as RIP or OSPF. Between autonomous systems the Internet uses BGP, which is a path vector protocol driven by policy rather than pure cost."
+    },
+    {
+     "heading": "Flooding",
+     "body": "**Flooding** is the simplest way to spread a packet: every router sends each incoming packet out on **every line except the one it came in on**.\n\nFlooding is wasteful, because it creates huge numbers of duplicate packets. Without limits, packets would circle forever. Two common limits:\n\n- A **hop counter** in the packet, started at about the diameter of the network and decreased at every hop. The packet is dropped when it reaches zero.\n- A **sequence number** per source. Each router remembers which packets it has already seen from each source, and does not flood the same one twice.\n\nFlooding has two strong points.\n\n1. It is extremely robust. If any path to the destination exists, the packet will get through, even when many routers have failed.\n2. It always tries every path, so the first copy to arrive has travelled along a shortest path.\n\nBecause of this robustness, link state routing uses **controlled flooding**, with sequence numbers, to deliver link-state packets to every router. Selective flooding, sending only on lines that go roughly in the right direction, is a variant.\n\nA quick count: in a network where every router floods to all other neighbours once per packet, a router with d neighbours forwards each new packet d − 1 times."
+    },
+    {
+     "heading": "Distance vector routing",
+     "body": "In distance vector routing, each router keeps a table, its **distance vector**, giving its best known cost to every destination and the next hop to use. Periodically, and whenever something changes, it sends its vector to its **direct neighbours** only.\n\nWhen router x receives vectors from its neighbours, it applies the **Bellman-Ford equation** to each destination y:\n\nDₓ(y) = minimum over all neighbours v of [ c(x, v) + Dᵥ(y) ].\n\nIn words: the cost from x to y is the cheapest choice of \"go to neighbour v, then take v's best path to y\". The neighbour that gives the minimum becomes the next hop.\n\n**Worked example.** Router A has two neighbours: B with link cost 2, and D with link cost 1. It receives these vectors:\n\n| Destination | B's vector | D's vector |\n|---|---|---|\n| A | 2 | 1 |\n| B | 0 | 3 |\n| C | 3 | 6 |\n| D | 3 | 0 |\n\nA computes its new vector, using its own link costs:\n\n1. To B: via B costs 2 + 0 = 2; via D costs 1 + 3 = 4. Best is 2, next hop B.\n2. To C: via B costs 2 + 3 = 5; via D costs 1 + 6 = 7. Best is 5, next hop B.\n3. To D: via B costs 2 + 3 = 5; via D costs 1 + 0 = 1. Best is 1, next hop D.\n4. To itself the cost is 0.\n\nSo A's new vector is A 0, B 2, C 5, D 1.\n\nNote that A ignores its old values. The new vector is computed only from the current link costs and the neighbours' latest vectors. Given time and no further changes, every router's vector settles on the true least costs."
+    },
+    {
+     "heading": "Count to infinity and its fixes",
+     "body": "Distance vector has a famous weakness: **good news travels fast, bad news travels slowly**.\n\n**Example.** Three routers are in a line, A — B — C, each link with cost 1. B reaches C at cost 1, and A reaches C at cost 2 through B. Now the link from B to C fails.\n\n1. B notices that its direct path to C is gone. But A's last vector said \"I can reach C at cost 2\". B does not know that A's path goes through B itself. So B sets its cost to C as 1 + 2 = 3, via A.\n2. B tells A. A's path to C was via B, so A updates to 1 + 3 = 4.\n3. A tells B, and B updates to 1 + 4 = 5.\n4. This continues, the costs creeping up by 2 per exchange, until they reach the value treated as infinity.\n\nMeanwhile packets for C bounce between A and B in a **routing loop**.\n\nFixes:\n\n- **Split horizon**: never advertise a route back to the neighbour you learned it from. A would not tell B about its route to C.\n- **Poison reverse**: advertise it back, but with cost infinity, saying clearly \"don't come through me\".\n- **A small infinity**: RIP treats 16 as infinity, so counting stops quickly. This limits RIP networks to paths of at most 15 hops.\n\nSplit horizon with poison reverse removes loops between two neighbours, but loops through three or more routers can still count to infinity.\n\n**RIP facts**: hop count as the metric, vectors sent every 30 seconds, runs over UDP port 520, and a route is considered dead after 180 seconds without updates."
+    },
+    {
+     "heading": "Link state routing",
+     "body": "In link state routing, every router learns the **complete topology** and then computes shortest paths by itself. Each router does five things.\n\n1. **Discover neighbours** by sending HELLO packets on each link.\n2. **Measure the cost** of each link, for example from delay or a configured value.\n3. **Build a link-state packet (LSP)** listing its own identity, a **sequence number**, an **age**, and each neighbour with the link cost.\n4. **Flood** the LSP to all routers in the network. Routers keep the newest LSP from each source, judged by sequence number, and pass on only LSPs they have not seen. The age field makes stale information expire.\n5. **Run Dijkstra's algorithm** on the full map, with itself as the source, to find the least-cost path and next hop to every destination.\n\nBecause every router computes from the same map, routes are consistent and loops are short-lived. Link state reacts quickly to failures and has no count-to-infinity problem. The price is more memory, since each router stores the whole map, and more computation.\n\n**OSPF**, open shortest path first, is the main link-state protocol. It runs directly over IP, protocol number 89, supports areas to keep the map small in large networks, allows costs on links, and can split traffic across equal-cost paths.\n\n| Property | Distance vector | Link state |\n|---|---|---|\n| What a router sends | Its whole vector | Only its own links |\n| Sent to | Neighbours only | All routers, by flooding |\n| Algorithm | Bellman-Ford, distributed | Dijkstra, local |\n| Knowledge of topology | Only neighbours' costs | Full map |\n| Convergence | Slow, count to infinity | Fast |\n| Example | RIP | OSPF |"
+    },
+    {
+     "heading": "Worked example: Dijkstra on a small network",
+     "body": "The network has routers S, A, B, C and D, with these links and costs: S–A 4, S–B 1, B–A 2, A–C 1, B–C 5, C–D 3, B–D 8. Find the least costs from S.\n\nStart with S at cost 0 and every other node at infinity. Each round, pick the unvisited node with the smallest cost, mark it final, and update its neighbours.\n\n1. Pick S, cost 0. Update A to 4 and B to 1.\n2. Pick B, cost 1, the smallest. Update A to min(4, 1 + 2) = 3, C to 1 + 5 = 6, D to 1 + 8 = 9.\n3. Pick A, cost 3. Update C to min(6, 3 + 1) = 4.\n4. Pick C, cost 4. Update D to min(9, 4 + 3) = 7.\n5. Pick D, cost 7. Done.\n\n| Node | Least cost from S | Path | Next hop from S |\n|---|---|---|---|\n| B | 1 | S, B | B |\n| A | 3 | S, B, A | B |\n| C | 4 | S, B, A, C | B |\n| D | 7 | S, B, A, C, D | B |\n\nSo S's forwarding table sends everything through B. Notice that the direct link S–A, of cost 4, is not used, because the detour through B costs only 3.\n\nIn a link-state network, every router runs this same computation with itself as the source. In a distance-vector network, the same final costs would emerge, but only after several rounds of vector exchanges."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- In a distance vector update, use the neighbours' newest vectors and your current link costs. Do not mix in your own old values.\n- When a link cost changes, the router on that link recomputes using the new cost for every route through that neighbour.\n- Distance vector routers send their whole table, but only to neighbours. Link state routers send only their own links, but to everyone.\n- Count to infinity is a distance vector problem. Link state does not suffer from it.\n- Split horizon stops two-node loops, not loops through three or more routers.\n- RIP's infinity is 16, so the longest usable path is 15 hops.\n- RIP uses UDP; OSPF runs directly over IP; BGP uses TCP.\n- Dijkstra needs non-negative link costs.\n- The next hop is the first node after the source on the shortest path, not the last one before the destination."
+    }
+   ],
+   "keyPoints": [
+    "Forwarding is the per-packet lookup; routing is the algorithm that fills the table.",
+    "Flooding sends a packet on every line except the incoming one; it always finds the shortest path but makes duplicates.",
+    "Distance vector: Dₓ(y) = min over neighbours v of [c(x, v) + Dᵥ(y)].",
+    "Distance vector routers exchange whole vectors with neighbours only.",
+    "Count to infinity: bad news spreads slowly; fixes are split horizon, poison reverse and a small infinity.",
+    "RIP: hop count metric, infinity = 16, updates every 30 s, UDP port 520.",
+    "Link state: flood LSPs with sequence numbers and age, then run Dijkstra locally.",
+    "OSPF is link state and runs directly over IP; BGP between autonomous systems uses TCP."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Distance-vector routing protocol",
+     "url": "https://en.wikipedia.org/wiki/Distance-vector_routing_protocol"
+    },
+    {
+     "title": "Wikipedia – Link-state routing protocol",
+     "url": "https://en.wikipedia.org/wiki/Link-state_routing_protocol"
+    },
+    {
+     "title": "Wikipedia – Flooding (computer networking)",
+     "url": "https://en.wikipedia.org/wiki/Flooding_(computer_networking)"
+    },
+    {
+     "title": "Wikipedia – Routing Information Protocol",
+     "url": "https://en.wikipedia.org/wiki/Routing_Information_Protocol"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Router A uses distance vector routing. Its neighbours are B, C and D, with link costs 2, 5 and 1 respectively. In their latest vectors, B, C and D report costs of 7, 3 and 9 to destination X. What is A's new cost to X?",
+     "options": [],
+     "answer": "8",
+     "explanation": "A applies the Bellman-Ford equation. Via B the cost is 2 + 7 = 9. Via C the cost is 5 + 3 = 8. Via D the cost is 1 + 9 = 10. The minimum is 8, with C as the next hop."
+    },
+    {
+     "type": "mcq",
+     "q": "The count-to-infinity problem is associated with which kind of routing?",
+     "options": [
+      "Link state routing",
+      "Distance vector routing",
+      "Flooding",
+      "Static routing"
+     ],
+     "answer": "B",
+     "explanation": "In distance vector routing, a router believes a neighbour's advertised cost without knowing that the neighbour's path runs back through itself. After a failure, two routers keep raising their costs by small steps. This is count to infinity. Link state routers have the full map, so they do not suffer from it. The answer is distance vector routing."
+    },
+    {
+     "type": "nat",
+     "q": "A network has the following links with costs: A–B 4, A–C 1, C–B 2, B–D 5, C–D 8, D–E 3, B–E 9. What is the least cost from A to E?",
+     "options": [],
+     "answer": "11",
+     "explanation": "Run Dijkstra from A. A is 0. C is 1. B is min(4, 1 + 2) = 3. From B, D becomes 3 + 5 = 8, which beats 1 + 8 = 9 via C, and E becomes 3 + 9 = 12. From D, E becomes min(12, 8 + 3) = 11. So the least cost to E is 11, along A, C, B, D, E."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about link state routing are TRUE?",
+     "options": [
+      "Each router floods its link-state packet to all routers in the network.",
+      "Each router eventually knows the full topology of the network.",
+      "Each router computes routes using the Bellman-Ford equation on vectors received from neighbours only.",
+      "OSPF is a link state routing protocol."
+     ],
+     "answer": "A;B;D",
+     "explanation": "Link-state packets are flooded to every router, so A is true. Since every router collects every LSP, each router has the full map, so B is true. Exchanging vectors with neighbours and applying Bellman-Ford describes distance vector routing; link state routers run Dijkstra on the map, so C is false. OSPF is the standard link state protocol, so D is true. The answer is A, B and D."
+    },
+    {
+     "type": "mcq",
+     "q": "In RIP, which hop count is treated as infinity, meaning the destination is unreachable?",
+     "options": [
+      "15",
+      "16",
+      "255",
+      "256"
+     ],
+     "answer": "B",
+     "explanation": "RIP uses hop count as its metric and treats 16 as infinity, so that count to infinity ends quickly. This means the longest usable path in a RIP network is 15 hops. The answer is 16."
+    }
+   ],
+   "pyqs": []
+  },
+  {
+   "id": "cn-transport",
+   "title": "Transport Layer: UDP, TCP, Flow Control, Congestion Control and Sockets",
+   "summary": "Ports and sockets, the UDP and TCP headers, TCP sequence numbers, the three-way handshake and connection release, flow control with the receive window, sequence wrap-around, congestion control with slow start, congestion avoidance and fast retransmit, timeout estimation, and the socket API calls. GATE asks cwnd traces, sequence and ACK numbers, wrap-around time and socket call order.",
+   "syllabusPoints": [
+    "TCP - flow control and congestion control, socket API."
+   ],
+   "sections": [
+    {
+     "heading": "Ports, sockets and multiplexing",
+     "body": "The network layer delivers a packet to a host. But a host runs many programs at once: a browser, a mail client, a music app. The transport layer delivers data to the right **process**, using **port numbers**.\n\nA port is a 16-bit number, from 0 to 65535. Ports 0 to 1023 are **well-known** ports for standard servers: 80 for HTTP, 443 for HTTPS, 53 for DNS, 25 for SMTP, 21 for FTP control, 22 for SSH. Clients usually get a temporary, or ephemeral, port from the operating system.\n\nA **socket** is the endpoint a program uses to send and receive, identified by an IP address and a port.\n\n- **Demultiplexing in UDP** uses only the destination IP and destination port. Datagrams from many different senders to the same port all reach the same socket.\n- **Demultiplexing in TCP** uses all four values: source IP, source port, destination IP and destination port. A web server on port 80 has a separate connection socket for every client, all sharing port 80.\n\nThe transport layer can also add reliability, ordering, flow control and congestion control. TCP adds all of these. UDP adds almost nothing beyond ports and a checksum."
+    },
+    {
+     "heading": "UDP: the lightweight option",
+     "body": "UDP, the user datagram protocol, is **connectionless**. There is no handshake, no acknowledgement, no retransmission, no ordering and no congestion control. Each send becomes one datagram.\n\nThe UDP header is only **8 bytes**, four fields of 16 bits each:\n\n| Field | Bits |\n|---|---|\n| Source port | 16 |\n| Destination port | 16 |\n| Length (header plus data, in bytes) | 16 |\n| Checksum | 16 |\n\nThe checksum covers a pseudo-header (the source and destination IP addresses, the protocol and the length), the UDP header and the data. In IPv4 the checksum is optional, and a value of 0 means it was not computed.\n\nWhy use UDP?\n\n- No connection setup delay, which is good for a single question and answer, like a **DNS** query.\n- Small header and no per-connection state on the server.\n- The application controls timing itself, which suits live audio and video, where a late packet is useless anyway.\n- Broadcast and multicast are possible.\n\nProtocols that commonly use UDP: DNS, DHCP, SNMP, TFTP, RIP, and most real-time media. An application that needs reliability over UDP must build it itself."
+    },
+    {
+     "heading": "TCP basics: header and sequence numbers",
+     "body": "TCP gives a **reliable, in-order, full-duplex byte stream** between two processes, over an unreliable IP network. It is **connection oriented**: a connection is set up first and torn down at the end.\n\nThe TCP header is 20 bytes without options, at most 60. Its main fields:\n\n- Source and destination ports, 16 bits each.\n- **Sequence number**, 32 bits: the number of the first data byte in this segment.\n- **Acknowledgement number**, 32 bits: the next byte the receiver expects. ACKs are **cumulative**.\n- Header length, 4 bits, in 4-byte words.\n- Flags: SYN, ACK, FIN, RST, PSH and URG.\n- **Window**, 16 bits: how many more bytes the receiver can accept, used for flow control.\n- Checksum, and an urgent pointer.\n- Options such as MSS (maximum segment size), window scale, timestamps and SACK.\n\n**TCP numbers bytes, not segments.** If a segment has sequence number 1000 and carries 500 bytes, it holds bytes 1000 to 1499. The receiver answers with ACK 1500.\n\n**SYN and FIN each use up one sequence number**, even though they carry no data. A pure ACK with no data uses none.\n\n**Example.** A client picks initial sequence number 100. Its SYN carries sequence number 100. Its first data segment then starts at 101. If it sends 200 bytes, they are bytes 101 to 300, and the server ACKs 301. If the client then sends FIN, the FIN has sequence number 301 and the server ACKs it with 302."
+    },
+    {
+     "heading": "Opening and closing a connection",
+     "body": "**Three-way handshake.**\n\n1. The client sends SYN with its initial sequence number, say x.\n2. The server replies with SYN + ACK. Its own initial number is y, and it acknowledges x + 1.\n3. The client sends ACK with acknowledgement number y + 1. The connection is open. This third segment may already carry data.\n\nInitial sequence numbers are chosen to be hard to guess and different for every connection, so that old delayed segments from a previous connection are not mistaken for new ones.\n\n**Closing.** Each direction is closed separately.\n\n1. The side that finishes first sends FIN.\n2. The other side ACKs it. Data can still flow in the other direction; this is a **half-close**.\n3. When the second side is done, it sends its own FIN.\n4. The first side ACKs that FIN and enters **TIME_WAIT**, staying there for twice the maximum segment lifetime (2·MSL). This makes sure the last ACK can be resent if it was lost, and that old duplicates die out before the same port pair is reused.\n\nSteps 2 and 3 are often combined into one FIN + ACK segment, giving a three-segment close.\n\n**RST** aborts a connection at once. A host sends RST when a segment arrives for a connection it does not know, for example to a port where nothing is listening, or after it has crashed and rebooted.\n\n**SYN flooding** is an attack that sends many SYNs and never completes the handshake, filling the server's table of half-open connections. SYN cookies are a defence."
+    },
+    {
+     "heading": "Flow control, wrap-around and window size",
+     "body": "**Flow control** stops the sender from overflowing the receiver's buffer. The receiver advertises a **receive window** (rwnd) in every segment: the free space in its buffer. The sender keeps the amount of unacknowledged data at or below the advertised window. If the receiver advertises 0, the sender stops and uses a **persist timer** to send small probe segments, so it learns when the window opens again.\n\nThe sender's actual limit is the smaller of the receive window and the congestion window:\n\nsending window = min(rwnd, cwnd).\n\n**Throughput limit.** At most one window can be sent per round trip, so throughput ≤ window / RTT. With the plain 16-bit window field, the window is at most 65535 bytes. Over a 100 millisecond RTT this caps throughput at about 65535 × 8 / 0.1 ≈ 5.2 Mbps. The **window scale option** multiplies the window by 2ˢ, with s up to 14, allowing windows near 1 GB.\n\n**Sequence number wrap-around.** The 32-bit sequence number counts bytes, so it covers 2³² bytes, about 4.29 × 10⁹, before reusing numbers. The **wrap-around time** is\n\n2³² bytes ÷ (bytes sent per second).\n\nAt 1 Gbps, which is 1.25 × 10⁸ bytes per second, this is 2³² ÷ 1.25 × 10⁸ ≈ 34.4 seconds. If old segments could survive in the network longer than that, a delayed segment could be confused with a new one. That is why timestamps (PAWS) were added for very fast links.\n\n**Minimum bits for sequence numbers.** If segments may live for T seconds and the sender sends B bytes per second, the sequence space must cover at least B·T bytes, so we need at least log₂(B·T) bits."
+    },
+    {
+     "heading": "Congestion control",
+     "body": "Flow control protects the receiver. **Congestion control** protects the network. The sender keeps a **congestion window** (cwnd), and a threshold called **ssthresh**.\n\n1. **Slow start.** cwnd starts at 1 MSS. For every ACK, cwnd grows by 1 MSS. In practice this **doubles cwnd every RTT**: 1, 2, 4, 8 and so on. Slow start runs until cwnd reaches ssthresh.\n2. **Congestion avoidance.** Above ssthresh, cwnd grows by only **1 MSS per RTT**, a linear increase.\n3. **On a timeout**, a strong sign of congestion: set ssthresh = cwnd / 2 and cwnd = 1 MSS, then go back to slow start.\n4. **On three duplicate ACKs**, a milder sign, since later segments are still arriving: **fast retransmit** the missing segment at once without waiting for the timer. In **TCP Reno**, also do **fast recovery**: set ssthresh = cwnd / 2 and cwnd = ssthresh, then continue with linear growth. Older **TCP Tahoe** treats this like a timeout and drops cwnd to 1.\n\nThis pattern, adding one MSS per RTT and halving on loss, is called **AIMD**, additive increase multiplicative decrease. It gives the familiar saw-tooth graph of cwnd.\n\n**Worked trace.** MSS is 1 KB, cwnd starts at 1 KB, ssthresh is 16 KB. A timeout happens during the round when cwnd is 20 KB.\n\n| Round | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| cwnd in KB | 1 | 2 | 4 | 8 | 16 | 17 | 18 | 19 | 20 | 1 | 2 | 4 | 8 | 10 | 11 |\n\nAfter the timeout, ssthresh becomes 20 / 2 = 10 KB and cwnd restarts at 1. Slow start doubles to 8, then would reach 16, but it stops at ssthresh, so it becomes 10. After that it grows by 1 per round. Many GATE solutions use exactly this rule of capping the doubling at ssthresh."
+    },
+    {
+     "heading": "Timers and the socket API",
+     "body": "**Retransmission timeout.** TCP measures sample RTTs and keeps smoothed estimates:\n\n- EstimatedRTT = (1 − α) × EstimatedRTT + α × SampleRTT, usually with α = 1/8.\n- DevRTT = (1 − β) × DevRTT + β × |SampleRTT − EstimatedRTT|, usually with β = 1/4.\n- Timeout = EstimatedRTT + 4 × DevRTT.\n\n**Karn's algorithm**: do not take RTT samples from retransmitted segments, since you cannot tell which copy the ACK belongs to. And after each timeout, **double** the timeout value, as a backoff.\n\nExample: EstimatedRTT is 100 ms and a new sample is 140 ms. The new estimate is 0.875 × 100 + 0.125 × 140 = 87.5 + 17.5 = 105 ms.\n\n**The socket API** for TCP:\n\n| Server | Client |\n|---|---|\n| socket() creates a socket | socket() creates a socket |\n| bind() attaches it to a local port | (bind is optional) |\n| listen() marks it passive and sets the queue length | |\n| accept() blocks until a client connects, then returns a **new** socket for that connection | connect() starts the three-way handshake |\n| read() and write() exchange data | write() and read() |\n| close() | close() |\n\nSo the server order is socket, bind, listen, accept. listen does not block; accept does. connect is the call that sends the SYN. For UDP there is no listen, accept or connect needed: use socket, bind, then sendto() and recvfrom()."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- TCP sequence numbers count bytes. ACK number = last byte received + 1.\n- SYN and FIN each consume one sequence number; a pure ACK consumes none.\n- Slow start doubles cwnd per RTT, not per ACK. Per ACK it adds one MSS.\n- After a timeout, ssthresh = cwnd / 2 at the moment of loss, and cwnd = 1 MSS.\n- In slow start, when doubling would jump past ssthresh, cwnd is set to ssthresh, then grows linearly.\n- Three duplicate ACKs mean three extra ACKs for the same number, that is, the fourth identical ACK.\n- Wrap-around time uses bytes per second: divide the bit rate by 8.\n- The sender's window is min(rwnd, cwnd).\n- accept() returns a new socket; the listening socket stays open for more clients.\n- UDP header is 8 bytes; TCP header is 20 to 60 bytes."
+    }
+   ],
+   "keyPoints": [
+    "Ports are 16 bits; UDP demultiplexes by destination port, TCP by the four-tuple.",
+    "UDP header is 8 bytes: source port, destination port, length, checksum.",
+    "TCP numbers bytes; SYN and FIN each use one sequence number; ACKs are cumulative.",
+    "Handshake: SYN (x), SYN+ACK (y, ack x+1), ACK (ack y+1).",
+    "Sending window = min(rwnd, cwnd); throughput ≤ window / RTT.",
+    "Wrap-around time = 2³² bytes ÷ bytes per second.",
+    "Slow start doubles cwnd per RTT up to ssthresh, then congestion avoidance adds 1 MSS per RTT.",
+    "Timeout: ssthresh = cwnd/2, cwnd = 1 MSS. Three duplicate ACKs: fast retransmit; Reno sets cwnd = ssthresh = cwnd/2.",
+    "Timeout = EstimatedRTT + 4·DevRTT; Karn's rule ignores retransmitted samples.",
+    "Server sockets: socket, bind, listen, accept; client: socket, connect."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Transmission Control Protocol",
+     "url": "https://en.wikipedia.org/wiki/Transmission_Control_Protocol"
+    },
+    {
+     "title": "Wikipedia – TCP congestion control",
+     "url": "https://en.wikipedia.org/wiki/TCP_congestion_control"
+    },
+    {
+     "title": "Wikipedia – User Datagram Protocol",
+     "url": "https://en.wikipedia.org/wiki/User_Datagram_Protocol"
+    },
+    {
+     "title": "Wikipedia – Berkeley sockets",
+     "url": "https://en.wikipedia.org/wiki/Berkeley_sockets"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A TCP sender has MSS = 1 KB. In transmission round 1 its congestion window is 1 KB, and ssthresh is 16 KB. There are no losses and the receiver window is very large. What is the congestion window, in KB, in transmission round 8?",
+     "options": [],
+     "answer": "19",
+     "explanation": "In slow start the window doubles each round: round 1 is 1, round 2 is 2, round 3 is 4, round 4 is 8, and round 5 is 16. Now cwnd has reached ssthresh, so congestion avoidance begins and cwnd grows by 1 KB per round. Round 6 is 17, round 7 is 18 and round 8 is 19 KB."
+    },
+    {
+     "type": "nat",
+     "q": "A TCP connection sends data at 1 Gbps. TCP sequence numbers are 32 bits and count bytes. What is the wrap-around time of the sequence numbers, in seconds? (Give the answer to the nearest integer.)",
+     "options": [],
+     "answer": "34 to 35",
+     "explanation": "The sequence space covers 2³² bytes, which is 4294967296 bytes. At 1 Gbps the sender transmits 10⁹ / 8 = 1.25 × 10⁸ bytes per second. The wrap-around time is 4294967296 / 125000000, which is about 34.36 seconds, so about 34 seconds."
+    },
+    {
+     "type": "mcq",
+     "q": "In what order does a TCP server program normally make these socket calls?",
+     "options": [
+      "socket, listen, bind, accept",
+      "socket, bind, listen, accept",
+      "socket, bind, accept, listen",
+      "socket, connect, listen, accept"
+     ],
+     "answer": "B",
+     "explanation": "First socket() creates the endpoint. Then bind() attaches it to the server's port. Then listen() marks it as a passive socket that will take connections. Finally accept() waits for a client and returns a new connected socket. connect() is a client call. The answer is socket, bind, listen, accept."
+    },
+    {
+     "type": "nat",
+     "q": "A TCP segment has sequence number 1000 and carries 500 bytes of data. It arrives correctly and in order. What acknowledgement number does the receiver send?",
+     "options": [],
+     "answer": "1500",
+     "explanation": "The segment carries bytes numbered 1000 to 1499. TCP acknowledgements name the next byte the receiver expects. That is 1499 + 1 = 1500."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about UDP are TRUE?",
+     "options": [
+      "UDP is connectionless.",
+      "The UDP header is 8 bytes long.",
+      "UDP guarantees that datagrams are delivered in order.",
+      "DNS queries are usually carried over UDP."
+     ],
+     "answer": "A;B;D",
+     "explanation": "UDP sends each datagram with no handshake, so A is true. Its header has four 16-bit fields, 8 bytes, so B is true. UDP has no sequence numbers or retransmission, so it guarantees neither delivery nor order, and C is false. Ordinary DNS queries use UDP port 53 for speed, so D is true. The answer is A, B and D."
+    }
+   ],
+   "pyqs": []
+  },
+  {
+   "id": "cn-application",
+   "title": "Application Layer: DNS, HTTP, Email and FTP",
+   "summary": "How names become IP addresses through DNS, how HTTP fetches web pages and how persistent connections change the number of round trips, plus SMTP, POP3, IMAP and FTP. GATE asks the order of packets when a page loads, RTT counts, and which transport and port each protocol uses.",
+   "syllabusPoints": [
+    "DNS and HTTP."
+   ],
+   "sections": [
+    {
+     "heading": "Application protocols and their ports",
+     "body": "The application layer is where programs talk to each other. Most Internet applications follow the **client-server** model: a server waits on a well-known port, and clients connect to it.\n\n| Protocol | Job | Transport | Server port |\n|---|---|---|---|\n| DNS | Turn names into IP addresses | UDP, TCP for large replies and zone transfers | 53 |\n| HTTP | Fetch web pages | TCP | 80 |\n| HTTPS | HTTP over TLS encryption | TCP | 443 |\n| SMTP | Send and relay email | TCP | 25 |\n| POP3 | Download mail from a mailbox | TCP | 110 |\n| IMAP | Manage mail kept on the server | TCP | 143 |\n| FTP | File transfer | TCP | 21 control, 20 data |\n| SSH | Secure remote login | TCP | 22 |\n| Telnet | Plain remote login | TCP | 23 |\n| DHCP | Get an IP address | UDP | 67 server, 68 client |\n| SNMP | Network management | UDP | 161 |\n\nA protocol is **stateless** if the server keeps no memory of past requests from a client. HTTP is stateless. FTP is stateful, because the server remembers the user's login and current directory during a session.\n\nA protocol sends control information **in-band** if commands and data share one connection, as in HTTP and SMTP. FTP sends control **out-of-band**, on a separate connection from the data."
+    },
+    {
+     "heading": "DNS: the Internet's phone book",
+     "body": "People remember names like www.example.com; IP needs addresses. The **Domain Name System** is a huge distributed, hierarchical database that maps between them.\n\n**The hierarchy.**\n\n- **Root servers** sit at the top. They know where the top-level domain servers are.\n- **Top-level domain (TLD) servers** handle .com, .org, .in and so on. They know the authoritative servers for each domain below them.\n- **Authoritative servers** hold the real records for a domain, such as example.com.\n- A **local DNS server**, or resolver, usually run by the ISP or the organisation, takes queries from hosts and does the work for them.\n\n**Recursive and iterative queries.** The host sends a **recursive** query to its local resolver: \"find me the answer\". The resolver usually resolves it **iteratively**: it asks the root, which replies with a referral to the .com servers; it asks a .com server, which refers it to example.com's authoritative server; it asks that server and gets the answer. In a fully recursive chain, each server would instead forward the query to the next and pass the answer back.\n\n**Caching.** Every answer carries a **time to live (TTL)**. Resolvers and hosts cache answers until the TTL expires. Because of caching, most lookups never reach the root servers.\n\n**Common record types.**\n\n| Type | Meaning |\n|---|---|\n| A | Name to IPv4 address |\n| AAAA | Name to IPv6 address |\n| NS | Name of an authoritative name server for a domain |\n| CNAME | An alias pointing to the canonical name |\n| MX | Mail server for a domain |\n| PTR | Address to name, for reverse lookups |\n| SOA | Start of authority, with details about the zone |\n\nDNS queries normally go over **UDP port 53**, because a single small question and answer does not justify a TCP handshake."
+    },
+    {
+     "heading": "Worked example: what happens when you open a web page",
+     "body": "A user types http://www.example.com/index.html into a browser. All caches are empty, and the page has some embedded images. What packets leave the user's computer, in what order?\n\n1. **DNS query.** The browser needs the server's IP address first, so the host sends a DNS query, over UDP, to its local resolver.\n2. **The resolver works.** It asks the root, then the .com TLD server, then example.com's authoritative server. The answer comes back to the host.\n3. **TCP SYN.** Now the browser knows the IP address and opens a TCP connection to port 80. The first packet is a SYN.\n4. **Handshake completes.** SYN + ACK comes back, and the browser sends ACK.\n5. **HTTP GET for index.html.** The request can go with or right after the ACK.\n6. **The page arrives.** The browser parses the HTML and finds the image tags.\n7. **HTTP GET for each image.** On a persistent connection these go over the same TCP connection.\n\nSo the order is: DNS request, TCP SYN, GET for the base page, then GETs for the images. An image can never be requested before the base page arrives, because the browser does not know about the images until it reads the page.\n\n**Counting time.** If the RTT between host and local resolver is r, and each iterative step from the resolver to a server takes R, then the DNS lookup with empty caches takes r + 3R (root, TLD, authoritative). Once the answer is cached, the next lookup takes only r, or nothing at all if the host's own cache has it."
+    },
+    {
+     "heading": "HTTP: requests, responses, cookies and caching",
+     "body": "**HTTP**, the hypertext transfer protocol, works by request and response over TCP. The client sends a request; the server sends back a status line, headers and the object.\n\nA request looks like this:\n\n```\nGET /index.html HTTP/1.1\nHost: www.example.com\nUser-Agent: Mozilla/5.0\nAccept-Language: en\n```\n\nThe first line has the **method**, the path and the version. Common methods:\n\n- **GET** asks for an object; any parameters go in the URL.\n- **POST** sends data, such as a form, in the request body.\n- **HEAD** is like GET but returns only the headers, useful for checks.\n- **PUT** uploads or replaces an object, and **DELETE** removes one.\n\nStatus codes come in classes: 1xx informational, **2xx success** (200 OK), **3xx redirection** (301 Moved Permanently, 304 Not Modified), **4xx client error** (400 Bad Request, 403 Forbidden, **404 Not Found**), and **5xx server error** (500 Internal Server Error, 503 Service Unavailable).\n\n**HTTP is stateless**: each request stands alone. To remember a user, such as a shopping cart or a login, servers use **cookies**. The server sends a Set-Cookie header with an ID; the browser stores it and sends it back in a Cookie header on every later request to that site. The server keeps the real data in its own database, keyed by that ID.\n\n**Web caching.** A proxy cache keeps copies of objects. To check if a copy is still fresh, it sends a **conditional GET** with an If-Modified-Since header. If the object has not changed, the server replies **304 Not Modified** with no body, saving bandwidth."
+    },
+    {
+     "heading": "Persistent and non-persistent connections",
+     "body": "How many round trips does a page with a base HTML file and 10 small images take? Assume the RTT is R, transmission times are negligible, and DNS is already cached.\n\n**Non-persistent HTTP (HTTP/1.0 style).** Each object gets its own TCP connection. Each object costs one RTT for the handshake plus one RTT for the request and response, so 2R per object.\n\n1. Serial, one connection at a time: 11 objects × 2R = 22R.\n2. With up to 5 parallel connections: the base page takes 2R. The 10 images then go in two batches of 5, each batch taking 2R. Total: 2R + 4R = 6R.\n\n**Persistent HTTP (default in HTTP/1.1).** The server leaves the connection open, and all objects use it.\n\n1. Without pipelining, one request at a time: 1R for the handshake, 1R for the base page, then 1R per image. Total: 1R + 1R + 10R = 12R.\n2. With pipelining, sending all image requests back to back: 1R for the handshake, 1R for the base page, and 1R for all images together. Total: 3R.\n\nIf transmission time matters, add the time to send each object at the link speed. If the DNS cache is empty, add the DNS lookup time before the first handshake.\n\nPersistent connections also avoid the cost of slow start on every new connection and reduce the load on the server, which no longer has to set up and tear down a TCP connection for each small object."
+    },
+    {
+     "heading": "Email and FTP",
+     "body": "**Email** uses different protocols for sending and for reading.\n\n1. The sender's mail program, called a user agent, pushes the message to its own mail server using **SMTP**, over TCP port 25.\n2. That server pushes the message to the recipient's mail server, also using SMTP.\n3. The recipient reads it from their server using **POP3**, which typically downloads and deletes messages, or **IMAP**, which keeps messages and folders on the server so they stay in sync across devices. Web mail uses HTTP between the browser and the server instead.\n\nSMTP is a **push** protocol; POP3 and IMAP are **pull** protocols. SMTP was designed for 7-bit ASCII text, so attachments and non-English text are encoded with **MIME**. SMTP uses simple text commands such as HELO, MAIL FROM, RCPT TO, DATA and QUIT, and keeps a persistent connection to send several messages.\n\n**FTP**, the file transfer protocol, uses **two TCP connections**:\n\n- A **control connection** to port 21, which stays open for the whole session and carries commands like USER, PASS, LIST, RETR and STOR, plus replies.\n- A **data connection**, a new one for each file or directory listing. In active mode the server opens it from port 20 to the client; in passive mode the client opens it to a port the server names.\n\nBecause control goes on its own connection, FTP is said to send control information **out-of-band**. FTP is also **stateful**: the server remembers the logged-in user and the current directory."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- DNS normally uses UDP port 53; it uses TCP for zone transfers and replies too large for UDP.\n- The host's query to its local resolver is recursive; the resolver's queries to root, TLD and authoritative servers are usually iterative.\n- An MX record names a mail server; a CNAME is an alias; a PTR is used for reverse lookup.\n- The order when loading a page: DNS lookup, TCP SYN, GET for the base page, then GETs for embedded objects.\n- Non-persistent HTTP costs 2 RTTs per object; persistent without pipelining costs 1 RTT per object after the first handshake; with pipelining all embedded objects together cost 1 RTT.\n- HTTP is stateless; cookies add state on top of it.\n- 304 Not Modified is the reply to a conditional GET when the cached copy is still valid.\n- SMTP pushes mail between servers; POP3 and IMAP pull mail to the reader.\n- FTP: control on port 21 for the whole session, a new data connection for every file."
+    }
+   ],
+   "keyPoints": [
+    "Ports: DNS 53, HTTP 80, HTTPS 443, SMTP 25, POP3 110, IMAP 143, FTP 21 and 20, SSH 22, Telnet 23.",
+    "DNS hierarchy: root, TLD, authoritative; the local resolver caches answers for their TTL.",
+    "Host to resolver is a recursive query; resolver to other servers is usually iterative.",
+    "DNS records: A, AAAA, NS, CNAME, MX, PTR, SOA.",
+    "Page load order: DNS query, TCP SYN, GET base page, GETs for embedded objects.",
+    "Non-persistent HTTP: 2 RTT per object. Persistent with pipelining: 1 RTT for all embedded objects.",
+    "HTTP is stateless; cookies and server databases add state.",
+    "SMTP pushes mail; POP3 and IMAP pull it; MIME encodes attachments.",
+    "FTP uses a control connection on port 21 and separate data connections; control is out-of-band."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Domain Name System",
+     "url": "https://en.wikipedia.org/wiki/Domain_Name_System"
+    },
+    {
+     "title": "Wikipedia – HTTP",
+     "url": "https://en.wikipedia.org/wiki/HTTP"
+    },
+    {
+     "title": "Wikipedia – HTTP persistent connection",
+     "url": "https://en.wikipedia.org/wiki/HTTP_persistent_connection"
+    },
+    {
+     "title": "Wikipedia – Simple Mail Transfer Protocol",
+     "url": "https://en.wikipedia.org/wiki/Simple_Mail_Transfer_Protocol"
+    },
+    {
+     "title": "Wikipedia – File Transfer Protocol",
+     "url": "https://en.wikipedia.org/wiki/File_Transfer_Protocol"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A web page consists of a base HTML file and 5 embedded images. The browser uses non-persistent HTTP with one connection at a time. The DNS answer is cached, and transmission times are negligible. How many RTTs does it take to fetch the whole page?",
+     "options": [],
+     "answer": "12",
+     "explanation": "With non-persistent HTTP, every object needs its own TCP connection. Each object costs 1 RTT for the TCP handshake and 1 RTT for the request and response, so 2 RTTs. There are 1 + 5 = 6 objects fetched one after another. So the total is 6 × 2 = 12 RTTs."
+    },
+    {
+     "type": "mcq",
+     "q": "Which transport protocol and port do ordinary DNS queries use?",
+     "options": [
+      "TCP port 53",
+      "UDP port 53",
+      "UDP port 67",
+      "TCP port 80"
+     ],
+     "answer": "B",
+     "explanation": "A normal DNS lookup is one small question and one small answer, so it uses UDP to avoid the cost of a TCP handshake. The DNS server port is 53. TCP port 53 is used only for zone transfers or very large replies, UDP 67 is DHCP and TCP 80 is HTTP. The answer is UDP port 53."
+    },
+    {
+     "type": "mcq",
+     "q": "Which protocol does a mail server use to deliver an outgoing message to the recipient's mail server?",
+     "options": [
+      "POP3",
+      "IMAP",
+      "SMTP",
+      "HTTP"
+     ],
+     "answer": "C",
+     "explanation": "Moving mail from one mail server to another is a push operation, done with SMTP over TCP port 25. POP3 and IMAP are used by the recipient to pull mail from their own server, and HTTP is used only by web mail between the browser and a server. The answer is SMTP."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about HTTP are TRUE?",
+     "options": [
+      "HTTP is a stateless protocol.",
+      "Status code 404 means the requested object was not found.",
+      "In HTTP/1.1, connections are persistent by default.",
+      "Cookies are stored only at the server and never sent by the browser."
+     ],
+     "answer": "A;B;C",
+     "explanation": "An HTTP server keeps no memory of earlier requests, so A is true. 404 is the Not Found status, so B is true. HTTP/1.1 keeps the TCP connection open by default for further requests, so C is true. A cookie ID is stored in the browser and sent back to the server in the Cookie header with each request, so D is false. The answer is A, B and C."
+    },
+    {
+     "type": "mcq",
+     "q": "Which statement about FTP is TRUE?",
+     "options": [
+      "FTP sends commands and file data on the same TCP connection.",
+      "FTP uses UDP for file data and TCP for commands.",
+      "FTP keeps a control connection on port 21 open for the whole session and opens a separate data connection for each file transfer.",
+      "FTP is a stateless protocol."
+     ],
+     "answer": "C",
+     "explanation": "FTP sends control information out-of-band: commands travel on a control connection to port 21 that lasts the whole session, while each file or listing uses a fresh TCP data connection. Both connections use TCP, not UDP. The server remembers the user and current directory, so FTP is stateful. The answer is C."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "A user starts browsing a webpage hosted at a remote server. The browser opens a single TCP connection to fetch the entire webpage from the server. The webpage consists of a top-level index page with multiple embedded image objects. Assume that all caches (e.g., DNS cache, browser cache) are all initially empty. The following packets leave the user's computer in some order.\n\n(i) HTTP GET request for the index page\n(ii) DNS request to resolve the web server's name to its IP address\n(iii) HTTP GET request for an image object\n(iv) TCP SYN to open a connection to the web server\n\nWhich one of the following is the CORRECT chronological order (earliest in time to latest) of the packets leaving the computer?",
+     "options": [
+      "(iv), (ii), (iii), (i)",
+      "(ii), (iv), (iii), (i)",
+      "(ii), (iv), (i), (iii)",
+      "(iv), (ii), (i), (iii)"
+     ],
+     "answer": "C",
+     "explanation": "The DNS cache is empty, so the browser does not know the server's IP address yet. It must send the DNS request (ii) first. With the IP address known, it opens the TCP connection with a SYN (iv). Once the connection is up, it asks for the index page with a GET (i). Only after reading the index page does the browser learn about the embedded images, so the image GET (iii) comes last. The order is (ii), (iv), (i), (iii), which is option C.",
+     "source": "https://gateoverflow.in/422836/gate-cse-2024-set-1-question-6"
+    }
+   ]
+  }
+ ]
+}

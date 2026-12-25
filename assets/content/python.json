@@ -1,0 +1,387 @@
+{
+ "id": "python",
+ "exam": "DA",
+ "title": "Programming in Python",
+ "topics": [
+  {
+   "id": "python-basics",
+   "title": "Python Basics: Types, Operators, Functions and Recursion",
+   "summary": "The core of the Python language as GATE DA tests it: values and types, operators including integer division and modulo, control flow, functions with default arguments, scope and closures, recursion, and string slicing. Most questions ask you to predict the output of a short program.",
+   "syllabusPoints": [
+    "Programming in Python."
+   ],
+   "sections": [
+    {
+     "heading": "Values, types and names",
+     "body": "In Python, every value is an **object** with a type. The common built-in types are:\n\n- **int**: whole numbers of any size. Python integers never overflow, so 2 ** 100 is computed exactly.\n- **float**: decimal numbers like 3.5, stored in binary, so 0.1 + 0.2 is 0.30000000000000004, not exactly 0.3.\n- **bool**: True and False. They behave like the integers 1 and 0, so True + True is 2.\n- **str**: text, written in quotes. Strings cannot be changed in place.\n- **NoneType**: the single value None, meaning \"nothing\".\n\nA variable is just a **name** attached to an object. The statement x = 5 makes the name x refer to the object 5. Python is dynamically typed: the same name can later refer to a string. The type belongs to the object, not the name.\n\nUse type(x) to see a type. Conversions are explicit: int(\"42\") gives 42, int(3.9) gives 3 because it cuts towards zero, str(7) gives \"7\", and float(2) gives 2.0.\n\nValues that count as false in a condition are False, None, 0, 0.0, the empty string, and empty containers such as [] and {}. Everything else counts as true."
+    },
+    {
+     "heading": "Arithmetic: /, //, % and **",
+     "body": "| Operator | Meaning | Example | Result |\n|---|---|---|---|\n| + − * | add, subtract, multiply | 7 * 2 | 14 |\n| / | true division, always a float | 7 / 2 | 3.5 |\n| // | floor division | 7 // 2 | 3 |\n| % | remainder | 7 % 2 | 1 |\n| ** | power | 2 ** 3 | 8 |\n\n**Floor division rounds down, towards minus infinity**, not towards zero. So 7 // 2 is 3, but −7 // 2 is −4, because −3.5 rounded down is −4.\n\n**The remainder takes the sign of the divisor.** Python keeps the rule a = (a // b) × b + (a % b). So −7 % 2 is 1, since (−4) × 2 + 1 = −7. And 7 % −2 is −1, since 7 // −2 is −4 and (−4) × (−2) + (−1) = 7.\n\n**Power binds tighter than unary minus** and groups from the right.\n\n- −2 ** 2 is −4, because it means −(2 ** 2).\n- 2 ** 3 ** 2 is 2 ** 9 = 512, not 8 ** 2.\n\nAlso: 6 / 2 gives 3.0, a float. Mixing an int and a float gives a float. Dividing by zero raises ZeroDivisionError, for /, // and % alike.\n\n**Worked example.** Compute 17 // 5 + 17 % 5 * 2 − 2 ** 2.\n\n1. Power first: 2 ** 2 = 4.\n2. Then //, % and * from left to right: 17 // 5 = 3, and 17 % 5 = 2, then 2 * 2 = 4.\n3. Now add and subtract: 3 + 4 − 4 = 3."
+    },
+    {
+     "heading": "Comparisons, logic and identity",
+     "body": "**Comparisons** return True or False. Python lets you chain them: 1 < x < 5 means 1 < x and x < 5. Even a < b > c is legal, and means a < b and b > c.\n\n**and, or, not** work with short-circuiting, and **and / or return one of their operands**, not always a bool.\n\n- x and y: if x is false-like, the result is x, and y is never evaluated. Otherwise the result is y.\n- x or y: if x is true-like, the result is x. Otherwise the result is y.\n\nSo 0 or 5 is 5, 3 and 4 is 4, [] and 7 is [], and \"\" or \"hi\" is \"hi\". not always returns a bool.\n\n**== versus is.** == asks whether two values are equal. is asks whether two names refer to the very same object. After a = [1, 2] and b = [1, 2], a == b is True but a is b is False, because they are two separate lists. After c = a, c is a is True. Use is only for None, as in x is None.\n\n**Membership.** in checks whether an item is inside a container: 3 in [1, 2, 3] is True, \"ell\" in \"hello\" is True, and for a dictionary, in checks the keys."
+    },
+    {
+     "heading": "Control flow: if, for, while and range",
+     "body": "Blocks are marked by **indentation**, not braces. Every line in a block must be indented the same amount.\n\n```python\nif x > 0:\n    print(\"positive\")\nelif x == 0:\n    print(\"zero\")\nelse:\n    print(\"negative\")\n```\n\n**for** loops walk over any iterable: a list, a string, a range, a dictionary's keys.\n\n**range(start, stop, step)** produces numbers from start up to but **not including** stop.\n\n- range(5) gives 0, 1, 2, 3, 4.\n- range(2, 8, 2) gives 2, 4, 6.\n- range(5, 0, −1) gives 5, 4, 3, 2, 1.\n- range(3, 3) gives nothing.\n\n**while** repeats as long as a condition is true. **break** leaves the loop at once. **continue** skips to the next round.\n\nA loop may have an **else** block. It runs only if the loop finished normally, without break. This is handy for searches:\n\n```python\nfor d in range(2, n):\n    if n % d == 0:\n        print(\"composite\")\n        break\nelse:\n    print(\"prime\")\n```\n\nChanging a loop variable inside a for loop does not affect the next round: the next value comes from the range regardless."
+    },
+    {
+     "heading": "Functions and default arguments",
+     "body": "A function is defined with def. If it ends without a return statement, it returns None.\n\n```python\ndef area(w, h=1):\n    return w * h\n```\n\nArguments can be passed by position, area(3, 4), or by name, area(h=4, w=3). Parameters with defaults must come after those without. `*args` collects extra positional arguments into a tuple, and `**kwargs` collects extra named arguments into a dictionary.\n\n**Python passes references to objects.** Inside the function, the parameter is a new name for the same object. If the object is mutable, like a list, changes made through the parameter are seen by the caller. If you assign a new object to the parameter, the caller's variable is not affected.\n\n**The mutable default trap.** A default value is evaluated **once**, when the def statement runs, not on every call. If the default is a list, every call that relies on the default shares that one list.\n\n```python\ndef add(v, box=[]):\n    box.append(v)\n    return box\nprint(add(1))      # [1]\nprint(add(2))      # [1, 2]  same list again\nprint(add(3, []))  # [3]     a fresh list was passed\n```\n\nThe safe pattern is to default to None and create the list inside: if box is None: box = []."
+    },
+    {
+     "heading": "Scope, global, nonlocal and closures",
+     "body": "Python looks up a name in four places, in this order, called the **LEGB** rule: Local (the current function), Enclosing (any outer function), Global (the module), and Built-in.\n\n**Assignment makes a name local.** If a function assigns to x anywhere in its body, x is local throughout that function. Reading it before the assignment raises UnboundLocalError, even if a global x exists.\n\n```python\nx = 10\ndef f():\n    print(x)   # error: x is local here because of the next line\n    x = 5\n```\n\nTo assign to a global name inside a function, declare global x. To assign to a name in an enclosing function, declare nonlocal x.\n\n**Closures.** An inner function remembers the variables of the function that created it, even after that outer function has returned. Each call to the outer function creates fresh variables, so each returned inner function has its own private copy.\n\n```python\ndef counter():\n    n = 0\n    def step():\n        nonlocal n\n        n += 1\n        return n\n    return step\na = counter()\nb = counter()\nprint(a(), a(), b())   # 1 2 1\n```\n\nNotice that a mutable object captured by a closure, such as a list, can be changed with append without any nonlocal declaration. nonlocal is only needed to rebind the name."
+    },
+    {
+     "heading": "Recursion and counting calls",
+     "body": "A recursive function calls itself on a smaller input. It needs a **base case** that stops the recursion. Each call gets its own frame on the call stack, with its own local variables. Python limits the depth to about 1,000 frames by default and raises RecursionError beyond that.\n\nGATE often asks how many calls a recursive function makes. Write a recurrence for the number of calls, T(n), and count the current call as 1.\n\n**Example.**\n\n```python\ndef f(n):\n    if n <= 1:\n        return 1\n    return f(n - 1) + f(n - 2)\n```\n\nFor n ≤ 1 there is just 1 call. Otherwise T(n) = 1 + T(n − 1) + T(n − 2).\n\n1. T(0) = 1 and T(1) = 1.\n2. T(2) = 1 + 1 + 1 = 3.\n3. T(3) = 1 + 3 + 1 = 5.\n4. T(4) = 1 + 5 + 3 = 9.\n5. T(5) = 1 + 9 + 5 = 15.\n\nWatch the base case carefully. If the test were n <= 0 instead, then f(1) would call f(0) and f(−1), and every count changes.\n\nRecursion that changes a list in place, such as swapping D[lo] and D[hi] and then recursing on lo + 1 and hi − 1, reverses that part of the list. Tracing a small example, say four items, is the quickest way to see what such a function does."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- / always gives a float. // floors towards minus infinity: −7 // 2 is −4.\n- % takes the sign of the divisor: −7 % 2 is 1.\n- −2 ** 2 is −4, and 2 ** 3 ** 2 is 512.\n- and and or return an operand, not necessarily True or False.\n- range(a, b) stops before b.\n- A mutable default argument is created once and shared between calls.\n- Assigning to a name inside a function makes it local for the whole function.\n- Each call of an outer function creates a fresh closure with its own variables.\n- A function without return gives None. Methods like list.sort() and list.append() also return None.\n- int(3.9) is 3, but 3.9 // 1 is 3.0 and −3.9 // 1 is −4.0."
+    }
+   ],
+   "keyPoints": [
+    "/ is true division (float); // floors towards −∞; % has the sign of the divisor.",
+    "** is right-associative and binds tighter than unary minus: −2 ** 2 = −4.",
+    "and / or short-circuit and return one of their operands.",
+    "== compares values; is compares object identity.",
+    "range(start, stop, step) excludes stop.",
+    "Default arguments are evaluated once at definition; a mutable default is shared.",
+    "Name lookup follows LEGB; assignment inside a function makes the name local.",
+    "Each call to an outer function makes a new closure with its own variables.",
+    "To count recursive calls, use T(n) = 1 + sum of T for each recursive call."
+   ],
+   "references": [
+    {
+     "title": "Python docs – More Control Flow Tools (tutorial)",
+     "url": "https://docs.python.org/3/_sources/tutorial/controlflow.rst.txt"
+    },
+    {
+     "title": "Python docs – More Control Flow Tools, Default Argument Values",
+     "url": "https://docs.python.org/2/tutorial/controlflow.html"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2026 questions",
+     "url": "https://gateoverflow.in/tag/gateda-2026"
+    },
+    {
+     "title": "GATE Overflow – GATE DS&AI 2024 questions",
+     "url": "https://db.gateoverflow.in/tag/gate-ds-ai-2024"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "What does the following Python program print?\n\n```python\nprint(-17 // 5 + -17 % 5)\n```",
+     "options": [],
+     "answer": "-1",
+     "explanation": "−17 divided by 5 is −3.4, and floor division rounds down to −4. The remainder must satisfy −17 = (−4) × 5 + r, so r = −17 + 20 = 3. The sum is −4 + 3 = −1."
+    },
+    {
+     "type": "mcq",
+     "q": "What is printed by the following program?\n\n```python\nx = 0 or [] or 'go'\ny = 3 and 0 and 5\nprint(x, y)\n```",
+     "options": [
+      "True False",
+      "go 0",
+      "go 5",
+      "[] 0"
+     ],
+     "answer": "B",
+     "explanation": "or returns the first true-like operand. 0 and [] are both false-like, so x is 'go'. and returns the first false-like operand. 3 is true-like, 0 is false-like, so y is 0 and the 5 is never looked at. The output is go 0, which is option B."
+    },
+    {
+     "type": "mcq",
+     "q": "What does the following program print?\n\n```python\ndef make():\n    items = []\n    def put(v):\n        items.append(v)\n        return len(items)\n    return put\np = make()\nq = make()\np(1); p(2)\nprint(p(3), q(4))\n```",
+     "options": [
+      "3 1",
+      "3 4",
+      "4 1",
+      "1 1"
+     ],
+     "answer": "A",
+     "explanation": "Each call to make creates a new empty list, so p and q have separate lists. p is called with 1 and 2, so its list has 2 items. p(3) adds a third item and returns 3. q(4) adds the first item to q's own list and returns 1. The output is 3 1."
+    },
+    {
+     "type": "nat",
+     "q": "How many times is g called in total, including the first call, when g(6) is evaluated?\n\n```python\ndef g(n):\n    if n < 2:\n        return n\n    return g(n - 1) + g(n - 2)\n```",
+     "options": [],
+     "answer": "25",
+     "explanation": "Let T(n) be the number of calls. For n < 2, T(n) = 1. Otherwise T(n) = 1 + T(n − 1) + T(n − 2). So T(2) = 1 + 1 + 1 = 3. T(3) = 1 + 3 + 1 = 5. T(4) = 1 + 5 + 3 = 9. T(5) = 1 + 9 + 5 = 15. T(6) = 1 + 15 + 9 = 25."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following Python expressions evaluate to True?",
+     "options": [
+      "2 ** 3 ** 2 == 64",
+      "-2 ** 2 == -4",
+      "7 % -3 == -2",
+      "1 < 3 > 2"
+     ],
+     "answer": "B;C;D",
+     "explanation": "A is false because ** groups from the right: 3 ** 2 = 9 and 2 ** 9 = 512. B is true because −2 ** 2 means −(2 ** 2) = −4. For C, 7 // −3 is −3 since −2.33 rounds down to −3, and 7 − (−3)(−3) = 7 − 9 = −2, so C is true. D is a chain meaning 1 < 3 and 3 > 2, which is true. So the answer is B, C and D."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Consider the given Python program.\n\n```python\ndef append_to_lst(val, lst=[]):\n    lst.append(val)\n    return lst\nprint(append_to_lst(1))\nprint(append_to_lst(2))\nprint(append_to_lst(3, []))\n```\n\nWhich of the following is the correct output of this program?",
+     "options": [
+      "[1] / [2] / [3]",
+      "[1] / [1, 2] / [3]",
+      "[1] / [2] / [1, 2, 3]",
+      "[1] / [1, 2] / [1, 3]"
+     ],
+     "answer": "B",
+     "explanation": "The default list lst=[] is created once, when the def statement runs, not on each call. The first call uses that default list and appends 1, so it prints [1]. The second call uses the same default list, which already holds 1, appends 2, and prints [1, 2]. The third call passes a fresh empty list, so 3 goes into that new list and it prints [3]. The output is [1], [1, 2], [3], which is option B.",
+     "source": "https://gateoverflow.in/523209/gate-da-2026-question-6"
+    },
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "A recursive function in Python is given.\n\n```python\ndef mystery(n):\n    if n <= 0:\n        return 1\n    else:\n        return mystery(n-1) + mystery(n-2)\n```\n\nNow, consider the following function call:\n\n```python\nmystery(4)\n```\n\nAssume that a typical runtime stack is used to manage function calls. Each function call is pushed onto the stack and removed only after it finishes execution. Which of the following options denotes the total number of function calls (i.e., the total number of stack activations), including the initial call, to compute mystery(4)?",
+     "options": [
+      "5",
+      "9",
+      "15",
+      "17"
+     ],
+     "answer": "C",
+     "explanation": "Let T(n) be the number of calls made to compute mystery(n), counting the call itself. For n ≤ 0 the function returns at once, so T(n) = 1, which covers both T(0) and T(−1). For n > 0, T(n) = 1 + T(n − 1) + T(n − 2). So T(1) = 1 + T(0) + T(−1) = 1 + 1 + 1 = 3. T(2) = 1 + T(1) + T(0) = 1 + 3 + 1 = 5. T(3) = 1 + T(2) + T(1) = 1 + 5 + 3 = 9. T(4) = 1 + T(3) + T(2) = 1 + 9 + 5 = 15. The answer is 15, option C.",
+     "source": "https://gateoverflow.in/523186/gate-da-2026-question-29"
+    },
+    {
+     "year": 2026,
+     "type": "msq",
+     "q": "Consider the given Python program.\n\n```python\ndef outer():\n    x = []\n    def inner(val):\n        x.append(val)\n        return x\n    return inner\nf1 = outer()\nf2 = outer()\nprint(f1(10)) # Line P\nprint(f1(20)) # Line Q\nprint(f2(30)) # Line R\nprint(f1(40)) # Line S\n```\n\nWhich of the following options is/are correct?",
+     "options": [
+      "f1 and f2 share the same list x",
+      "Output of Line Q is [10, 20]",
+      "Output of Line R is [10, 20, 30]",
+      "Output of Line S is [10, 20, 40]"
+     ],
+     "answer": "B;D",
+     "explanation": "Each call to outer runs x = [] again, creating a new list, and returns an inner function that remembers that particular list. So f1 and f2 have separate lists, and A is wrong. Line P appends 10 to f1's list and prints [10]. Line Q appends 20 to the same list and prints [10, 20], so B is correct. Line R appends 30 to f2's own empty list and prints [30], so C is wrong. Line S appends 40 to f1's list and prints [10, 20, 40], so D is correct. The answer is B and D.",
+     "source": "https://gateoverflow.in/523175/gate-da-2026-question-40"
+    },
+    {
+     "year": 2025,
+     "type": "nat",
+     "q": "Consider the following Python code snippet.\n\n```python\ndef f(a,b):\n   if (a==0):\n        return b\n   if (a%2==1):\n        return 2*f((a-1)/2,b)\n   return b+f(a-1,b)\nprint(f(15,10))\n```\n\nThe value printed by the code snippet is ____________. (Answer in integer)",
+     "options": [],
+     "answer": "160",
+     "explanation": "Note that (a−1)/2 uses true division, so a becomes a float, but 7.0, 3.0, 1.0 and 0.0 still compare and take remainders like the integers 7, 3, 1 and 0. f(15, 10): 15 is odd, so it returns 2 × f(7.0, 10). 7 is odd, so f(7.0, 10) = 2 × f(3.0, 10). 3 is odd, so f(3.0, 10) = 2 × f(1.0, 10). 1 is odd, so f(1.0, 10) = 2 × f(0.0, 10). Now a == 0 is true, so f(0.0, 10) returns b, which is 10. Working back up: f(1) = 20, f(3) = 40, f(7) = 80 and f(15) = 160. The even branch is never used here. The output is 160.",
+     "source": "https://gateoverflow.in/460969/gate-da-2025-question-53"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "```python\ndef fun(D, s1, s2):\n    if s1 < s2:\n        D[s1], D[s2] = D[s2], D[s1]\n        fun(D, s1+1, s2-1)\n```\n\nWhat does this Python function fun( ) do? Select the ONE appropriate option below.",
+     "options": [
+      "It finds the smallest element in D from index s1 to s2, both inclusive.",
+      "It performs a merge sort in-place on this list D between indices s1 and s2, both inclusive.",
+      "It reverses the list D between indices s1 and s2, both inclusive.",
+      "It swaps the elements in D at indices s1 and s2, and leaves the remaining elements unchanged."
+     ],
+     "answer": "C",
+     "explanation": "Each call swaps the two end elements D[s1] and D[s2]. It then recurses on the inner range, moving s1 one step right and s2 one step left. It stops once s1 is no longer less than s2, that is, when the two ends meet or cross. Try D = [1, 2, 3, 4] with s1 = 0 and s2 = 3. The first call swaps positions 0 and 3, giving [4, 2, 3, 1]. The next call swaps positions 1 and 2, giving [4, 3, 2, 1]. Then s1 = 2 and s2 = 1, so it stops. The range has been reversed, which is option C.",
+     "source": "https://db.gateoverflow.in/422931/gate-ds%26ai-2024-question-31"
+    }
+   ]
+  },
+  {
+   "id": "python-data-structures",
+   "title": "Python Data Structures: Lists, Tuples, Dicts, Sets and Strings",
+   "summary": "Python's built-in containers and how they behave: list methods, slicing, mutability and aliasing, tuples, dictionaries, sets, string methods, comprehensions and sorting. GATE DA asks you to trace short programs that build and change these containers.",
+   "syllabusPoints": [
+    "Programming in Python."
+   ],
+   "sections": [
+    {
+     "heading": "Lists and their methods",
+     "body": "A **list** is an ordered, changeable sequence: [3, 1, 4]. It can hold values of mixed types, including other lists. Indexing starts at 0, and negative indexes count from the end, so L[−1] is the last item.\n\n| Method | What it does | Returns |\n|---|---|---|\n| L.append(x) | adds x at the end | None |\n| L.extend(it) | adds every item of it at the end | None |\n| L.insert(i, x) | puts x before position i | None |\n| L.pop() / L.pop(i) | removes and returns the last item, or the item at i | the item |\n| L.remove(x) | removes the first x, error if absent | None |\n| L.index(x) | position of the first x | int |\n| L.count(x) | how many times x appears | int |\n| L.sort() | sorts in place | None |\n| L.reverse() | reverses in place | None |\n\nNote the difference: L.append([5, 6]) adds one item, a list, while L.extend([5, 6]) adds two items.\n\nThe built-ins len(L), sum(L), min(L), max(L), sorted(L) and reversed(L) also work. sorted returns a **new** list and leaves L alone. A classic slip is L = L.sort(), which sets L to None.\n\n**Cost.** Indexing and append are O(1). insert at the front and pop(0) are O(n), because every other item shifts. Searching with x in L is O(n). To use a list as a stack, append and pop at the end. For a queue, collections.deque has fast operations at both ends."
+    },
+    {
+     "heading": "Slicing",
+     "body": "A slice s[start:stop:step] takes items from start up to but **not including** stop, moving by step.\n\nLet s = [10, 20, 30, 40, 50].\n\n- s[1:4] is [20, 30, 40].\n- s[:2] is [10, 20], and s[3:] is [40, 50].\n- s[::2] is [10, 30, 50].\n- s[::−1] is [50, 40, 30, 20, 10], a reversed copy.\n- s[−2:] is [40, 50].\n- s[4:1:−1] is [50, 40, 30]. With a negative step, start should be the larger index.\n- s[1:4:−1] is [], because you cannot walk backwards from 1 to 4.\n\nSlices never raise an error for out-of-range bounds. s[2:100] is just [30, 40, 50]. But a single index out of range, such as s[10], raises IndexError.\n\nA slice of a list is a **new list**, a shallow copy. Assigning to a slice replaces that part: after s[1:3] = [0], s becomes [10, 0, 40, 50]. The same slicing works on strings and tuples, giving a new string or tuple.\n\n**Worked example.** t = \"PYTHONIC\". Then t[2:6] is \"THON\", t[::3] takes positions 0, 3, 6, which is \"PHI\", and t[−3::−2] starts at position 5, \"N\", and steps back by 2 through positions 3 and 1, giving \"NHY\"."
+    },
+    {
+     "heading": "Mutability, aliasing and copying",
+     "body": "Lists, dictionaries and sets are **mutable**: they can be changed in place. Integers, floats, strings and tuples are **immutable**.\n\n**Aliasing.** b = a does not copy a list. It makes b a second name for the same list. A change through either name is visible through both.\n\n```python\na = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)       # [1, 2, 3, 4]\nc = a[:]       # a real (shallow) copy\nc.append(5)\nprint(a)       # still [1, 2, 3, 4]\n```\n\n**Shallow versus deep copy.** a[:], list(a) and a.copy() copy the outer list only. If a contains inner lists, the copy shares them. copy.deepcopy(a) copies everything.\n\n**The grid trap.** [[0] * 3] * 3 makes a list holding the same inner list three times. Setting grid[0][0] = 1 changes the first item of every row. Build grids with a comprehension instead: [[0] * 3 for _ in range(3)].\n\n**+= on a list changes it in place**, but + makes a new list. After b = a, the line a += [9] also changes b. The line a = a + [9] makes a new list for a and leaves b unchanged.\n\nFor immutable values none of this matters: after y = x and x += 1, y still holds the old number, because x now names a brand-new integer."
+    },
+    {
+     "heading": "Tuples and strings",
+     "body": "A **tuple** is an ordered sequence that cannot be changed: (1, 2, 3). Indexing and slicing work as for lists, but item assignment raises TypeError.\n\n- A one-item tuple needs a comma: (5,) is a tuple, but (5) is just the number 5.\n- Tuples allow **unpacking**: a, b = 1, 2. Swapping is a, b = b, a, because the right side is built first, then assigned.\n- A tuple can hold a list, and that list can still change: t = ([1], 2), then t[0].append(3) is allowed.\n- Tuples of immutable values can be dictionary keys and set members; lists cannot.\n\nA **string** is an immutable sequence of characters. Every string method returns a **new** string.\n\n- s.upper(), s.lower(), s.strip() remove nothing from s itself; they return new strings.\n- s.split() breaks on runs of spaces; s.split(\",\") breaks on commas.\n- \",\".join([\"a\", \"b\"]) gives \"a,b\". join needs strings, not numbers.\n- s.find(x) gives the first position of x, or −1. s.index(x) raises an error instead.\n- s.replace(a, b) replaces every a with b.\n- s.count(x) counts non-overlapping occurrences.\n- \"ab\" * 3 is \"ababab\", and \"a\" + \"b\" is \"ab\". Adding a string and a number raises TypeError.\n\nTrying s[0] = \"X\" raises TypeError. To change a string, build a new one, for example \"X\" + s[1:]."
+    },
+    {
+     "heading": "Dictionaries and sets",
+     "body": "A **dictionary** maps keys to values: d = {\"a\": 1, \"b\": 2}. Keys must be hashable, which means immutable things such as numbers, strings and tuples of immutables. Looking up, adding and deleting a key take O(1) time on average.\n\n- d[\"a\"] gives 1. A missing key raises KeyError.\n- d.get(\"z\", 0) gives 0 for a missing key, without error.\n- d[\"c\"] = 3 adds or overwrites a key.\n- del d[\"a\"] or d.pop(\"a\") removes it.\n- Looping over d gives its keys. d.values() and d.items() give values and key-value pairs.\n- Since Python 3.7, dictionaries remember the order keys were first inserted. Overwriting a key keeps its original position.\n- \"a\" in d checks the keys, not the values.\n\n**Counting pattern.**\n\n```python\ncount = {}\nfor w in \"to be or not to be\".split():\n    count[w] = count.get(w, 0) + 1\n# {'to': 2, 'be': 2, 'or': 1, 'not': 1}\n```\n\nA dictionary of lists can represent a tree or graph: children[0] = [1, 2] lists the children of node 0. A recursive function can then walk it.\n\nA **set** is an unordered collection with no duplicates: {1, 2, 3}. Note that {} is an empty dictionary; an empty set is set().\n\n- set([1, 1, 2]) is {1, 2}.\n- A | B is union, A & B is intersection, A − B is difference, A ^ B is symmetric difference.\n- Membership x in S is O(1) on average, much faster than in a list.\n- Sets have no indexing, and you should not rely on their printed order."
+    },
+    {
+     "heading": "Comprehensions, sorting and handy built-ins",
+     "body": "A **list comprehension** builds a list in one line: [expression for item in iterable if condition].\n\n- [x * x for x in range(5)] gives [0, 1, 4, 9, 16].\n- [x for x in range(10) if x % 3 == 0] gives [0, 3, 6, 9].\n- With two for clauses, the first is the outer loop: [(i, j) for i in range(2) for j in range(2)] gives (0, 0), (0, 1), (1, 0), (1, 1).\n- {x: x * x for x in range(3)} is a dict comprehension, and {x % 3 for x in range(10)} is a set comprehension giving {0, 1, 2}.\n- Round brackets give a generator, which produces values lazily: sum(x for x in range(4)) is 6.\n\n**Sorting.** sorted(L, key=f, reverse=True) sorts by the value of f on each item. Python's sort is **stable**: items with equal keys keep their original order. Example: sorted([\"bb\", \"a\", \"cc\", \"d\"], key=len) is [\"a\", \"d\", \"bb\", \"cc\"].\n\n**Useful built-ins.**\n\n- enumerate(L) gives pairs (index, item).\n- zip(A, B) pairs items up and stops at the shorter one.\n- map(f, L) and filter(f, L) return lazy iterators; wrap them in list() to see the values.\n- any(L) is True if any item is true-like, all(L) if all are.\n\n**Worked example.**\n\n```python\nnums = [3, 8, 1, 6]\nres = [n // 2 for n in nums if n % 2 == 0]\nprint(res, sorted(nums)[1:3])\n```\n\n1. The even numbers are 8 and 6.\n2. Halving with // gives 4 and 3, so res is [4, 3].\n3. sorted(nums) is [1, 3, 6, 8], and the slice [1:3] is [3, 6].\n4. The output is [4, 3] [3, 6]."
+    },
+    {
+     "heading": "Tracing list-changing loops",
+     "body": "Many GATE DA questions run a loop that changes a list and ask for a final value. Keep a small table of the list after each step.\n\n**Example: one bubble pass.** This function walks left to right, swaps neighbours that are out of order, and counts the swaps.\n\n```python\ndef one_pass(L):\n    swaps = 0\n    for i in range(len(L) - 1):\n        if L[i] > L[i + 1]:\n            L[i], L[i + 1] = L[i + 1], L[i]\n            swaps += 1\n    return swaps\n```\n\nTake L = [4, 1, 3, 2].\n\n1. i = 0: 4 > 1, swap. L is [1, 4, 3, 2].\n2. i = 1: 4 > 3, swap. L is [1, 3, 4, 2].\n3. i = 2: 4 > 2, swap. L is [1, 3, 2, 4]. That is 3 swaps.\n\nThe list was changed in place, so a second call starts from [1, 3, 2, 4] and makes 1 swap. A third call makes 0. The total, 4, equals the number of **inversions** in the original list: pairs that are out of order, here (4, 1), (4, 3), (4, 2) and (3, 2). Every adjacent swap fixes exactly one inversion.\n\n**Do not change a list while looping over it.** Removing items inside for x in L skips elements, because the positions shift under the loop. Loop over a copy, for x in L[:], or build a new list with a comprehension."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- L.sort(), L.append() and L.reverse() return None. sorted(L) returns a new list.\n- b = a makes an alias, not a copy. Use a[:] or a.copy() for a shallow copy.\n- [[0] * 3] * 3 repeats one inner list three times.\n- a += [x] changes the list in place; a = a + [x] makes a new list.\n- (5) is an int; (5,) is a tuple.\n- Strings are immutable; their methods return new strings.\n- {} is an empty dict; set() is an empty set.\n- Slices never raise IndexError, but single indexes can.\n- in on a dictionary checks keys.\n- Dictionaries keep insertion order; sets have no order.\n- In a nested comprehension, the first for is the outer loop."
+    }
+   ],
+   "keyPoints": [
+    "Lists are mutable and ordered; append, sort and reverse change in place and return None.",
+    "Slicing s[start:stop:step] excludes stop; s[::−1] is a reversed copy; slices never raise IndexError.",
+    "b = a aliases a list; a[:] or a.copy() makes a shallow copy; deepcopy copies nested parts.",
+    "[[0] * n] * m shares one inner list; use a comprehension for grids.",
+    "Tuples and strings are immutable; (x,) is a one-item tuple.",
+    "Dict keys must be hashable; lookups are O(1) average; insertion order is kept.",
+    "Sets remove duplicates and support | & − ^; {} is a dict, set() is an empty set.",
+    "sorted is stable and accepts key= and reverse=.",
+    "Each adjacent swap in bubble sort removes exactly one inversion."
+   ],
+   "references": [
+    {
+     "title": "Python docs – Data Structures tutorial (source)",
+     "url": "https://chromium.googlesource.com/external/github.com/python/cpython/+/32fd69bdea00ce4dc24959734cc0d9284eb52f1e/Doc/tutorial/datastructures.rst"
+    },
+    {
+     "title": "Python docs – More Control Flow Tools (tutorial)",
+     "url": "https://docs.python.org/3/_sources/tutorial/controlflow.rst.txt"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2025 questions",
+     "url": "https://gateoverflow.in/tag/gateda-2025"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2026 questions",
+     "url": "https://gateoverflow.in/tag/gateda-2026"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "What does the following program print?\n\n```python\na = [1, 2, 3]\nb = a\na += [4]\nc = a\na = a + [5]\nprint(len(a), len(b), len(c))\n```",
+     "options": [
+      "5 4 4",
+      "5 3 4",
+      "5 5 5",
+      "4 4 4"
+     ],
+     "answer": "A",
+     "explanation": "b is an alias of the same list as a. The line a += [4] changes that list in place, so it becomes [1, 2, 3, 4] for both a and b. c also refers to it. The line a = a + [5] makes a brand-new list of length 5 and points a at it, leaving the old list alone. So a has length 5, while b and c still have length 4. The output is 5 4 4."
+    },
+    {
+     "type": "mcq",
+     "q": "What does the following program print?\n\n```python\ngrid = [[0] * 2] * 3\ngrid[1][0] = 7\nprint(grid)\n```",
+     "options": [
+      "[[0, 0], [7, 0], [0, 0]]",
+      "[[7, 0], [7, 0], [7, 0]]",
+      "[[7, 7], [0, 0], [0, 0]]",
+      "An error is raised"
+     ],
+     "answer": "B",
+     "explanation": "[[0] * 2] * 3 builds one inner list [0, 0] and puts a reference to it in all three rows. Changing grid[1][0] changes that shared inner list. Every row shows the change, so the output is [[7, 0], [7, 0], [7, 0]]."
+    },
+    {
+     "type": "nat",
+     "q": "What does the following program print?\n\n```python\nd = {}\nfor ch in \"banana\":\n    d[ch] = d.get(ch, 0) + 1\nprint(sum(v * v for v in d.values()))\n```",
+     "options": [],
+     "answer": "14",
+     "explanation": "Count the letters of banana. b appears 1 time, a appears 3 times and n appears 2 times. So d is {'b': 1, 'a': 3, 'n': 2}. The sum of squares is 1 + 9 + 4 = 14."
+    },
+    {
+     "type": "mcq",
+     "q": "What does the following program print?\n\n```python\ns = \"GATEDA2027\"\nprint(s[::-3], s[2:-4])\n```",
+     "options": [
+      "72EG TEDA",
+      "72EG TED",
+      "7EG TEDA",
+      "70AG TEDA"
+     ],
+     "answer": "A",
+     "explanation": "Number the characters from 0: G 0, A 1, T 2, E 3, D 4, A 5, 2 6, 0 7, 2 8, 7 9. s[::−3] starts at the last position, 9, and steps back by 3, visiting positions 9, 6, 3 and 0. Those characters are 7, 2, E and G, so the first part is 72EG. In s[2:−4], the stop −4 means position 10 − 4 = 6. So the slice takes positions 2, 3, 4 and 5, which are T, E, D and A. The output is 72EG TEDA."
+    },
+    {
+     "type": "nat",
+     "q": "What does the following program print?\n\n```python\nL = [5, 1, 4, 2, 3]\ntotal = 0\nfor _ in range(len(L)):\n    for i in range(len(L) - 1):\n        if L[i] > L[i + 1]:\n            L[i], L[i + 1] = L[i + 1], L[i]\n            total += 1\nprint(total)\n```",
+     "options": [],
+     "answer": "6",
+     "explanation": "The program bubble-sorts L and counts the swaps. Each adjacent swap removes exactly one inversion, so the total equals the number of inversions in [5, 1, 4, 2, 3]. 5 is bigger than the 4 numbers after it, giving 4 inversions. 1 gives none. 4 is bigger than 2 and 3, giving 2. 2 is smaller than 3, giving none. The total is 4 + 2 = 6."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "nat",
+     "q": "Consider the given Python program.\n\n```python\ndef fun(L, i=0):\n    if i >= len(L)-1:\n        return 0\n    if L[i] > L[i+1]:\n        L[i+1], L[i] = L[i], L[i+1]\n        return 1+fun(L, i+1)\n    else:\n        return fun(L, i+1)\ndata = [5, 3, 4, 1, 2]\ncount = 0\nfor _ in range(len(data)):\n    count += fun(data)\nprint(count)\n```\n\nThe output of the program is ____. (Answer in integer)",
+     "options": [],
+     "answer": "8",
+     "explanation": "Each call fun(data) starts at i = 0 and makes one left-to-right bubble pass, swapping neighbours that are out of order and returning the number of swaps. The list is changed in place, so each pass continues from the previous result. Pass 1 on [5, 3, 4, 1, 2] swaps 4 times and gives [3, 4, 1, 2, 5]. Pass 2 swaps 2 times and gives [3, 1, 2, 4, 5]. Pass 3 swaps 2 times and gives [1, 2, 3, 4, 5]. Passes 4 and 5 swap nothing. The total is 4 + 2 + 2 = 8. As a check, every adjacent swap removes one inversion, and the original list has 4 + 2 + 2 = 8 inversions.",
+     "source": "https://gateoverflow.in/523166/gate-da-2026-question-48"
+    },
+    {
+     "year": 2025,
+     "type": "mcq",
+     "q": "Consider the following Python code snippet.\n\n```python\nA = {\"this\", \"that\"}\nB = {\"that\", \"other\"}\nC = {\"other\", \"this\"}\nwhile \"other\" in C:\n    if \"this\" in A:\n        A, B, C = A - B, B - C, C - A\n    if \"that\" in B:\n        A, B, C = C | A, A | B, B | C\n```\n\nWhen the above program is executed, at the end, which of the following sets contains \"this\"?",
+     "options": [
+      "Only A",
+      "Only B",
+      "Only C",
+      "A, C"
+     ],
+     "answer": "B",
+     "explanation": "In a tuple assignment, the whole right side is computed from the old values first, then assigned. Round 1: \"this\" is in A, so A becomes A − B = {this}, B becomes B − C = {that}, and C becomes C − A = {other}. Now \"that\" is in B, so, using these new values, A becomes C | A = {other, this}, B becomes A | B = {this, that}, and C becomes B | C = {that, other}. \"other\" is still in C, so the loop runs again. Round 2: \"this\" is in A, so A becomes {other, this} − {this, that} = {other}, B becomes {this, that} − {that, other} = {this}, and C becomes {that, other} − {other, this} = {that}. Now \"that\" is not in B, so the second update is skipped. \"other\" is not in C, so the loop ends. Only B = {this} contains \"this\", so the answer is B.",
+     "source": "https://gateoverflow.in/460985/gate-da-2025-question-37"
+    },
+    {
+     "year": 2025,
+     "type": "mcq",
+     "q": "Consider the following Python declarations of two lists.\n\n```python\nA=[1,2,3]\nB=[4,5,6]\n```\n\nWhich one of the following statements results in A=[1,2,3,4,5,6]?",
+     "options": [
+      "A.extend(B)",
+      "A.append(B)",
+      "A.update(B)",
+      "A.insert(B)"
+     ],
+     "answer": "A",
+     "explanation": "extend adds each item of B to the end of A one by one, so A becomes [1, 2, 3, 4, 5, 6]. append adds its argument as a single item, so A would become [1, 2, 3, [4, 5, 6]], a list nested inside. Lists have no update method; update belongs to sets and dictionaries, so C raises an error. insert needs two arguments, a position and an item, so A.insert(B) raises an error too. The answer is A.",
+     "source": "https://gateoverflow.in/461009/gate-da-2025-question-13"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "```python\ndef count(child_dict, i):\n    if i not in child_dict.keys():\n        return 1\n    ans = 1\n    for j in child_dict[i]:\n        ans += count(child_dict, j)\n    return ans\n\nchild_dict = dict()\nchild_dict[0] = [1, 2]\nchild_dict[1] = [3, 4, 5]\nchild_dict[2] = [6, 7, 8]\nprint(count(child_dict, 0))\n```\n\nWhich ONE of the following is the output of this code?",
+     "options": [
+      "6",
+      "1",
+      "8",
+      "9"
+     ],
+     "answer": "D",
+     "explanation": "The dictionary describes a tree. Node 0 has children 1 and 2, node 1 has children 3, 4 and 5, and node 2 has children 6, 7 and 8. A node that is not a key, such as 3, is a leaf, and count returns 1 for it. For a key, ans starts at 1 for the node itself and adds the count of each child. So count of 1 is 1 + 1 + 1 + 1 = 4, and count of 2 is also 4. Then count of 0 is 1 + 4 + 4 = 9. The function counts all nodes in the tree, and the output is 9, option D.",
+     "source": "https://db.gateoverflow.in/422934/gate-ds%26ai-2024-question-28"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "```\ncomputes(X)\nS[1] ← 1\nfor i ← 2 to length(X)\n    S[i] ← 1\n    if X[i-1] ≤ X[i]\n        S[i] ← S[i] + S[i-1]\n    end if\nend for\nreturn S\n```\n\nWhich ONE of the following values is returned by the function computes(X) for X=[6,3,5,4,10]?",
+     "options": [
+      "[1,1,2,3,4]",
+      "[1,1,2,3,3]",
+      "[1,1,2,1,2]",
+      "[1,1,2,1,5]"
+     ],
+     "answer": "C",
+     "explanation": "The array is indexed from 1, so X[1] = 6, X[2] = 3, X[3] = 5, X[4] = 4 and X[5] = 10. S[1] = 1. For i = 2, is 6 ≤ 3? No, so S[2] = 1. For i = 3, is 3 ≤ 5? Yes, so S[3] = 1 + S[2] = 2. For i = 4, is 5 ≤ 4? No, so S[4] = 1. For i = 5, is 4 ≤ 10? Yes, so S[5] = 1 + S[4] = 2. The result is [1, 1, 2, 1, 2], option C. Each S[i] is the length of the non-decreasing run that ends at position i.",
+     "source": "https://db.gateoverflow.in/422933/gate-ds%26ai-2024-question-29"
+    }
+   ]
+  }
+ ]
+}

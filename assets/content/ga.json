@@ -1,0 +1,1073 @@
+{
+ "id": "ga",
+ "exam": "GA",
+ "title": "General Aptitude",
+ "topics": [
+  {
+   "id": "ga-verbal",
+   "title": "Verbal Aptitude",
+   "summary": "English grammar, vocabulary in context, reading comprehension and sentence sequencing. GATE asks three or four short verbal questions in every paper, mostly one-mark fill-in-the-blank, word choice, inference from a short passage and ordering sentences into a passage.",
+   "syllabusPoints": [
+    "Basic English grammar: tenses, articles, adjectives, prepositions, conjunctions, verb-noun agreement, and other parts of speech.",
+    "Basic vocabulary: words, idioms, and phrases in context.",
+    "Reading and comprehension.",
+    "Narrative sequencing."
+   ],
+   "sections": [
+    {
+     "heading": "What the verbal questions look like",
+     "body": "General Aptitude carries 15 marks in every GATE paper: five one-mark and five two-mark questions. Usually three or four of the ten are verbal.\n\nThey come in a few fixed shapes:\n\n- **Fill in the blank** with the right word, tense, preposition or article.\n- **Word meaning**: pick a synonym, an antonym, or the word that fits the sentence, often between look-alike words such as fare and fair.\n- **Reading and inference**: a short passage of three to six sentences, then a question like \"which statement can be inferred with certainty?\"\n- **Narrative sequencing**: four jumbled sentences that you must put in a sensible order.\n\nNone of these need a big vocabulary. They need careful reading. Read the whole sentence before you choose, because the clue for a blank is often at the far end of the sentence. Then put your answer back into the blank and read the sentence once more in your head. If it sounds odd, it is probably wrong."
+    },
+    {
+     "heading": "Tenses, articles and agreement",
+     "body": "**Tenses.** The tense must match the time words in the sentence. Yesterday, last year and ago call for the simple past: I met him yesterday. Since and for with an action still going on call for the present perfect: I have lived here since 2020. By the time with a past event often calls for the past perfect: By the time we arrived, the film had started. If clauses follow fixed patterns: If it rains, we will stay in. If I were you, I would wait. If he had left early, he would have caught the train.\n\n**Articles.** Use a before a consonant sound and an before a vowel sound. It is the sound that counts, not the letter. So we say an hour and an honest man, because the h is silent, but a university and a one-day trip, because they start with a y or w sound. Use the for something specific or already mentioned, and for unique things like the sun.\n\n**Subject and verb agreement.** A singular subject takes a singular verb. Watch these cases:\n\n- Each, every, everybody, everyone and either are singular: Everybody in the class **is** prepared.\n- The number of students **is** rising, but a number of students **are** absent.\n- With either or and neither nor, the verb agrees with the nearer subject: Neither the teacher nor the students **were** late.\n- Words between the subject and the verb do not change it: The box of apples **is** heavy.\n\n**Pronouns.** A pronoun must point clearly to one noun. In Babu invited Danish because he enjoys chess, the word he could mean either man, so the sentence is ambiguous. GATE has asked exactly this."
+    },
+    {
+     "heading": "Prepositions, conjunctions and other parts of speech",
+     "body": "**Prepositions** are small words like in, on, at, for, out and down that show place, time or relation. Many are fixed by habit, so learn them in phrases:\n\n- keep your head **down** means stay low and work quietly.\n- head **out** means leave for somewhere.\n- a head **for** something means a natural talent for it, as in a head for numbers.\n- a cool head **on** your shoulders means calm good sense.\n- at night, on Monday, in June; at the station, on the table, in the room.\n- different from, interested in, good at, afraid of, depend on.\n\n**Conjunctions** join ideas, and each one signals a relation. And adds. But and although show contrast. Because and since give a reason. So and therefore give a result. Unless means if not. If a blank sits between two ideas, first ask how the ideas relate, then choose the joining word.\n\n**Adjectives and adverbs.** An adjective describes a noun: a near miss. An adverb describes a verb, an adjective or a whole clause: we nearly missed the train. Many adverbs end in ly, but meaning still matters. In We reached late and ___ missed the train, nearly fits, because it means almost; utterly and mostly do not fit the sense, and near is not an adverb of degree here.\n\n**Worked example.** Fill the blanks: Steve was advised to keep his head (i) before heading (ii) to bat; for, while he had a head (iii) batting, he could only do so with a cool head (iv) his shoulders.\n\n1. Keep his head down: stay focused and low key.\n2. Heading out to bat: leaving the pavilion.\n3. A head for batting: a talent for it.\n4. A cool head on his shoulders: calm sense.\n\nSo the answer is down, out, for, on."
+    },
+    {
+     "heading": "Vocabulary: look-alike words, synonyms and idioms",
+     "body": "**Homophones** sound alike but differ in meaning and spelling. GATE likes these pairs:\n\n| Word | Meaning |\n|---|---|\n| fare | the price of a journey |\n| fair | just, reasonable; also a festival |\n| fazed | disturbed, unsettled |\n| phased | done in stages |\n| principal | main; head of a school |\n| principle | a basic rule |\n| complement | something that completes |\n| compliment | praise |\n| stationary | not moving |\n| stationery | paper and pens |\n| affect | a verb, to influence |\n| effect | usually a noun, a result |\n\nSo in The ___ is too high for it to be considered ___, the first blank is a price, fare, and the second is reasonable, fair.\n\n**Synonyms and word series.** For a list like expedite, hasten, hurry, find the shared idea, here making something go faster, and pick the word with that same idea, accelerate. Reject opposites like retard, which means slow down.\n\n**Intensity scales.** Some questions give words in rising strength, such as walk, jog, sprint. Then you must place a word between two others, for example bothered, then a stronger word, then daunted. Think about the strength of each word, not just its rough meaning.\n\n**Idioms** mean more than their words. Break the ice means start a conversation. A blessing in disguise means something good that first looked bad. Beat around the bush means avoid the main point. Read the whole sentence to see which meaning is wanted."
+    },
+    {
+     "heading": "Reading comprehension and inference",
+     "body": "GATE passages are short, but the question words are exact. Learn what each one asks.\n\n- **Inferred with certainty** or **necessarily true**: the statement must follow from the passage alone. If it could be false while every sentence of the passage is true, reject it.\n- **Summarizes the passage**: pick the option that states the main point, not a side detail.\n- **Assumption**: something the author takes for granted without saying it.\n\nThree warning signs in options: words like all, always, never and ensure, which claim far more than a passage usually supports; facts that the passage never mentions; and reversed cause and effect.\n\n**Worked example.** A passage says that more than 75% of workers in a country have health problems, that experts found lack of exercise to be a leading cause, and that the government will pay incentives to people who cycle to work. Which statement is certain?\n\n1. All workers will now cycle. Not certain, an incentive does not force anyone.\n2. Cycling will make every worker healthy. Not certain, exercise was only one cause.\n3. Experts asked the government to make cycling compulsory. Not stated anywhere.\n4. The government believes cycling is a form of exercise. This must be true, because the government chose cycling as a measure against lack of exercise.\n\nSo the fourth statement is the inference.\n\nA second pattern: the passage says some physical models use counting, and that in such models probabilities are often assigned. Then a statement that counting is **always** used is false, while a statement that **some** models assign probabilities is true. Match the strength of the claim to the strength of the passage."
+    },
+    {
+     "heading": "Narrative sequencing",
+     "body": "You get four sentences, often labelled P, Q, R, S or one to four, and must find the order that makes a smooth passage. Use these clues:\n\n1. **The opener introduces.** It names people or things in full, sets the time or place, and does not lean on anything earlier. Many millennia ago, or Mina has bought vegetables, are typical openers.\n2. **Pronouns and pointers look back.** Words like she, he, this, these, such and the man refer to something already mentioned. A sentence with this fortuitous event must come after the sentence that describes the event.\n3. **Connectors show the link.** Thus, therefore and so give a conclusion and usually come last. However shows a contrast with the sentence just before.\n4. **Time order.** Actions happen in sequence: climbing the stairs comes before reaching the terrace.\n\n**Worked example.** Order these: P, this event released huge heat and raised the rocks; Q, thus experts see the Himalayas as an active event; R, the cooling of this massive structure absorbed carbon dioxide; S, long ago a chunk of the Antarctic plate hit the Eurasian plate.\n\n1. S introduces the collision with full names, so it opens.\n2. P says this event, which points back to the collision in S.\n3. R talks about the cooling of this massive edifice, the raised rocks from P.\n4. Q starts with thus and draws the conclusion, so it closes.\n\nThe order is S, P, R, Q. A quick check: only one of the four options usually starts with the true opener, so finding the opener alone often settles the question."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Choosing a word because it looks familiar. Check spelling: fare and fair, fazed and phased.\n- Ignoring the second blank. In two-blank questions, test both words; one option often gets only one right.\n- Agreement with the wrong noun. The number of is singular; neither nor follows the nearer subject; each and everybody are singular.\n- Treating an article by letter, not sound: an hour, a university.\n- In inference questions, picking an option that is probably true or sounds good. Only what must follow from the passage counts.\n- Extreme words such as all, always, ensure, never. They are usually wrong in inference answers.\n- In sequencing, starting with a sentence that contains a pronoun or this. An opener should stand on its own.\n- Reading too fast. These are easy marks only if you read every word of the question."
+    }
+   ],
+   "keyPoints": [
+    "Use a or an by sound: an hour, a university.",
+    "Each, every, everybody and the number of take a singular verb.",
+    "With either or and neither nor, the verb agrees with the nearer subject.",
+    "A pronoun that could point to two people makes a sentence ambiguous.",
+    "Fare is a price; fair means just. Fazed means unsettled; phased means in stages.",
+    "Inferred with certainty means it must be true from the passage alone.",
+    "Distrust options with all, always, never or ensure in inference questions.",
+    "In sequencing, the opener has no pronoun pointing back; thus or therefore usually closes.",
+    "Put your chosen word back into the sentence and reread before you mark it."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – General Aptitude questions by GATE paper",
+     "url": "https://gateoverflow.in/questions/general-aptitude?sort=gate"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2023 questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2023?start=30"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2024 Set 2 questions",
+     "url": "https://gateoverflow.in/tag/gatecse2024-set2?start=0"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "Neither the manager nor the employees ______ aware of the change in policy.",
+     "options": [
+      "is",
+      "are",
+      "was",
+      "has been"
+     ],
+     "answer": "B",
+     "explanation": "With neither nor, the verb agrees with the subject nearer to it. The nearer subject is the employees, which is plural. A plural subject needs a plural verb, so we use are. The answer is B."
+    },
+    {
+     "type": "mcq",
+     "q": "She is ______ honest woman and ______ university professor.",
+     "options": [
+      "a / an",
+      "an / a",
+      "an / an",
+      "a / a"
+     ],
+     "answer": "B",
+     "explanation": "Choose the article by the first sound, not the first letter. Honest begins with a silent h, so it starts with a vowel sound and takes an. University begins with a y sound, which is a consonant sound, so it takes a. The answer is an, a, option B."
+    },
+    {
+     "type": "mcq",
+     "q": "The committee's decision was ______; no later vote could change it.",
+     "options": [
+      "irrevocable",
+      "irreverent",
+      "irrelevant",
+      "irregular"
+     ],
+     "answer": "A",
+     "explanation": "The second half says the decision could not be changed. Irrevocable means cannot be revoked or reversed, which fits. Irreverent means disrespectful, irrelevant means not connected, and irregular means not following a pattern. None of these explain why it could not be changed. The answer is A."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following sentences are grammatically correct?",
+     "options": [
+      "Each of the boys has finished his work.",
+      "The number of students have increased this year.",
+      "If I were you, I would apologise.",
+      "He has went to the market."
+     ],
+     "answer": "A;C",
+     "explanation": "In A, each is singular, so has and his are right, and A is correct. In B, the subject is the number, which is singular, so it should be has increased; B is wrong. In C, an imagined situation uses if I were and I would, so C is correct. In D, the present perfect needs the past participle gone, not went; D is wrong. The answer is A and C."
+    },
+    {
+     "type": "mcq",
+     "q": "Which one of the following orders makes a coherent passage?\n\n(i) She watered them every morning before leaving for work.\n(ii) Asha bought a packet of tomato seeds in March.\n(iii) Within two weeks, tiny green shoots appeared.\n(iv) She sowed them in a pot on her balcony.",
+     "options": [
+      "(ii), (iv), (i), (iii)",
+      "(ii), (i), (iv), (iii)",
+      "(iv), (ii), (iii), (i)",
+      "(ii), (iii), (iv), (i)"
+     ],
+     "answer": "A",
+     "explanation": "Sentence (ii) names Asha and the seeds in full, so it must open. Sentence (iv) uses them for the seeds and describes sowing, which comes next. Watering in (i) follows sowing. The shoots in (iii) appear after two weeks of care, so it ends the passage. The order is (ii), (iv), (i), (iii), option A."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2023,
+     "type": "mcq",
+     "q": "We reached the station late, and _______ missed the train.",
+     "options": [
+      "near",
+      "nearly",
+      "utterly",
+      "mostly"
+     ],
+     "answer": "B",
+     "explanation": "The blank needs an adverb that describes how close we came to missing the train. Nearly means almost, which fits a late arrival. Utterly and mostly give the wrong sense, since one either misses a train or not. Near is not used as an adverb of degree before a verb like this. So the answer is nearly, option B.",
+     "source": "https://gateoverflow.in/399255/gate-cse-2023-ga-question-1"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "The ____________ is too high for it to be considered _____________.",
+     "options": [
+      "fair / fare",
+      "faer / fair",
+      "fare / fare",
+      "fare / fair"
+     ],
+     "answer": "D",
+     "explanation": "Something that is too high is a price, and the word for the price of a journey is fare. The second blank needs a word meaning reasonable or just, which is fair. Option A swaps the two words, option B contains a misspelling, and option C repeats fare. So the answer is fare, fair, option D.",
+     "source": "https://gateoverflow.in/371505/gate-cse-2022-ga-question-1"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "Expedite, Hasten, Hurry, ________\n\nFill the blank by choosing a word with a meaning similar to that of the words given above.",
+     "options": [
+      "Accelerate",
+      "Retard",
+      "Provide",
+      "Disable"
+     ],
+     "answer": "A",
+     "explanation": "All three given words mean to make something go faster. Accelerate also means to speed up. Retard means to slow down, which is the opposite. Provide and disable have unrelated meanings. So the answer is Accelerate, option A.",
+     "source": "https://gateoverflow.in/523157/gate-cse-2026-set-2-ga-question-1"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "In the given text, the blanks are numbered (i) − (iv). Select the best match for all the blanks.\n\nSteve was advised to keep his head (i) before heading (ii) to bat; for, while he had a head (iii) batting, he could only do so with a cool head (iv) his shoulders.",
+     "options": [
+      "(i) down (ii) down (iii) on (iv) for",
+      "(i) on (ii) down (iii) for (iv) on",
+      "(i) down (ii) out (iii) for (iv) on",
+      "(i) on (ii) out (iii) on (iv) for"
+     ],
+     "answer": "C",
+     "explanation": "Keep your head down means stay focused and avoid distraction, so blank (i) is down. Going out to bat is heading out, so blank (ii) is out. Having a head for something means having a talent for it, so blank (iii) is for. A cool head on one's shoulders means calm good sense, so blank (iv) is on. Only option C has down, out, for, on.",
+     "source": "https://gateoverflow.in/422781/gate-cse-2024-set-1-ga-question-6"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following sentences:\n\n(i) Everybody in the class is prepared for the exam.\n(ii) Babu invited Danish to his home because he enjoys playing chess.\n\nWhich of the following is the CORRECT observation about the above two sentences?",
+     "options": [
+      "(i) is grammatically correct and (ii) is unambiguous",
+      "(i) is grammatically incorrect and (ii) is unambiguous",
+      "(i) is grammatically correct and (ii) is ambiguous",
+      "(i) is grammatically incorrect and (ii) is ambiguous"
+     ],
+     "answer": "C",
+     "explanation": "Everybody is singular, so everybody is prepared is correct grammar, and sentence (i) is correct. In sentence (ii), the pronoun he could refer to Babu or to Danish. We cannot tell who enjoys chess, so sentence (ii) is ambiguous. The answer is option C.",
+     "source": "https://gateoverflow.in/357474/gate-cse-2021-set-1-ga-question-3"
+    },
+    {
+     "year": 2023,
+     "type": "mcq",
+     "q": "Which one of the following sentence sequences creates a coherent narrative?\n\n(i) Once on the terrace, on her way to her small room in the corner, she notices the man right away.\n(ii) She begins to pant by the time she has climbed all the stairs.\n(iii) Mina has bought vegetables and rice at the market, so her bags are heavy.\n(iv) He was leaning against the parapet, watching the traffic below.",
+     "options": [
+      "(i), (ii), (iv), (iii)",
+      "(ii), (iii), (i), (iv)",
+      "(iv), (ii), (i), (iii)",
+      "(iii), (ii), (i), (iv)"
+     ],
+     "answer": "D",
+     "explanation": "Sentence (iii) names Mina and sets the scene, so it is the opener. Her heavy bags explain why she pants after climbing the stairs, so (ii) comes next. After the stairs she reaches the terrace and notices the man, which is (i). Sentence (iv) describes he, the man just noticed, so it comes last. The order is (iii), (ii), (i), (iv), option D.",
+     "source": "https://gateoverflow.in/399248/gate-cse-2023-ga-question-8"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "Sequence the following sentences in a coherent passage.\n\nP: This fortuitous geological event generated a colossal amount of energy and heat that resulted in the rocks rising to an average height of 4 km across the contact zone.\nQ: Thus, the geophysicists tend to think of the Himalayas as an active geological event rather than as a static geological feature.\nR: The natural process of the cooling of this massive edifice absorbed large quantities of atmospheric carbon dioxide, altering the earth's atmosphere and making it better suited for life.\nS: Many millennia ago, a breakaway chunk of bedrock from the Antarctic Plate collided with the massive Eurasian Plate.",
+     "options": [
+      "QPSR",
+      "QSPR",
+      "SPRQ",
+      "SRPQ"
+     ],
+     "answer": "C",
+     "explanation": "S introduces the event with full names and a time, so it opens the passage. P refers to this fortuitous geological event, which is the collision in S, so P follows S. R talks about the cooling of this massive edifice, the risen rocks described in P, so R follows P. Q begins with thus and gives the conclusion, so it closes. The order is SPRQ, option C.",
+     "source": "https://gateoverflow.in/422901/gate-cse-2024-set-2-ga-question-6"
+    },
+    {
+     "year": 2023,
+     "type": "mcq",
+     "q": "The country of Zombieland is in distress since more than 75% of its working population is suffering from serious health issues. Studies conducted by competent health experts concluded that a complete lack of physical exercise among its working population was one of the leading causes of their health issues. As one of the measures to address the problem, the Government of Zombieland has decided to provide monetary incentives to those who ride bicycles to work.\n\nBased only on the information provided above, which one of the following statements can be logically inferred with certainty?",
+     "options": [
+      "All the working population of Zombieland will henceforth ride bicycles to work.",
+      "Riding bicycles will ensure that all of the working population of Zombieland is free of health issues.",
+      "The health experts suggested to the Government of Zombieland to declare riding bicycles as mandatory.",
+      "The Government of Zombieland believes that riding bicycles is a form of physical exercise."
+     ],
+     "answer": "D",
+     "explanation": "An incentive encourages cycling but does not force everyone to cycle, so option A is not certain. Lack of exercise was only one of the causes, so cycling cannot ensure that everyone is healthy, and option B fails. The passage never says what the experts advised the government, so option C is not supported. The government chose cycling as a measure against a lack of exercise, so it must regard cycling as exercise. The answer is option D.",
+     "source": "https://gateoverflow.in/399250/gate-cse-2023-ga-question-6"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "Combinatorics deals with problems involving counting. For example, \"How many distinct arrangements of N distinct objects in M spaces on a circle are possible?\" is a typical problem in combinatorics. This kind of counting is sometimes used in the modeling of several physical phenomena. Often, in such models, the different combinatorial possibilities are assigned probability values. Assigning probabilities enables the computation of the average values of physical quantities.\n\nP: Combinatorics is always invoked in the modeling of physical phenomena.\nQ: Modeling some physical phenomena involves assigning probabilities to combinatorial possibilities in order to compute average values of physical quantities.\n\nBased on the passage above, what can be inferred about statements P and Q?",
+     "options": [
+      "P is False and Q is False",
+      "P is False and Q is True",
+      "P is True and Q is False",
+      "P is True and Q is True"
+     ],
+     "answer": "B",
+     "explanation": "The passage says counting is sometimes used in modeling physical phenomena. Sometimes is much weaker than always, so statement P claims more than the passage allows and is false. The passage says that in such models probabilities are often assigned to the possibilities, and that this lets us compute average values. That is exactly what Q says about some phenomena, so Q is true. The answer is option B.",
+     "source": "https://gateoverflow.in/523084/gate-cse-2026-set-1-ga-question-6"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "Some people believe that “what gets measured, improves”. Some others believe that “what gets measured, gets gamed”. One possible reason for the difference in the beliefs is the work culture in organizations. In organizations with good work culture, metrics help improve outcomes. However, the same metrics are counterproductive in organizations with poor work culture.\n\nWhich one of the following is the CORRECT logical inference based on the information in the above passage?",
+     "options": [
+      "Metrics are useful in organizations with poor work culture",
+      "Metrics are useful in organizations with good work culture",
+      "Metrics are always counterproductive in organizations with good work culture",
+      "Metrics are never useful in organizations with good work culture"
+     ],
+     "answer": "B",
+     "explanation": "The passage says that in organizations with good work culture, metrics help improve outcomes. Helping improve outcomes means metrics are useful there, which is option B. Option A contradicts the passage, which calls metrics counterproductive under poor work culture. Options C and D contradict the statement about good work culture. The answer is B.",
+     "source": "https://gateoverflow.in/371500/gate-cse-2022-ga-question-6"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "Some people suggest anti-obesity measures (AOM) such as displaying calorie information in restaurant menus. Such measures sidestep addressing the core problems that cause obesity: poverty and income inequality.\n\nWhich one of the following statements summarizes the passage?",
+     "options": [
+      "The proposed AOM addresses the core problems that cause obesity",
+      "If obesity reduces, poverty will naturally reduce, since obesity causes poverty",
+      "AOM are addressing the core problems and are likely to succeed",
+      "AOM are addressing the problem superficially"
+     ],
+     "answer": "D",
+     "explanation": "The passage says the measures sidestep the core problems. So options A and C, which say the measures address the core problems, contradict the passage. Option B reverses the cause, since the passage says poverty causes obesity, not the other way round. Sidestepping the root cause means treating only the surface of the problem. The answer is option D.",
+     "source": "https://gateoverflow.in/357467/gate-cse-2021-set-1-ga-question-10"
+    }
+   ]
+  },
+  {
+   "id": "ga-quantitative",
+   "title": "Quantitative Aptitude",
+   "summary": "Ratios, percentages, profit and loss, powers and logarithms, series, counting and probability, basic statistics, mensuration and reading data from tables and charts. This is the largest part of GA: three to five questions in every paper, all solvable with school arithmetic done carefully.",
+   "syllabusPoints": [
+    "Data interpretation: data graphs (bar graphs, pie charts, and other graphs representing data), 2- and 3-dimensional plots, maps, and tables.",
+    "Numerical computation and estimation: ratios, percentages, powers, exponents and logarithms, permutations and combinations, and series.",
+    "Mensuration and geometry.",
+    "Elementary statistics and probability."
+   ],
+   "sections": [
+    {
+     "heading": "Ratios and proportion",
+     "body": "A ratio a to b, written a : b, compares two amounts. The trick is to give the ratio a common multiplier. If boys to girls is 7 : 3, then boys = 7k and girls = 3k for some whole number k. The total is 10k, so the class size must be a multiple of 10.\n\n**Worked example: coins.** Coins of ₹1, ₹5 and ₹10 are in the ratio 5 : 3 : 13 by count. What share of the money is in ₹5 coins?\n\n1. Let the counts be 5k, 3k and 13k.\n2. Money in ₹1 coins is 5k. Money in ₹5 coins is 3k × 5 = 15k. Money in ₹10 coins is 13k × 10 = 130k.\n3. Total money is 5k + 15k + 130k = 150k.\n4. Share in ₹5 coins is 15k / 150k = 1/10, which is 10%.\n\nNotice the trap: the ratio of counts is not the ratio of values.\n\n**Proportional** means one quantity is a fixed multiple of another. If x + y is proportional to x − y, then x + y = K(x − y) for a constant K. Rearranging gives x(K − 1) = y(K + 1), so x/y = (K + 1)/(K − 1), a constant. When a question says proportional, write it as an equation with a constant at once."
+    },
+    {
+     "heading": "Percentages, profit and loss",
+     "body": "A percentage is a ratio out of 100. Two habits save time.\n\n**Use multipliers.** A rise of 20% multiplies by 1.2. A fall of 20% multiplies by 0.8. A rise of 20% followed by a fall of 20% multiplies by 1.2 × 0.8 = 0.96, a net fall of 4%, not zero.\n\n**Percentage change** is always measured against the starting value: change divided by old value, times 100.\n\n**Profit and loss** are percentages of the cost price, not the selling price.\n\n**Worked example.** Two items are sold at the same price. One makes 10% profit and the other 10% loss. What is the overall result?\n\n1. Pick a handy selling price, say 99 for each item.\n2. First item: cost × 1.1 = 99, so cost = 90.\n3. Second item: cost × 0.9 = 99, so cost = 110.\n4. Total cost is 200 and total selling price is 198.\n5. The loss is 2 on 200, which is a 1% loss.\n\nGeneral rule: equal percentage profit and loss on equal selling prices always gives a net loss of (x/10)² percent, where x is the percentage. For x = 10, that is 1%.\n\n**Shares and stocks.** Find the number of units first. Rs. 100 in a stock priced Rs. 50 buys 2 shares. Then value the holding at the new price."
+    },
+    {
+     "heading": "Powers, exponents and logarithms",
+     "body": "**Rules of exponents.** aᵐ · aⁿ = aᵐ⁺ⁿ. aᵐ / aⁿ = aᵐ⁻ⁿ. (aᵐ)ⁿ = aᵐⁿ. a⁰ = 1. a⁻ⁿ = 1/aⁿ.\n\n**Rules of logarithms.** log_b x is the power to which b must be raised to get x. So log₂ 8 = 3. The main rules are:\n\n- log(xy) = log x + log y.\n- log(x/y) = log x − log y.\n- log(xⁿ) = n · log x.\n- log_b x = log x / log b, the change of base rule.\n\nIf log A = log B, then A = B, because log is one to one.\n\n**Worked example.** For positive p and q, log(p² + q²) = log p + log q + 2 log 3. Find (p⁴ + q⁴)/(p²q²).\n\n1. The right side is log(p · q · 3²) = log(9pq).\n2. So p² + q² = 9pq.\n3. Square both sides: p⁴ + 2p²q² + q⁴ = 81p²q².\n4. So p⁴ + q⁴ = 79p²q².\n5. Divide by p²q²: the answer is 79.\n\n**Using an equation to simplify.** If r is a root of x² + 2x + 6 = 0, then r² = −2r − 6. Any higher expression in r can be cut down using this. Pair factors so the same expression appears: (r + 2)(r + 5) = r² + 7r + 10 and (r + 3)(r + 4) = r² + 7r + 12. Replacing r² turns these into 5r + 4 and 5r + 6, and their product simplifies to −126."
+    },
+    {
+     "heading": "Series and sequences",
+     "body": "For a number series, look first at the **differences** between neighbours, then at differences of differences, then at ratios.\n\n- **Arithmetic progression**: constant difference d. The n-th term is a + (n − 1)d. The sum of n terms is n/2 × (first + last).\n- **Geometric progression**: constant ratio r. The n-th term is a·rⁿ⁻¹. The sum is a(rⁿ − 1)/(r − 1).\n- **Differences forming a pattern**: in 6, 9, 14, ?, 30, 41, the differences are 3, 5, ?, ?, 11. These are odd numbers, so the missing differences are 7 and 9. The missing term is 14 + 7 = 21, and 21 + 9 = 30 checks out.\n- **Fibonacci type**: each term is the sum of the two before it.\n\n**Worked example: running a recurrence backwards.** F(n+1) = F(n) + F(n−1), with F₆ = 37 and F₇ = 60. Find F₁.\n\n1. F₅ = F₇ − F₆ = 60 − 37 = 23.\n2. F₄ = F₆ − F₅ = 37 − 23 = 14.\n3. F₃ = 23 − 14 = 9.\n4. F₂ = 14 − 9 = 5.\n5. F₁ = 9 − 5 = 4.\n\nUseful sums: 1 + 2 + … + n = n(n + 1)/2. 1² + 2² + … + n² = n(n + 1)(2n + 1)/6. 1 + 3 + 5 + … up to n odd terms = n²."
+    },
+    {
+     "heading": "Counting and probability",
+     "body": "**Counting.** The multiplication rule: if one choice has m ways and a second has n ways, together they have m × n ways.\n\n- Arrangements of n different objects in a row: n! (n factorial).\n- Choosing r objects out of n, order not mattering: C(n, r) = n! / (r! (n − r)!).\n- Arranging n objects where some repeat: n! divided by the factorial of each repeat count. LEVEL has 5!/(2!·2!) = 30 arrangements.\n- Arranging n people around a circle: (n − 1)!.\n\n**Probability** of an event = favourable outcomes / total outcomes, when all outcomes are equally likely. For independent events, multiply probabilities. For exactly k successes in n independent tries each with probability p, the probability is C(n, k) · pᵏ · (1 − p)ⁿ⁻ᵏ.\n\n**Worked example.** Four days, each cloudy with probability 0.5, independently. Probability of exactly three cloudy days?\n\n1. Choose which one day is sunny: C(4, 1) = 4 ways.\n2. Each particular pattern has probability 0.5⁴ = 1/16.\n3. Total: 4 × 1/16 = 1/4.\n\n**Worked example: two dice.** A die is rolled twice. Probability that the second number is a multiple of the first?\n\n1. First roll 1: all 6 values work.\n2. First roll 2: 2, 4, 6 work, so 3.\n3. First roll 3: 3 and 6, so 2.\n4. First roll 4, 5 or 6: only the same number, 1 each, so 3 in total.\n5. Favourable cases: 6 + 3 + 2 + 3 = 14 out of 36, which is 7/18.\n\nFor two dice, list sums carefully: a sum of 7 has 6 ways, a sum of 8 has 5 ways, a sum of 12 has 1 way."
+    },
+    {
+     "heading": "Elementary statistics",
+     "body": "- **Mean** is the sum divided by the count.\n- **Median** is the middle value after sorting. With an even count, it is the average of the two middle values.\n- **Mode** is the most frequent value.\n- **Range** is the largest minus the smallest.\n- **Variance** is the average of squared distances from the mean; **standard deviation** is its square root. Adding a constant to every value does not change them; multiplying every value by c multiplies the standard deviation by c.\n\n**Worked example.** Find the median of 9, 18, 11, 14, 15, 17, 10, 69, 11, 13.\n\n1. Sort: 9, 10, 11, 11, 13, 14, 15, 17, 18, 69.\n2. There are 10 values, so the median is the average of the 5th and 6th.\n3. Those are 13 and 14, so the median is 13.5.\n\nNote that the outlier 69 pulls the mean up to 18.7 but leaves the median alone. That is why the median is called robust.\n\n**Sets and overlaps.** For two groups, the number in at least one group is A + B − both. Example: 10,000 students, 1,500 like neither branch, so 8,500 like at least one. If core likers C are one quarter of other likers, then other likers are 4C. So C + 4C − 500 = 8,500, giving C = 1,800."
+    },
+    {
+     "heading": "Mensuration and geometry",
+     "body": "Keep these formulas ready.\n\n| Shape | Area or volume |\n|---|---|\n| Rectangle | length × breadth; perimeter 2(l + b) |\n| Triangle | ½ × base × height |\n| Circle | area πr², circumference 2πr |\n| Cube of side a | volume a³, surface 6a² |\n| Cuboid | volume l·b·h, surface 2(lb + bh + hl) |\n| Cylinder | volume πr²h, curved surface 2πrh |\n| Cone | volume ⅓πr²h |\n| Sphere | volume (4/3)πr³, surface 4πr² |\n\nAngles in a triangle add to 180°. Pythagoras: in a right triangle, hypotenuse² = sum of squares of the other two sides.\n\n**Area under a step graph.** If y = 2 for x from 0 to 1/3, y = 3 from 1/3 to 3/4, and y = 1 from 3/4 to 1, the area is a sum of rectangles.\n\n1. First strip: 2 × 1/3 = 2/3.\n2. Second strip: width 3/4 − 1/3 = 5/12, area 3 × 5/12 = 5/4.\n3. Third strip: 1 × 1/4 = 1/4.\n4. Total: 2/3 + 5/4 + 1/4 = 2/3 + 3/2 = 13/6.\n\n**Rolling a sheet.** A 6 cm × 1 cm sheet rolled by joining its short edges becomes a cylinder of height 1 cm and circumference 6 cm. So the radius is 6/(2π) = 3/π."
+    },
+    {
+     "heading": "Data interpretation, and common traps",
+     "body": "Data interpretation gives a table, bar chart, pie chart or line graph and asks for a total, an average, a ratio or a percentage change.\n\n**Method.**\n\n1. Read the title, units and scale first. Thousands or lakhs, percent or absolute.\n2. Write down only the numbers you need.\n3. Compute with round numbers first to estimate, then check the options. Options are often far apart.\n\n**Pie charts** show shares of a total. If the total stays the same, compare shares directly. A share rising from 40% to 65% is a rise of 25 percentage points, but a percentage increase of 25/40 × 100 = 62.5%. GATE tests this difference.\n\n**Energy or mixture tables.** If 45% of a 2,000 kcal diet comes from fat, fat gives 900 kcal. At 9 kcal per gram, that is 900 / 9 = 100 grams.\n\n**Common traps**\n\n- Percentage points versus percent change.\n- Profit and loss are on cost price.\n- A ratio of counts is not a ratio of values.\n- Even count: the median is the average of two middle values.\n- Successive changes multiply; they do not add.\n- For \"exactly k\" in probability, do not forget the C(n, k) factor for the positions.\n- Check units: centimetres versus metres, minutes versus hours."
+    }
+   ],
+   "keyPoints": [
+    "Write a ratio a : b as ak and bk; the total is a multiple of a + b.",
+    "Successive percentage changes multiply: +20% then −20% is a 4% fall.",
+    "Equal selling price with x% profit and x% loss gives a net loss of (x/10)² %.",
+    "log(xy) = log x + log y; log xⁿ = n log x; equal logs mean equal numbers.",
+    "For a series, check differences, then differences of differences, then ratios.",
+    "Exactly k successes in n tries: C(n, k)·pᵏ·(1 − p)ⁿ⁻ᵏ.",
+    "Median of an even count is the average of the two middle values.",
+    "At least one of two groups = A + B − both.",
+    "Percentage points are not percent change: 40% to 65% is a 62.5% increase."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – General Aptitude questions by GATE paper",
+     "url": "https://gateoverflow.in/questions/general-aptitude?sort=gate"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2021 Set 1 questions",
+     "url": "https://gateoverflow.in/tag/gate2021-cse-set1?start=30"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2024 Set 2 questions",
+     "url": "https://gateoverflow.in/tag/gatecse2024-set2?start=0"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "The price of an item is raised by 20% and then the new price is reduced by 20%. By what percentage is the final price lower than the original price?",
+     "options": [],
+     "answer": "4",
+     "explanation": "Take the original price as 100. After a 20% rise it becomes 120. A 20% cut of 120 is 24, so the price becomes 96. The final price is 4 less than 100, which is a 4% decrease. The answer is 4."
+    },
+    {
+     "type": "nat",
+     "q": "How many distinct arrangements of all the letters of the word LEVEL are possible?",
+     "options": [],
+     "answer": "30",
+     "explanation": "LEVEL has 5 letters, with L appearing twice and E appearing twice. If all letters were different there would be 5! = 120 arrangements. Swapping the two Ls or the two Es gives the same word, so divide by 2! for each repeat. 120 / (2 × 2) = 30. The answer is 30."
+    },
+    {
+     "type": "mcq",
+     "q": "The mean of five numbers is 12. One of the numbers, 20, is replaced by 10. What is the new mean?",
+     "options": [
+      "10",
+      "11",
+      "12",
+      "8"
+     ],
+     "answer": "A",
+     "explanation": "The total of the five numbers is 5 × 12 = 60. Replacing 20 by 10 lowers the total by 10, so the new total is 50. The new mean is 50 / 5 = 10. The answer is option A."
+    },
+    {
+     "type": "nat",
+     "q": "Two fair six-faced dice are rolled together. The probability that the sum of the two numbers is 8 is ______ (rounded to two decimal places).",
+     "options": [],
+     "answer": "0.13 to 0.14",
+     "explanation": "There are 6 × 6 = 36 equally likely outcomes. The pairs that sum to 8 are (2, 6), (3, 5), (4, 4), (5, 3) and (6, 2). That is 5 outcomes. The probability is 5/36, which is about 0.139. Rounded, the answer lies between 0.13 and 0.14."
+    },
+    {
+     "type": "nat",
+     "q": "A company's figures, in lakh rupees, are given below.\n\n| Year | Revenue | Cost |\n|---|---|---|\n| 2022 | 120 | 90 |\n| 2023 | 150 | 105 |\n\nProfit is revenue minus cost. The percentage increase in profit from 2022 to 2023 is ______.",
+     "options": [],
+     "answer": "50",
+     "explanation": "Profit in 2022 is 120 − 90 = 30 lakh. Profit in 2023 is 150 − 105 = 45 lakh. The increase is 45 − 30 = 15 lakh. Measured against the 2022 value, that is 15 / 30 = 0.5, or 50%. The answer is 50."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "A box contains five balls of same size and shape. Three of them are green coloured balls and two of them are orange coloured balls. Balls are drawn from the box one at a time. If a green ball is drawn, it is not replaced. If an orange ball is drawn, it is replaced with another orange ball.\n\nFirst ball is drawn. What is the probability of getting an orange ball in the next draw?",
+     "options": [
+      "1/2",
+      "8/25",
+      "19/50",
+      "23/50"
+     ],
+     "answer": "D",
+     "explanation": "Split on what the first draw was. With probability 3/5 the first ball is green and is kept out, leaving 2 green and 2 orange. Then the chance of orange next is 2/4 = 1/2. With probability 2/5 the first ball is orange and is replaced by another orange, so the box is again 3 green and 2 orange. Then the chance of orange next is 2/5. The total is 3/5 × 1/2 + 2/5 × 2/5 = 3/10 + 4/25 = 15/50 + 8/50 = 23/50. The answer is option D.",
+     "source": "https://gateoverflow.in/371498/gate-cse-2022-ga-question-8"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "The number of coins of ₹1, ₹5, and ₹10 denominations that a person has are in the ratio 5 : 3 : 13. Of the total amount, the percentage of money in ₹5 coins is",
+     "options": [
+      "21%",
+      "14 2/7%",
+      "10%",
+      "30%"
+     ],
+     "answer": "C",
+     "explanation": "Let the numbers of coins be 5k, 3k and 13k. The money in ₹1 coins is 5k. The money in ₹5 coins is 3k × 5 = 15k. The money in ₹10 coins is 13k × 10 = 130k. The total is 150k. The share in ₹5 coins is 15k / 150k = 10%. The answer is option C.",
+     "source": "https://gateoverflow.in/422783/gate-cse-2024-set-1-ga-question-4"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "A person sold two different items at the same price. He made 10% profit in one item, and 10% loss in the other item. In selling these two items, the person made a total of",
+     "options": [
+      "1% profit",
+      "2% profit",
+      "1% loss",
+      "2% loss"
+     ],
+     "answer": "C",
+     "explanation": "Take the selling price of each item as 99. For the first item, cost × 1.1 = 99, so its cost is 90. For the second item, cost × 0.9 = 99, so its cost is 110. The total cost is 200 and the total selling price is 198. The loss is 2 on a cost of 200, which is 1%. The answer is option C.",
+     "source": "https://gateoverflow.in/422900/gate-cse-2024-set-2-ga-question-7"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "The values of Stock A and Stock B on a particular day are Rs. 50 and Rs. 80, respectively. An investor invests Rs. 100 in Stock A and Rs. 80 in Stock B. He sells all the stocks the next day when the value of Stock A is Rs. 55 and Stock B is Rs. 70. The profit made by the investor is Rs. ______",
+     "options": [
+      "0",
+      "5",
+      "10",
+      "20"
+     ],
+     "answer": "A",
+     "explanation": "Rs. 100 at Rs. 50 per share buys 2 shares of Stock A. Rs. 80 at Rs. 80 per share buys 1 share of Stock B. The next day the 2 shares of A are worth 2 × 55 = 110. The 1 share of B is worth 70. The total value is 180, which equals the amount invested, 100 + 80 = 180. So the profit is 0, option A.",
+     "source": "https://gateoverflow.in/523154/gate-cse-2026-set-2-ga-question-4"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "For positive non-zero real variables p and q, if\n\nlog(p² + q²) = log p + log q + 2 log 3,\n\nthen, the value of (p⁴ + q⁴)/(p²q²) is",
+     "options": [
+      "79",
+      "81",
+      "9",
+      "83"
+     ],
+     "answer": "A",
+     "explanation": "The right side equals log(p · q · 3²), which is log(9pq). Equal logs mean equal numbers, so p² + q² = 9pq. Squaring both sides gives p⁴ + 2p²q² + q⁴ = 81p²q². Subtracting 2p²q² gives p⁴ + q⁴ = 79p²q². Dividing by p²q² gives 79, option A.",
+     "source": "https://gateoverflow.in/422782/gate-cse-2024-set-1-ga-question-5"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "Let r be a root of the equation x² + 2x + 6 = 0.\n\nThen the value of the expression (r + 2)(r + 3)(r + 4)(r + 5) is",
+     "options": [
+      "51",
+      "−51",
+      "126",
+      "−126"
+     ],
+     "answer": "D",
+     "explanation": "Since r is a root, r² + 2r + 6 = 0, so r² = −2r − 6. Pair the factors as (r + 2)(r + 5) and (r + 3)(r + 4). The first pair is r² + 7r + 10, which becomes 5r + 4 after replacing r². The second pair is r² + 7r + 12, which becomes 5r + 6. Their product is 25r² + 50r + 24. Replacing r² again gives 25(−2r − 6) + 50r + 24 = −150 + 24 = −126. The answer is option D.",
+     "source": "https://gateoverflow.in/371503/gate-cse-2022-ga-question-3"
+    },
+    {
+     "year": 2023,
+     "type": "mcq",
+     "q": "A series of natural numbers F₁, F₂, F₃, F₄, F₅, F₆, F₇, … obeys Fₙ₊₁ = Fₙ + Fₙ₋₁ for all integers n ≥ 2. If F₆ = 37, and F₇ = 60, then what is F₁?",
+     "options": [
+      "4",
+      "5",
+      "8",
+      "9"
+     ],
+     "answer": "A",
+     "explanation": "Run the rule backwards: each term equals the next term minus the one after it. F₅ = F₇ − F₆ = 60 − 37 = 23. F₄ = F₆ − F₅ = 37 − 23 = 14. F₃ = F₅ − F₄ = 23 − 14 = 9. F₂ = F₄ − F₃ = 14 − 9 = 5. F₁ = F₃ − F₂ = 9 − 5 = 4. The answer is option A.",
+     "source": "https://gateoverflow.in/399253/gate-cse-2023-ga-question-3"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "In the sequence 6, 9, 14, x, 30, 41, a possible value of x is",
+     "options": [
+      "25",
+      "21",
+      "18",
+      "20"
+     ],
+     "answer": "B",
+     "explanation": "Look at the differences between known neighbours. 9 − 6 = 3, 14 − 9 = 5 and 41 − 30 = 11. These look like consecutive odd numbers 3, 5, 7, 9, 11. So x = 14 + 7 = 21. Check: 21 + 9 = 30, which matches. The answer is 21, option B.",
+     "source": "https://gateoverflow.in/422902/gate-cse-2024-set-2-ga-question-5"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following sample of numbers:\n\n9, 18, 11, 14, 15, 17, 10, 69, 11, 13\n\nThe median of the sample is",
+     "options": [
+      "13.5",
+      "14",
+      "11",
+      "18.7"
+     ],
+     "answer": "A",
+     "explanation": "Sort the numbers: 9, 10, 11, 11, 13, 14, 15, 17, 18, 69. There are 10 numbers, an even count. So the median is the average of the 5th and 6th values. These are 13 and 14. The median is (13 + 14)/2 = 13.5, option A. The value 18.7 is the mean, a distractor.",
+     "source": "https://gateoverflow.in/422784/gate-cse-2024-set-1-ga-question-3"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "In an engineering college of 10,000 students, 1,500 like neither their core branches nor other branches. The number of students who like their core branches is 1/4th of the number of students who like other branches. The number of students who like both their core and other branches is 500. The number of students who like their core branches is",
+     "options": [
+      "1,800",
+      "3,500",
+      "1,600",
+      "1,500"
+     ],
+     "answer": "A",
+     "explanation": "Students who like at least one kind of branch number 10,000 − 1,500 = 8,500. Let C be those who like their core branch, so those who like other branches number 4C. By the overlap rule, C + 4C − 500 = 8,500. So 5C = 9,000 and C = 1,800. The answer is option A.",
+     "source": "https://gateoverflow.in/422904/gate-cse-2024-set-2-ga-question-3"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "A day can only be cloudy or sunny. The probability of a day being cloudy is 0.5, independent of the condition on other days. What is the probability that in any given four days, there will be three cloudy days and one sunny day?",
+     "options": [
+      "1/4",
+      "3/4",
+      "2/3",
+      "3/8"
+     ],
+     "answer": "A",
+     "explanation": "The sunny day can be any one of the four days, so there are C(4, 1) = 4 patterns. Each pattern has probability 0.5 × 0.5 × 0.5 × 0.5 = 1/16. The total probability is 4 × 1/16 = 1/4. The answer is option A.",
+     "source": "https://gateoverflow.in/523155/gate-cse-2026-set-2-ga-question-3"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "An unbiased six-faced dice whose faces are marked with numbers 1, 2, 3, 4, 5, and 6 is rolled twice in succession and the number on the top face is recorded each time. The probability that the number appearing in the second roll is an integer multiple of the number appearing in the first roll is ______",
+     "options": [
+      "1/6",
+      "5/18",
+      "7/18",
+      "5/6"
+     ],
+     "answer": "C",
+     "explanation": "There are 36 equally likely ordered pairs. If the first roll is 1, all 6 second rolls are multiples. If it is 2, the multiples are 2, 4 and 6, so 3 cases. If it is 3, the multiples are 3 and 6, so 2 cases. If it is 4, 5 or 6, only the same number works, 1 case each. The favourable total is 6 + 3 + 2 + 1 + 1 + 1 = 14. The probability is 14/36 = 7/18, option C.",
+     "source": "https://gateoverflow.in/523080/gate-cse-2026-set-1-ga-question-10"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "A function y(x) is defined in the interval [0, 1] on the x-axis as\n\ny(x) = 2 if 0 ≤ x < 1/3\ny(x) = 3 if 1/3 ≤ x < 3/4\ny(x) = 1 if 3/4 ≤ x ≤ 1\n\nWhich one of the following is the area under the curve for the interval [0, 1] on the x-axis?",
+     "options": [
+      "5/6",
+      "6/5",
+      "13/6",
+      "6/13"
+     ],
+     "answer": "C",
+     "explanation": "The graph is three flat steps, so the area is a sum of three rectangles. The first has height 2 and width 1/3, giving 2/3. The second has height 3 and width 3/4 − 1/3 = 5/12, giving 15/12 = 5/4. The third has height 1 and width 1/4, giving 1/4. The total is 2/3 + 5/4 + 1/4 = 2/3 + 3/2 = 13/6. The answer is option C.",
+     "source": "https://gateoverflow.in/371504/gate-cse-2022-ga-question-2"
+    }
+   ]
+  },
+  {
+   "id": "ga-analytical",
+   "title": "Analytical Aptitude",
+   "summary": "Logical deduction from statements, if-then reasoning, all-some-none statements, analogies, counting and constraint puzzles, and ordering or seating arrangements. GATE asks two or three such questions per paper, often as two-mark puzzles.",
+   "syllabusPoints": [
+    "Logic: deduction and induction.",
+    "Analogy.",
+    "Numerical relations and reasoning."
+   ],
+   "sections": [
+    {
+     "heading": "Deduction and induction",
+     "body": "**Deduction** goes from given facts to a conclusion that must be true. If all mammals breathe air and a whale is a mammal, then a whale breathes air. If the facts are true, a deduced conclusion cannot be false.\n\n**Induction** goes from examples to a general rule that is likely but not certain. Every swan I have seen is white, so all swans are white. One black swan would break it. Number series and pattern questions are induction: we guess the rule from a few terms.\n\nGATE words tell you which kind is wanted:\n\n- Necessarily true, inferred with certainty, must be true: deduction. Accept only what is forced.\n- Possible value, most likely, best explains: induction. Pick the most natural pattern.\n\n**Worked example.** 90% of pregnant women got medical care at least once. Of these, 60% got care from doctors. What is certain?\n\n1. The fraction who got care from a doctor at least once is 0.9 × 0.6 = 0.54.\n2. 54% is more than half.\n3. So more than half of the pregnant women got care from a doctor at least once. That is certain.\n\nNotice we did not need to guess anything beyond the numbers given."
+    },
+    {
+     "heading": "If-then statements and the contrapositive",
+     "body": "A statement of the form **if P then Q** (written P ⇒ Q) has four relatives. Only one of them is equivalent to it.\n\n| Form | Statement | Same meaning? |\n|---|---|---|\n| Original | If P then Q | yes |\n| Contrapositive | If not Q then not P | yes, always |\n| Converse | If Q then P | no |\n| Inverse | If not P then not Q | no |\n\nThe converse and inverse are the classic traps.\n\n**Worked example.** When it is raining, peacocks dance. Here P is raining and Q is peacocks dance.\n\n1. Peacocks dance only when it is raining means dance ⇒ rain, the converse. Not necessarily true.\n2. When peacocks dance, it is raining is the converse again. Not necessarily true.\n3. When peacocks are not dancing, it is not raining is not Q ⇒ not P, the contrapositive. True.\n4. When it is not raining, peacocks do not dance is the inverse. Not necessarily true.\n\n**Words to translate carefully.**\n\n- P only if Q means P ⇒ Q.\n- P if Q means Q ⇒ P.\n- Only graduates can apply means apply ⇒ graduate.\n- Unless P, Q means if not P then Q.\n- When the teacher is in the room, all students stand silently gives teacher ⇒ stand and silent. It also gives teacher ⇒ silent and teacher ⇒ stand. But all students standing does not prove the teacher is in the room."
+    },
+    {
+     "heading": "All, some and none",
+     "body": "Statements about groups come in four standard types.\n\n- **All S are P.**\n- **No S is P.**\n- **Some S are P**: at least one.\n- **Some S are not P**: at least one is not.\n\n**Contradictory pairs** can never be true together and never be false together: All S are P versus Some S are not P; No S is P versus Some S are P.\n\n**Contrary pair**: All S are P and No S is P cannot both be true, as long as at least one S exists. They can both be false, when some are P and some are not.\n\n**Worked example.** Statements: 1, all students are inquisitive; 2, some students are inquisitive; 3, no student is inquisitive; 4, some students are not inquisitive. With at least one student, which pair cannot be true at the same time?\n\n1. Statements 1 and 2: if all are inquisitive, then certainly some are. Both can be true.\n2. Statements 2 and 4: some are and some are not. Both can be true.\n3. Statements 3 and 4: if none are, then some are not. Both can be true.\n4. Statements 1 and 3: all are and none are cannot hold together when a student exists.\n\nSo the answer is 1 and 3.\n\n**Syllogisms.** From All roses are flowers and Some flowers fade quickly, we cannot conclude that some roses fade quickly, because the quick-fading flowers might all be other flowers. Draw a quick Venn diagram: if any drawing makes the conclusion false, the conclusion does not follow."
+    },
+    {
+     "heading": "Analogy",
+     "body": "An analogy question gives a pair with a relation and asks for another pair with the **same relation**. Name the relation in a short sentence first, then test each option with that sentence.\n\nCommon relations:\n\n- Worker and tool: carpenter and saw, surgeon and scalpel.\n- Worker and product or act: doctor and surgery, writer and book.\n- Part and whole: page and book, petal and flower.\n- Cause and effect: virus and disease.\n- Degree or intensity: warm and hot, walk and sprint.\n- Synonym or antonym pairs.\n\n**Worked example.** ___ is to surgery as writer is to ___.\n\n1. The second pair begins with writer, a person. So the first blank is also a person who does surgery: a doctor.\n2. Now the relation reads: a doctor performs surgery, a writer produces a book.\n3. Test the options. Plan and outline do not fit the person slot. Hospital and library are places. Medicine and grammar are subjects. Doctor and book fit the sentence exactly.\n\nIf two options both seem to work, make the relation sentence more precise, for example a person and the main thing that person produces."
+    },
+    {
+     "heading": "Numerical reasoning and constraint puzzles",
+     "body": "These questions look like arithmetic but are really about thinking clearly.\n\n**Count what changes.** In a knock-out tournament, each game eliminates exactly one player. To go from 64 players to one winner, 63 players must be eliminated, so 63 games are played. No bracket drawing is needed. In a round robin, each pair plays once, so n teams play C(n, 2) = n(n − 1)/2 games.\n\n**Maximise one part, minimise the rest.** A student must take between 60 and 70 credits, with exactly 15 core, exactly 20 project and at least 10 specialization. To maximise electives:\n\n1. Use the largest total allowed, 70.\n2. Take the fixed parts: 15 + 20 = 35.\n3. Take the smallest specialization allowed, 10.\n4. Electives can be at most 70 − 35 − 10 = 25.\n\n**Functions that must agree everywhere.** If f(x) = g(y) for every x and every y, fix y and change x. The value f(x) never changes, so f is constant. The same holds for g, and the two constants are equal.\n\n**Comparing growth.** For f(t) = 0.01t² and g(t) = 4t, g is larger for small t, for example at t = 1. But f catches up when 0.01t² > 4t, that is when t > 400. After that f stays larger. A squared term always overtakes a linear one eventually.\n\n**Proportional quantities.** If x + y is proportional to x − y, write x + y = K(x − y). Then x/y = (K + 1)/(K − 1), which is a constant."
+    },
+    {
+     "heading": "Ordering, ranking and seating puzzles",
+     "body": "Puzzles about who sits where, who finished in which round, or who is taller follow one method.\n\n1. Draw the slots: a row, a circle, or a table of rounds.\n2. Place the **fixed** facts first, such as C is in the middle.\n3. Apply facts that link two people, such as A is immediately left of C.\n4. Use negative facts, such as B is not next to A, to remove possibilities.\n5. If two cases remain, carry both forward and test each against every clue.\n\n**Worked example.** Five friends sit in a row facing north. C is in the middle. A is immediately to the left of C. E is at the right end. B is not next to A. Who is at the left end?\n\n1. Number the seats 1 to 5 from left to right. C is in seat 3.\n2. A is immediately left of C, so A is in seat 2.\n3. E is at the right end, seat 5.\n4. B and D remain for seats 1 and 4. Seat 1 is next to A, so B cannot be there.\n5. So B is in seat 4 and D is in seat 1.\n\n**Rounds puzzle idea.** When a clue says a person was second after four rounds and never improved after, the best throw must be in rounds one to four. Then use each other clue to rule out rounds one by one. A clue such as another athlete's round four throw was the best of that round removes round four, if that athlete stayed behind after four rounds.\n\nFor circular seating facing the centre, remember that your left is clockwise when seen from above."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Confusing a statement with its converse. If P then Q does not give if Q then P.\n- Reading only if backwards. P only if Q means P ⇒ Q.\n- Forgetting the existence condition. All and none clash only if at least one member exists.\n- Concluding some A are C from all A are B and some B are C. It does not follow.\n- In analogies, matching topic instead of relation. Doctor and hospital share a topic, but the relation may be person and act.\n- In counting puzzles, drawing a long bracket instead of counting eliminations.\n- In maximum or minimum questions, forgetting that other parts must be at their own minimum or maximum.\n- In seating puzzles, mixing up left and right when people face you or face the centre."
+    }
+   ],
+   "keyPoints": [
+    "If P then Q is equivalent only to its contrapositive: if not Q then not P.",
+    "The converse (Q ⇒ P) and inverse (not P ⇒ not Q) are not implied.",
+    "P only if Q means P ⇒ Q.",
+    "All S are P and Some S are not P are contradictory.",
+    "Name the relation in an analogy before testing options.",
+    "A knock-out among n players needs n − 1 games; a round robin needs n(n − 1)/2.",
+    "To maximise one part, push the total to its maximum and every other part to its minimum.",
+    "If f(x) = g(y) for all x and y, both are the same constant.",
+    "In seating puzzles, place fixed facts first, then linked facts, then negative facts."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – General Aptitude questions by GATE paper",
+     "url": "https://gateoverflow.in/questions/general-aptitude?sort=gate"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2023 questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2023?start=30"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2021 Set 1 questions",
+     "url": "https://gateoverflow.in/tag/gate2021-cse-set1?start=30"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "\"Only graduates can apply for this post.\" If this statement is true, which one of the following is necessarily true?",
+     "options": [
+      "Every graduate can apply for this post.",
+      "If a person applied for this post, the person is a graduate.",
+      "If a person is a graduate, the person has applied for this post.",
+      "No graduate has applied for this post."
+     ],
+     "answer": "B",
+     "explanation": "Only graduates can apply means that applying requires being a graduate. Written as an implication, applied ⇒ graduate. Option B says exactly this. Option A and option C reverse the direction, which is not implied. Option D has no support. The answer is B."
+    },
+    {
+     "type": "mcq",
+     "q": "Statements: All roses are flowers. Some flowers fade quickly.\n\nConclusions: I. Some roses fade quickly. II. All flowers are roses.\n\nWhich conclusion follows?",
+     "options": [
+      "Only I",
+      "Only II",
+      "Both I and II",
+      "Neither I nor II"
+     ],
+     "answer": "D",
+     "explanation": "Draw the roses circle inside the flowers circle. The quickly fading flowers can lie entirely outside the roses circle, so conclusion I does not follow. All roses are flowers does not mean all flowers are roses, so conclusion II does not follow either. The answer is neither, option D."
+    },
+    {
+     "type": "mcq",
+     "q": "Pen : Writer :: Scalpel : ______",
+     "options": [
+      "Surgeon",
+      "Hospital",
+      "Knife",
+      "Patient"
+     ],
+     "answer": "A",
+     "explanation": "The relation is tool and the person who uses it. A writer uses a pen. A scalpel is the tool used by a surgeon. Hospital is a place, knife is another tool, and patient is the person treated. The answer is Surgeon, option A."
+    },
+    {
+     "type": "mcq",
+     "q": "Five friends A, B, C, D and E sit in a row, all facing north. C sits in the middle. A sits immediately to the left of C. E sits at the right end. B does not sit next to A. Who sits at the left end?",
+     "options": [
+      "A",
+      "B",
+      "D",
+      "E"
+     ],
+     "answer": "C",
+     "explanation": "Number the seats 1 to 5 from left to right. C is in seat 3. A is immediately left of C, so A is in seat 2. E is in seat 5. B and D are left for seats 1 and 4. Seat 1 is next to A, and B cannot sit next to A, so B is in seat 4. That leaves D in seat 1. The answer is D, option C."
+    },
+    {
+     "type": "nat",
+     "q": "In a league, each of 8 teams plays every other team exactly once. The total number of matches played is ______.",
+     "options": [],
+     "answer": "28",
+     "explanation": "Each match is decided by choosing a pair of teams. The number of pairs from 8 teams is C(8, 2) = 8 × 7 / 2. That equals 28. The answer is 28."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2023,
+     "type": "mcq",
+     "q": "A survey for a certain year found that 90% of pregnant women received medical care at least once before giving birth. Of these women, 60% received medical care from doctors, while 40% received medical care from other healthcare providers.\n\nGiven this information, which one of the following statements can be inferred with certainty?",
+     "options": [
+      "More than half of the pregnant women received medical care at least once from a doctor.",
+      "Less than half of the pregnant women received medical care at least once from a doctor.",
+      "More than half of the pregnant women received medical care at most once from a doctor.",
+      "Less than half of the pregnant women received medical care at most once from a doctor."
+     ],
+     "answer": "A",
+     "explanation": "90% of all pregnant women received care at least once. Of those, 60% received care from doctors. So the share of all pregnant women who saw a doctor at least once is 0.9 × 0.6 = 0.54, which is 54%. That is more than half, so option A is certain. The data says nothing about how many times care was received, so options C and D cannot be inferred. The answer is A.",
+     "source": "https://gateoverflow.in/399252/gate-cse-2023-ga-question-4"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "'When it is raining, peacocks dance.'\n\nBased only on this sentence, which one of the following options is necessarily true?",
+     "options": [
+      "Peacocks dance only when it is raining.",
+      "When peacocks dance, it is raining.",
+      "When peacocks are not dancing, it is not raining.",
+      "When it is not raining, peacocks do not dance."
+     ],
+     "answer": "C",
+     "explanation": "The sentence says raining ⇒ peacocks dance. Option A, dance only when raining, means dance ⇒ raining, which is the converse. Option B is also the converse. Option D, not raining ⇒ no dance, is the inverse. Option C, not dancing ⇒ not raining, is the contrapositive, which always has the same truth as the original. The answer is C.",
+     "source": "https://gateoverflow.in/523153/gate-cse-2026-set-2-ga-question-5"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "'When the teacher is in the room, all students stand silently.'\n\nIf the above statement is true, which one of the following statements is **not necessarily** true?",
+     "options": [
+      "If any student is not standing silently, then the teacher is not in the room.",
+      "When the teacher is in the room, all students are silent.",
+      "If all students are standing, then the teacher is in the room.",
+      "When the teacher is in the room, all students are standing."
+     ],
+     "answer": "C",
+     "explanation": "The statement is teacher in room ⇒ all students stand silently. Option A is the contrapositive, so it is true. Options B and D each keep only part of the result, silent or standing, so they are also true. Option C says all standing ⇒ teacher in room, which reverses the direction. Students might stand for some other reason, so C is not necessarily true. The answer is C.",
+     "source": "https://gateoverflow.in/523085/gate-cse-2026-set-1-ga-question-5"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "Given below are four statements.\n\nStatement 1: All students are inquisitive.\nStatement 2: Some students are inquisitive.\nStatement 3: No student is inquisitive.\nStatement 4: Some students are not inquisitive.\n\nFrom the given four statements, find the two statements that CANNOT BE TRUE simultaneously, assuming that there is at least one student in the class.",
+     "options": [
+      "Statement 1 and Statement 3",
+      "Statement 1 and Statement 2",
+      "Statement 2 and Statement 4",
+      "Statement 3 and Statement 4"
+     ],
+     "answer": "A",
+     "explanation": "If all students are inquisitive, then some are, so statements 1 and 2 can both be true. If some are and some are not, statements 2 and 4 are both true. If none are, then some are not, so statements 3 and 4 can both be true. But all are inquisitive and none is inquisitive cannot both hold when at least one student exists. The answer is statements 1 and 3, option A.",
+     "source": "https://gateoverflow.in/371502/gate-cse-2022-ga-question-4"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "___________ is to surgery as writer is to ___________\n\nWhich one of the following options maintains a similar logical relation in the above sentence?",
+     "options": [
+      "Plan, outline",
+      "Hospital, library",
+      "Doctor, book",
+      "Medicine, grammar"
+     ],
+     "answer": "C",
+     "explanation": "The second pair starts with a person, the writer, so the first blank must also be a person. The person who performs surgery is a doctor. The relation is a person and what that person produces or performs. A writer produces a book. So the pair is doctor and book, option C.",
+     "source": "https://gateoverflow.in/357472/gate-cse-2021-set-1-ga-question-5"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider a knock-out women's badminton singles tournament where there are no ties. The loser in each game is eliminated from the tournament. Every player plays until she is defeated or remains the last undefeated player. The last undefeated player is declared the winner of the tournament. If there are 64 players in the beginning of the tournament, how many games should be played in total to declare the winner of the tournament?",
+     "options": [
+      "127",
+      "64",
+      "63",
+      "32"
+     ],
+     "answer": "C",
+     "explanation": "Every game has exactly one loser, and every loser leaves the tournament. To end with one winner from 64 players, 63 players must be eliminated. So exactly 63 games are needed. Round by round, this is 32 + 16 + 8 + 4 + 2 + 1 = 63, which agrees. The answer is option C.",
+     "source": "https://gateoverflow.in/523087/gate-cse-2026-set-1-ga-question-3"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "A student needs to enroll for a minimum of 60 credits. A student cannot enroll for more than 70 credits. The credits are divided amongst project and three distinct sets of courses namely, core courses, specialization courses, and elective courses. It is compulsory for a student to enroll for exactly 15 credits of core courses and exactly 20 credits of project. In addition, a student has to enroll for a minimum of 10 credits of specialization courses. The maximum credits of elective courses that a student can enroll for is ______",
+     "options": [
+      "10",
+      "15",
+      "20",
+      "25"
+     ],
+     "answer": "D",
+     "explanation": "To maximise electives, use the largest total allowed, 70 credits. Core and project are fixed at 15 + 20 = 35 credits. Specialization must be at least 10, so take exactly 10. Electives can then be at most 70 − 35 − 10 = 25 credits. The answer is option D.",
+     "source": "https://gateoverflow.in/523086/gate-cse-2026-set-1-ga-question-4"
+    },
+    {
+     "year": 2023,
+     "type": "mcq",
+     "q": "f(x) and g(y) are functions of x and y, respectively, and f(x) = g(y) for all values of x and y.\n\nWhich one of the following options is necessarily TRUE for all x and y?",
+     "options": [
+      "f(x) = 0 and g(y) = 0",
+      "f(x) = g(y) = constant",
+      "f(x) ≠ constant and g(y) ≠ constant",
+      "f(x) + g(y) = f(x) − g(y)"
+     ],
+     "answer": "B",
+     "explanation": "Fix y at some value, so g(y) is one fixed number. Then f(x) equals that same number for every x, so f is constant. In the same way, fixing x shows g is constant. So f and g are the same constant, which is option B. They need not be zero, so options A and D, which force g(y) = 0, are not necessary. Option C contradicts what we found. The answer is B.",
+     "source": "https://gateoverflow.in/399247/gate-cse-2023-ga-question-9"
+    },
+    {
+     "year": 2023,
+     "type": "mcq",
+     "q": "Consider two functions of time (t),\n\nf(t) = 0.01 t²\ng(t) = 4t\n\nwhere 0 < t < ∞.\n\n(i) For some t > 0, g(t) > f(t).\n(ii) There exists a T, such that f(t) > g(t) for all t > T.\n\nWhich one of the following options is TRUE?",
+     "options": [
+      "only (i) is correct",
+      "only (ii) is correct",
+      "both (i) and (ii) are correct",
+      "neither (i) nor (ii) is correct"
+     ],
+     "answer": "C",
+     "explanation": "At t = 1, g(1) = 4 and f(1) = 0.01, so g is larger and statement (i) is correct. Now solve f(t) > g(t): 0.01t² > 4t. Dividing by the positive t gives 0.01t > 4, that is t > 400. So with T = 400, f(t) > g(t) for every t > T, and statement (ii) is correct. The answer is option C.",
+     "source": "https://gateoverflow.in/399249/gate-cse-2023-ga-question-7"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "If two distinct non-zero real variables x and y are such that (x + y) is proportional to (x − y) then the value of x/y",
+     "options": [
+      "depends on xy",
+      "depends only on x and not on y",
+      "depends only on y and not on x",
+      "is a constant"
+     ],
+     "answer": "D",
+     "explanation": "Proportional means x + y = K(x − y) for some constant K. Expanding gives x + y = Kx − Ky. Collecting terms gives y(1 + K) = x(K − 1). So x/y = (K + 1)/(K − 1), which involves only the constant K. The answer is that x/y is a constant, option D.",
+     "source": "https://gateoverflow.in/422785/gate-cse-2024-set-1-ga-question-2"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "In the 2020 summer Olympics' Javelin throw finals, Neeraj Chopra exhibited a spectacular performance to win the gold medal. The silver medal was won by Jakub Vadlejch and the bronze medal was won by Vitezlav Vesely. There were six rounds of throws with each athlete having one throw per round. The best of all the throws of each athlete is considered for the medal. Following were the observations about the throws:\n\n1. The first and second rounds were dominated by Neeraj Chopra with a gold medal performance in his second throw, while the other two athletes did not have any medal winning throws in these rounds.\n2. The throws in the last round by both Jakub Vadlejch and Vitezlav Vesely were fouls and were not considered for scoring.\n3. After four rounds, Vitezlav Vesely was in the second position and could not improve upon his best throw in the succeeding rounds.\n4. In the fourth round, the throw by Jakub Vadlejch was the best in that round.\n\nIn which round did Vitezlav Vesely have his best throw?",
+     "options": [
+      "Third",
+      "Fourth",
+      "Fifth",
+      "Sixth"
+     ],
+     "answer": "A",
+     "explanation": "Observation 3 says Vesely did not improve after round four, so his best throw came in rounds one to four. Observation 1 says he had no medal-winning throw in rounds one and two, so his best is in round three or four. Observation 4 says Vadlejch's round four throw beat Vesely's round four throw. If Vesely's best had been in round four, Vadlejch would already be ahead of him after four rounds. That contradicts observation 3, which puts Vesely second after four rounds. So Vesely's best throw was in the third round, option A.",
+     "source": "https://gateoverflow.in/523081/gate-cse-2026-set-1-ga-question-9"
+    }
+   ]
+  },
+  {
+   "id": "ga-spatial",
+   "title": "Spatial Aptitude",
+   "summary": "Moving, turning, flipping and resizing shapes, folding and cutting paper, cutting and painting cubes, and building solids from flat pieces. GATE now asks one or two spatial questions per paper; most come with a figure, so the skill to build is a clear mental method you can apply to any picture.",
+   "syllabusPoints": [
+    "Transformation of shapes: translation, rotation, scaling, mirroring, assembling, and grouping.",
+    "Paper folding, cutting, and patterns in 2 and 3 dimensions."
+   ],
+   "sections": [
+    {
+     "heading": "The four basic transformations",
+     "body": "Every spatial question is built from a few simple moves. Learn exactly what each one keeps and what it changes.\n\n- **Translation** slides a shape without turning it. Size, shape and direction all stay the same. Only the position changes.\n- **Rotation** turns a shape about a fixed point, by an angle, clockwise or counter clockwise. Size and shape stay the same. The shape is not flipped, so a letter F stays a readable F, just tilted.\n- **Reflection**, or mirroring, flips a shape across a line, like a mirror image. Size and shape stay the same, but left and right swap. A reflected F faces the other way, and no rotation can undo that.\n- **Scaling** enlarges or shrinks a shape by a factor. Angles stay the same; lengths multiply by the factor, and areas multiply by the factor squared.\n\n**Coordinates make it exact.** For a point (x, y):\n\n| Move | New point |\n|---|---|\n| Rotate 90° counter clockwise about the origin | (−y, x) |\n| Rotate 90° clockwise | (y, −x) |\n| Rotate 180° | (−x, −y) |\n| Reflect in the x-axis (a horizontal line) | (x, −y) |\n| Reflect in the y-axis (a vertical line) | (−x, y) |\n| Scale by k | (kx, ky) |\n\nA quick test: if a figure and its image have the same handedness, the move was a rotation or translation. If they are mirror images, a reflection happened an odd number of times."
+    },
+    {
+     "heading": "Combining transformations",
+     "body": "GATE often shows a shape P becoming Q and then R, and asks which two operations did it. The method:\n\n1. Pick one feature that has no symmetry, such as a corner with a dot or a short arm.\n2. Track where that feature goes in each step.\n3. Check handedness. If Q is a mirror image of P, step one included a reflection.\n4. For rotations, note the direction: a top feature moving to the right side is a clockwise quarter turn.\n\n**Order matters.** Rotating by 90° and then reflecting in a horizontal line generally gives a different result from reflecting first and then rotating. Try it with the point (1, 0). Rotate 90° counter clockwise to get (0, 1), then reflect in the x-axis to get (0, −1). Now reflect first: (1, 0) stays (1, 0), then rotate to get (0, 1). Different answers.\n\n**Useful facts.**\n\n- Two reflections in parallel lines make a translation.\n- Two reflections in lines that cross make a rotation by twice the angle between the lines.\n- Two reflections in perpendicular lines make a 180° rotation.\n- A reflection in a vertical line followed by one in a horizontal line equals a half turn.\n\n**Letters as a test.** In a vertical mirror, b becomes d. Turned by 180°, b becomes q. Reflected in a horizontal line, b becomes p. Letters like A, H, M, O, T, U, V, W, X and Y look the same in a vertical mirror."
+    },
+    {
+     "heading": "Paper folding and punching",
+     "body": "**Folding halves a length.** Folding a sheet along a line of symmetry halves the dimension perpendicular to the fold. Track the dimensions after each fold.\n\n**Worked example.** A 20 cm × 8 cm sheet is folded three times. Each fold is along the line of symmetry perpendicular to the current long edge. Find the final perimeter.\n\n1. Start: 20 × 8. The long edge is 20, so fold it in half: 10 × 8.\n2. Now the long edge is 10. Fold it: 5 × 8.\n3. Now the long edge is 8, not 5. Fold that: 5 × 4.\n4. The perimeter is 2 × (5 + 4) = 18 cm.\n\nThe trap is to keep halving the same side and get 2.5 × 8, perimeter 21.\n\n**Punching and unfolding.** A hole punched through a folded stack goes through every layer.\n\n- One fold gives 2 layers, so 2 holes after unfolding.\n- Two folds give 4 layers, so 4 holes. Three folds give 8.\n- Each unfolding reflects the holes across that fold line. So unfold in reverse order and mirror the holes each time.\n- A hole punched exactly on a fold line opens into a single hole that straddles the line, so it counts once, not twice.\n\n**Cutting.** A cut made on a folded sheet appears mirrored on both sides of the fold. A small triangle cut at the folded corner of a sheet folded in quarters opens into a diamond in the centre."
+    },
+    {
+     "heading": "Cubes: cutting and painting",
+     "body": "**Minimum cuts.** Each straight plane cut can at most double the number of pieces when pieces stay together. To get 8 equal pieces from a cube, three cuts suffice: one through the middle in each of the three directions. Two cuts give at most 4 pieces, so 3 is the minimum.\n\nFor n equal slices along each edge, you need n − 1 cuts per direction, so 3(n − 1) cuts in all, and n³ small cubes.\n\n**Painted cube counting.** A cube painted on all faces is cut into n × n × n small cubes. Then:\n\n| Painted faces | Count | Where |\n|---|---|---|\n| 3 | 8 | the corners |\n| 2 | 12(n − 2) | along the edges, not corners |\n| 1 | 6(n − 2)² | in the middle of faces |\n| 0 | (n − 2)³ | hidden inside |\n\n**Worked example** with n = 4, 64 small cubes.\n\n1. Three faces painted: 8.\n2. Two faces: 12 × 2 = 24.\n3. One face: 6 × 4 = 24.\n4. None: 2³ = 8.\n5. Check: 8 + 24 + 24 + 8 = 64.\n\n**Dice and opposite faces.** On a standard die opposite faces add to 7. When two views of the same die share a face, the remaining faces seen around it tell you which faces are opposite."
+    },
+    {
+     "heading": "Assembling, grouping and building solids",
+     "body": "**Assembling** means fitting pieces together to make a target shape. **Grouping** means sorting shapes into sets that are the same up to rotation, or up to rotation and reflection.\n\nThree checks remove most wrong options quickly:\n\n1. **Area or volume count.** The pieces must add up to exactly the target. Two 4-square tiles can only build figures whose area is a multiple of 4.\n2. **Edges and notches.** A piece with a notch must meet a piece with a matching bump.\n3. **Colour or parity.** Colour the grid like a chessboard. A domino always covers one black and one white square, so a region with unequal black and white counts cannot be tiled by dominoes.\n\n**Nets of a cube.** A cube unfolds into 6 squares in one of 11 nets. In a net, two squares that are separated by exactly one square in a straight line become opposite faces. No net has five squares in one straight row, because the first and fifth squares would fold onto the same face.\n\n**Rolling and reshaping.** A sheet keeps its area when rolled. A 6 cm × 1 cm sheet rolled by joining its 1 cm edges makes a cylinder of height 1 cm and circumference 6 cm, so radius 3/π and volume π × (3/π)² × 1 = 9/π. The same sheet cut into six 1 cm squares can be assembled into a closed cube of side 1 cm, volume 1. The ratio of the volumes is 9/π."
+    },
+    {
+     "heading": "Views of solids and surfaces",
+     "body": "**Orthographic views.** A front view shows what you see looking straight from the front, so depth disappears. A top view shows the shape from above. A side view shows it from the left or right. To match a 3D structure with given views:\n\n1. Count columns and rows in each view. The front view gives the width and height; the top view gives the width and depth.\n2. For each position in the top view, the tallest block there must agree with the front view in that column.\n3. Reject any structure that shows a block where a view has a gap.\n\n**Convex and concave.** A shape is **convex** if the straight segment joining any two of its points lies completely inside or on it. A circle, a square and a ball are convex. A star, a crescent or an L shape is not, because some segments leave the shape. Seen from outside, a convex surface bulges out and a concave surface dents in.\n\nA smooth everyday object like a pear or a spoon is convex in some places and concave in others. Only special objects, such as a ball, are convex everywhere. A smooth surface has no sharp edges or corners at all.\n\n**Symmetry.** A line of symmetry divides a figure into two mirror halves. To make a line a line of symmetry, reflect every filled cell across the line and add the cells that are missing on the other side."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Rotation versus reflection. A rotated shape keeps its handedness; a reflected one does not.\n- Clockwise versus counter clockwise. Track one feature, such as the top, through the turn.\n- Order of operations. Rotate then reflect is not the same as reflect then rotate.\n- In folding, the long edge can change after a fold. Recheck which side is longer every time.\n- A hole on a fold line unfolds into one hole, not two.\n- Scaling by k multiplies area by k² and volume by k³.\n- Painted cubes: corners are always 8, whatever the size.\n- In nets, opposite faces are never adjacent in the net.\n- Read the figure slowly. Most spatial errors are careless, not conceptual."
+    }
+   ],
+   "keyPoints": [
+    "Translation and rotation keep handedness; reflection reverses it.",
+    "Rotating (x, y) by 90° counter clockwise gives (−y, x).",
+    "Two reflections in crossing lines make a rotation by twice the angle between them.",
+    "Each fold halves the side perpendicular to the fold; recheck which side is longer.",
+    "k folds then one punch give 2ᵏ holes, unless the hole lies on a fold.",
+    "A painted n×n×n cube: 8 with three faces, 12(n − 2) with two, 6(n − 2)² with one, (n − 2)³ with none.",
+    "Three plane cuts give 8 equal pieces of a cube; that is the minimum.",
+    "Scaling by k multiplies lengths by k, area by k², volume by k³.",
+    "A smooth object can be convex in places and concave in others."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – General Aptitude questions by GATE paper",
+     "url": "https://gateoverflow.in/questions/general-aptitude?sort=gate"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2024 Set 2 questions",
+     "url": "https://gateoverflow.in/tag/gatecse2024-set2?start=0"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2023 questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2023?start=60"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A square sheet of paper is folded in half, and then folded in half again along a perpendicular line. A single hole is punched through the folded stack, away from every fold line and every edge. When the sheet is fully unfolded, the number of holes is ______.",
+     "options": [],
+     "answer": "4",
+     "explanation": "After the first fold the stack has 2 layers. After the second fold it has 4 layers. A punch away from the folds passes through all 4 layers. Each layer gets its own hole, so unfolding shows 4 holes. The answer is 4."
+    },
+    {
+     "type": "nat",
+     "q": "A wooden cube is painted on all six faces and then cut into 64 identical smaller cubes. The number of small cubes with paint on exactly two faces is ______.",
+     "options": [],
+     "answer": "24",
+     "explanation": "64 small cubes means 4 along each edge, so n = 4. Cubes with exactly two painted faces lie along the 12 edges of the big cube, excluding the corners. Each edge has n − 2 = 2 such cubes. The total is 12 × 2 = 24. The answer is 24."
+    },
+    {
+     "type": "mcq",
+     "q": "The lowercase letter b is reflected in a vertical mirror. Which letter does its image look like?",
+     "options": [
+      "d",
+      "p",
+      "q",
+      "b"
+     ],
+     "answer": "A",
+     "explanation": "A vertical mirror swaps left and right but keeps up and down. The letter b has its loop at the bottom right. After swapping left and right, the loop is at the bottom left, with the stem going up. That is the letter d. The answer is option A."
+    },
+    {
+     "type": "nat",
+     "q": "The point (3, 2) is rotated by 90° counter clockwise about the origin, and the resulting point is then reflected in the x-axis. The y-coordinate of the final point is ______.",
+     "options": [],
+     "answer": "-3",
+     "explanation": "A 90° counter clockwise rotation sends (x, y) to (−y, x). So (3, 2) becomes (−2, 3). Reflection in the x-axis keeps x and changes the sign of y. So (−2, 3) becomes (−2, −3). The y-coordinate is −3."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following capital letters look exactly the same after reflection in a vertical mirror?",
+     "options": [
+      "A",
+      "H",
+      "N",
+      "S"
+     ],
+     "answer": "A;B",
+     "explanation": "A vertical mirror swaps left and right. A and H each have a vertical line of symmetry, so their mirror images are identical to them. N becomes a backwards N, because its diagonal now runs the other way. S becomes a backwards S. So the answer is A and H."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "A rectangular paper of 20 cm × 8 cm is folded 3 times. Each fold is made along the line of symmetry, which is perpendicular to its long edge. The perimeter of the final folded sheet (in cm) is",
+     "options": [
+      "18",
+      "24",
+      "20",
+      "21"
+     ],
+     "answer": "A",
+     "explanation": "The first fold halves the long edge of 20 cm, giving 10 cm × 8 cm. The long edge is now 10 cm, so the second fold gives 5 cm × 8 cm. Now the long edge is 8 cm, so the third fold halves it, giving 5 cm × 4 cm. The perimeter is 2 × (5 + 4) = 18 cm. The answer is option A.",
+     "source": "https://gateoverflow.in/422778/gate-cse-2024-set-1-ga-question-9"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "A cube is to be cut into 8 pieces of equal size and shape. Here, each cut should be straight and it should not stop till it reaches the other end of the cube. The minimum number of such cuts required is",
+     "options": [
+      "3",
+      "4",
+      "7",
+      "8"
+     ],
+     "answer": "A",
+     "explanation": "One cut through the middle parallel to a face gives 2 equal halves. A second cut through the middle in a perpendicular direction gives 4 equal pieces. A third cut through the middle in the remaining direction gives 8 equal small cubes. Two cuts can make at most 4 pieces, so fewer than 3 is impossible. The answer is 3, option A.",
+     "source": "https://gateoverflow.in/422898/gate-cse-2024-set-2-ga-question-9"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "We have 2 rectangular sheets of paper, M and N, of dimensions 6 cm × 1 cm each. Sheet M is rolled to form an open cylinder by bringing the short edges of the sheet together. Sheet N is cut into equal square patches and assembled to form the largest possible closed cube. Assuming the ends of the cylinder are closed, the ratio of the volume of the cylinder to that of the cube is _________.",
+     "options": [
+      "π/2",
+      "3/π",
+      "9/π",
+      "3π"
+     ],
+     "answer": "C",
+     "explanation": "Joining the short edges of M makes the 6 cm side the circumference and the 1 cm side the height. The radius is 6/(2π) = 3/π. The cylinder's volume is π × (3/π)² × 1 = 9/π. Sheet N has area 6 cm², and a closed cube needs 6 equal squares, so each square is 1 cm × 1 cm. The cube has side 1 cm and volume 1. The ratio is 9/π, option C.",
+     "source": "https://gateoverflow.in/357471/gate-cse-2021-set-1-ga-question-6"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "The corners and mid-points of the sides of a triangle are named using the distinct letters P, Q, R, S, T and U, but not necessarily in the same order. Consider the following statements:\n\n- The line joining P and R is parallel to the line joining Q and S.\n- P is placed on the side opposite to the corner T.\n- S and U cannot be placed on the same side.\n\nWhich one of the following statements is correct based on the above information?",
+     "options": [
+      "P cannot be placed at a corner",
+      "S cannot be placed at a corner",
+      "U cannot be placed at a mid-point",
+      "R cannot be placed at a corner"
+     ],
+     "answer": "B",
+     "explanation": "Call the corners A, B, C and the mid-points of the opposite sides Ma, Mb, Mc. Among these six points, two different lines are parallel only when one joins two mid-points and the other lies along the third side, for example MaMb is parallel to side AB. So either Q and S are both mid-points, or P and R are both mid-points with Q and S on the matching side. In the first case S is a mid-point. In the second case, P is the mid-point opposite T, say T = A and P = Ma, and R = Mb, so Q and S lie on side AB, which gives Q and S as B and Mc, and U = C. If S were the corner B, then S and U = C would share side BC, which is not allowed, so S = Mc, again a mid-point. So S can never be a corner. The other options fail: for example P = A, R = B, Q = Ma, S = Mb, T = C, U = Mc satisfies every condition with P and R at corners and U at a mid-point. The answer is option B.",
+     "source": "https://gateoverflow.in/371497/gate-cse-2022-ga-question-9"
+    },
+    {
+     "year": 2023,
+     "type": "mcq",
+     "q": "Looking at the surface of a smooth 3-dimensional object from the outside, which one of the following options is TRUE?",
+     "options": [
+      "The surface of the object must be concave everywhere.",
+      "The surface of the object must be convex everywhere.",
+      "The surface of the object may be concave in some places and convex in other places.",
+      "The object can have edges, but no corners."
+     ],
+     "answer": "C",
+     "explanation": "A ball is convex everywhere, but a smooth object like a pear or a bowl curves outward in some places and inward in others. So neither must be concave everywhere nor must be convex everywhere is forced, which rules out options A and B. A smooth surface has no sharp edges, which rules out option D. The only statement that is always true is that the surface may be concave in some places and convex in others, option C.",
+     "source": "https://gateoverflow.in/399251/gate-cse-2023-ga-question-5"
+    }
+   ]
+  }
+ ]
+}

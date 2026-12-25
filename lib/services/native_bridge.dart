@@ -37,4 +37,17 @@ class NativeBridge {
 
   /// Asks the system to dismiss the keyguard (the user unlocks as usual).
   static Future<void> dismissKeyguard() => _call<void>('dismissKeyguard');
+
+  /// Hands a download to Android's DownloadManager, which carries on in the
+  /// background with its own progress notification. Returns its id.
+  static Future<int?> downloadStart({required String url, required String file, required String title, String description = ''}) =>
+      _call<int>('downloadStart', {'url': url, 'file': file, 'title': title, 'description': description});
+
+  /// {status: running|pending|paused|done|failed|missing, got, total, reason, path}
+  static Future<Map<String, Object?>> downloadStatus(int id) async {
+    final m = await _call<Map<Object?, Object?>>('downloadStatus', {'id': id});
+    return m == null ? const {'status': 'missing'} : m.map((k, v) => MapEntry('$k', v));
+  }
+
+  static Future<void> downloadCancel(int id) => _call<void>('downloadCancel', {'id': id});
 }

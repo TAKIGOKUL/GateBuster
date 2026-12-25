@@ -1,0 +1,1131 @@
+{
+ "id": "cd",
+ "exam": "CSE",
+ "title": "Compiler Design",
+ "topics": [
+  {
+   "id": "cd-lexical",
+   "title": "Compiler Phases and Lexical Analysis",
+   "summary": "The phases of a compiler and what each one does, and how the lexical analyser turns source text into tokens using regular expressions and finite automata. GATE asks you to count tokens, match errors and tasks to phases, and recall facts about the symbol table.",
+   "syllabusPoints": [
+    "Lexical analysis."
+   ],
+   "sections": [
+    {
+     "heading": "The phases of a compiler",
+     "body": "A compiler translates a program in a source language into an equivalent program in a target language. It works in phases, each taking the output of the previous one.\n\n1. **Lexical analysis (scanning):** groups characters into tokens such as keywords, identifiers, numbers and operators.\n2. **Syntax analysis (parsing):** checks that the token sequence follows the grammar and builds a parse tree or syntax tree.\n3. **Semantic analysis:** checks meaning, such as type compatibility, declared-before-use, and the right number of arguments. It annotates the tree with types.\n4. **Intermediate code generation:** produces a machine-independent form such as three-address code.\n5. **Code optimisation:** improves the intermediate code so it runs faster or uses less space, without changing its meaning.\n6. **Code generation:** produces target machine code, choosing instructions and assigning registers.\n\nTwo helpers serve every phase: the **symbol table**, which stores information about names, and the **error handler**.\n\nThe first three or four phases form the **front end**, which depends on the source language. Optimisation and code generation form the **back end**, which depends on the target machine. This split lets one front end feed many back ends."
+    },
+    {
+     "heading": "Which phase does what",
+     "body": "GATE likes matching questions. Here is the usual mapping.\n\n| Task or error | Phase |\n|---|---|\n| Removing comments and white space | Lexical analysis |\n| Recognising identifiers, keywords, constants | Lexical analysis |\n| An illegal character such as @ in C code | Lexical analysis |\n| Unbalanced parentheses, missing semicolon | Syntax analysis |\n| Building the parse tree | Syntax analysis |\n| Type checking, undeclared variable, wrong argument count | Semantic analysis |\n| Producing three-address code | Intermediate code generation |\n| Removing dead code, folding constants | Code optimisation |\n| Register allocation, instruction selection | Code generation |\n| Division by zero at run time, array index out of bounds | Not detected at compile time in general; a run-time error |\n\nA useful test: if the mistake can be found by looking at one token alone, it is lexical. If it needs the grammar, it is syntactic. If it needs declarations or types, it is semantic.\n\nOther tools around a compiler: the **preprocessor** expands macros and includes files before compilation; the **assembler** turns assembly into object code; the **linker** joins object files and libraries; the **loader** places the program in memory."
+    },
+    {
+     "heading": "Tokens, lexemes and patterns",
+     "body": "- A **token** is a category, such as identifier, number, keyword or operator. It is what the parser sees.\n- A **lexeme** is the actual character sequence in the source that matches a token, such as count or 42.\n- A **pattern** describes which lexemes form a token. Patterns are written as regular expressions.\n\nFor example, the pattern for identifiers in C is a letter or underscore followed by letters, digits or underscores: letter (letter | digit)*. The lexeme total matches it and becomes the token id, usually with a pointer to its symbol-table entry as its attribute.\n\nBecause token patterns are regular, the scanner is built as a **DFA**. Tools such as Lex or Flex take the regular expressions and generate the DFA automatically.\n\nTwo rules resolve conflicts between patterns:\n1. **Longest match (maximal munch):** take the longest prefix of the remaining input that matches any pattern. So >= is read as one token, not > followed by =.\n2. **Priority:** if two patterns match the same longest lexeme, pick the one listed first. So if is a keyword, not an identifier, because the keyword rule comes first.\n\nMaximal munch explains a famous C puzzle: x+++y is read as x ++ + y, because the scanner grabs ++ first."
+    },
+    {
+     "heading": "Counting tokens: worked examples",
+     "body": "To count tokens, scan left to right and apply longest match. Comments and white space produce no tokens. A whole string literal is one token, and so is a whole number.\n\n**Example 1.** Count the tokens in this C code.\n\n```c\nint main() { int x = 10; printf(\"%d\", x+1); }\n```\n\nGo through it piece by piece:\n1. int, main, (, ) give 4 tokens.\n2. { gives 1, total 5.\n3. int, x, =, 10, ; give 5, total 10.\n4. printf, ( give 2, total 12.\n5. \"%d\" is one string literal, total 13.\n6. the comma, x, +, 1 give 4, total 17.\n7. ), ; give 2, total 19.\n8. } gives 1, total 20.\n\nSo there are 20 tokens.\n\n**Example 2.** How many tokens are in a+++b;? Maximal munch reads a, ++, +, b and ;. That is 5 tokens.\n\n**Example 3.** In /* sum */ s = s + i; the comment vanishes, leaving s, =, s, +, i and ;, which is 6 tokens.\n\nBe careful with characters inside quotes. \"a + b\" is a single token, even though it contains an operator symbol."
+    },
+    {
+     "heading": "Symbol table and input buffering",
+     "body": "The **symbol table** stores one entry per name: its kind (variable, function, type), type, scope, size, and memory location or offset. Every phase reads or updates it. The lexical analyser usually inserts identifiers; the semantic analyser adds types; the code generator uses addresses.\n\nLookups and insertions must be fast, so the usual data structure is a **hash table**, giving close to constant time per operation. A linear list is simple but slow, O(n) per lookup. Binary search trees give O(log n) on average. For block-structured languages with nested scopes, compilers often keep a stack of tables, one per scope, or chain entries by scope.\n\n**Input buffering.** Reading the source one character at a time from disk is slow. Scanners use a buffer split into two halves with a **sentinel** character (an end-of-buffer marker) at the end of each half. Two pointers mark the start of the current lexeme and the current look-ahead position. When the look-ahead reaches a sentinel, the other half is refilled. This avoids a separate end-of-buffer test for every character."
+    },
+    {
+     "heading": "Compilers, interpreters and passes",
+     "body": "A **compiler** translates the whole program before running it. An **interpreter** executes the program statement by statement, translating as it goes. Compiled code usually runs faster; interpreters give quicker feedback and better error messages at run time.\n\nA **pass** is one complete reading of the program, or of an intermediate form of it. A **one-pass compiler** does all phases while reading the source once. It is fast but needs declarations before use and limits optimisation. A **multi-pass compiler** reads the program several times, allowing better optimisation and forward references.\n\n**Cross compiler:** runs on one machine but produces code for another. **Bootstrapping** means writing a compiler in its own source language and using a simple existing compiler to build the first version. A T-diagram shows the source language, target language and implementation language of a compiler.\n\n**Worked example.** A compiler written in C that translates Java to x86 code is run on an ARM machine after being compiled by a C compiler for ARM. The result is a compiler that runs on ARM and produces x86 code, which is a cross compiler."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Comments and white space are removed by the lexical analyser and are **not** tokens.\n- A string literal or a character constant is **one** token, whatever it contains.\n- Apply maximal munch: <=, ==, ++, -> and >> are single tokens.\n- A missing semicolon or bracket is a **syntax** error, not a lexical one.\n- An undeclared variable or type mismatch is a **semantic** error, not syntax.\n- Keyword versus identifier is decided by priority after longest match: ifx is one identifier, not if followed by x.\n- The lexical analyser is built from regular expressions, so it cannot check balanced brackets.\n- The symbol table is used by all phases, not only the lexical analyser."
+    }
+   ],
+   "keyPoints": [
+    "Phases: lexical, syntax, semantic, intermediate code, optimisation, code generation.",
+    "Front end depends on the source language; back end depends on the target machine.",
+    "Token = category, lexeme = actual text, pattern = regular expression describing lexemes.",
+    "Scanners are DFAs generated from regular expressions (Lex/Flex).",
+    "Longest match first, then rule priority, resolves token conflicts.",
+    "Comments and white space produce no tokens; a string literal is one token.",
+    "Missing semicolon: syntax error; undeclared name or type mismatch: semantic error.",
+    "Symbol table is usually a hash table and is used by every phase."
+   ],
+   "references": [
+    {
+     "title": "Lexical analysis (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Lexical_analysis"
+    },
+    {
+     "title": "GATE Overflow: GATE CSE 2018 questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2018"
+    },
+    {
+     "title": "GATE Overflow: GATE CSE 2023 questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2023"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "How many tokens does the lexical analyser produce for the following C statement?\n\n```c\nif (x >= 10) y = x * 2; /* scale */\n```",
+     "options": [],
+     "answer": "12",
+     "explanation": "The comment produces no tokens. The remaining lexemes are if, (, x, >=, 10, ), y, =, x, *, 2 and ;. Note that >= is one token by maximal munch. Counting them gives 12 tokens."
+    },
+    {
+     "type": "mcq",
+     "q": "In which phase of compilation is the use of an undeclared variable usually detected?",
+     "options": [
+      "Lexical analysis",
+      "Syntax analysis",
+      "Semantic analysis",
+      "Code generation"
+     ],
+     "answer": "C",
+     "explanation": "An undeclared variable still forms a valid identifier token, so the lexical analyser accepts it. The statement can also be grammatically correct, so the parser accepts it. Only when the compiler checks names against declarations in the symbol table is the error found. That is semantic analysis, option C."
+    },
+    {
+     "type": "nat",
+     "q": "Using the longest-match rule, how many tokens are produced for the C expression `a+++b-->c` ?",
+     "options": [],
+     "answer": "7",
+     "explanation": "Scan left to right, always taking the longest operator. a is an identifier. Then ++ is taken before +, followed by +. Then b. Then -- is taken, followed by >. Then c. The tokens are a, ++, +, b, --, > and c, which is 7 tokens."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following is/are done by the lexical analyser?",
+     "options": [
+      "Removing comments from the source program",
+      "Detecting unbalanced parentheses",
+      "Entering identifiers into the symbol table",
+      "Checking that the operands of + have compatible types"
+     ],
+     "answer": "A;C",
+     "explanation": "Comments and white space are stripped while scanning, so A is done by the lexer. Balanced parentheses need a context-free grammar, so B belongs to the parser. Scanners typically insert identifiers into the symbol table when they first see them, so C is done by the lexer. Type compatibility is semantic analysis, so D is not."
+    },
+    {
+     "type": "mcq",
+     "q": "Which data structure is most commonly used to implement a symbol table for fast insertion and lookup?",
+     "options": [
+      "Linear linked list",
+      "Hash table",
+      "Stack",
+      "Queue"
+     ],
+     "answer": "B",
+     "explanation": "A symbol table is searched for every use of a name, so lookups must be fast. A hash table gives close to constant time per insertion and lookup. A linear list needs linear time per search, and a stack or queue does not support search by name directly. So the answer is B."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider the following C statements:\n\n```c\nchar *str1 = \"Hello;    /* Statement S1 */\nchar *str2 = \"Hello;\";  /* Statement S2 */\nint *str3 = \"Hello\";    /* Statement S3 */\n```\n\nWhich of the following options is/are correct?",
+     "options": [
+      "S1 and S2 have syntactic errors",
+      "S2 has a lexical error and S3 has a syntactic error",
+      "S1 has a lexical error and S3 has a semantic error",
+      "S1 has a syntactic error and S3 has a semantic error"
+     ],
+     "answer": "C",
+     "explanation": "In S1 the string literal opens with a quote but is never closed on that line, so even the text that looks like a comment is swallowed into the string. The scanner cannot form a valid token, which is a lexical error. In S2 the semicolon is inside the quotes, so it is simply part of the string, and the statement is correct. S3 is grammatically fine, but it assigns a character string to a pointer to int, which is a type mismatch found during semantic analysis. So S1 has a lexical error and S3 has a semantic error, option C. The other options call S1 or S3 syntactic, or say S2 has an error, so they are wrong.",
+     "source": "https://gateoverflow.in/523063/gate-cse-2026-set-1-question-17"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "nat",
+     "q": "A lexical analyzer uses the following token definitions\n\nletter → [A-Za-z]\n\ndigit → [0-9]\n\nid → letter (letter | digit)*\n\nnumber → digit⁺\n\nws → (blank | tab | newline)⁺\n\nFor the string given below,\n\nx1 23mm 78 y 7z zz5 14A 8H AaYcD\n\nthe number of tokens (excluding ws) that will be produced by the lexical analyzer is ____. (answer in integer)",
+     "options": [],
+     "answer": "13",
+     "explanation": "The scanner uses the longest match, and an id must start with a letter, while a number contains only digits. So a word that starts with digits and then has letters splits into a number followed by an id. Go word by word. x1 is one id. 23mm is the number 23 and the id mm, two tokens. 78 is one number. y is one id. 7z is the number 7 and the id z, two tokens. zz5 is one id. 14A is the number 14 and the id A, two tokens. 8H is the number 8 and the id H, two tokens. AaYcD is one id. Adding up gives 1 + 2 + 1 + 1 + 2 + 1 + 2 + 2 + 1 = 13 tokens.",
+     "source": "https://gateoverflow.in/523121/gate-cse-2026-set-2-question-25"
+    },
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "mcq",
+     "q": "Which ONE of the following statements is FALSE regarding the symbol table?",
+     "options": [
+      "Symbol table is responsible for keeping track of the scope of variables.",
+      "Symbol table can be implemented using a binary search tree.",
+      "Symbol table is not required after the parsing phase.",
+      "Symbol table is created during the lexical analysis phase."
+     ],
+     "answer": "C",
+     "explanation": "The symbol table records each name with its scope, so A is true. It can be built with a hash table, a list or a binary search tree, so B is true. Entries are usually created when the lexical analyser first meets an identifier, so D is true. But the table is still needed after parsing: semantic analysis checks types with it, and intermediate code generation and code generation use it for types, sizes and addresses. So C is the false statement.",
+     "source": "https://gateoverflow.in/460079/gate-cse-2025-set-1-question-2"
+    },
+    {
+     "year": 2023,
+     "type": "mcq",
+     "q": "Consider the following statements regarding the front-end and back-end of a compiler.\n\nS1: The front-end includes phases that are independent of the target hardware.\n\nS2: The back-end includes phases that are specific to the target hardware.\n\nS3: The back-end includes phases that are specific to the programming language used in the source code.\n\nIdentify the CORRECT option.",
+     "options": [
+      "Only S1 is TRUE.",
+      "Only S1 and S2 are TRUE.",
+      "S1, S2, and S3 are all TRUE.",
+      "Only S1 and S3 are TRUE."
+     ],
+     "answer": "B",
+     "explanation": "The front end does lexical, syntax and semantic analysis and produces intermediate code. These steps depend on the source language but not on the target machine, so S1 is true. The back end turns intermediate code into target code, choosing instructions and registers, so it depends on the target machine and S2 is true. The back end works only on the intermediate representation, so it does not depend on the source language; that is what lets one back end serve many front ends. So S3 is false, and the answer is B.",
+     "source": "https://gateoverflow.in/399311/gate-cse-2023-question-1"
+    },
+    {
+     "year": 2018,
+     "type": "mcq",
+     "q": "A lexical analyzer uses the following patterns to recognize three tokens T₁, T₂, and T₃ over the alphabet {a, b, c}.\n\nT₁: a?(b | c)*a\n\nT₂: b?(a | c)*b\n\nT₃: c?(b | a)*c\n\nNote that 'x?' means 0 or 1 occurrence of the symbol x. Note also that the analyzer outputs the token that matches the longest possible prefix.\n\nIf the string bbaacabc is processed by the analyzer, which one of the following is the sequence of tokens it outputs?",
+     "options": [
+      "T₁T₂T₃",
+      "T₁T₁T₃",
+      "T₂T₁T₃",
+      "T₃T₃"
+     ],
+     "answer": "D",
+     "explanation": "Find the longest prefix of bbaacabc that each pattern can match. T₁ needs (b | c)* and then a, so the best it can do is bba, length 3. T₂ can take b, then (a | c)*, then b; after the first b the next symbol is b, so it matches bb, length 2. T₃ can skip the optional c, take bbaa from (b | a)*, and end with c, matching bbaac, length 5. The longest is bbaac, so the first token is T₃. The rest is abc. T₃ matches it fully, with ab from (b | a)* and the final c. So the output is T₃T₃, option D.",
+     "source": "https://gateoverflow.in/204111/gate-cse-2018-question-37"
+    },
+    {
+     "year": 2018,
+     "type": "mcq",
+     "q": "Which one of the following statements is FALSE?",
+     "options": [
+      "Context-free grammar can be used to specify both lexical and syntax rules",
+      "Type checking is done before parsing",
+      "High-level language programs can be translated to different Intermediate Representations",
+      "Arguments to a function can be passed using the program stack"
+     ],
+     "answer": "B",
+     "explanation": "Token patterns are regular, and every regular language is also context-free, so a context-free grammar can describe both lexical and syntax rules; A is true. Type checking needs the parse tree and the symbol table, so it is part of semantic analysis, which comes after parsing; B is false. Programs can be translated to many intermediate forms, such as syntax trees, three-address code or postfix code, so C is true. Function arguments are commonly placed in the activation record on the run-time stack, so D is true. The false statement is B.",
+     "source": "https://gateoverflow.in/204082/gate-cse-2018-question-8"
+    }
+   ]
+  },
+  {
+   "id": "cd-parsing",
+   "title": "Parsing: FIRST, FOLLOW, LL(1) and LR Parsers",
+   "summary": "How a parser checks a token stream against a context-free grammar. Covers ambiguity, left recursion and left factoring, FIRST and FOLLOW sets, LL(1) tables, and the bottom-up family LR(0), SLR(1), LALR(1) and CLR(1) with their conflicts. This is the most heavily asked compiler topic in GATE.",
+   "syllabusPoints": [
+    "Parsing."
+   ],
+   "sections": [
+    {
+     "heading": "Grammars for parsing",
+     "body": "A parser takes tokens from the scanner and checks them against a **context-free grammar**. It either builds a parse tree or reports a syntax error.\n\n**Top-down parsers** start at the start symbol and expand productions to match the input, building the tree from the root down. They follow a **leftmost derivation**.\n\n**Bottom-up parsers** start from the input and repeatedly **reduce** a substring matching a right side into its left-side variable, building the tree from the leaves up. They trace a **rightmost derivation in reverse**.\n\nAn **ambiguous** grammar, where some string has two parse trees, cannot be used directly by any LL(k) or LR(k) parser. We remove ambiguity by encoding precedence and associativity in the grammar, or we give the parser generator precedence rules (as YACC allows).\n\n**Operator grammar:** a grammar with no ε-production and no right side containing two adjacent variables. Operator-precedence parsing works on such grammars using precedence relations between terminals. It is simple but handles only a small class of grammars."
+    },
+    {
+     "heading": "Left recursion and left factoring",
+     "body": "Top-down parsers cannot handle **left recursion**, because a rule like A → Aα would make the parser expand A forever without consuming input.\n\n**Removing immediate left recursion.** Replace\n- A → Aα | β\n\nwith\n- A → βA′\n- A′ → αA′ | ε\n\nBoth generate β followed by any number of α's.\n\n**Worked example.** E → E + T | T becomes E → T E′ and E′ → + T E′ | ε.\n\n**Left factoring** removes a common prefix so a predictive parser can choose with one look-ahead token. Replace\n- A → αβ₁ | αβ₂\n\nwith\n- A → αA′\n- A′ → β₁ | β₂\n\n**Worked example.** S → if E then S else S | if E then S becomes S → if E then S S′ and S′ → else S | ε.\n\nLeft factoring alone does not remove ambiguity. The dangling-else grammar above is still ambiguous after factoring, which shows up as a conflict in the parsing table."
+    },
+    {
+     "heading": "FIRST and FOLLOW",
+     "body": "**FIRST(α)** is the set of terminals that can begin a string derived from α. If α can derive ε, then ε is in FIRST(α) too.\n\n**FOLLOW(A)** is the set of terminals that can appear immediately to the right of A in some sentential form. The end marker ＄ is in FOLLOW of the start symbol.\n\nRules for FOLLOW:\n1. Put ＄ in FOLLOW(S), where S is the start symbol.\n2. For B → αAβ, add FIRST(β) without ε to FOLLOW(A).\n3. For B → αA, or B → αAβ where β can derive ε, add FOLLOW(B) to FOLLOW(A).\n\n**Worked example.** The standard expression grammar:\n- E → T E′\n- E′ → + T E′ | ε\n- T → F T′\n- T′ → * F T′ | ε\n- F → ( E ) | id\n\nFIRST sets:\n1. FIRST(F) = { (, id }.\n2. FIRST(T) = FIRST(F) = { (, id }, and FIRST(E) is the same.\n3. FIRST(E′) = { +, ε } and FIRST(T′) = { *, ε }.\n\nFOLLOW sets:\n1. FOLLOW(E) = { ), ＄ }, from the start rule and from F → ( E ).\n2. FOLLOW(E′) = FOLLOW(E) = { ), ＄ }, since E′ is at the end of E's rule.\n3. FOLLOW(T) = (FIRST(E′) without ε) ∪ FOLLOW(E′) = { +, ), ＄ }, because E′ can vanish.\n4. FOLLOW(T′) = FOLLOW(T) = { +, ), ＄ }.\n5. FOLLOW(F) = (FIRST(T′) without ε) ∪ FOLLOW(T′) = { *, +, ), ＄ }."
+    },
+    {
+     "heading": "LL(1) parsing",
+     "body": "An **LL(1)** parser reads Left to right, builds a Leftmost derivation, and uses 1 token of look-ahead. It uses a stack and a table M[A, a] that says which production to use when A is on top of the stack and a is the next input token.\n\n**Building the table.** For each production A → α:\n1. For every terminal a in FIRST(α), put A → α in M[A, a].\n2. If ε is in FIRST(α), put A → α in M[A, b] for every b in FOLLOW(A), including ＄.\n\nThe grammar is **LL(1)** exactly when no table cell gets two productions. Equivalently, for every pair of choices A → α | β:\n- FIRST(α) and FIRST(β) are disjoint.\n- At most one of α, β can derive ε.\n- If β can derive ε, then FIRST(α) and FOLLOW(A) are disjoint.\n\n**Worked example.** For the expression grammar, E′ has two choices. For + T E′, FIRST is { + }, so M[E′, +] = E′ → + T E′. For ε, we use FOLLOW(E′) = { ), ＄ }, so M[E′, )] and M[E′, ＄] get E′ → ε. No cell has two entries, so this part is fine. Checking every variable the same way shows the grammar is LL(1).\n\nFacts:\n- Every LL(1) grammar is **unambiguous** and has **no left recursion**.\n- A grammar that needs left factoring is not LL(1) until factored.\n- **Recursive descent** parsing writes one procedure per variable. With one-token look-ahead and no backtracking it is called predictive parsing, and it works for LL(1) grammars."
+    },
+    {
+     "heading": "Bottom-up parsing and LR(0) items",
+     "body": "A **shift-reduce** parser keeps a stack. It **shifts** input tokens onto the stack, and when the top of the stack matches the right side of a production in the right place, called a **handle**, it **reduces** it to the left side. It accepts when the stack holds just the start symbol and the input is empty.\n\nAn **LR(0) item** is a production with a dot showing how much has been seen, such as A → a·B. The parser's states are sets of items, built with two operations:\n- **Closure:** if the dot is before a variable B, add all items B → ·γ.\n- **Goto:** move the dot over a symbol X and take the closure.\n\n**Worked example.** Grammar S → AA, A → aA | b, augmented with S′ → S.\n1. I0 = closure of S′ → ·S: contains S′ → ·S, S → ·AA, A → ·aA, A → ·b.\n2. I1 = goto(I0, S) = { S′ → S· }, the accept state.\n3. I2 = goto(I0, A) = { S → A·A, A → ·aA, A → ·b }.\n4. I3 = goto(I0, a) = { A → a·A, A → ·aA, A → ·b }.\n5. I4 = goto(I0, b) = { A → b· }.\n6. I5 = goto(I2, A) = { S → AA· }.\n7. I6 = goto(I3, A) = { A → aA· }.\n8. From I2 and I3, a leads back to I3 and b leads to I4, so no new states.\n\nThat gives 7 states, I0 to I6. Every state with a completed item has no other item, so there is no conflict, and the grammar is LR(0). The canonical LR(1) collection for this grammar has 10 states, because states I3, I4 and I6 split by look-ahead."
+    },
+    {
+     "heading": "SLR, CLR, LALR and their conflicts",
+     "body": "All LR parsers use the same shift and goto moves. They differ in **when** they reduce.\n\n- **LR(0):** reduce by A → α· on every input. Any state with a completed item plus another item conflicts.\n- **SLR(1):** reduce by A → α· only on terminals in FOLLOW(A).\n- **CLR(1) or LR(1):** each item carries its own look-ahead set, A → α·, a, and reduces only on that look-ahead. Most powerful, most states.\n- **LALR(1):** build CLR(1) states, then merge states with the same items (the same core), uniting their look-aheads. Same number of states as LR(0) and SLR.\n\n**Conflicts.**\n- **Shift-reduce (S/R):** a state can shift a terminal t and also reduce on t.\n- **Reduce-reduce (R/R):** a state can reduce by two different productions on the same terminal.\n\n**Power:** LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ CLR(1), as classes of grammars. Every LL(1) grammar is LR(1), but some LL(1) grammars are not LALR(1). No ambiguous grammar is LR(k) for any k.\n\n**State counts:** LR(0) = SLR(1) = LALR(1) ≤ CLR(1).\n\n**Merging fact.** If a grammar is CLR(1), merging into LALR(1) can create a **reduce-reduce** conflict but never a new **shift-reduce** conflict. That is because shift moves depend only on the core, which merging does not change.\n\n**Worked example.** S → L = R | R, L → * R | id, R → L. The state reached on L contains S → L·= R and R → L·. Since = is in FOLLOW(R), SLR tries to both shift = and reduce R → L on =, a shift-reduce conflict. In LR(1) the item R → L· in that state has look-ahead ＄ only, so there is no conflict. The grammar is LALR(1) and CLR(1) but not SLR(1).\n\nYACC and Bison generate **LALR(1)** parsers."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Remove left recursion before building an LL(1) table, but removing it does not guarantee LL(1).\n- When ε is in FIRST(α), the production goes under FOLLOW(A), not under ε.\n- FOLLOW sets never contain ε, and FOLLOW of the start symbol always contains ＄.\n- LALR has the same number of states as SLR and LR(0), not as CLR.\n- Merging CLR states into LALR can add only reduce-reduce conflicts.\n- A state holding a completed item from an ε-production, such as A → ·, together with an item that shifts a terminal, is an LR(0) conflict. So grammars with ε-productions are often not LR(0).\n- Ambiguous grammars produce conflicts in every LL and LR table, though YACC can resolve some with precedence declarations.\n- Bottom-up parsers produce the rightmost derivation in reverse; top-down parsers produce the leftmost derivation."
+    }
+   ],
+   "keyPoints": [
+    "Top-down = leftmost derivation; bottom-up = rightmost derivation in reverse.",
+    "Remove left recursion: A → Aα | β becomes A → βA′, A′ → αA′ | ε.",
+    "FOLLOW(start) contains ＄; FOLLOW sets never contain ε.",
+    "LL(1): FIRST sets of alternatives disjoint; if one alternative derives ε, the other's FIRST is disjoint from FOLLOW(A).",
+    "LL(1) grammars are unambiguous and not left-recursive.",
+    "LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ CLR(1); every LL(1) grammar is LR(1).",
+    "States: LR(0) = SLR = LALR ≤ CLR.",
+    "CLR to LALR merging can create reduce-reduce conflicts, never shift-reduce.",
+    "YACC/Bison build LALR(1) parsers."
+   ],
+   "references": [
+    {
+     "title": "LR parser (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/LR_parser"
+    },
+    {
+     "title": "GATE CSE 2024 Set 1 Question 28 on GATE Overflow",
+     "url": "https://gateoverflow.in/422814/gate-cse-2024-set-1-question-28"
+    },
+    {
+     "title": "GATE Overflow: GATE CSE 2019 questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2019"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Consider the grammar E → T E′, E′ → + T E′ | ε, T → F T′, T′ → * F T′ | ε, F → ( E ) | id. How many terminals (counting the end marker ＄) are in FOLLOW(F)?",
+     "options": [],
+     "answer": "4",
+     "explanation": "F appears in T → F T′ and T′ → * F T′, followed by T′ each time. FIRST(T′) without ε is { * }, so * is in FOLLOW(F). Since T′ can derive ε, FOLLOW(T′) is also added. FOLLOW(T′) = FOLLOW(T), and FOLLOW(T) = { +, ), ＄ } because T is followed by E′, which can vanish into FOLLOW(E) = { ), ＄ }. So FOLLOW(F) = { *, +, ), ＄ }, which has 4 terminals."
+    },
+    {
+     "type": "nat",
+     "q": "For the augmented grammar S′ → S, S → AA, A → aA | b, how many states are in the canonical collection of LR(0) item sets?",
+     "options": [],
+     "answer": "7",
+     "explanation": "I0 is the closure of S′ → ·S. On S we get the accept state, on A the state with S → A·A, on a the state with A → a·A, and on b the state A → b·. From S → A·A, going on A gives S → AA·. From A → a·A, going on A gives A → aA·. The moves on a and b from those states lead back to existing states. Counting I0 to I6 gives 7 states."
+    },
+    {
+     "type": "mcq",
+     "q": "A grammar is CLR(1), and its LR(1) states are merged to build the LALR(1) parser. Which one of the following is TRUE?",
+     "options": [
+      "The LALR(1) table may have new shift-reduce conflicts but never reduce-reduce conflicts",
+      "The LALR(1) table may have new reduce-reduce conflicts but never shift-reduce conflicts",
+      "The LALR(1) table may have both kinds of new conflicts",
+      "Merging never introduces any conflict"
+     ],
+     "answer": "B",
+     "explanation": "Merged states have the same core, so the shift moves, which depend only on the core, do not change. A shift-reduce conflict in the merged state would mean the reduce look-ahead came from one original state and the shift from the same core, which would already conflict in that original state. But look-aheads of different reduce items can be united by merging, so two reductions can now share a terminal. So only new reduce-reduce conflicts are possible, option B."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements is/are TRUE?",
+     "options": [
+      "A left-recursive grammar cannot be LL(1).",
+      "Every LL(1) grammar is also LR(1).",
+      "Some ambiguous grammars are LL(1).",
+      "Every LL(1) grammar is SLR(1)."
+     ],
+     "answer": "A;B",
+     "explanation": "With A → Aα | β, every terminal in FIRST(β) is also in FIRST(Aα), so the table cell gets two entries; A is true. An LR(1) parser can delay its choice until it has seen the whole right side, so it handles every LL(1) grammar; B is true. An ambiguous grammar always causes a conflict in an LL(1) table, so C is false. There are LL(1) grammars that are not SLR(1), and even some that are not LALR(1), so D is false."
+    },
+    {
+     "type": "mcq",
+     "q": "After removing left recursion from A → A c | A d | e, which one of the following grammars is obtained?",
+     "options": [
+      "A → eA′, A′ → cA′ | dA′ | ε",
+      "A → cA′ | dA′, A′ → eA′ | ε",
+      "A → eA′, A′ → c | d | ε",
+      "A → A′e, A′ → cA′ | dA′ | ε"
+     ],
+     "answer": "A",
+     "explanation": "The general rule turns A → Aα₁ | Aα₂ | β into A → βA′ and A′ → α₁A′ | α₂A′ | ε. Here α₁ = c, α₂ = d and β = e. So A → eA′ and A′ → cA′ | dA′ | ε, which is option A. It generates e followed by any string of c's and d's, as the original does."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "msq",
+     "q": "Which of the following statements is/are true?",
+     "options": [
+      "LL(1) parser uses backtracking",
+      "For a grammar to be LL(1), it must be left-recursive",
+      "For a grammar to be LL(1), it must be left-factored",
+      "The LL(1) parsers are more powerful than the SLR parsers"
+     ],
+     "answer": "C",
+     "explanation": "An LL(1) parser is predictive: one look-ahead token picks the production, so it never backtracks, and A is false. Left recursion makes two alternatives share FIRST symbols and causes conflicts, so an LL(1) grammar must not be left-recursive, and B is false. If two alternatives share a common prefix, their FIRST sets overlap and the table gets two entries, so an LL(1) grammar must be left-factored, and C is true. LL(1) and SLR are not ordered by power; for example, a left-recursive grammar such as S → SA | A, A → a is SLR but not LL(1). So D is false and only C is true.",
+     "source": "https://gateoverflow.in/523062/gate-cse-2026-set-1-question-18"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "msq",
+     "q": "Which of the following grammars is/are ambiguous?",
+     "options": [
+      "S → aSb | ε",
+      "E → E + E | E * E | id",
+      "S → aS | Sa | ε",
+      "S → aS | ε"
+     ],
+     "answer": "B;C",
+     "explanation": "A grammar is ambiguous if some string has two different parse trees. In A each string aⁿbⁿ is built in exactly one way, wrapping one a and one b at a time, so A is unambiguous. In B the string id + id * id can group the addition first or the multiplication first, giving two trees, so B is ambiguous. In C the single string a can come from S → aS with S → ε, or from S → Sa with S → ε, which are two different trees, so C is ambiguous. In D every string aⁿ is built only by adding a's on the left, one at a time, so D is unambiguous. The answer is B and C.",
+     "source": "https://gateoverflow.in/523127/gate-cse-2026-set-2-question-19"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider the canonical LR(0) parsing of the grammar below using terminals {a, b, c} and non-terminals {A, B, C, S} with S as the start symbol.\n\nS → ACB\n\nA → aA | ε\n\nC → cC | ε\n\nB → bB | b\n\nWhich one of the following options gives the number of shift-reduce conflicts that will occur in the LR(0) ACTION table?",
+     "options": [
+      "2",
+      "3",
+      "4",
+      "5"
+     ],
+     "answer": "D",
+     "explanation": "Build the LR(0) states after adding S′ → S. In an LR(0) table a completed item reduces on every terminal, so a conflict appears in each cell where the same state can also shift. State I0 has S′ → ·S, S → ·ACB, A → ·aA and A → ·, so it shifts a and reduces A → ε: one conflict on a. Going on A gives S → A·CB, C → ·cC and C → ·, which conflicts on c. Going on a from I0 gives A → a·A, A → ·aA and A → ·, which conflicts on a. Going on c gives C → c·C, C → ·cC and C → ·, which conflicts on c. After S → AC·B, going on b gives B → b·B, B → b·, B → ·bB and B → ·b, which shifts b and reduces B → b: a conflict on b. The remaining states, such as S → ACB·, A → aA·, C → cC· and B → bB·, contain a single completed item and no shift. So there are 5 shift-reduce conflicts, option D.",
+     "source": "https://gateoverflow.in/523115/gate-cse-2026-set-2-question-31"
+    },
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "msq",
+     "q": "Which of the following statement(s) is/are TRUE while computing First and Follow during top down parsing by a compiler?",
+     "options": [
+      "For a production A → ε, ε will be added to First(A).",
+      "If there is any input right end marker, it will be added to First(S), where S is the start symbol.",
+      "For a production A → ε, ε will be added to Follow(A).",
+      "If there is any input right end marker, it will be added to Follow(S), where S is the start symbol."
+     ],
+     "answer": "A;D",
+     "explanation": "First(A) lists what a string derived from A can begin with, and if A can derive the empty string we record ε in First(A), so A is true. The end marker ＄ is never the start of a string derived from S; it only appears after the whole input, so it is not in First(S) and B is false. Follow sets hold the terminals, and ＄, that can come right after a variable; ε is never placed in a Follow set, so C is false. By the first rule for Follow, ＄ is placed in Follow(S) for the start symbol, so D is true. The answer is A and D.",
+     "source": "https://gateoverflow.in/460044/gate-cse-2025-set-1-question-36"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "msq",
+     "q": "Consider two grammars G₁ and G₂ with the production rules given below:\n\nG₁: S → if E then S | if E then S else S | a\n\nE → b\n\nG₂: S → if E then S | M\n\nM → if E then M else S | c\n\nE → b\n\nwhere if, then, else, a, b, c are the terminals. Which of the following option(s) is/are CORRECT?",
+     "options": [
+      "G₁ is not LL(1) and G₂ is LL(1)",
+      "G₁ is LL(1) and G₂ is not LL(1)",
+      "G₁ and G₂ are not LL(1)",
+      "G₁ and G₂ are ambiguous."
+     ],
+     "answer": "C;D",
+     "explanation": "G₁ is the classic dangling-else grammar. The string if b then if b then a else a has two parse trees, depending on which if the else belongs to, so G₁ is ambiguous. G₂ is also ambiguous. For example, if b then if b then c else if b then c else c can be read as an outer if-then whose body is the whole if-then-else, or as an outer if-then-else whose then-part is if b then c else if b then c and whose else-part is c; both follow the rules. An ambiguous grammar is never LL(1). Also, in each grammar two S or M alternatives begin with the same terminal if, so their FIRST sets overlap. So neither grammar is LL(1), which makes A and B false and C true, and D is true.",
+     "source": "https://gateoverflow.in/460852/gate-cse-2025-set-2-question-41"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "msq",
+     "q": "Which of the following is/are Bottom-Up Parser(s)?",
+     "options": [
+      "Shift-reduce Parser",
+      "Predictive Parser",
+      "LL(1) Parser",
+      "LR Parser"
+     ],
+     "answer": "A;D",
+     "explanation": "A bottom-up parser builds the parse tree from the leaves towards the root by reducing handles. Shift-reduce parsing is exactly this method, so A is bottom-up. LR parsers, including SLR, LALR and CLR, are the main family of shift-reduce parsers, so D is bottom-up. A predictive parser expands productions from the start symbol, so it is top-down. An LL(1) parser is a table-driven predictive parser, also top-down. The answer is A and D.",
+     "source": "https://gateoverflow.in/422826/gate-cse-2024-set-1-question-16"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following grammar G, with S as the start symbol. The grammar G has three incomplete productions denoted by (1), (2), and (3).\n\nS → daT | (1)\n\nT → aS | bT | (2)\n\nR → (3) | ε\n\nThe set of terminals is {a, b, c, d, f}. The FIRST and FOLLOW sets of the different non-terminals are as follows.\n\nFIRST(S) = {c, d, f}, FIRST(T) = {a, b, ε}, FIRST(R) = {c, ε}\n\nFOLLOW(S) = FOLLOW(T) = {c, f, ＄}, FOLLOW(R) = {f}\n\nWhich one of the following options CORRECTLY fills in the incomplete productions?",
+     "options": [
+      "(1) S → Rf  (2) T → ε  (3) R → cTR",
+      "(1) S → fR  (2) T → ε  (3) R → cTR",
+      "(1) S → fR  (2) T → cT  (3) R → cR",
+      "(1) S → Rf  (2) T → cT  (3) R → cR"
+     ],
+     "answer": "A",
+     "explanation": "FIRST(T) = {a, b, ε} contains ε and no c, so production (2) must be T → ε, not T → cT. That rules out options C and D. FIRST(S) must contain c. With S → fR, FIRST(S) would be {d, f} only, so option B fails. Check option A. S → Rf gives FIRST(S) = {d} ∪ {c} ∪ {f}, because R can vanish, which is {c, d, f}. R → cTR | ε gives FIRST(R) = {c, ε}. In R → cTR, T is followed by R, which starts with c or vanishes into FOLLOW(R) = {f}, so c and f are in FOLLOW(T). R appears before f in S → Rf and at the end of R → cTR, so FOLLOW(R) = {f}. Everything matches, so the answer is A.",
+     "source": "https://gateoverflow.in/422814/gate-cse-2024-set-1-question-28"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider the following context-free grammar where the start symbol is S and the set of terminals is {a, b, c, d}.\n\nS → AaAb | BbBa\n\nA → cS | ε\n\nB → dS | ε\n\nThe following is a partially-filled LL(1) parsing table.\n\n| | a | b | c | d | ＄ |\n|---|---|---|---|---|---|\n| S | S → AaAb | S → BbBa | (1) | (2) | |\n| A | A → ε | (3) | A → cS | | |\n| B | (4) | B → ε | | B → dS | |\n\nWhich one of the following options represents the CORRECT combination for the numbered cells in the parsing table?\n\nNote: In the options, \"blank\" denotes that the corresponding cell is empty.",
+     "options": [
+      "(1) S → AaAb  (2) S → BbBa  (3) A → ε  (4) B → ε",
+      "(1) S → BbBa  (2) S → AaAb  (3) A → ε  (4) B → ε",
+      "(1) S → AaAb  (2) S → BbBa  (3) blank  (4) blank",
+      "(1) S → BbBa  (2) S → AaAb  (3) blank  (4) blank"
+     ],
+     "answer": "A",
+     "explanation": "FIRST(AaAb) is {c, a}, because A can start with c or vanish. FIRST(BbBa) is {d, b}. So on input c the parser uses S → AaAb, which is cell (1), and on input d it uses S → BbBa, which is cell (2). For A → ε we need FOLLOW(A). In S → AaAb the first A is followed by a and the second by b, so FOLLOW(A) contains a and b. So A → ε goes under b as well as a, which fills cell (3). In S → BbBa the first B is followed by b and the second by a, so FOLLOW(B) contains a, and B → ε fills cell (4). This is option A.",
+     "source": "https://gateoverflow.in/422867/gate-cse-2024-set-2-question-30"
+    },
+    {
+     "year": 2022,
+     "type": "nat",
+     "q": "Consider the augmented grammar with {+, *, (, ), id} as the set of terminals.\n\nS′ → S\n\nS → S + R | R\n\nR → R * P | P\n\nP → (S) | id\n\nIf I₀ is the set of two LR(0) items {[S′ → S·], [S → S· + R]}, then goto(closure(I₀), +) contains exactly ______________ items.",
+     "options": [],
+     "answer": "5",
+     "explanation": "First take the closure of I₀. In S′ → S· the dot is at the end, and in S → S· + R the dot is before the terminal +, so closure adds nothing. Now apply goto on +. Only S → S· + R can move its dot over +, giving S → S + ·R. The dot is now before R, so closure adds R → ·R * P and R → ·P. The item R → ·P has the dot before P, so closure adds P → ·(S) and P → ·id. No more variables follow a dot. The set has S → S + ·R, R → ·R * P, R → ·P, P → ·(S) and P → ·id, which is 5 items.",
+     "source": "https://gateoverflow.in/371917/gate-cse-2022-question-19"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following context-free grammar where the set of terminals is {a, b, c, d, f}.\n\nS → daT | Rf\n\nT → aS | baT | ε\n\nR → caTR | ε\n\nThe following is a partially-filled LL(1) parsing table.\n\n| | a | b | c | d | f | ＄ |\n|---|---|---|---|---|---|---|\n| S | | | (1) | S → daT | (2) | |\n| T | T → aS | T → baT | (3) | | T → ε | (4) |\n| R | | | R → caTR | | R → ε | |\n\nWhich one of the following choices represents the correct combination for the numbered cells in the parsing table (\"blank\" denotes that the corresponding cell is empty)?",
+     "options": [
+      "(1) S → Rf  (2) S → Rf  (3) T → ε  (4) T → ε",
+      "(1) blank  (2) S → Rf  (3) T → ε  (4) T → ε",
+      "(1) S → Rf  (2) blank  (3) blank  (4) T → ε",
+      "(1) blank  (2) S → Rf  (3) blank  (4) blank"
+     ],
+     "answer": "A",
+     "explanation": "FIRST(R) is {c, ε}, so FIRST(Rf) is {c, f}, because R can vanish and then f comes first. So S → Rf goes in both M[S, c] and M[S, f], filling cells (1) and (2). For T → ε we need FOLLOW(T). S is the start symbol, so ＄ is in FOLLOW(S), and T ends both S → daT and T → aS, so FOLLOW(S) is inside FOLLOW(T). In R → caTR, T is followed by R, which starts with c or vanishes into FOLLOW(R) = {f}. So FOLLOW(T) contains c, f and ＄. So T → ε goes in M[T, c] and M[T, ＄], filling cells (3) and (4). That is option A.",
+     "source": "https://gateoverflow.in/357420/gate-cse-2021-set-1-question-31"
+    },
+    {
+     "year": 2020,
+     "type": "nat",
+     "q": "Consider the following grammar.\n\nS → aSB | d\n\nB → b\n\nThe number of reduction steps taken by a bottom-up parser while accepting the string aaadbbb is ___________.",
+     "options": [],
+     "answer": "7",
+     "explanation": "A bottom-up parser makes one reduction for every interior node of the parse tree, that is for every production used. Derive the string: S ⇒ aSB three times, then S ⇒ d, and each of the three B's becomes b. That uses S → aSB 3 times, S → d once and B → b 3 times. So the parser reduces d to S once, b to B three times and aSB to S three times. In total 1 + 3 + 3 = 7 reductions.",
+     "source": "https://gateoverflow.in/333207/gate-cse-2020-question-24"
+    },
+    {
+     "year": 2019,
+     "type": "nat",
+     "q": "Consider the grammar given below:\n\nS → Aa\n\nA → BD\n\nB → b | ε\n\nD → d | ε\n\nLet a, b, d, and ＄ be indexed as follows:\n\n| a | b | d | ＄ |\n|---|---|---|---|\n| 3 | 2 | 1 | 0 |\n\nCompute the FOLLOW set of the non-terminal B and write the index values for the symbols in the FOLLOW set in the descending order. (For example, if the FOLLOW set is {a, b, d, ＄}, then the answer should be 3210)",
+     "options": [],
+     "answer": "31",
+     "explanation": "B appears only in A → BD, followed by D. FIRST(D) without ε is {d}, so d is in FOLLOW(B). D can derive ε, so everything in FOLLOW(A) is also in FOLLOW(B). A appears only in S → Aa, followed by a, so FOLLOW(A) = {a}. So FOLLOW(B) = {a, d}. ＄ does not follow B, because B is always followed by D and then a. The indices are a = 3 and d = 1, which in descending order give 31.",
+     "source": "https://gateoverflow.in/302829/gate-cse-2019-question-19"
+    },
+    {
+     "year": 2019,
+     "type": "mcq",
+     "q": "Which one of the following kinds of derivation is used by LR parsers?",
+     "options": [
+      "Leftmost",
+      "Leftmost in reverse",
+      "Rightmost",
+      "Rightmost in reverse"
+     ],
+     "answer": "D",
+     "explanation": "An LR parser is a bottom-up, shift-reduce parser. It starts from the input string and repeatedly replaces a handle by the left side of a production, ending at the start symbol. Each reduction undoes one step of a rightmost derivation, and the reductions happen in the opposite order to that derivation. So an LR parser traces a rightmost derivation in reverse, option D. The R in LR stands for this rightmost derivation.",
+     "source": "https://gateoverflow.in/302845/gate-cse-2019-question-3"
+    },
+    {
+     "year": 2019,
+     "type": "nat",
+     "q": "Consider the augmented grammar given below:\n\nS′ → S\n\nS → ⟨L⟩ | id\n\nL → L, S | S\n\nLet I₀ = CLOSURE({[S′ → ·S]}). The number of items in the set GOTO(I₀, ⟨) is ______",
+     "options": [],
+     "answer": "5",
+     "explanation": "I₀ is the closure of S′ → ·S, which adds S → ·⟨L⟩ and S → ·id. Going on ⟨ moves the dot only in S → ·⟨L⟩, giving S → ⟨·L⟩. The dot is now before L, so closure adds L → ·L, S and L → ·S. The item L → ·S has the dot before S, so closure adds S → ·⟨L⟩ and S → ·id. Nothing new appears after that. The set holds S → ⟨·L⟩, L → ·L, S, L → ·S, S → ·⟨L⟩ and S → ·id, which is 5 items.",
+     "source": "https://gateoverflow.in/302805/gate-cse-2019-question-43"
+    }
+   ]
+  },
+  {
+   "id": "cd-sdt",
+   "title": "Syntax-Directed Translation",
+   "summary": "How semantic rules attached to grammar productions compute attributes and produce output during parsing. Covers synthesized and inherited attributes, S-attributed and L-attributed definitions, dependency graphs, and evaluating translation schemes by hand, which is how GATE tests this topic.",
+   "syllabusPoints": [
+    "Syntax-directed translation."
+   ],
+   "sections": [
+    {
+     "heading": "Syntax-directed definitions",
+     "body": "A **syntax-directed definition (SDD)** is a context-free grammar in which each grammar symbol has **attributes**, and each production has **semantic rules** that compute them.\n\nFor example, a desk calculator uses an attribute val:\n\n| Production | Semantic rule |\n|---|---|\n| E → E₁ + T | E.val = E₁.val + T.val |\n| E → T | E.val = T.val |\n| T → T₁ * F | T.val = T₁.val × F.val |\n| T → F | T.val = F.val |\n| F → ( E ) | F.val = E.val |\n| F → num | F.val = num.lexval |\n\nThe subscript in E₁ only tells two copies of E apart in one production.\n\nTo use an SDD, build the parse tree and compute each node's attributes using the rules. A parse tree showing attribute values is called an **annotated parse tree**.\n\n**Worked example.** For 3 * 5 + 4:\n1. The leaves give F.val = 3, F.val = 5 and F.val = 4.\n2. T → T₁ * F gives T.val = 3 × 5 = 15.\n3. E → T gives E.val = 15 for the left part.\n4. E → E₁ + T gives E.val = 15 + 4 = 19 at the root."
+    },
+    {
+     "heading": "Synthesized and inherited attributes",
+     "body": "A **synthesized attribute** of a node is computed from attributes of its **children** (and the node itself). Information flows **up** the tree. val in the calculator is synthesized.\n\nAn **inherited attribute** of a node is computed from attributes of its **parent and siblings**. Information flows **down or sideways**.\n\n**Worked example: type declarations.**\n\n| Production | Semantic rule |\n|---|---|\n| D → T L | L.in = T.type |\n| T → int | T.type = integer |\n| T → float | T.type = float |\n| L → L₁ , id | L₁.in = L.in; addtype(id.entry, L.in) |\n| L → id | addtype(id.entry, L.in) |\n\nFor float a, b, c:\n1. T → float sets T.type = float.\n2. D → T L passes it down: L.in = float. This is an inherited attribute.\n3. Each L passes in to its child L₁ and records the type of its id.\n4. So a, b and c are all entered in the symbol table as float.\n\nTerminals have only synthesized attributes, supplied by the lexical analyser, such as num.lexval."
+    },
+    {
+     "heading": "S-attributed and L-attributed definitions",
+     "body": "The order of evaluation must respect dependencies: an attribute can only be computed after the attributes it uses. A **dependency graph** has an edge from each attribute to every attribute computed from it. Any **topological order** of this graph is a valid evaluation order. If the graph has a cycle, no order works.\n\nTwo classes always have a valid order that fits a parser:\n\n**S-attributed:** every attribute is synthesized.\n- Evaluate in **post-order**, children before parent.\n- Fits naturally with **bottom-up (LR) parsing**: do the rule when the production is reduced.\n\n**L-attributed:** each attribute is either synthesized, or an inherited attribute of Xⱼ in A → X₁ X₂ … Xₙ that depends only on:\n- inherited attributes of the parent A, and\n- attributes of the symbols to its **left**, X₁ to Xⱼ₋₁, and\n- attributes of Xⱼ itself, without creating a cycle.\n- Evaluate in one **depth-first, left-to-right** traversal.\n- Fits naturally with **top-down (LL) parsing**.\n\nEvery S-attributed definition is also L-attributed, but not the other way round.\n\n**Worked example.** In A → B C, is the rule B.i = C.s allowed in an L-attributed definition? No. B's inherited attribute depends on C, a sibling to its **right**. The rule C.i = B.s is allowed, since B is to the left of C. The rule A.s = B.s + C.s is synthesized, so it is allowed in both classes."
+    },
+    {
+     "heading": "Translation schemes and the order of actions",
+     "body": "A **syntax-directed translation scheme (SDT)** writes program fragments, called **actions**, inside the right sides of productions, inside braces. An action runs when the parser reaches its position.\n\n**Postfix SDT:** all actions at the right end. With a bottom-up parser each action runs when its production is reduced.\n\n**Worked example: infix to postfix.**\n- E → E + T { print('+') }\n- E → T\n- T → T * F { print('*') }\n- T → F\n- F → num { print(num.val) }\n\nFor 1 + 2 * 3:\n1. The parser reduces num 1 to F and prints 1. F becomes T and then E.\n2. It reduces num 2 to F and prints 2. F becomes T.\n3. It reduces num 3 to F and prints 3.\n4. T * F is reduced to T and prints *.\n5. E + T is reduced to E and prints +.\n\nThe output is 1 2 3 * +, the postfix form.\n\n**Rule for hand evaluation.** With a bottom-up parser, actions run in the order of **reductions**, which is the rightmost derivation in reverse. With an action in the middle of a production, such as A → B { act } C, it runs after B is complete and before C starts. Draw the parse tree, then walk it left to right, doing each action when you pass its position.\n\n**Worked example: actions in the middle.** S → a S { print 1 } | b { print 2 } on input aab. The tree is a ( a ( b ) ). The innermost b is reduced first and prints 2. Then each S → aS is completed from the inside outwards, printing 1 and then 1. The output is 211."
+    },
+    {
+     "heading": "Evaluating unusual operator SDTs",
+     "body": "GATE often defines strange operators with semantic rules and asks for the value of an expression. The method is always the same:\n\n1. Read the grammar to find **precedence**: an operator produced deeper in the grammar (closer to the leaves) binds tighter.\n2. Read **associativity**: a left-recursive rule like E → E # T is left-associative; a right-recursive rule like E → T # E is right-associative.\n3. Draw the parse tree for the input, or put brackets according to steps 1 and 2.\n4. Apply the semantic rules bottom-up.\n\n**Worked example.**\n- E → E # T { E.val = E₁.val × T.val } | T { E.val = T.val }\n- T → T & F { T.val = T₁.val + F.val } | F { T.val = F.val }\n- F → num { F.val = num.val }\n\nHere # is written like + but multiplies, and & is written like * but adds. & is deeper, so it binds tighter. Both are left-associative.\n\nEvaluate 2 # 3 & 1 # 4:\n1. Brackets by precedence: 2 # (3 & 1) # 4.\n2. By left associativity: (2 # (3 & 1)) # 4.\n3. 3 & 1 = 3 + 1 = 4.\n4. 2 # 4 = 2 × 4 = 8.\n5. 8 # 4 = 8 × 4 = 32.\n\nThe value is 32. The trap is to use the usual meaning of the symbols instead of the given rules."
+    },
+    {
+     "heading": "Building syntax trees and other uses",
+     "body": "SDDs are used for much more than calculators:\n- **Building syntax trees:** rules like E.node = new Node('+', E₁.node, T.node) create an abstract syntax tree, which is smaller than the parse tree because it drops punctuation and chain productions.\n- **Type checking:** synthesized type attributes are compared at each operator.\n- **Generating intermediate code:** each expression gets an attribute addr (where its value is kept) and code (the instructions computing it). For E → E₁ + T, a new temporary t is created, and code = E₁.code, T.code, then t = E₁.addr + T.addr.\n- **Counting and measuring:** for example, counting the number of a's or the nesting depth of brackets with synthesized attributes.\n\n**Worked example: nesting depth.** S → ( S ) S { S.d = max(S₁.d + 1, S₂.d) } | ε { S.d = 0 }. For (()) the inner ( ) has depth max(0 + 1, 0) = 1, and the outer gives max(1 + 1, 0) = 2. So the depth is 2."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Use the **given** semantic rules, never the usual meaning of the operator symbols.\n- Precedence comes from the grammar's depth; associativity comes from the side of recursion.\n- In a bottom-up parse, actions run in the order of reductions, so the leftmost innermost parts print first.\n- Every S-attributed SDD is L-attributed, not the reverse.\n- An inherited attribute may depend on the parent and on siblings to the **left** only, in an L-attributed SDD.\n- Terminals have only synthesized attributes.\n- A cycle in the dependency graph means no evaluation order exists.\n- A mid-rule action counts as a position in the production; it runs before the symbols to its right are parsed."
+    }
+   ],
+   "keyPoints": [
+    "Synthesized: from children; inherited: from parent and siblings.",
+    "S-attributed: only synthesized attributes; evaluate post-order; suits LR parsing.",
+    "L-attributed: inherited attributes use only the parent and left siblings; suits LL parsing.",
+    "Every S-attributed SDD is L-attributed.",
+    "Any topological order of the dependency graph is a valid evaluation order.",
+    "Bottom-up actions run in reduction order (reverse rightmost derivation).",
+    "Deeper operator in the grammar binds tighter; left recursion means left associativity.",
+    "Postfix SDT for E → E + T { print('+') } turns infix into postfix."
+   ],
+   "references": [
+    {
+     "title": "Syntax-directed translation (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Syntax-directed_translation"
+    },
+    {
+     "title": "GATE Overflow: GATE CSE 2022 questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2022"
+    },
+    {
+     "title": "GATE Overflow: GATE CSE 2020 questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2020"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Consider the translation scheme below.\n\nE → E # T { E.val = E₁.val × T.val } | T { E.val = T.val }\n\nT → T & F { T.val = T₁.val + F.val } | F { T.val = F.val }\n\nF → num { F.val = num.val }\n\nWhat is the value of E.val at the root for the input 2 # 3 & 1 # 4 ?",
+     "options": [],
+     "answer": "32",
+     "explanation": "& appears deeper in the grammar, so it binds tighter than #. Both rules are left-recursive, so both operators group from the left. So the input is read as (2 # (3 & 1)) # 4. The rule for & adds, so 3 & 1 = 4. The rule for # multiplies, so 2 # 4 = 8. Then 8 # 4 = 32."
+    },
+    {
+     "type": "mcq",
+     "q": "A bottom-up parser uses the scheme E → E + T { print('+') } | T, T → T * F { print('*') } | F, F → num { print(num.val) }. What is printed for the input 4 * 2 + 3 ?",
+     "options": [
+      "4 2 * 3 +",
+      "4 2 3 + *",
+      "+ * 4 2 3",
+      "4 * 2 + 3"
+     ],
+     "answer": "A",
+     "explanation": "The parser first reduces 4 to F and prints 4, then makes it T. It reduces 2 to F and prints 2. Then T * F is reduced, printing *. That T becomes E. Next 3 is reduced to F, printing 3, and becomes T. Finally E + T is reduced, printing +. The output is 4 2 * 3 +, which is option A."
+    },
+    {
+     "type": "nat",
+     "q": "A bottom-up parser uses the scheme S → a S { print 1 } | b { print 2 }. Write the printed digits as one number for the input aaab.",
+     "options": [],
+     "answer": "2111",
+     "explanation": "The parse tree is a ( a ( a ( b ) ) ). The first reduction is b to S, which prints 2. Then the innermost S → aS is completed and prints 1. Then the middle one prints 1, and finally the outermost prints 1. The output is 2111."
+    },
+    {
+     "type": "msq",
+     "q": "For the production A → B C, which of the following semantic rules can appear in an L-attributed definition?",
+     "options": [
+      "B.i = A.i",
+      "C.i = B.s",
+      "B.i = C.s",
+      "A.s = B.s + C.s"
+     ],
+     "answer": "A;B;D",
+     "explanation": "An inherited attribute may use the parent's inherited attributes, so B.i = A.i is allowed. It may use attributes of symbols to its left, and B is left of C, so C.i = B.s is allowed. B.i = C.s uses a sibling to the right, which breaks the left-to-right order, so it is not allowed. A.s = B.s + C.s is synthesized and always allowed. The answer is A, B and D."
+    },
+    {
+     "type": "mcq",
+     "q": "Which one of the following statements is TRUE?",
+     "options": [
+      "Every L-attributed definition is S-attributed",
+      "Every S-attributed definition is L-attributed",
+      "S-attributed definitions can only be evaluated with top-down parsers",
+      "L-attributed definitions cannot contain synthesized attributes"
+     ],
+     "answer": "B",
+     "explanation": "An S-attributed definition has only synthesized attributes, and the L-attributed conditions only restrict inherited attributes, so every S-attributed definition meets them. So B is true. The reverse fails because L-attributed definitions may have inherited attributes. S-attributed definitions suit bottom-up parsing, so C is false. L-attributed definitions may contain synthesized attributes, so D is false."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider the two syntax-directed definitions below. Let P and Q be the languages specified by grammars G1 and G2, respectively. D is the start symbol, and int, float and id are the three terminals. The non-terminal V₁ is the same as V and the non-terminal D₁ is the same as D. The function put updates the symbol table with the type information for an identifier.\n\n**SDD1 (grammar G1)**\n\n| Production | Semantic rules |\n|---|---|\n| D → T V | D.type = T.type; V.type = T.type |\n| T → int | T.type = int |\n| T → float | T.type = float |\n| V → V₁ id | V₁.type = V.type; put(id.entry, V.type) |\n| V → id | put(id.entry, V.type) |\n\n**SDD2 (grammar G2)**\n\n| Production | Semantic rules |\n|---|---|\n| D → D₁ id | D.type = D₁.type; put(id.entry, D₁.type) |\n| D → T id | D.type = T.type; put(id.entry, T.type) |\n| T → int | T.type = int |\n| T → float | T.type = float |\n\nWhich of the following statements is/are true?",
+     "options": [
+      "The languages P and Q are the same",
+      "SDD2 is S-attributed and contains only synthesized attributes",
+      "SDD1 is L-attributed and contains only inherited attributes",
+      "The specifications of SDD1 and SDD2 are such that the same entries get added to the symbol table"
+     ],
+     "answer": "A;B;D",
+     "explanation": "In G1, V → V id | id gives one or more ids, so P is int or float followed by one or more ids. In G2, D → D id | T id gives int or float followed by one or more ids as well, so P = Q and A is true. In SDD2, D.type and T.type are computed only from children, so every attribute is synthesized and SDD2 is S-attributed, so B is true. SDD1 passes V.type down from T, which is inherited, but D.type and T.type are synthesized, so it does not contain only inherited attributes and C is false. In both SDDs every id in the declaration is put into the symbol table with the type named by T, so the same entries are added and D is true. The answer is A, B and D.",
+     "source": "https://gateoverflow.in/523037/gate-cse-2026-set-1-question-43"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following syntax-directed definition (SDD).\n\n| Production | Semantic rule |\n|---|---|\n| S → D H T U | S.val = D.val + H.val + T.val + U.val |\n| D → \"M\" D₁ | D.val = 5 + D₁.val |\n| D → ε | D.val = −5 |\n| H → \"L\" H₁ | H.val = 5 × 10 + H₁.val |\n| H → ε | H.val = −10 |\n| T → \"C\" T₁ | T.val = 5 × 100 + T₁.val |\n| T → ε | T.val = −5 |\n| U → \"K\" | U.val = 5 |\n\nGiven \"MMLK\" as the input, which one of the following options is the CORRECT value computed by the SDD (in the attribute S.val)?",
+     "options": [
+      "45",
+      "50",
+      "55",
+      "65"
+     ],
+     "answer": "A",
+     "explanation": "Split the input by the production S → D H T U. D derives MM, H derives L, T derives nothing, and U derives K. For D: the innermost D → ε gives −5, then each M adds 5, so D.val = 5 + 5 − 5 = 5. For H: H → ε gives −10, and the one L adds 50, so H.val = 50 − 10 = 40. T → ε gives T.val = −5. U → K gives U.val = 5. So S.val = 5 + 40 − 5 + 5 = 45, option A.",
+     "source": "https://gateoverflow.in/422815/gate-cse-2024-set-1-question-27"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "msq",
+     "q": "Which of the following statements is/are FALSE?",
+     "options": [
+      "An attribute grammar is a syntax-directed definition (SDD) in which the functions in the semantic rules have no side effects",
+      "The attributes in a L-attributed definition cannot always be evaluated in a depth-first order",
+      "Synthesized attributes can be evaluated by a bottom-up parser as the input is parsed",
+      "All L-attributed definitions based on LR(1) grammar can be evaluated using a bottom-up parsing strategy"
+     ],
+     "answer": "B;D",
+     "explanation": "An attribute grammar is defined as an SDD whose semantic rules have no side effects, so A is true. In an L-attributed definition every inherited attribute depends only on the parent and on left siblings, so one depth-first, left-to-right traversal always works; B claims otherwise, so B is false. Synthesized attributes depend only on children, so they can be computed at each reduction of a bottom-up parse, and C is true. The standard result is that L-attributed definitions on LL(1) grammars can be evaluated during bottom-up parsing, but this is not guaranteed for every LR(1) grammar, because inherited attributes may be needed before the parser knows which production it is in. So D is false. The false statements are B and D.",
+     "source": "https://gateoverflow.in/422878/gate-cse-2024-set-2-question-19"
+    },
+    {
+     "year": 2023,
+     "type": "nat",
+     "q": "Consider the syntax directed translation given by the following grammar and semantic rules. Here N, I, F and B are non-terminals. N is the starting non-terminal, and #, 0 and 1 are lexical tokens corresponding to input letters \"#\", \"0\" and \"1\", respectively. X.val denotes the synthesized attribute (a numeric value) associated with a non-terminal X. I₁ and F₁ denote occurrences of I and F on the right hand side of a production, respectively. For the tokens 0 and 1, 0.val = 0 and 1.val = 1.\n\n| Production | Semantic rule |\n|---|---|\n| N → I # F | N.val = I.val + F.val |\n| I → I₁ B | I.val = (2 × I₁.val) + B.val |\n| I → B | I.val = B.val |\n| F → B F₁ | F.val = ½ (B.val + F₁.val) |\n| F → B | F.val = ½ B.val |\n| B → 0 | B.val = 0.val |\n| B → 1 | B.val = 1.val |\n\nThe value computed by the translation scheme for the input string 10#011 is ____________. (Rounded off to three decimal places)",
+     "options": [],
+     "answer": "2.375",
+     "explanation": "The part before # is handled by I, which reads binary digits from the left, doubling and adding. For 10, the first digit gives I.val = 1, and the next gives 2 × 1 + 0 = 2. The part after # is handled by F, which builds a binary fraction from the right. The last digit 1 gives F.val = ½ × 1 = 0.5. The digit before it, 1, gives ½ × (1 + 0.5) = 0.75. The first digit 0 gives ½ × (0 + 0.75) = 0.375. Finally N.val = 2 + 0.375 = 2.375, which is the binary number 10.011.",
+     "source": "https://gateoverflow.in/399261/gate-cse-2023-question-50"
+    },
+    {
+     "year": 2022,
+     "type": "nat",
+     "q": "Consider the following grammar along with translation rules.\n\n| Production | Translation rule |\n|---|---|\n| S → S₁ # T | S.val = S₁.val × T.val |\n| S → T | S.val = T.val |\n| T → T₁ % R | T.val = T₁.val ÷ R.val |\n| T → R | T.val = R.val |\n| R → id | R.val = id.val |\n\nHere # and % are operators and id is a token that represents an integer and id.val represents the corresponding integer value. The set of non-terminals is {S, T, R, P} and a subscripted non-terminal indicates an instance of the non-terminal.\n\nUsing this translation scheme, the computed value of S.val for root of the parse tree for the expression 20 # 10 % 5 # 8 % 2 % 2 is _____________.",
+     "options": [],
+     "answer": "80",
+     "explanation": "The rules say # multiplies and % divides. % is produced by T, which sits below S, so % binds tighter than #. Both rules are left-recursive, so both operators group from the left. So the expression is read as (20 # (10 % 5)) # ((8 % 2) % 2). Compute 10 % 5 = 10 ÷ 5 = 2. Compute 8 % 2 = 4, then 4 % 2 = 2. Then 20 # 2 = 40, and 40 # 2 = 80. So S.val = 80.",
+     "source": "https://gateoverflow.in/371881/gate-cse-2022-question-55"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following grammar (that admits a series of declarations, followed by expressions) and the associated syntax directed translation (SDT) actions, given as pseudo-code:\n\n```\nP → D* E*\nD → int ID   { record that ID.lexeme is of type int }\nD → bool ID  { record that ID.lexeme is of type bool }\nE → E1 + E2  { check that E1.type = E2.type = int; set E.type := int }\nE → !E1      { check that E1.type = bool; set E.type := bool }\nE → ID       { set E.type := int }\n```\n\nWith respect to the above grammar, which one of the following choices is correct?",
+     "options": [
+      "The actions can be used to correctly type-check any syntactically correct program",
+      "The actions can be used to type-check syntactically correct integer variable declarations and integer expressions",
+      "The actions can be used to type-check syntactically correct boolean variable declarations and boolean expressions.",
+      "The actions will lead to an infinite loop"
+     ],
+     "answer": "B",
+     "explanation": "Look at the rule E → ID. It always sets the type to int, without looking up what type the identifier was declared with. For integer variables that is the right answer, and the + rule then checks that both sides are int, so integer declarations and integer expressions are type-checked correctly, which is option B. For a variable declared bool, E → ID still says int, so !x would wrongly fail and a boolean variable used in + would wrongly pass. So boolean checking is broken, and C and A are false. The actions are simple assignments and checks with no repetition, so D is false.",
+     "source": "https://gateoverflow.in/357425/gate-cse-2021-set-1-question-26"
+    },
+    {
+     "year": 2020,
+     "type": "mcq",
+     "q": "Consider the productions A → PQ and A → XY. Each of the five non-terminals A, P, Q, X, and Y has two attributes: s is a synthesized attribute, and i is an inherited attribute. Consider the following rules.\n\nRule 1: P.i = A.i + 2, Q.i = P.i + A.i, and A.s = P.s + Q.s\n\nRule 2: X.i = A.i + Y.s and Y.i = X.s + A.i\n\nWhich one of the following is TRUE?",
+     "options": [
+      "Both Rule 1 and Rule 2 are L-attributed.",
+      "Only Rule 1 is L-attributed.",
+      "Only Rule 2 is L-attributed.",
+      "Neither Rule 1 nor Rule 2 is L-attributed."
+     ],
+     "answer": "B",
+     "explanation": "In an L-attributed definition an inherited attribute may depend only on the parent's inherited attributes and on attributes of symbols to its left. In Rule 1, P.i uses only A.i, which is allowed. Q.i uses P.i and A.i, and P is to the left of Q, so it is allowed. A.s is synthesized from its children, which is always allowed. So Rule 1 is L-attributed. In Rule 2, X.i uses Y.s, but Y is to the right of X. That breaks the left-to-right condition, so Rule 2 is not L-attributed, even though Y.i = X.s + A.i is fine on its own. The answer is B.",
+     "source": "https://gateoverflow.in/333198/gate-cse-2020-question-33"
+    },
+    {
+     "year": 2019,
+     "type": "mcq",
+     "q": "Consider the following grammar and the semantic actions to support the inherited type declaration attributes. Let X₁, X₂, X₃, X₄, X₅ and X₆ be the placeholders for the non-terminals D, T, L or L₁ in the following table:\n\n| Production rule | Semantic action |\n|---|---|\n| D → T L | X₁.type = X₂.type |\n| T → int | T.type = int |\n| T → float | T.type = float |\n| L → L₁ , id | X₃.type = X₄.type; addType(id.entry, X₅.type) |\n| L → id | addType(id.entry, X₆.type) |\n\nWhich one of the following are appropriate choices for X₁, X₂, X₃ and X₄?",
+     "options": [
+      "X₁ = L, X₂ = T, X₃ = L₁, X₄ = L",
+      "X₁ = T, X₂ = L, X₃ = L₁, X₄ = T",
+      "X₁ = L, X₂ = L, X₃ = L₁, X₄ = T",
+      "X₁ = T, X₂ = L, X₃ = T, X₄ = L₁"
+     ],
+     "answer": "A",
+     "explanation": "The type comes from the keyword, which T records as T.type. In D → T L, the list L must learn this type from its sibling T, so the rule is L.type = T.type, giving X₁ = L and X₂ = T. In L → L₁ , id, the type must be passed down from the parent L to the child list L₁, so L₁.type = L.type, giving X₃ = L₁ and X₄ = L. T does not even appear in that production, which rules out options B, C and D. The answer is A.",
+     "source": "https://gateoverflow.in/302812/gate-cse-2019-question-36"
+    }
+   ]
+  },
+  {
+   "id": "cd-runtime-icg",
+   "title": "Runtime Environments and Intermediate Code",
+   "summary": "How memory is organised while a program runs (static, stack and heap allocation, activation records, scoping, parameter passing) and how compilers represent programs as intermediate code (three-address code, quadruples, triples, SSA, basic blocks and control flow graphs).",
+   "syllabusPoints": [
+    "Runtime environments.",
+    "Intermediate code generation."
+   ],
+   "sections": [
+    {
+     "heading": "Storage organisation",
+     "body": "When a program runs, its memory is divided into areas:\n- **Code:** the machine instructions, fixed in size.\n- **Static data:** global variables and constants, whose addresses are fixed at compile time.\n- **Stack:** one activation record per active procedure call, pushed on call and popped on return.\n- **Heap:** memory allocated and freed explicitly or by a garbage collector, for data whose lifetime is not tied to calls.\n\nThe stack and heap usually grow towards each other from opposite ends of the free space.\n\n**Three allocation strategies:**\n1. **Static allocation:** every name gets a fixed address at compile time. Simple and fast, but it **cannot support recursion**, because each call of a recursive procedure needs its own copy of locals. It also cannot support data structures created at run time. Early Fortran used it.\n2. **Stack allocation:** locals live in the activation record and vanish on return. This supports recursion.\n3. **Heap allocation:** for data that must outlive the call that created it, such as linked list nodes or objects returned from functions."
+    },
+    {
+     "heading": "Activation records",
+     "body": "An **activation record**, also called a stack frame, holds the information for one call of a procedure. A typical layout:\n\n| Field | Purpose |\n|---|---|\n| Actual parameters | Values or addresses passed by the caller |\n| Returned value | Space for the function result |\n| Control link | Points to the caller's activation record (dynamic link) |\n| Access link | Points to the record of the lexically enclosing procedure (static link) |\n| Saved machine status | Return address and saved registers |\n| Local data | The procedure's local variables |\n| Temporaries | Intermediate values from expression evaluation |\n\nThe **control link** restores the caller's frame on return. The **access link** is used to reach **non-local** variables in languages with nested procedures and static scoping, such as Pascal. A **display**, an array of pointers to the frames at each nesting depth, is a faster alternative to following chains of access links.\n\n**Worked example.** A recursive factorial called with n = 4 from main creates frames for fact(4), fact(3), fact(2), fact(1) on top of main's frame. At the deepest point there are 5 frames on the stack, including main. Each frame has its own copy of n, which is why recursion works with stack allocation."
+    },
+    {
+     "heading": "Scoping and parameter passing",
+     "body": "**Static (lexical) scoping:** a non-local name refers to the declaration in the nearest **enclosing block in the program text**. C, Java and Pascal use it.\n**Dynamic scoping:** a non-local name refers to the most recent **active** declaration in the chain of calls.\n\n**Worked example.**\n\n```c\nint x = 10;\nvoid g() { print(x); }\nvoid f() { int x = 20; g(); }\nmain() { f(); }\n```\n\nWith static scoping, g sees the global x, so it prints 10. With dynamic scoping, g is called from f, whose local x is the most recent, so it prints 20.\n\n**Parameter passing:**\n- **Call by value:** the callee gets a copy; changes do not affect the caller.\n- **Call by reference:** the callee gets the address; changes affect the caller's variable directly.\n- **Call by value-result (copy-in copy-out):** the callee works on a copy, and the final value is copied back on return.\n- **Call by name:** the argument expression is re-evaluated every time the parameter is used, as if textually substituted.\n\n**Worked example.** void f(int x, int y) { x = x + 1; y = y + x; } is called as f(a, a) with a = 1.\n1. By value: a is unchanged, so a = 1.\n2. By reference: x and y both name a. x = x + 1 makes a = 2. y = y + x makes a = 2 + 2 = 4.\n3. By value-result: x = 1 and y = 1 are copies. x becomes 2, and y becomes 1 + 2 = 3. On return x is copied to a, then y is copied to a, so a = 3 if copying is done left to right."
+    },
+    {
+     "heading": "Three-address code",
+     "body": "**Three-address code (TAC)** is a sequence of simple instructions, each with at most one operator on the right side, so at most three addresses: x = y op z. Other forms include x = op y, x = y, goto L, if x relop y goto L, param x, call p, n, and indexed forms such as x = y[i].\n\nComplex expressions are broken up using new **temporaries**.\n\n**Worked example.** a = b * −c + b * −c becomes:\n\n```\nt1 = minus c\nt2 = b * t1\nt3 = minus c\nt4 = b * t3\nt5 = t2 + t4\na  = t5\n```\n\n**Representations of TAC:**\n- **Quadruples:** four fields (op, arg1, arg2, result). Results are named temporaries, so instructions can be moved easily during optimisation.\n- **Triples:** three fields (op, arg1, arg2). A result is referred to by the position of the triple that computes it, so no temporary names are needed, but moving instructions breaks the references.\n- **Indirect triples:** a separate list of pointers to triples. Reordering the list moves instructions without renumbering the triples.\n\nFor the example, the quadruple for t2 is (*, b, t1, t2). As a triple it is (*, b, (0)), where (0) means the result of triple number 0.\n\nOther intermediate forms are the **syntax tree**, the **DAG** (which shares common subexpressions), and **postfix notation**.\n\n**Backpatching.** When code for a jump is produced in one pass, the target label is often not known yet, for example the jump out of a condition that is false. The compiler emits the jump with an empty target and keeps lists of such jumps, usually called truelist, falselist and nextlist. When the target becomes known, it fills in, or backpatches, every jump on the list. This lets boolean expressions and if and while statements be translated in a single pass."
+    },
+    {
+     "heading": "Static single assignment (SSA)",
+     "body": "In **SSA form**, every variable is assigned **exactly once** in the program text. Each new assignment to a variable creates a new version, written with a subscript. Every use refers to the one version that reaches it.\n\n**Worked example.**\n\n```\nx = a + b\ny = x * c\nx = y - a\nz = x + y\n```\n\nbecomes\n\n```\nx1 = a + b\ny1 = x1 * c\nx2 = y1 - a\nz1 = x2 + y1\n```\n\nEach use now points to exactly one definition, which makes optimisations such as constant propagation and dead code elimination simpler.\n\nWhere control flow paths join, a variable may have different versions on different paths. SSA inserts a **φ-function** at the join: x3 = φ(x1, x2) means x3 takes x1 if control came from the first path and x2 if it came from the second.\n\nTo count variables in SSA form, count one version per assignment, plus the variables that are only read and never assigned, such as inputs a, b and c above. Here the assigned versions are x1, y1, x2 and z1, and the read-only inputs are a, b and c, so 7 names appear in total."
+    },
+    {
+     "heading": "Basic blocks and control flow graphs",
+     "body": "A **basic block** is a maximal sequence of consecutive instructions with one entry at the top and one exit at the bottom. Once the first instruction runs, all of them run in order.\n\n**Finding leaders.** An instruction is a **leader** if:\n1. it is the first instruction of the program, or\n2. it is the target of a jump (conditional or unconditional), or\n3. it immediately follows a jump.\n\nEach basic block runs from one leader up to, but not including, the next leader.\n\n**Worked example.**\n\n```\n1. i = 1\n2. j = 1\n3. t1 = 10 * i\n4. t2 = t1 + j\n5. j = j + 1\n6. if j <= 10 goto 3\n7. i = i + 1\n8. if i <= 10 goto 2\n9. halt\n```\n\n1. Instruction 1 is a leader because it is first.\n2. Instructions 2 and 3 are leaders because they are jump targets (from 8 and 6).\n3. Instructions 7 and 9 are leaders because they follow jumps.\n\nSo the blocks are {1}, {2}, {3, 4, 5, 6}, {7, 8} and {9}: five basic blocks.\n\nA **control flow graph (CFG)** has one node per basic block and an edge from block B to block C if control can pass from the end of B to the start of C. Loops show up as cycles. Here {3 to 6} has an edge to itself, and {7, 8} has an edge back to {2}."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Static allocation cannot support recursion; stack allocation can.\n- The control link points to the **caller**; the access link points to the **lexically enclosing** procedure.\n- Static scoping follows the program text; dynamic scoping follows the call chain.\n- Call by value-result can differ from call by reference when the same variable is passed twice, or when the callee also changes it as a global.\n- In TAC each instruction has at most one operator on the right side.\n- Triples refer to results by position, so moving instructions is hard; quadruples and indirect triples avoid that.\n- When finding leaders, mark both the jump **target** and the instruction **after** the jump.\n- In SSA count a new version for every assignment, including reassignments of the same variable."
+    }
+   ],
+   "keyPoints": [
+    "Static allocation cannot handle recursion; stack allocation can; heap holds data outliving calls.",
+    "Activation record: parameters, return value, control link, access link, saved status, locals, temporaries.",
+    "Control link → caller's frame; access link → lexically enclosing frame.",
+    "Static scoping uses program text; dynamic scoping uses the call chain.",
+    "TAC has at most one operator per instruction; quadruples, triples, indirect triples represent it.",
+    "SSA: each variable assigned exactly once; φ-functions merge versions at joins.",
+    "Leaders: first instruction, any jump target, any instruction after a jump.",
+    "A basic block runs from one leader up to the next leader."
+   ],
+   "references": [
+    {
+     "title": "Call stack (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Call_stack"
+    },
+    {
+     "title": "GATE CSE 2014 Set 3 Question 17 on GATE Overflow",
+     "url": "https://gateoverflow.in/2051/gate2014-3-17"
+    },
+    {
+     "title": "GATE Overflow: GATE CSE 2021 Set 1 questions",
+     "url": "https://gateoverflow.in/tag/gatecse-2021-set1"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "How many basic blocks does the following three-address code have?\n\n```\n1. a = 0\n2. i = 1\n3. if i > n goto 8\n4. a = a + i\n5. i = i + 1\n6. goto 3\n7. a = -1\n8. print a\n```",
+     "options": [],
+     "answer": "5",
+     "explanation": "Instruction 1 is a leader because it is first. Instruction 3 is a leader because it is the target of goto 3. Instruction 8 is a leader because it is the target of the jump in 3. Instruction 4 follows the conditional jump in 3, and instruction 7 follows goto 3, so both are leaders. The leaders are 1, 3, 4, 7 and 8, giving the blocks {1, 2}, {3}, {4, 5, 6}, {7} and {8}. That is 5 basic blocks."
+    },
+    {
+     "type": "mcq",
+     "q": "In a language with nested procedures and static scoping, which field of an activation record is used to reach variables declared in an enclosing procedure?",
+     "options": [
+      "Control link",
+      "Access link",
+      "Return address",
+      "Returned value"
+     ],
+     "answer": "B",
+     "explanation": "Static scoping looks up non-local names in the lexically enclosing procedure. The access link, also called the static link, points to the activation record of that enclosing procedure. The control link points to the caller, which matters for dynamic scoping and for returning. So the answer is B."
+    },
+    {
+     "type": "nat",
+     "q": "Consider the code below. The procedure p is called as p(a, a) when a = 2. Parameters are passed by value-result, and results are copied back from left to right (first x, then y).\n\n```c\nvoid p(int x, int y) { x = x * 3; y = y + 1; }\n```\n\nWhat is the value of a after the call returns?",
+     "options": [],
+     "answer": "3",
+     "explanation": "On entry x and y each get a copy of a, so x = 2 and y = 2. Then x = 2 × 3 = 6, and y = 2 + 1 = 3. On return, x is copied to a first, making a = 6. Then y is copied to a, making a = 3. So a = 3 after the call."
+    },
+    {
+     "type": "nat",
+     "q": "The straight-line code below is converted to static single assignment form, giving each assignment a new variable version. How many distinct variable names appear in the SSA code, counting both the new versions and the variables that are only read?\n\n```\nx = a + b\ny = x * c\nx = y - a\ny = x + y\nz = x * y\n```",
+     "options": [],
+     "answer": "8",
+     "explanation": "Each of the five assignments gets its own version: x1 = a + b, y1 = x1 × c, x2 = y1 − a, y2 = x2 + y1 and z1 = x2 × y2. That is 5 new names. The variables a, b and c are only read, so they keep one name each, adding 3. In total 5 + 3 = 8 distinct names."
+    },
+    {
+     "type": "mcq",
+     "q": "Which one of the following storage allocation strategies cannot support recursive procedures?",
+     "options": [
+      "Static allocation",
+      "Stack allocation",
+      "Heap allocation",
+      "Both stack and heap allocation"
+     ],
+     "answer": "A",
+     "explanation": "In static allocation each local variable has one fixed address for the whole run. A recursive call would overwrite the locals of the call still in progress, so recursion cannot be supported. Stack allocation creates a fresh activation record for each call, and heap allocation can also create fresh storage per call. So the answer is A."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the following three-address code.\n\n```\n1001: i = 1\n1002: j = 1\n1003: t1 = 10*i\n1004: t2 = t1+j\n1005: t3 = 8*t2\n1006: t4 = t3-88\n1007: a[t4] = 0.0\n1008: j = j+1\n1009: if j <= 10 goto 1003\n1010: i = i+1\n1011: if i <= 10 goto 1002\n1012: i = 1\n1013: t5 = i-1\n1014: t6 = 88*t5\n1015: a[t6] = 1.0\n1016: i = i+1\n1017: if i <= 10 goto 1013\n```\n\nThe number of basic blocks in the above code is ________. (Answer in integer)",
+     "options": [],
+     "answer": "6",
+     "explanation": "Find the leaders. 1001 is a leader because it is the first instruction. The jump targets 1003, 1002 and 1013 are leaders. The instructions right after the conditional jumps, 1010 and 1012, are leaders too; 1017 is the last instruction, so nothing follows it. The leaders are 1001, 1002, 1003, 1010, 1012 and 1013. So the blocks are 1001, 1002, 1003 to 1009, 1010 to 1011, 1012, and 1013 to 1017. That is 6 basic blocks.",
+     "source": "https://gateoverflow.in/460038/gate-cse-2025-set-1-question-42"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider the following statements about the use of backpatching in a compiler for intermediate code generation:\n\n(I) Backpatching can be used to generate code for Boolean expression in one pass.\n\n(II) Backpatching can be used to generate code for flow-of-control statements in one pass.\n\nWhich ONE of the following options is CORRECT?",
+     "options": [
+      "Only (I) is correct",
+      "Only (II) is correct",
+      "Both (I) and (II) are correct",
+      "Neither (I) nor (II) is correct"
+     ],
+     "answer": "C",
+     "explanation": "The difficulty in one-pass code generation is that a jump is often emitted before its target address is known. Backpatching emits such jumps with the target left blank and keeps lists of these incomplete jumps. When the target becomes known, the compiler goes back and fills in all jumps on the list. For Boolean expressions it keeps a true-list and a false-list, and for statements such as if and while it keeps a next-list. So both Boolean expressions and flow-of-control statements can be translated in one pass, and the answer is C.",
+     "source": "https://gateoverflow.in/460824/gate-cse-2025-set-2-question-11"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following pseudo-code.\n\n```\nL1:  t1 = -1\nL2:  t2 = 0\nL3:  t3 = 0\nL4:  t4 = 4 * t3\nL5:  t5 = 4 * t2\nL6:  t6 = t5 * M\nL7:  t7 = t4 + t6\nL8:  t8 = a[t7]\nL9:  if t8 <= max goto L11\nL10: t1 = t8\nL11: t3 = t3 + 1\nL12: if t3 < M goto L4\nL13: t2 = t2 + 1\nL14: if t2 < N goto L3\nL15: max = t1\n```\n\nWhich one of the following options CORRECTLY specifies the number of basic blocks and the number of instructions in the largest basic block, respectively?",
+     "options": [
+      "6 and 6",
+      "6 and 7",
+      "7 and 7",
+      "7 and 6"
+     ],
+     "answer": "D",
+     "explanation": "Find the leaders. L1 is first. The jump targets are L11, L4 and L3. The instructions right after jumps are L10, L13 and L15. So the leaders are L1, L3, L4, L10, L11, L13 and L15, which is 7 leaders. The blocks are L1 to L2, L3, L4 to L9, L10, L11 to L12, L13 to L14, and L15. That gives 7 basic blocks. The largest is L4 to L9, with 6 instructions. The answer is 7 and 6, option D.",
+     "source": "https://gateoverflow.in/422813/gate-cse-2024-set-1-question-29"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider the following expression: x[i] = (p + r) * −s[i] + u / w. The following sequence shows the list of triples representing the given expression, with entries missing for triples (1), (3), and (6).\n\n| Triple | op | arg1 | arg2 |\n|---|---|---|---|\n| (0) | + | p | r |\n| (1) | | | |\n| (2) | uminus | (1) | |\n| (3) | | | |\n| (4) | / | u | w |\n| (5) | + | (3) | (4) |\n| (6) | | | |\n| (7) | = | (6) | (5) |\n\nWhich one of the following options fills in the missing entries CORRECTLY?",
+     "options": [
+      "(1) =[] s i   (3) * (0) (2)   (6) []= x i",
+      "(1) []= s i   (3) − (0) (2)   (6) =[] x (5)",
+      "(1) =[] s i   (3) * (0) (2)   (6) []= x (5)",
+      "(1) []= s i   (3) − (0) (2)   (6) =[] x i"
+     ],
+     "answer": "A",
+     "explanation": "Triple (2) applies unary minus to triple (1), and the expression negates s[i], so triple (1) must read the array element s[i]. Reading an array element is written =[] with arguments s and i. Next, (p + r) is multiplied by −s[i], so triple (3) is * with arguments (0) and (2); the minus is already handled in triple (2), so it cannot be a subtraction. Triple (5) adds (3) and (4), which is the whole right side. Triple (7) assigns (5) into the location given by triple (6), so triple (6) must name the array location x[i], written []= with arguments x and i. The index is i, not (5). This is option A.",
+     "source": "https://gateoverflow.in/422864/gate-cse-2024-set-2-question-33"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the following statements.\n\nS₁: The sequence of procedure calls corresponds to a preorder traversal of the activation tree.\n\nS₂: The sequence of procedure returns corresponds to a postorder traversal of the activation tree.\n\nWhich one of the following options is correct?",
+     "options": [
+      "S₁ is true and S₂ is false",
+      "S₁ is false and S₂ is true",
+      "S₁ is true and S₂ is true",
+      "S₁ is false and S₂ is false"
+     ],
+     "answer": "C",
+     "explanation": "In an activation tree each node is one procedure call, and its children are the calls it makes, in order from left to right. A procedure starts before any of the procedures it calls, and it calls them from left to right, so listing calls in the order they start visits a parent before its children, left to right. That is a preorder traversal, so S₁ is true. A procedure can return only after all the procedures it called have returned, so listing returns visits children before their parent. That is a postorder traversal, so S₂ is true. The answer is C.",
+     "source": "https://gateoverflow.in/357448/gate-cse-2021-set-1-question-4"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "msq",
+     "q": "In the context of compilers, which of the following is/are NOT an intermediate representation of the source program?",
+     "options": [
+      "Three address code",
+      "Abstract Syntax Tree (AST)",
+      "Control Flow Graph (CFG)",
+      "Symbol table"
+     ],
+     "answer": "D",
+     "explanation": "An intermediate representation is a form of the program itself, sitting between the source code and the target code. Three-address code is a linear intermediate form, so A is an IR. An abstract syntax tree is a tree form of the program, so B is an IR. A control flow graph represents the program as basic blocks joined by edges, which is a graph form of the intermediate code, so C is an IR. The symbol table is only a data structure holding information about names, such as types and scopes; it does not represent the program's computation. So only D is not an intermediate representation.",
+     "source": "https://gateoverflow.in/357527/gate-cse-2021-set-2-question-13"
+    },
+    {
+     "year": 2020,
+     "type": "mcq",
+     "q": "Consider the following statements.\n\nI. Symbol table is accessed only during lexical analysis and syntax analysis.\n\nII. Compilers for programming languages that support recursion necessarily need heap storage for memory allocation in the run-time environment.\n\nIII. Errors violating the condition 'any variable must be declared before its use' are detected during syntax analysis.\n\nWhich of the above statements is/are TRUE?",
+     "options": [
+      "I only",
+      "I and III only",
+      "II only",
+      "None of I, II and III"
+     ],
+     "answer": "D",
+     "explanation": "Statement I is false, because semantic analysis, intermediate code generation and code generation also read the symbol table for types, sizes and addresses. Statement II is false, because recursion needs a fresh activation record per call, and a stack provides that; heap storage is not required for recursion. Statement III is false, because declared-before-use is a context-sensitive condition that a context-free parser cannot check; it is caught in semantic analysis using the symbol table. No statement is true, so the answer is D.",
+     "source": "https://gateoverflow.in/333222/gate-cse-2020-question-9"
+    },
+    {
+     "year": 2014,
+     "set": 3,
+     "type": "mcq",
+     "q": "One of the purposes of using intermediate code in compilers is to",
+     "options": [
+      "make parsing and semantic analysis simpler.",
+      "improve error recovery and error reporting.",
+      "increase the chances of reusing the machine-independent code optimizer in other compilers.",
+      "improve the register allocation."
+     ],
+     "answer": "C",
+     "explanation": "Parsing and semantic analysis happen before intermediate code is produced, so intermediate code does not make them simpler. Error recovery and reporting belong to the front end too. Register allocation depends on the target machine and is done in the back end. Intermediate code sits between the front end and the back end and does not depend on the machine, so an optimizer written for it can be reused across compilers and targets. The answer is C.",
+     "source": "https://gateoverflow.in/2051/gate2014-3-17"
+    }
+   ]
+  },
+  {
+   "id": "cd-optimisation-dataflow",
+   "title": "Code Optimisation and Data Flow Analysis",
+   "summary": "Machine-independent optimisations inside a basic block (constant folding and propagation, copy propagation, common subexpression elimination, dead code elimination, DAGs) and the data flow analyses that support them across blocks: reaching definitions, liveness, available expressions and constant propagation.",
+   "syllabusPoints": [
+    "Local optimisation.",
+    "Data flow analyses: constant propagation, liveness analysis, common sub expression elimination."
+   ],
+   "sections": [
+    {
+     "heading": "What optimisation means",
+     "body": "An optimisation transforms code so it runs faster or uses less memory **without changing its meaning**. Machine-independent optimisations work on intermediate code. Machine-dependent ones, such as register allocation and instruction scheduling, happen during code generation.\n\nScopes of optimisation:\n- **Local:** inside one basic block. Simple, because control flows straight through.\n- **Global:** across the basic blocks of one procedure, using data flow analysis.\n- **Loop:** special handling for loops, where most time is spent.\n- **Peephole:** looking at a small window of target instructions at a time.\n\nCommon local transformations, each with an example:\n- **Constant folding:** x = 2 * 3 becomes x = 6, computed at compile time.\n- **Constant propagation:** after x = 6, a use y = x + 1 becomes y = 6 + 1, then folds to y = 7.\n- **Copy propagation:** after x = y, later uses of x become uses of y, which can make x = y dead.\n- **Common subexpression elimination (CSE):** if a + b was already computed and neither a nor b changed, reuse the earlier result.\n- **Dead code elimination:** remove assignments whose results are never used, and code that can never run.\n- **Algebraic simplification:** x + 0, x * 1 and x − x become x, x and 0.\n- **Strength reduction:** replace a costly operation by a cheaper one, such as x * 2 by x + x or a left shift."
+    },
+    {
+     "heading": "DAG for a basic block",
+     "body": "A **directed acyclic graph (DAG)** of a basic block shows how values are computed. Leaves are initial values of variables and constants. Each interior node is an operator applied to its children, labelled with the variables that currently hold that value. Building the DAG finds common subexpressions automatically: before creating a node, check whether a node with the same operator and the same children already exists.\n\n**Worked example.**\n\n```\na = b + c\nb = a - d\nc = b + c\nd = a - d\n```\n\n1. a = b + c: create leaves b0 and c0 and a node + with label a.\n2. b = a − d: create leaf d0 and a node − on (a's node, d0) with label b.\n3. c = b + c: this uses the **new** b and the **old** c0, so create a new + node on (b's node, c0) with label c.\n4. d = a − d: a still names the first + node and d is still d0, so this is the same − node as in step 2. Just add label d to it.\n\nThe DAG has 3 leaves and 3 interior nodes, 6 nodes in all. The optimised block is:\n\n```\na = b + c\nb = a - d\nc = b + c\nd = b\n```\n\nThe fourth line no longer recomputes a − d. If b is not live after the block, we could instead compute that value only once into d, and write c = d + c.\n\nNote that in step 3, b + c is **not** a common subexpression with step 1, because b changed in between. This is the most common GATE trap."
+    },
+    {
+     "heading": "Loop and peephole optimisations",
+     "body": "**Loop optimisations:**\n- **Code motion (loop-invariant hoisting):** move a computation whose operands do not change inside the loop to just before the loop. For example, in while (i < n − 1), compute t = n − 1 once outside.\n- **Induction variable elimination:** variables that change by a fixed amount each iteration, such as i and 4·i, can often be reduced to one.\n- **Strength reduction in loops:** replace t = 4 * i inside the loop by t = t + 4 after each increment of i.\n- **Loop unrolling:** repeat the body several times per iteration to cut loop-control overhead.\n- **Loop fusion (jamming):** merge two loops over the same range into one.\n\n**Peephole optimisations** on target code:\n- Remove redundant loads and stores, such as a store of R0 into a followed immediately by a load of a into R0.\n- Remove unreachable code after an unconditional jump.\n- Replace jumps to jumps: goto L1 where L1 is goto L2 becomes goto L2.\n- Use machine idioms, such as an increment instruction for x = x + 1.\n\n**Worked example.** In the loop for (i = 0; i < n; i++) a[i] = x * y; the product x * y does not depend on i, so code motion computes t = x * y once before the loop and the body becomes a[i] = t. If the loop runs 100 times, this saves 99 multiplications."
+    },
+    {
+     "heading": "The data flow framework and reaching definitions",
+     "body": "**Data flow analysis** computes facts at the start and end of every basic block, written IN[B] and OUT[B]. Each analysis is defined by:\n- a **direction**: forward (facts flow along edges) or backward (against edges),\n- a **meet operator** at joins: union (a fact holds if it holds on **some** path) or intersection (it must hold on **all** paths),\n- a **transfer function** for each block, usually written with gen and kill sets.\n\nThe equations are solved by iteration: start with an initial guess and recompute until nothing changes.\n\n**Reaching definitions** (forward, union). A definition d of x reaches a point p if there is a path from d to p on which x is not redefined.\n- OUT[B] = gen[B] ∪ (IN[B] − kill[B])\n- IN[B] = union of OUT[P] over all predecessors P of B\n- gen[B] holds the definitions in B that reach its end. kill[B] holds all other definitions of the variables that B defines.\n\nUses: building use-definition chains, detecting possibly uninitialised variables, and constant propagation."
+    },
+    {
+     "heading": "Liveness analysis",
+     "body": "A variable x is **live** at a point p if its current value may be used along some path starting at p, before x is redefined. Liveness is a **backward** analysis with **union** as the meet.\n\n- IN[B] = use[B] ∪ (OUT[B] − def[B])\n- OUT[B] = union of IN[S] over all successors S of B\n- use[B]: variables read in B before any assignment to them in B.\n- def[B]: variables assigned in B before any use in B.\n\nUses: **register allocation** (a dead variable's register can be reused) and **dead code elimination** (an assignment to a variable that is dead right after it is useless).\n\n**Worked example.**\n- B1: a = x + 1; b = 2. Goes to B2.\n- B2: c = a * b; if c > 10 goto B4. Goes to B3 or B4.\n- B3: a = c − 1. Goes back to B2.\n- B4: return a + c.\n\nThe sets are: use[B1] = {x}, def[B1] = {a, b}; use[B2] = {a, b}, def[B2] = {c}; use[B3] = {c}, def[B3] = {a}; use[B4] = {a, c}, def[B4] = {}.\n\nIterate backwards starting from empty sets:\n1. IN[B4] = {a, c}.\n2. First pass: IN[B3] = {c}, then OUT[B2] = IN[B3] ∪ IN[B4] = {a, c}, so IN[B2] = {a, b} ∪ ({a, c} − {c}) = {a, b}. IN[B1] = {x}.\n3. Second pass: OUT[B3] = IN[B2] = {a, b}, so IN[B3] = {c} ∪ ({a, b} − {a}) = {b, c}. Now OUT[B2] = {b, c} ∪ {a, c} = {a, b, c}, and IN[B2] stays {a, b}.\n4. A third pass changes nothing.\n\nSo b is live at the exit of B2 even though B2 never uses b afterwards. The reason is the loop: from B3 control returns to B2, which reads b again. On the very first input x is the only live variable."
+    },
+    {
+     "heading": "Available expressions and constant propagation",
+     "body": "**Available expressions** (forward, intersection). An expression such as a + b is available at a point p if **every** path to p computes a + b and neither a nor b is changed after the last computation.\n- OUT[B] = e_gen[B] ∪ (IN[B] − e_kill[B])\n- IN[B] = intersection of OUT[P] over all predecessors P\n- e_kill[B] contains every expression using a variable assigned in B.\n\nIt supports **global common subexpression elimination**: if a + b is available where it is computed again, the recomputation can reuse the earlier value. Intersection is needed because reuse is only safe if the value exists on **all** incoming paths.\n\n**Constant propagation** (forward). Each variable gets a value from a small lattice:\n- **undefined** (top): no information yet,\n- a **specific constant** c,\n- **NAC**, not a constant (bottom).\n\nThe meet at a join: undefined meet v gives v; c meet c gives c; c₁ meet c₂ with c₁ ≠ c₂ gives NAC; anything meet NAC gives NAC.\n\n**Worked example.** If one path sets x = 4 and the other also sets x = 4, x is the constant 4 after the join and y = x * 2 folds to y = 8. If the second path sets x = 5 instead, x becomes NAC and y cannot be folded.\n\nSummary of the four classic analyses:\n\n| Analysis | Direction | Meet | Main use |\n|---|---|---|---|\n| Reaching definitions | Forward | Union | Use-def chains, constant propagation |\n| Live variables | Backward | Union | Register allocation, dead code |\n| Available expressions | Forward | Intersection | Global CSE |\n| Constant propagation | Forward | Lattice meet | Folding constants |"
+    },
+    {
+     "heading": "Common traps",
+     "body": "- After a variable is reassigned, an earlier expression using it is **no longer** a common subexpression.\n- Liveness is **backward**; reaching definitions and available expressions are **forward**.\n- Available expressions uses **intersection** (all paths); liveness and reaching definitions use **union** (some path).\n- In use[B], count a variable only if it is read **before** any assignment in the same block.\n- A loop can make a variable live at a point where the straight-line code after it never reads it.\n- In a DAG, count leaves for the initial values of variables and for constants, plus one interior node per distinct operation.\n- In constant propagation, two different constants meeting at a join give NAC, not undefined.\n- The number of registers needed is at least the largest number of variables live at the same point."
+    }
+   ],
+   "keyPoints": [
+    "Local: within a basic block; global: across blocks using data flow analysis.",
+    "DAG construction finds common subexpressions; a reassigned operand breaks sharing.",
+    "Reaching definitions: forward, union; OUT = gen ∪ (IN − kill).",
+    "Liveness: backward, union; IN = use ∪ (OUT − def).",
+    "Available expressions: forward, intersection; supports global CSE.",
+    "Constant propagation lattice: undefined, constants, NAC; different constants meet to NAC.",
+    "Code motion hoists loop-invariant computations out of the loop.",
+    "Peephole: redundant loads/stores, jumps to jumps, unreachable code, machine idioms."
+   ],
+   "references": [
+    {
+     "title": "Live-variable analysis (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Live-variable_analysis"
+    },
+    {
+     "title": "Common subexpression elimination (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Common_subexpression_elimination"
+    },
+    {
+     "title": "GATE Overflow: questions tagged live-variable",
+     "url": "https://gateoverflow.in/tag/live-variable"
+    },
+    {
+     "title": "GATE Overflow: questions tagged code-optimization",
+     "url": "https://gateoverflow.in/tag/code-optimization"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "How many nodes, counting leaves, are in the DAG of the following basic block?\n\n```\np = a + b\nq = a + b\nr = p * c\ns = q * c\nt = r + s\n```",
+     "options": [],
+     "answer": "6",
+     "explanation": "The leaves are the initial values a, b and c, which is 3 nodes. a + b is computed once and labelled p and q, giving 1 node. p and q name the same node, so p × c and q × c are one node labelled r and s. Then r + s is one more node labelled t. In total 3 + 1 + 1 + 1 = 6 nodes."
+    },
+    {
+     "type": "mcq",
+     "q": "Which one of the following correctly describes live variable analysis?",
+     "options": [
+      "Forward analysis, meet is union",
+      "Forward analysis, meet is intersection",
+      "Backward analysis, meet is union",
+      "Backward analysis, meet is intersection"
+     ],
+     "answer": "C",
+     "explanation": "Whether a variable is live depends on future uses, so information flows from the end of the program backwards. A variable is live if it may be used on some path, so the values from successors are combined with union. So liveness is backward with union, option C."
+    },
+    {
+     "type": "nat",
+     "q": "Consider the straight-line code below. How many variables are live immediately after statement 2 (that is, just before statement 3)?\n\n```\n1: a = b + c\n2: d = a - e\n3: b = d * a\n4: return b + c\n```",
+     "options": [],
+     "answer": "3",
+     "explanation": "Work backwards from the end. Before statement 4, b and c are live. Statement 3 defines b and reads d and a, so before statement 3 the live set is ({b, c} − {b}) ∪ {d, a} = {a, c, d}. e is not used after statement 2. So 3 variables are live just before statement 3."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about data flow analysis is/are TRUE?",
+     "options": [
+      "Available expressions analysis uses intersection at join points.",
+      "Reaching definitions is a backward analysis.",
+      "In constant propagation, if x is 3 on one incoming path and 5 on another, x is NAC after the join.",
+      "Liveness information is used for register allocation."
+     ],
+     "answer": "A;C;D",
+     "explanation": "An expression is available only if it is computed on all incoming paths, so the meet is intersection and A is true. Definitions flow forward along control flow, so reaching definitions is forward and B is false. Two different constants meet to NAC, so C is true. A register holding a dead variable can be reused, which is why liveness drives register allocation, so D is true."
+    },
+    {
+     "type": "mcq",
+     "q": "In the block below, which assignment can be removed by common subexpression elimination without changing the results?\n\n```\nx = a + b\na = c * 2\ny = a + b\nz = c * 2\n```",
+     "options": [
+      "y = a + b, by reusing x",
+      "z = c * 2, by reusing a",
+      "Both y = a + b and z = c * 2",
+      "Neither"
+     ],
+     "answer": "B",
+     "explanation": "a is reassigned in the second line, so the a + b in the third line uses a new value of a and is not the same as x. So y cannot reuse x. c is never changed, so c * 2 in the fourth line equals the value stored in a by the second line, and a is not changed in between. So z = c * 2 can become z = a. The answer is B."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the following C code segment:\n\n```c\na = b + c;\ne = a + 1;\nd = b + c;\nf = d + 1;\ng = e + f;\n```\n\nIn a compiler, this code segment is represented internally as a directed acyclic graph (DAG). The number of nodes in the DAG is _____________",
+     "options": [],
+     "answer": "6",
+     "explanation": "Start with the leaves b, c and the constant 1, which is 3 nodes. a = b + c creates one + node. d = b + c has the same operator and the same children, so it reuses that node, now labelled a and d. e = a + 1 creates one + node on (a's node, 1). f = d + 1 has the same children, since d names the same node as a, so it reuses e's node. g = e + f becomes a + node whose two children are both that shared node, which is one more node. The total is 3 + 1 + 1 + 1 = 6 nodes.",
+     "source": "https://gateoverflow.in/357401/gate-cse-2021-set-1-question-50"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "mcq",
+     "q": "Consider the following ANSI C code segment:\n\n```c\nz = x + 3 + y->f1 + y->f2;\nfor (i = 0; i < 200; i = i + 2) {\n    if (z > i) {\n        p = p + x + 3;\n        q = q + y->f1;\n    } else {\n        p = p + y->f2;\n        q = q + x + 3;\n    }\n}\n```\n\nAssume that the variable y points to a struct (allocated on the heap) containing two fields f1 and f2, and the local variables x, y, z, p, q, and i are allotted registers. Common sub-expression elimination (CSE) optimization is applied on the code. The numbers of addition and the dereference operations (of the form y->f1 or y->f2) in the optimized code, respectively, are:",
+     "options": [
+      "403 and 102",
+      "203 and 2",
+      "303 and 102",
+      "303 and 2"
+     ],
+     "answer": "D",
+     "explanation": "None of x, y, y->f1 or y->f2 changes anywhere in this code, so x + 3, y->f1 and y->f2 are common subexpressions. CSE computes them once before the loop: t1 = x + 3, t2 = y->f1 and t3 = y->f2. That is 1 addition and 2 dereferences. Then z = t1 + t2 + t3 needs 2 additions, so 3 additions happen before the loop. The loop runs for i = 0, 2, …, 198, which is 100 times. In each iteration exactly one branch runs, and either branch does two additions using the temporaries, such as p = p + t1 and q = q + t2, giving 200 additions. The increment i = i + 2 adds 100 more. In total 3 + 200 + 100 = 303 additions and only 2 dereferences, option D.",
+     "source": "https://gateoverflow.in/357510/gate-cse-2021-set-2-question-30"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "mcq",
+     "q": "For a statement S in a program, in the context of liveness analysis, the following sets are defined:\n\nUSE(S): the set of variables used in S\n\nIN(S): the set of variables that are live at the entry of S\n\nOUT(S): the set of variables that are live at the exit of S\n\nConsider a basic block that consists of two statements, S₁ followed by S₂. Which one of the following statements is correct?",
+     "options": [
+      "OUT(S₁) = IN(S₂)",
+      "OUT(S₁) = IN(S₁) ∪ USE(S₁)",
+      "OUT(S₁) = IN(S₂) ∪ OUT(S₂)",
+      "OUT(S₁) = USE(S₁) ∪ IN(S₂)"
+     ],
+     "answer": "A",
+     "explanation": "Inside a basic block, control always goes from S₁ straight to S₂, and S₂ is the only successor of S₁. The exit of S₁ and the entry of S₂ are the same program point. So the variables live at the exit of S₁ are exactly those live at the entry of S₂, which is option A. The other options add USE(S₁), IN(S₁) or OUT(S₂), which can contain variables that are dead at that point, for example a variable used only in S₁ and never again.",
+     "source": "https://gateoverflow.in/357502/gate-cse-2021-set-2-question-38"
+    },
+    {
+     "year": 2014,
+     "set": 1,
+     "type": "mcq",
+     "q": "Which one of the following is FALSE?",
+     "options": [
+      "A basic block is a sequence of instructions where control enters the sequence at the beginning and exits at the end.",
+      "Available expression analysis can be used for common subexpression elimination.",
+      "Live variable analysis can be used for dead code elimination.",
+      "x = 4 * 5 ⇒ x = 20 is an example of common subexpression elimination."
+     ],
+     "answer": "D",
+     "explanation": "Option A is the standard definition of a basic block, so it is true. Available expression analysis tells us an expression was already computed on every path and not changed since, which is exactly what global common subexpression elimination needs, so B is true. Live variable analysis tells us when an assigned value is never used later, so that assignment is dead code, and C is true. Replacing 4 * 5 with 20 is constant folding, not common subexpression elimination, so D is false. The answer is D.",
+     "source": "https://gateoverflow.in/1784/gate-cse-2014-set-1-question-17"
+    }
+   ]
+  }
+ ]
+}

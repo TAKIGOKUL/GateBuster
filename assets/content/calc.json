@@ -1,0 +1,915 @@
+{
+ "id": "calc",
+ "exam": "DA",
+ "title": "Calculus and Optimization",
+ "topics": [
+  {
+   "id": "calc-limits-continuity",
+   "title": "Limits and Continuity",
+   "summary": "How to evaluate limits, including the indeterminate forms 0/0, ∞/∞, 1^∞ and 0·∞, standard limits, L'Hôpital's rule, one-sided limits, and how to test a function for continuity. GATE asks a limit or continuity question almost every year.",
+   "syllabusPoints": [
+    "Functions of a single variable, limit, continuity and differentiability, Taylor series.",
+    "Calculus: Limits, continuity and differentiability. Maxima and minima. Mean value theorem. Integration."
+   ],
+   "sections": [
+    {
+     "heading": "What a limit means",
+     "body": "The limit of f(x) as x approaches a is the value that f(x) gets closer and closer to as x gets closer to a, without x ever having to equal a. We write lim (x → a) f(x) = L.\n\nThe value of f at a itself does not matter for the limit. The function may not even be defined there. For example, f(x) = (x² − 1)/(x − 1) is undefined at x = 1, but for every other x it equals x + 1. As x approaches 1, f(x) approaches 2. So the limit is 2.\n\n**One-sided limits.** The left-hand limit uses only x < a, and the right-hand limit uses only x > a. The ordinary limit exists exactly when both one-sided limits exist and are equal.\n\n**Example.** For f(x) = |x|/x, the right-hand limit at 0 is 1 and the left-hand limit is −1. They differ, so the limit at 0 does not exist.\n\n**Limits at infinity.** lim (x → ∞) f(x) = L means f(x) settles near L as x grows without bound. For rational functions, compare the highest powers. For (3x² + 1)/(2x² − x), divide top and bottom by x² to get (3 + 1/x²)/(2 − 1/x), which tends to 3/2."
+    },
+    {
+     "heading": "Algebraic techniques for 0/0",
+     "body": "When direct substitution gives 0/0, the expression is **indeterminate**: the answer could be anything, and some algebra is needed.\n\n**1. Factor and cancel.**\n\nlim (x → 2) (x² − 4)/(x − 2). The top factors as (x − 2)(x + 2). Cancel (x − 2) to get x + 2, and substitute: the limit is 4.\n\n**2. Rationalise.**\n\nlim (x → 0) (√(1 + x) − 1)/x. Multiply top and bottom by √(1 + x) + 1. The top becomes (1 + x) − 1 = x. Cancel x to get 1/(√(1 + x) + 1). At x = 0 this is 1/2.\n\n**3. Use standard limits.** These four should be instant:\n\n- lim (x → 0) sin x / x = 1.\n- lim (x → 0) (1 − cos x)/x² = 1/2.\n- lim (x → 0) (eˣ − 1)/x = 1, and (aˣ − 1)/x → ln a.\n- lim (x → 0) ln(1 + x)/x = 1.\n\nAlso lim (x → a) (xⁿ − aⁿ)/(x − a) = n·aⁿ⁻¹.\n\n**Worked example.** lim (x → 0) sin(5x)/sin(2x).\n\nWrite it as [sin(5x)/(5x)] × [(2x)/sin(2x)] × (5x)/(2x). The first two brackets tend to 1, and (5x)/(2x) = 5/2. So the limit is 5/2."
+    },
+    {
+     "heading": "L'Hôpital's rule",
+     "body": "If a limit has the form 0/0 or ∞/∞, then\n\nlim f(x)/g(x) = lim f′(x)/g′(x),\n\nprovided the right-hand limit exists. You differentiate the top and the bottom separately. It is not the quotient rule.\n\n**Worked example 1.** lim (x → 0) (x − sin x)/x³.\n\nSubstituting gives 0/0. Differentiate: (1 − cos x)/(3x²), still 0/0. Differentiate again: sin x/(6x), still 0/0. Once more: cos x/6, which at 0 is 1/6. So the limit is 1/6.\n\n**Worked example 2.** lim (x → ∞) x²/eˣ.\n\nThe form is ∞/∞. Differentiate: 2x/eˣ, still ∞/∞. Again: 2/eˣ, which tends to 0. Exponentials beat every power.\n\n**Converting other forms.**\n\n- 0·∞: rewrite f·g as f/(1/g) to get 0/0 or ∞/∞. For example x·ln x as x → 0⁺ becomes ln x/(1/x), which by L'Hôpital is (1/x)/(−1/x²) = −x → 0.\n- ∞ − ∞: combine into one fraction first.\n\n**Check the form every time.** Applying L'Hôpital to a limit that is not 0/0 or ∞/∞ gives wrong answers. For lim (x → 0) (x + 1)/(x + 2), substitution gives 1/2 directly."
+    },
+    {
+     "heading": "Exponential forms: 1^∞, 0⁰ and ∞⁰",
+     "body": "When the variable sits in both the base and the exponent, take logarithms.\n\nIf y = f(x)^g(x), then ln y = g(x)·ln f(x). Find the limit of ln y, say it is L, and then the answer is e^L.\n\n**The 1^∞ shortcut.** If f(x) → 1 and g(x) → ∞, then\n\nlim f(x)^g(x) = e^(lim g(x)·(f(x) − 1)).\n\nThis works because ln f ≈ f − 1 when f is close to 1.\n\n**Worked example 1.** lim (x → ∞) (1 + 3/x)^(2x).\n\nf − 1 = 3/x and g = 2x, so g·(f − 1) = 6. The limit is e⁶.\n\n**Worked example 2.** lim (x → ∞) x^(1/x).\n\nln y = (ln x)/x. By L'Hôpital, this becomes (1/x)/1 → 0. So y → e⁰ = 1.\n\n**Worked example 3.** lim (x → 0⁺) xˣ.\n\nln y = x·ln x, which we showed tends to 0. So the limit is 1.\n\nThe famous one is lim (n → ∞) (1 + 1/n)ⁿ = e ≈ 2.718."
+    },
+    {
+     "heading": "Continuity",
+     "body": "A function f is **continuous at a** when three things hold:\n\n1. f(a) is defined,\n2. lim (x → a) f(x) exists,\n3. the limit equals f(a).\n\nInformally, you can draw the graph through a without lifting your pen.\n\n**Types of discontinuity.**\n\n- **Removable:** the limit exists but differs from f(a), or f(a) is missing. Redefining one point fixes it.\n- **Jump:** the left and right limits exist but differ, as with the floor function at integers.\n- **Infinite:** the function blows up, as 1/x at 0.\n- **Oscillating:** no limit at all, as sin(1/x) at 0.\n\n**Building blocks.** Polynomials, eˣ, sin x and cos x are continuous everywhere. Rational functions, ln x and tan x are continuous wherever they are defined. Sums, products, compositions and quotients (where the bottom is non-zero) of continuous functions are continuous.\n\n**Worked example.** For what k is f continuous at 0, where f(x) = sin(3x)/x for x ≠ 0 and f(0) = k?\n\nThe limit as x → 0 is 3·[sin(3x)/(3x)] → 3. For continuity, k must equal the limit, so k = 3.\n\n**Piecewise functions.** For f(x) = ax + 1 when x ≤ 1 and x² + b when x > 1, continuity at 1 requires the two pieces to meet: a + 1 = 1 + b, so a = b."
+    },
+    {
+     "heading": "Theorems that use continuity",
+     "body": "Two theorems about continuous functions on a closed interval [a, b] come up in proofs and options.\n\n**Intermediate value theorem.** If f is continuous on [a, b] and N is any number between f(a) and f(b), then f(c) = N for some c in [a, b]. In particular, if f(a) and f(b) have opposite signs, f has a root in between.\n\nExample: f(x) = x³ − x − 1 has f(1) = −1 and f(2) = 5. So there is a root between 1 and 2.\n\n**Extreme value theorem.** A continuous function on a closed, bounded interval attains a maximum and a minimum value. This is why, for optimisation on [a, b], we only need to check the critical points and the two endpoints.\n\nBoth theorems can fail if the interval is open or the function jumps. For example, f(x) = 1/x on (0, 1] is continuous but has no maximum.\n\n**Squeeze theorem.** If g(x) ≤ f(x) ≤ h(x) near a, and g and h both tend to L, then f also tends to L. Example: −x² ≤ x²·sin(1/x) ≤ x², and both bounds tend to 0, so x²·sin(1/x) → 0 as x → 0."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- The limit at a ignores f(a). A function can have a limit at a point where it is undefined.\n- If the left and right limits differ, the limit does not exist, even if f(a) is defined.\n- L'Hôpital's rule is for 0/0 and ∞/∞ only. Check the form before each application.\n- 1^∞ is not 1. Use e raised to lim g·(f − 1).\n- lim (x → ∞) sin x / x = 0, but lim (x → 0) sin x / x = 1. Read where x is going.\n- For |x| or piecewise functions, always compute both one-sided limits.\n- The floor function ⌊x⌋ is discontinuous at every integer.\n- Continuity does not imply differentiability: |x| is continuous at 0 but has a corner there."
+    }
+   ],
+   "keyPoints": [
+    "The limit exists ⇔ left limit = right limit; f(a) itself does not matter.",
+    "sin x/x → 1, (1 − cos x)/x² → 1/2, (eˣ − 1)/x → 1, ln(1 + x)/x → 1 as x → 0.",
+    "Rational functions at ∞: compare the highest powers.",
+    "L'Hôpital: only for 0/0 or ∞/∞; differentiate top and bottom separately.",
+    "1^∞ form: limit = e^(lim g·(f − 1)); (1 + a/x)^(bx) → e^(ab).",
+    "x^(1/x) → 1 as x → ∞; xˣ → 1 as x → 0⁺.",
+    "Continuous at a: f(a) defined, limit exists, and they are equal.",
+    "Continuous on a closed interval ⇒ attains max and min; sign change ⇒ a root (IVT)."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Limit of a function",
+     "url": "https://en.wikipedia.org/wiki/Limit_of_a_function"
+    },
+    {
+     "title": "Wikipedia – L'Hôpital's rule",
+     "url": "https://en.wikipedia.org/wiki/L%27H%C3%B4pital%27s_rule"
+    },
+    {
+     "title": "Wikipedia – Continuous function",
+     "url": "https://en.wikipedia.org/wiki/Continuous_function"
+    },
+    {
+     "title": "GATE Overflow – questions tagged limits",
+     "url": "https://gateoverflow.in/tag/limits"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Evaluate lim (x → 0) (1 − cos 4x)/x².",
+     "options": [],
+     "answer": "8",
+     "explanation": "Use the standard limit (1 − cos u)/u² → 1/2 with u = 4x. Then (1 − cos 4x)/x² = 16 × (1 − cos 4x)/(4x)². This tends to 16 × 1/2 = 8."
+    },
+    {
+     "type": "mcq",
+     "q": "lim (x → ∞) (1 + 2/x)^(3x) equals",
+     "options": [
+      "1",
+      "e²",
+      "e³",
+      "e⁶"
+     ],
+     "answer": "D",
+     "explanation": "This is a 1^∞ form. Here f − 1 = 2/x and g = 3x, so g·(f − 1) = 6. The limit is e⁶."
+    },
+    {
+     "type": "nat",
+     "q": "Evaluate lim (x → 0) (eˣ − 1 − x)/x².",
+     "options": [],
+     "answer": "0.5",
+     "explanation": "Substitution gives 0/0. By L'Hôpital, differentiate top and bottom: (eˣ − 1)/(2x), still 0/0. Again: eˣ/2, which at x = 0 equals 1/2. So the limit is 0.5."
+    },
+    {
+     "type": "nat",
+     "q": "f(x) = (x² − 9)/(x − 3) for x ≠ 3 and f(3) = k. For what value of k is f continuous at x = 3?",
+     "options": [],
+     "answer": "6",
+     "explanation": "For x ≠ 3, (x² − 9)/(x − 3) = (x − 3)(x + 3)/(x − 3) = x + 3. As x → 3 this tends to 6. Continuity needs f(3) to equal the limit, so k = 6."
+    },
+    {
+     "type": "mcq",
+     "q": "Consider f(x) = ⌊x⌋ + ⌊−x⌋, where ⌊·⌋ is the floor function. What is lim (x → 2) f(x)?",
+     "options": [
+      "−1",
+      "0",
+      "1",
+      "The limit does not exist"
+     ],
+     "answer": "A",
+     "explanation": "For x slightly more than 2, ⌊x⌋ = 2 and −x is slightly less than −2, so ⌊−x⌋ = −3; the sum is −1. For x slightly less than 2, ⌊x⌋ = 1 and −x is slightly more than −2, so ⌊−x⌋ = −2; the sum is again −1. Both one-sided limits are −1, so the limit is −1, even though f(2) = 2 − 2 = 0."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the function f: ℝ → ℝ defined as follows:\n\nf(x) = c₁eˣ − c₂·logₑ(1/x), if x > 0\n\nf(x) = 3, otherwise\n\nwhere c₁, c₂ ∈ ℝ. If f is continuous at x = 0, then c₁ + c₂ = ________. (answer in integer)",
+     "options": [],
+     "answer": "3",
+     "explanation": "For x > 0, rewrite −c₂·ln(1/x) as c₂·ln x, so f(x) = c₁eˣ + c₂·ln x. As x → 0 from the right, ln x → −∞, so the limit is finite only if c₂ = 0. Then the right-hand limit is c₁·e⁰ = c₁. The left-hand value and f(0) are both 3, so continuity needs c₁ = 3. Hence c₁ + c₂ = 3 + 0 = 3.",
+     "source": "https://gateoverflow.in/523058/gate-cse-2026-set-1-question-22"
+    },
+    {
+     "year": 2025,
+     "type": "nat",
+     "q": "lim (t → +∞) of √(t² + t) − t = ________. (Round off to one decimal place)",
+     "options": [],
+     "answer": "0.5",
+     "explanation": "This is an ∞ − ∞ form, so multiply and divide by the conjugate √(t² + t) + t. The top becomes (t² + t) − t² = t. So the expression equals t/(√(t² + t) + t). Divide top and bottom by t: 1/(√(1 + 1/t) + 1). As t → ∞, this tends to 1/(1 + 1) = 0.5.",
+     "source": "https://gateoverflow.in/461000/gate-da-2025-question-22"
+    },
+    {
+     "year": 2022,
+     "type": "nat",
+     "q": "The value of the following limit is ________.\n\nlim (x → 0⁺) √x / (1 − e^(2√x))",
+     "options": [],
+     "answer": "-0.5",
+     "explanation": "Let u = √x, so u → 0⁺ and the expression becomes u/(1 − e^(2u)). Near 0, e^(2u) ≈ 1 + 2u, so 1 − e^(2u) ≈ −2u. The ratio is about u/(−2u) = −1/2. L'Hôpital confirms it: 1/(−2e^(2u)) → −1/2. The answer is −0.5.",
+     "source": "https://gateoverflow.in/371912/gate-cse-2022-question-24"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the following expression.\n\nlim (x → −3) of (√(2x + 22) − 4)/(x + 3)\n\nThe value of the above expression (rounded to 2 decimal places) is ________.",
+     "options": [],
+     "answer": "0.25",
+     "explanation": "At x = −3 the top is √16 − 4 = 0 and the bottom is 0, a 0/0 form. Multiply top and bottom by √(2x + 22) + 4. The top becomes (2x + 22) − 16 = 2x + 6 = 2(x + 3). Cancel x + 3 to get 2/(√(2x + 22) + 4). At x = −3 this is 2/(4 + 4) = 0.25.",
+     "source": "https://gateoverflow.in/357431/gate-cse-2021-set-1-question-20"
+    },
+    {
+     "year": 2019,
+     "type": "mcq",
+     "q": "Compute lim (x → 3) of (x⁴ − 81)/(2x² − 5x − 3).",
+     "options": [
+      "1",
+      "53/12",
+      "108/7",
+      "Limit does not exist"
+     ],
+     "answer": "C",
+     "explanation": "At x = 3 the top is 81 − 81 = 0 and the bottom is 18 − 15 − 3 = 0, a 0/0 form. Factor: x⁴ − 81 = (x − 3)(x + 3)(x² + 9) and 2x² − 5x − 3 = (x − 3)(2x + 1). Cancel x − 3 to get (x + 3)(x² + 9)/(2x + 1). At x = 3 this is 6 × 18 / 7 = 108/7.",
+     "source": "https://gateoverflow.in/302835/gate-cse-2019-question-13"
+    }
+   ]
+  },
+  {
+   "id": "calc-differentiability-mvt",
+   "title": "Differentiability and Mean Value Theorems",
+   "summary": "What the derivative means, how to test differentiability at a point, the rules of differentiation, and Rolle's theorem, Lagrange's mean value theorem and Cauchy's mean value theorem. GATE asks differentiability of piecewise and absolute-value functions and the value of c in the mean value theorem.",
+   "syllabusPoints": [
+    "Functions of a single variable, limit, continuity and differentiability, Taylor series.",
+    "Calculus: Limits, continuity and differentiability. Maxima and minima. Mean value theorem. Integration."
+   ],
+   "sections": [
+    {
+     "heading": "The derivative as a limit",
+     "body": "The derivative of f at a measures the instantaneous rate of change, the slope of the tangent line at that point. It is defined as a limit:\n\nf′(a) = lim (h → 0) [f(a + h) − f(a)]/h.\n\nIf this limit exists, f is **differentiable at a**.\n\n**Worked example.** Find the derivative of f(x) = x² from the definition.\n\n[f(x + h) − f(x)]/h = [(x + h)² − x²]/h = (2xh + h²)/h = 2x + h.\n\nAs h → 0 this tends to 2x. So f′(x) = 2x.\n\n**One-sided derivatives.** The left derivative uses h → 0 from below, and the right derivative uses h → 0 from above. f is differentiable at a exactly when both exist and are equal.\n\n**Differentiability implies continuity.** If f′(a) exists, then f is continuous at a. The reverse is false. A corner or a cusp is continuous but not differentiable."
+    },
+    {
+     "heading": "Testing differentiability at a point",
+     "body": "To test a piecewise or absolute-value function at a suspicious point a:\n\n1. Check continuity at a. If it fails, f is not differentiable.\n2. Compute the left and right derivatives, using the definition or by differentiating each piece.\n3. Differentiable exactly when they match.\n\n**Example 1: |x| at 0.** The right derivative is lim (h → 0⁺) |h|/h = 1. The left derivative is −1. They differ, so |x| is not differentiable at 0, though it is continuous.\n\n**Example 2: x·|x| at 0.** [h·|h| − 0]/h = |h| → 0 from both sides. So it is differentiable at 0, with derivative 0.\n\n**Example 3: x²·sin(1/x), with value 0 at 0.** The difference quotient is h·sin(1/h), which is squeezed between −|h| and |h|, so it tends to 0. Differentiable at 0 with f′(0) = 0. But x·sin(1/x) gives the quotient sin(1/h), which has no limit, so that one is continuous but not differentiable at 0.\n\n**Example 4: a piecewise function.** f(x) = x² for x ≤ 1 and ax + b for x > 1. Continuity at 1: 1 = a + b. Matching slopes: the left derivative is 2·1 = 2, and the right is a. So a = 2 and b = −1.\n\n**Where |g(x)| has corners.** |g(x)| can fail to be differentiable only where g(x) = 0. If g crosses zero with a non-zero slope, there is a corner. For example |x − 1| + |x − 3| has corners at x = 1 and x = 3."
+    },
+    {
+     "heading": "Rules of differentiation",
+     "body": "These rules handle almost every function you will meet.\n\n| Function | Derivative |\n|---|---|\n| xⁿ | n·xⁿ⁻¹ |\n| eˣ | eˣ |\n| aˣ | aˣ·ln a |\n| ln x | 1/x |\n| sin x | cos x |\n| cos x | −sin x |\n| tan x | sec²x |\n| tan⁻¹ x | 1/(1 + x²) |\n\n**Combination rules.**\n\n- Product: (uv)′ = u′v + uv′.\n- Quotient: (u/v)′ = (u′v − uv′)/v².\n- Chain: [f(g(x))]′ = f′(g(x))·g′(x).\n\n**Worked example (chain rule).** Differentiate e^(x²).\n\nThe outer function is eᵘ with u = x². Its derivative is eᵘ·u′ = e^(x²)·2x.\n\n**Logarithmic differentiation.** For y = xˣ, take logs: ln y = x·ln x. Differentiate both sides: y′/y = ln x + 1. So y′ = xˣ·(ln x + 1).\n\n**Higher derivatives.** f″ is the derivative of f′. For f(x) = x³, f′ = 3x², f″ = 6x, f‴ = 6, and all later derivatives are 0.\n\n**The sigmoid, a DA favourite.** σ(x) = 1/(1 + e⁻ˣ). Its derivative simplifies to σ′(x) = σ(x)·(1 − σ(x)). At x = 0, σ = 1/2, so σ′(0) = 1/4."
+    },
+    {
+     "heading": "Rolle's theorem",
+     "body": "**Statement.** Suppose f is continuous on the closed interval [a, b], differentiable on the open interval (a, b), and f(a) = f(b). Then there is at least one point c strictly between a and b where f′(c) = 0.\n\nIn pictures: if a smooth curve starts and ends at the same height, somewhere in between it has a horizontal tangent.\n\n**Worked example.** Verify Rolle's theorem for f(x) = x² − 4x + 3 on [1, 3].\n\nStep 1: f is a polynomial, so it is continuous and differentiable everywhere.\n\nStep 2: f(1) = 1 − 4 + 3 = 0 and f(3) = 9 − 12 + 3 = 0. Equal.\n\nStep 3: f′(x) = 2x − 4. Setting it to zero gives c = 2, which lies in (1, 3).\n\n**When Rolle fails.** f(x) = |x| on [−1, 1] has f(−1) = f(1) = 1, but f′ is never 0. The theorem does not apply because f is not differentiable at 0. Always check all three conditions.\n\n**Use for counting roots.** Between any two roots of f, there is a root of f′. So if f′ has no real root, f has at most one real root. For example x³ + x + 1 has derivative 3x² + 1 > 0, so it has exactly one real root."
+    },
+    {
+     "heading": "Lagrange's mean value theorem",
+     "body": "**Statement.** If f is continuous on [a, b] and differentiable on (a, b), then for some c in (a, b),\n\nf′(c) = [f(b) − f(a)]/(b − a).\n\nIn words: at some point, the instantaneous slope equals the average slope over the whole interval. If you drove 120 km in 2 hours, at some moment your speedometer read exactly 60 km/h.\n\nRolle's theorem is the special case f(a) = f(b).\n\n**Worked example 1.** Find c for f(x) = x² on [1, 3].\n\nAverage slope: (9 − 1)/(3 − 1) = 4. f′(c) = 2c = 4, so c = 2.\n\n**Worked example 2.** Find c for f(x) = x³ on [0, 3].\n\nAverage slope: (27 − 0)/3 = 9. f′(c) = 3c² = 9, so c² = 3 and c = √3 ≈ 1.732, which lies in (0, 3). We reject −√3 because it is outside the interval.\n\n**Worked example 3.** Find c for f(x) = ln x on [1, e].\n\nAverage slope: (1 − 0)/(e − 1) = 1/(e − 1). f′(c) = 1/c, so c = e − 1 ≈ 1.718.\n\n**Consequences.**\n\n- If f′(x) = 0 everywhere on an interval, f is constant there.\n- If f′(x) > 0 on an interval, f is strictly increasing there.\n- Bounds: if |f′(x)| ≤ M, then |f(b) − f(a)| ≤ M·|b − a|."
+    },
+    {
+     "heading": "Cauchy's mean value theorem",
+     "body": "**Statement.** If f and g are continuous on [a, b], differentiable on (a, b), and g′(x) ≠ 0 there, then for some c in (a, b),\n\nf′(c)/g′(c) = [f(b) − f(a)]/[g(b) − g(a)].\n\nTaking g(x) = x gives back Lagrange's theorem. Cauchy's version is what makes L'Hôpital's rule work.\n\n**Worked example.** Find c for f(x) = x² and g(x) = x³ on [1, 2].\n\nStep 1: the right side is (4 − 1)/(8 − 1) = 3/7.\n\nStep 2: the left side is f′(c)/g′(c) = 2c/(3c²) = 2/(3c).\n\nStep 3: set 2/(3c) = 3/7, so 9c = 14 and c = 14/9 ≈ 1.556, which lies in (1, 2).\n\n**Summary of the three theorems.**\n\n| Theorem | Hypotheses | Conclusion |\n|---|---|---|\n| Rolle | continuous on [a, b], differentiable on (a, b), f(a) = f(b) | f′(c) = 0 |\n| Lagrange | continuous on [a, b], differentiable on (a, b) | f′(c) = (f(b) − f(a))/(b − a) |\n| Cauchy | as Lagrange, for f and g, with g′ ≠ 0 | f′(c)/g′(c) = (f(b) − f(a))/(g(b) − g(a)) |"
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Continuity does not imply differentiability. |x| is the standard counter-example.\n- Differentiability does imply continuity. A function with a jump cannot be differentiable there.\n- For piecewise functions, check continuity first, then match the left and right derivatives.\n- In the mean value theorem, c must lie strictly inside (a, b). Discard roots outside.\n- Rolle's theorem needs f(a) = f(b) and differentiability everywhere inside. A single corner breaks it.\n- The theorems guarantee at least one c, not exactly one.\n- x·|x| is differentiable at 0, but |x| is not. Multiplying by x smooths the corner.\n- When differentiating xˣ or f(x)^g(x), use logarithms; the power rule and the exponential rule both give wrong answers."
+    }
+   ],
+   "keyPoints": [
+    "f′(a) = lim (h → 0) [f(a + h) − f(a)]/h; differentiable ⇔ left and right derivatives exist and agree.",
+    "Differentiable ⇒ continuous, but not the reverse (|x| at 0).",
+    "x·|x| and x²·sin(1/x) are differentiable at 0; |x| and x·sin(1/x) are not.",
+    "Chain rule: [f(g(x))]′ = f′(g(x))·g′(x); (xˣ)′ = xˣ(ln x + 1).",
+    "Sigmoid: σ′ = σ(1 − σ); σ′(0) = 1/4.",
+    "Rolle: f(a) = f(b) ⇒ f′(c) = 0 for some c in (a, b).",
+    "Lagrange MVT: f′(c) = (f(b) − f(a))/(b − a) for some c in (a, b).",
+    "Cauchy MVT: f′(c)/g′(c) = (f(b) − f(a))/(g(b) − g(a)).",
+    "f′ > 0 on an interval ⇒ f strictly increasing; f′ = 0 ⇒ f constant."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Differentiable function",
+     "url": "https://en.wikipedia.org/wiki/Differentiable_function"
+    },
+    {
+     "title": "Wikipedia – Mean value theorem",
+     "url": "https://en.wikipedia.org/wiki/Mean_value_theorem"
+    },
+    {
+     "title": "Wikipedia – Rolle's theorem",
+     "url": "https://en.wikipedia.org/wiki/Rolle%27s_theorem"
+    },
+    {
+     "title": "GATE Overflow – questions tagged differentiation",
+     "url": "https://gateoverflow.in/tag/differentiation"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "By Lagrange's mean value theorem, find c in (0, 2) for f(x) = x³ − 3x on [0, 2]. Give c to two decimal places.",
+     "options": [],
+     "answer": "1.14 to 1.17",
+     "explanation": "f(0) = 0 and f(2) = 8 − 6 = 2, so the average slope is (2 − 0)/(2 − 0) = 1. f′(c) = 3c² − 3 = 1 gives c² = 4/3, so c = 2/√3 ≈ 1.155. This lies in (0, 2), and the negative root is rejected."
+    },
+    {
+     "type": "mcq",
+     "q": "At how many points in the real line is f(x) = |x − 1| + |x − 2| + |x − 3| NOT differentiable?",
+     "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "answer": "D",
+     "explanation": "Each term |x − k| has a corner at x = k, where its slope jumps by 2. The other terms are smooth there, so the jump is not cancelled. So f has corners at x = 1, 2 and 3. That is 3 points."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following functions are differentiable at x = 0?",
+     "options": [
+      "|x|",
+      "x·|x|",
+      "|sin x|",
+      "x²·sin(1/x) for x ≠ 0, with value 0 at x = 0"
+     ],
+     "answer": "B;D",
+     "explanation": "|x| has left slope −1 and right slope 1 at 0, so it is not differentiable. For x·|x| the difference quotient is |h| → 0, so it is differentiable. |sin x| behaves like |x| near 0, with slopes −1 and 1, so it is not differentiable. For x²·sin(1/x), the quotient h·sin(1/h) is squeezed to 0, so it is differentiable with derivative 0. The answer is B and D."
+    },
+    {
+     "type": "nat",
+     "q": "f(x) = x² for x ≤ 2 and f(x) = ax + b for x > 2. If f is differentiable at x = 2, what is b?",
+     "options": [],
+     "answer": "-4",
+     "explanation": "Matching the slopes at 2: the left derivative is 2·2 = 4, and the right derivative is a, so a = 4. Continuity at 2: the left value is 4, and the right value is 2a + b = 8 + b. Setting 8 + b = 4 gives b = −4."
+    },
+    {
+     "type": "nat",
+     "q": "For f(x) = eˣ on [0, 1], the mean value theorem gives a point c with f′(c) equal to the average slope. Find c to two decimal places.",
+     "options": [],
+     "answer": "0.53 to 0.55",
+     "explanation": "The average slope is (e¹ − e⁰)/(1 − 0) = e − 1 ≈ 1.718. f′(c) = eᶜ, so eᶜ = e − 1 and c = ln(e − 1) = ln(1.718) ≈ 0.541."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "msq",
+     "q": "Let f: ℝ → ℝ be defined as follows: f(x) = (|x|/2 − x)·(x − |x|/2). Which of the following statements is/are true?",
+     "options": [
+      "f has a local maximum",
+      "f has a local minimum",
+      "f′ is continuous over ℝ",
+      "f′ is not differentiable over ℝ"
+     ],
+     "answer": "A;C;D",
+     "explanation": "For x ≥ 0, |x| = x, so f(x) = (−x/2)(x/2) = −x²/4. For x < 0, |x| = −x, so f(x) = (−3x/2)(3x/2) = −9x²/4. Both pieces are at most 0 and f(0) = 0, so 0 is a local maximum and there is no local minimum; A true, B false. f′(x) is −x/2 on the right and −9x/2 on the left; both tend to 0 at 0, so f′ is continuous; C true. The slope of f′ is −1/2 on the right and −9/2 on the left, so f′ has a corner at 0 and is not differentiable there; D true.",
+     "source": "https://gateoverflow.in/523044/gate-cse-2026-set-1-question-36"
+    },
+    {
+     "year": 2025,
+     "type": "msq",
+     "q": "Consider two functions f: ℝ → ℝ and g: ℝ → (1, ∞). Both functions are differentiable at a point c. Which of the following functions is/are ALWAYS differentiable at c? The symbol · denotes product and the symbol ∘ denotes composition of functions.",
+     "options": [
+      "f ± g",
+      "f · g",
+      "f / g",
+      "f ∘ g + g ∘ f"
+     ],
+     "answer": "A;B;C",
+     "explanation": "Sums, differences and products of functions differentiable at c are differentiable at c, so A and B hold. g takes values greater than 1, so g(c) is never zero and the quotient rule applies; C holds. For f ∘ g we need f to be differentiable at the point g(c), and for g ∘ f we need g differentiable at f(c); we only know about the point c, so D is not always true. The answer is A, B and C.",
+     "source": "https://gateoverflow.in/461008/gate-da-2025-question-14"
+    },
+    {
+     "year": 2025,
+     "type": "nat",
+     "q": "Let f: ℝ → ℝ be such that |f(x) − f(y)| ≤ (x − y)² for all x, y ∈ ℝ. Then f(1) − f(0) = ________. (Answer in integer)",
+     "options": [],
+     "answer": "0",
+     "explanation": "Divide the inequality by |x − y|: |(f(x) − f(y))/(x − y)| ≤ |x − y|. As y → x, the right side goes to 0, so the derivative f′(x) exists and equals 0. This holds for every x. A function with zero derivative everywhere is constant, by the mean value theorem. So f(1) − f(0) = 0.",
+     "source": "https://gateoverflow.in/460973/gate-da-2025-question-49"
+    },
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the given function f(x).\n\nf(x) = ax + b, for x < 1\n\nf(x) = x³ + x² + 1, for x ≥ 1\n\nIf the function is differentiable everywhere, the value of b must be ________. (rounded off to one decimal place)",
+     "options": [],
+     "answer": "-2.1 to -1.9",
+     "explanation": "At x = 1 the right piece has value 1 + 1 + 1 = 3 and slope 3x² + 2x = 5. Differentiability needs the left slope to match, so a = 5. It also needs continuity, so a·1 + b = 3. Then b = 3 − 5 = −2.",
+     "source": "https://gateoverflow.in/460059/gate-cse-2025-set-1-question-21"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "Let f: ℝ → ℝ be a function. Note: ℝ is the set of real numbers.\n\nf(x) = −x, if x < −2\n\nf(x) = ax² + bx + c, if x ∈ [−2, 2]\n\nf(x) = x, if x > 2\n\nWhich ONE of the following choices gives the values of a, b, c that make the function f continuous and differentiable?",
+     "options": [
+      "a = 1/4, b = 0, c = 1",
+      "a = 1/2, b = 0, c = 0",
+      "a = 0, b = 0, c = 0",
+      "a = 1, b = 1, c = −4"
+     ],
+     "answer": "A",
+     "explanation": "Match slopes at x = 2: the middle piece has slope 2ax + b = 4a + b, and the right piece has slope 1, so 4a + b = 1. Match slopes at x = −2: −4a + b must equal −1. Adding the two gives 2b = 0, so b = 0 and a = 1/4. Match values at x = 2: 4a + 2b + c = 2, so 1 + c = 2 and c = 1. The value check at −2 gives 1 + 1 = 2, which matches −(−2). The answer is A.",
+     "source": "https://db.gateoverflow.in/422935/gate-ds%26ai-2024-question-27"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "mcq",
+     "q": "Let f: ℝ → ℝ be a function such that f(x) = max{x, x³}, x ∈ ℝ, where ℝ is the set of all real numbers. The set of all points where f(x) is NOT differentiable is",
+     "options": [
+      "{−1, 1, 2}",
+      "{−2, −1, 1}",
+      "{0, 1}",
+      "{−1, 0, 1}"
+     ],
+     "answer": "D",
+     "explanation": "x and x³ are equal where x³ − x = x(x − 1)(x + 1) = 0, that is, at −1, 0 and 1. At each of these points f switches from one curve to the other. The slopes there are 1 for x and 3x² for x³: at −1 they are 1 and 3, at 0 they are 1 and 0, at 1 they are 1 and 3. The slopes differ at all three points, so f has a corner at each. Everywhere else f follows one smooth curve. The answer is {−1, 0, 1}.",
+     "source": "https://gateoverflow.in/422841/gate-cse-2024-set-1-question-1"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "nat",
+     "q": "Let f be a real-valued function such that f is continuous on [−3, 3] and differentiable on (−3, 3), with f′(x) ≤ 2 for every x in (−3, 3). If f(−3) = 7, then f(3) is at most ________.",
+     "options": [],
+     "answer": "19",
+     "explanation": "By the mean value theorem there is a c in (−3, 3) with f(3) − f(−3) = f′(c)·(3 − (−3)) = 6·f′(c). Since f′(c) ≤ 2, f(3) − 7 ≤ 12. So f(3) ≤ 19.",
+     "source": "https://gateoverflow.in/357515/gate-cse-2021-set-2-question-25"
+    }
+   ]
+  },
+  {
+   "id": "calc-taylor",
+   "title": "Taylor and Maclaurin Series",
+   "summary": "Approximating a function near a point by a polynomial built from its derivatives, the standard series to memorise, how to read off derivatives from series, and how to use series to evaluate limits. Taylor series is part of the DA syllabus.",
+   "syllabusPoints": [
+    "Functions of a single variable, limit, continuity and differentiability, Taylor series."
+   ],
+   "sections": [
+    {
+     "heading": "The idea: matching derivatives",
+     "body": "Near a point a, a smooth function can be imitated by a polynomial that has the same value, the same slope, the same curvature, and so on, at a.\n\nThe **Taylor series** of f about a is\n\nf(x) = f(a) + f′(a)(x − a) + f″(a)(x − a)²/2! + f‴(a)(x − a)³/3! + …\n\nThe general term is f⁽ⁿ⁾(a)·(x − a)ⁿ/n!, where f⁽ⁿ⁾ is the n-th derivative and n! = 1·2·3·…·n.\n\nWhen a = 0, the series is called a **Maclaurin series**:\n\nf(x) = f(0) + f′(0)x + f″(0)x²/2! + f‴(0)x³/3! + …\n\nThe first two terms, f(a) + f′(a)(x − a), are the tangent line, the best straight-line approximation. Each extra term bends the polynomial to follow the curve more closely.\n\n**Why the factorials?** Differentiate (x − a)ⁿ n times and you get n!. Dividing by n! makes the n-th derivative of the polynomial at a equal to f⁽ⁿ⁾(a), exactly as we want."
+    },
+    {
+     "heading": "Worked example: building a series",
+     "body": "Find the Taylor series of f(x) = ln x about a = 1, up to the x³ term.\n\n**Step 1: derivatives.**\n\nf(x) = ln x, so f(1) = 0.\n\nf′(x) = 1/x, so f′(1) = 1.\n\nf″(x) = −1/x², so f″(1) = −1.\n\nf‴(x) = 2/x³, so f‴(1) = 2.\n\n**Step 2: plug into the formula.**\n\nln x ≈ 0 + 1·(x − 1) + (−1)(x − 1)²/2 + 2(x − 1)³/6\n\n= (x − 1) − (x − 1)²/2 + (x − 1)³/3.\n\n**Step 3: use it.** Estimate ln(1.1). Here x − 1 = 0.1:\n\n0.1 − 0.01/2 + 0.001/3 = 0.1 − 0.005 + 0.000333 = 0.09533.\n\nThe true value is 0.09531, so three terms already give four correct decimal places.\n\n**Another example.** Maclaurin series of f(x) = 1/(1 − x).\n\nf(0) = 1, f′(0) = 1, f″(0) = 2, f‴(0) = 6, and in general f⁽ⁿ⁾(0) = n!. So every coefficient f⁽ⁿ⁾(0)/n! equals 1, and\n\n1/(1 − x) = 1 + x + x² + x³ + …, valid for |x| < 1.\n\nThis is the geometric series."
+    },
+    {
+     "heading": "Standard Maclaurin series to memorise",
+     "body": "| Function | Series | Valid for |\n|---|---|---|\n| eˣ | 1 + x + x²/2! + x³/3! + … | all x |\n| sin x | x − x³/3! + x⁵/5! − … | all x |\n| cos x | 1 − x²/2! + x⁴/4! − … | all x |\n| ln(1 + x) | x − x²/2 + x³/3 − … | −1 < x ≤ 1 |\n| 1/(1 − x) | 1 + x + x² + x³ + … | |x| < 1 |\n| (1 + x)ⁿ | 1 + nx + n(n − 1)x²/2! + … | |x| < 1 for non-integer n |\n| tan⁻¹ x | x − x³/3 + x⁵/5 − … | |x| ≤ 1 |\n\n**Patterns that help memory.**\n\n- sin x has only odd powers, because sin is an odd function. cos x has only even powers, because it is even.\n- The series for eˣ has every power with factorial denominators.\n- ln(1 + x) has no factorials, just alternating signs and plain denominators.\n\n**New series from old ones.** You can substitute, multiply, differentiate and integrate series.\n\n- Replace x by −x in eˣ: e⁻ˣ = 1 − x + x²/2! − ….\n- Replace x by x² in eˣ: e^(x²) = 1 + x² + x⁴/2! + ….\n- Differentiate sin x term by term and you get the cos x series.\n- Integrate 1/(1 + x²) = 1 − x² + x⁴ − … term by term to get tan⁻¹ x."
+    },
+    {
+     "heading": "Reading derivatives from a series",
+     "body": "The coefficient of xⁿ in the Maclaurin series is f⁽ⁿ⁾(0)/n!. So if you know the series, you can find any derivative at 0 without differentiating:\n\nf⁽ⁿ⁾(0) = n! × (coefficient of xⁿ).\n\n**Worked example 1.** Find the 6th derivative of f(x) = x²·eˣ at x = 0.\n\nStep 1: eˣ = Σ xᵏ/k!, so x²·eˣ = Σ xᵏ⁺²/k!.\n\nStep 2: the x⁶ term comes from k = 4: x⁶/4!. So the coefficient is 1/24.\n\nStep 3: f⁽⁶⁾(0) = 6! × 1/24 = 720/24 = 30.\n\n**Worked example 2.** Find the 10th derivative of cos(2x) at 0.\n\nStep 1: cos u = Σ (−1)ᵐ u²ᵐ/(2m)!. With u = 2x, the x¹⁰ term has m = 5: (−1)⁵(2x)¹⁰/10!.\n\nStep 2: the coefficient is −2¹⁰/10!.\n\nStep 3: f⁽¹⁰⁾(0) = 10! × (−2¹⁰/10!) = −1024.\n\n**Odd and even functions.** An odd function has only odd powers, so all its even-order derivatives at 0 are zero. An even function has all odd-order derivatives zero at 0."
+    },
+    {
+     "heading": "Using series to evaluate limits",
+     "body": "Series often settle 0/0 limits faster than repeated L'Hôpital.\n\n**Worked example 1.** lim (x → 0) (sin x − x)/x³.\n\nReplace sin x by x − x³/6 + x⁵/120 − …. Then sin x − x = −x³/6 + x⁵/120 − …. Divide by x³: −1/6 + x²/120 − …. As x → 0 this tends to −1/6.\n\n**Worked example 2.** lim (x → 0) (eˣ − 1 − x − x²/2)/x³.\n\neˣ − 1 − x − x²/2 = x³/6 + x⁴/24 + …. Divide by x³ and let x → 0: the answer is 1/6.\n\n**Worked example 3.** lim (x → 0) (1 − cos x)/(x·sin x).\n\nTop: 1 − cos x = x²/2 − x⁴/24 + …. Bottom: x·sin x = x² − x⁴/6 + …. Divide top and bottom by x²: (1/2 − …)/(1 − …) → 1/2.\n\n**The rule of thumb.** Expand each part until the first term that does not cancel. The lowest surviving powers on the top and bottom decide the limit.\n\n**Approximations.** For small x: sin x ≈ x, cos x ≈ 1 − x²/2, eˣ ≈ 1 + x, ln(1 + x) ≈ x, (1 + x)ⁿ ≈ 1 + nx. For example √1.02 = (1 + 0.02)^(1/2) ≈ 1 + 0.01 = 1.01."
+    },
+    {
+     "heading": "Remainder and accuracy",
+     "body": "Stopping a Taylor series after the term in (x − a)ⁿ leaves an error, the **remainder**. In Lagrange's form,\n\nRₙ(x) = f⁽ⁿ⁺¹⁾(c)·(x − a)ⁿ⁺¹/(n + 1)!,\n\nfor some c between a and x. It looks just like the next term, but with the derivative taken at an unknown point c.\n\n**Worked example.** How large can the error be if we approximate eˣ on [0, 1] by 1 + x + x²/2?\n\nThe next derivative is eᶜ, at most e < 3 on this interval. So |R₂| ≤ 3·1³/3! = 0.5. That is a crude bound; at x = 0.1 the actual error is about 0.0002, because (0.1)³/6 is tiny.\n\n**Key ideas.**\n\n- The closer x is to a, the faster the terms shrink and the better the approximation.\n- For eˣ, sin x and cos x, the series converges for every x.\n- For ln(1 + x) and 1/(1 − x), the series only works for |x| < 1 (with ln(1 + x) also fine at x = 1). Outside that range, the terms grow and the sum is meaningless.\n- For an alternating series whose terms shrink, the error is smaller than the first term you dropped. For sin(0.1) ≈ 0.1 − 0.001/6, the error is below 10⁻⁵/120."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Do not forget the factorials. The x³ term of eˣ is x³/6, not x³/3.\n- ln(1 + x) has plain denominators: x − x²/2 + x³/3, no factorials.\n- The coefficient of xⁿ is f⁽ⁿ⁾(0)/n!, so the derivative is n! times the coefficient, not the coefficient itself.\n- A Taylor series about a uses powers of (x − a), not of x.\n- 1/(1 − x) and ln(1 + x) series are useless for |x| > 1.\n- When using series for a limit, keep enough terms to get past all the cancellations.\n- For sin and cos, the signs alternate starting with plus.\n- Odd functions have only odd powers; even functions only even powers."
+    }
+   ],
+   "keyPoints": [
+    "Taylor: f(x) = Σ f⁽ⁿ⁾(a)(x − a)ⁿ/n!; Maclaurin is the case a = 0.",
+    "eˣ = 1 + x + x²/2! + x³/3! + … for all x.",
+    "sin x = x − x³/3! + x⁵/5! − …; cos x = 1 − x²/2! + x⁴/4! − ….",
+    "ln(1 + x) = x − x²/2 + x³/3 − … and 1/(1 − x) = 1 + x + x² + … for |x| < 1.",
+    "(1 + x)ⁿ ≈ 1 + nx for small x.",
+    "f⁽ⁿ⁾(0) = n! × (coefficient of xⁿ).",
+    "For a 0/0 limit, expand until the first non-cancelling term.",
+    "Lagrange remainder: f⁽ⁿ⁺¹⁾(c)(x − a)ⁿ⁺¹/(n + 1)!."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Taylor series",
+     "url": "https://en.wikipedia.org/wiki/Taylor_series"
+    },
+    {
+     "title": "Wikipedia – Taylor's theorem",
+     "url": "https://en.wikipedia.org/wiki/Taylor%27s_theorem"
+    },
+    {
+     "title": "Wikipedia – Geometric series",
+     "url": "https://en.wikipedia.org/wiki/Geometric_series"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "The coefficient of x³ in the Maclaurin series of e^(2x) is",
+     "options": [
+      "2/3",
+      "4/3",
+      "8/3",
+      "1/6"
+     ],
+     "answer": "B",
+     "explanation": "e^u = 1 + u + u²/2! + u³/3! + …. With u = 2x, the cubic term is (2x)³/3! = 8x³/6 = 4x³/3. So the coefficient is 4/3."
+    },
+    {
+     "type": "nat",
+     "q": "Evaluate lim (x → 0) (x − sin x)/x³ using series. Give the answer to three decimal places.",
+     "options": [],
+     "answer": "0.166 to 0.167",
+     "explanation": "sin x = x − x³/6 + x⁵/120 − …, so x − sin x = x³/6 − x⁵/120 + …. Dividing by x³ gives 1/6 − x²/120 + …, which tends to 1/6 ≈ 0.1667."
+    },
+    {
+     "type": "nat",
+     "q": "Let f(x) = x³·sin x. What is the fifth derivative of f at x = 0?",
+     "options": [],
+     "answer": "0",
+     "explanation": "sin x = x − x³/6 + …, so x³·sin x = x⁴ − x⁶/6 + …. Only even powers appear, because x³·sin x is an even function. The coefficient of x⁵ is 0, so f⁽⁵⁾(0) = 5! × 0 = 0."
+    },
+    {
+     "type": "nat",
+     "q": "Using the first two terms of the binomial series, approximate √(1.04). Give the answer to two decimal places.",
+     "options": [],
+     "answer": "1.02",
+     "explanation": "(1 + x)^(1/2) ≈ 1 + x/2 for small x. With x = 0.04, this gives 1 + 0.02 = 1.02. The true value is about 1.0198, which rounds to 1.02."
+    },
+    {
+     "type": "mcq",
+     "q": "The Taylor series of f(x) = eˣ about x = 1, up to the quadratic term, is",
+     "options": [
+      "1 + x + x²/2",
+      "e[1 + (x − 1) + (x − 1)²/2]",
+      "e[1 + x + x²/2]",
+      "1 + e(x − 1) + e(x − 1)²"
+     ],
+     "answer": "B",
+     "explanation": "Every derivative of eˣ is eˣ, so at a = 1 each derivative equals e. The Taylor series is e + e(x − 1) + e(x − 1)²/2! + …, which factors as e[1 + (x − 1) + (x − 1)²/2]. Option A is the Maclaurin series about 0, and D forgets the 1/2! and the factor e on the first term."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "nat",
+     "q": "The value of ∑ (i = 0 to ∞) ∑ (j = 1 to ∞) 2⁻ⁱ·3⁻ʲ is ________. (Answer in integer)",
+     "options": [],
+     "answer": "1",
+     "explanation": "The terms split into a product, so the double sum is (∑ over i from 0 of 2⁻ⁱ) × (∑ over j from 1 of 3⁻ʲ). The first is a geometric series 1 + 1/2 + 1/4 + … = 1/(1 − 1/2) = 2. The second is 1/3 + 1/9 + … = (1/3)/(1 − 1/3) = 1/2. The product is 2 × 1/2 = 1.",
+     "source": "https://db.gateoverflow.in/523190/gate-da-2026-question-25"
+    },
+    {
+     "year": 2025,
+     "type": "mcq",
+     "q": "Let f(x) = (eˣ − e⁻ˣ)/2, x ∈ ℝ. Let f⁽ᵏ⁾(a) denote the k-th derivative of f evaluated at a. What is the value of f⁽¹⁰⁾(0)? (Note: ! denotes factorial)",
+     "options": [
+      "0",
+      "1",
+      "1/10!",
+      "2/10!"
+     ],
+     "answer": "A",
+     "explanation": "Write the Maclaurin series: eˣ = 1 + x + x²/2! + … and e⁻ˣ = 1 − x + x²/2! − …. Subtracting and halving, f(x) = x + x³/3! + x⁵/5! + …, which has only odd powers. The coefficient of x¹⁰ is therefore 0. Since f⁽¹⁰⁾(0) = 10! × (coefficient of x¹⁰), it equals 0.",
+     "source": "https://gateoverflow.in/461018/gate-da-2025-question-4"
+    },
+    {
+     "year": 2024,
+     "type": "nat",
+     "q": "Evaluate the following limit:\n\nlim (x → 0) of ln((x² + 1)·cos x) / x² = ________.",
+     "options": [],
+     "answer": "0.5",
+     "explanation": "Split the logarithm: ln(x² + 1) + ln(cos x). Use series: ln(1 + x²) ≈ x² for small x. And cos x ≈ 1 − x²/2, so ln(cos x) ≈ −x²/2. The sum is about x² − x²/2 = x²/2. Dividing by x² gives 1/2 in the limit, so the answer is 0.5.",
+     "source": "https://db.gateoverflow.in/422912/gate-ds%26ai-2024-question-50"
+    }
+   ]
+  },
+  {
+   "id": "calc-maxima-minima",
+   "title": "Maxima, Minima and Single-Variable Optimization",
+   "summary": "Finding where a function has local and global maxima and minima using critical points and the first and second derivative tests, convexity, and solving word problems that reduce to optimizing one variable. GATE CSE and DA both ask this nearly every year.",
+   "syllabusPoints": [
+    "Maxima and minima, optimization involving a single variable.",
+    "Calculus: Limits, continuity and differentiability. Maxima and minima. Mean value theorem. Integration."
+   ],
+   "sections": [
+    {
+     "heading": "Local and global extrema",
+     "body": "A function f has a **local maximum** at c if f(c) is at least as large as every nearby value. A **local minimum** is defined the same way with \"at most\". Together they are called local extrema.\n\nA **global maximum** on a set is the largest value f takes anywhere on that set. A global maximum is always a local one too, unless it occurs at an endpoint, but a local maximum need not be global.\n\n**Where can extrema occur?** Only at **critical points**, which are:\n\n1. points where f′(x) = 0, called stationary points,\n2. points where f′ does not exist, such as corners,\n3. endpoints of a closed interval.\n\n**Fermat's theorem.** If f has a local extremum at an interior point c and f is differentiable there, then f′(c) = 0.\n\nThe converse is false. f(x) = x³ has f′(0) = 0 but no extremum at 0. The function keeps increasing through 0; that point is called a point of inflection."
+    },
+    {
+     "heading": "The first and second derivative tests",
+     "body": "**First derivative test.** Look at the sign of f′ just before and just after a critical point c.\n\n- f′ changes from positive to negative: local maximum.\n- f′ changes from negative to positive: local minimum.\n- f′ keeps the same sign: neither.\n\n**Second derivative test.** At a stationary point c, where f′(c) = 0:\n\n- f″(c) < 0: local maximum, because the curve bends downward.\n- f″(c) > 0: local minimum, because the curve bends upward.\n- f″(c) = 0: the test says nothing. Use the first derivative test or higher derivatives.\n\n**Higher derivative test.** If the first non-zero derivative at c is of order n: when n is even, there is an extremum (minimum if that derivative is positive, maximum if negative); when n is odd, there is no extremum. For x⁴ at 0, the first non-zero derivative is the fourth, which is 24 > 0, so 0 is a minimum. For x³ it is the third, so no extremum.\n\n**Worked example.** Find the local extrema of f(x) = x³ − 6x² + 9x + 1.\n\nStep 1: f′(x) = 3x² − 12x + 9 = 3(x − 1)(x − 3). Stationary points: x = 1 and x = 3.\n\nStep 2: f″(x) = 6x − 12.\n\nStep 3: f″(1) = −6 < 0, so x = 1 is a local maximum, with f(1) = 1 − 6 + 9 + 1 = 5.\n\nStep 4: f″(3) = 6 > 0, so x = 3 is a local minimum, with f(3) = 27 − 54 + 27 + 1 = 1."
+    },
+    {
+     "heading": "Global extrema on a closed interval",
+     "body": "A continuous function on a closed interval [a, b] always has a global maximum and a global minimum. To find them, use the **closed interval method**:\n\n1. Find all critical points inside (a, b).\n2. Evaluate f at each critical point and at both endpoints a and b.\n3. The largest value is the global maximum, and the smallest is the global minimum.\n\nNo second derivative test is needed; just compare values.\n\n**Worked example.** Find the global maximum and minimum of f(x) = x³ − 6x² + 9x + 1 on [0, 4].\n\nStep 1: the critical points are 1 and 3, both inside the interval.\n\nStep 2: evaluate. f(0) = 1, f(1) = 5, f(3) = 1, f(4) = 64 − 96 + 36 + 1 = 5.\n\nStep 3: the global maximum is 5, reached at both x = 1 and x = 4. The global minimum is 1, reached at x = 0 and x = 3.\n\n**On an open interval or the whole real line**, a global extremum may not exist. Check the behaviour as x tends to the ends. For f(x) = x³ on all of R, there is no global maximum or minimum.\n\n**Functions with corners.** For f(x) = |x − 2| on [0, 5], f′ does not exist at x = 2, so 2 is a critical point. Values: f(0) = 2, f(2) = 0, f(5) = 3. Global minimum 0 at x = 2, global maximum 3 at x = 5."
+    },
+    {
+     "heading": "Increasing, decreasing, concavity and convexity",
+     "body": "**Monotonicity.** If f′(x) > 0 on an interval, f is strictly increasing there. If f′(x) < 0, it is strictly decreasing. The critical points split the line into intervals where f′ has a fixed sign.\n\n**Concavity.** If f″(x) > 0 on an interval, the graph bends upward, like a cup; the function is called **convex**. If f″(x) < 0, it bends downward, like a cap; the function is **concave**. A point where the concavity changes is a **point of inflection**.\n\n**Why convexity matters for optimization.** For a convex function, every local minimum is a global minimum. So setting f′(x) = 0 and solving is enough. This is why machine learning loves convex loss functions such as squared error.\n\nExamples:\n\n- x², eˣ and −ln x are convex everywhere they are defined.\n- √x and ln x are concave on x > 0.\n- x³ is concave for x < 0 and convex for x > 0, with an inflection at 0.\n\n**A useful fact.** A sum of convex functions is convex. So f(x) = (x − 1)² + (x − 5)² is convex, and its single stationary point is the global minimum. f′(x) = 2(x − 1) + 2(x − 5) = 4x − 12 = 0 gives x = 3, the average of 1 and 5. In general, the sum of squared distances to points is smallest at their mean."
+    },
+    {
+     "heading": "Optimization word problems",
+     "body": "Many questions describe a situation and ask for the best choice. The method is always the same.\n\n1. Name the quantity to maximize or minimize.\n2. Write it as a function of one variable, using any given constraint to eliminate the others.\n3. Note the allowed range of the variable.\n4. Differentiate, find critical points, and compare with endpoint values.\n\n**Worked example 1: the largest rectangle.** A rectangle has perimeter 20. What is its largest possible area?\n\nStep 1: let the sides be x and y. We want to maximize A = x·y.\n\nStep 2: the constraint 2x + 2y = 20 gives y = 10 − x. So A(x) = x(10 − x) = 10x − x².\n\nStep 3: x must lie between 0 and 10.\n\nStep 4: A′(x) = 10 − 2x = 0 gives x = 5, and A″ = −2 < 0 confirms a maximum. The area is 5 × 5 = 25. The best rectangle is a square.\n\n**Worked example 2: an open box.** Cut equal squares of side x from the corners of a 12 by 12 sheet and fold up the sides. Maximize the volume.\n\nStep 1: V(x) = x(12 − 2x)², for 0 < x < 6.\n\nStep 2: V′(x) = (12 − 2x)² − 4x(12 − 2x) = (12 − 2x)(12 − 6x).\n\nStep 3: the roots are x = 6, which is an endpoint giving zero volume, and x = 2.\n\nStep 4: V(2) = 2 × 8² = 128. This is the maximum volume.\n\n**Worked example 3: product with a fixed sum.** Two positive numbers add up to 10. Maximize x·y². Write x = 10 − y, so f(y) = (10 − y)y². f′(y) = 20y − 3y² = y(20 − 3y), giving y = 20/3 and x = 10/3. The maximum is (10/3)(20/3)² = 4000/27 ≈ 148.1."
+    },
+    {
+     "heading": "Functions with parameters and special forms",
+     "body": "GATE sometimes asks about extrema of unusual functions. A few patterns are worth knowing.\n\n**x·e⁻ˣ.** f′(x) = e⁻ˣ(1 − x) = 0 at x = 1. f′ goes from positive to negative, so the maximum value is 1/e ≈ 0.368.\n\n**x^(1/x) for x > 0.** Take logs: g(x) = (ln x)/x. g′(x) = (1 − ln x)/x² = 0 at x = e. So the maximum of x^(1/x) is e^(1/e) ≈ 1.445, reached at x = e.\n\n**xˣ for x > 0.** ln y = x·ln x, with derivative ln x + 1 = 0 at x = 1/e. This is a minimum, with value (1/e)^(1/e) ≈ 0.692.\n\n**a·sin x + b·cos x.** Its maximum is √(a² + b²) and its minimum is −√(a² + b²). For 3 sin x + 4 cos x, the range is from −5 to 5.\n\n**Quadratics.** f(x) = ax² + bx + c has its vertex at x = −b/(2a). If a > 0 it is the minimum, with value c − b²/(4a). If a < 0 it is the maximum.\n\n**Cubics.** A cubic has either two stationary points, one local maximum and one local minimum, or none, depending on whether f′ = 0 has two real roots. It never has a global maximum or minimum on all of R.\n\n**Counting extrema.** The number of local extrema of a polynomial of degree n is at most n − 1, because f′ has degree n − 1."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- f′(c) = 0 does not guarantee an extremum. x³ at 0 is the standard counter-example.\n- Extrema can also occur where f′ does not exist, like the corner of |x|.\n- On a closed interval, always check the endpoints. The global maximum is often at an endpoint.\n- If f″(c) = 0, the second derivative test is inconclusive, not \"no extremum\". x⁴ has a minimum at 0 with f″(0) = 0.\n- The question may ask for the point (x value) or the value f(x). Read carefully.\n- In word problems, discard critical points outside the allowed range.\n- A local maximum can be smaller than a local minimum elsewhere.\n- For convex functions, a stationary point is the global minimum. For concave functions, it is the global maximum."
+    }
+   ],
+   "keyPoints": [
+    "Critical points: f′ = 0, f′ undefined, and interval endpoints.",
+    "First derivative test: + to − is a max, − to + is a min.",
+    "Second derivative test: f″ < 0 max, f″ > 0 min, f″ = 0 inconclusive.",
+    "Closed interval method: compare f at critical points and both endpoints.",
+    "f″ > 0 ⇒ convex; for convex f every local min is global.",
+    "Quadratic ax² + bx + c: vertex at x = −b/(2a).",
+    "max of a sin x + b cos x is √(a² + b²); max of x·e⁻ˣ is 1/e at x = 1.",
+    "x^(1/x) is largest at x = e; xˣ is smallest at x = 1/e.",
+    "Fixed perimeter ⇒ the square has the largest area."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Maximum and minimum",
+     "url": "https://en.wikipedia.org/wiki/Maximum_and_minimum"
+    },
+    {
+     "title": "Wikipedia – Derivative test",
+     "url": "https://en.wikipedia.org/wiki/Derivative_test"
+    },
+    {
+     "title": "Wikipedia – Convex function",
+     "url": "https://en.wikipedia.org/wiki/Convex_function"
+    },
+    {
+     "title": "GATE Overflow – questions tagged maxima-minima",
+     "url": "https://gateoverflow.in/tag/maxima-minima"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "What is the maximum value of f(x) = 2x³ − 9x² + 12x + 3 on the interval [0, 3]?",
+     "options": [],
+     "answer": "12",
+     "explanation": "f′(x) = 6x² − 18x + 12 = 6(x − 1)(x − 2), so the critical points are 1 and 2. Evaluate: f(0) = 3, f(1) = 2 − 9 + 12 + 3 = 8, f(2) = 16 − 36 + 24 + 3 = 7, f(3) = 54 − 81 + 36 + 3 = 12. The largest value is 12, at the endpoint x = 3."
+    },
+    {
+     "type": "mcq",
+     "q": "For f(x) = x⁴, the point x = 0 is",
+     "options": [
+      "a local maximum",
+      "a local minimum",
+      "a point of inflection with no extremum",
+      "not a critical point"
+     ],
+     "answer": "B",
+     "explanation": "f′(x) = 4x³, which is 0 at x = 0, so 0 is a critical point. f″(0) = 0, so the second derivative test is inconclusive. But f′ is negative for x < 0 and positive for x > 0, so by the first derivative test 0 is a local minimum. Indeed x⁴ ≥ 0 = f(0) everywhere."
+    },
+    {
+     "type": "nat",
+     "q": "Find the minimum value of f(x) = (x − 2)² + (x − 4)² + (x − 9)² over all real x.",
+     "options": [],
+     "answer": "26",
+     "explanation": "The sum of squared distances is smallest at the mean of 2, 4 and 9, which is 5. To confirm, f′(x) = 2(x − 2) + 2(x − 4) + 2(x − 9) = 6x − 30 = 0 gives x = 5, and f″ = 6 > 0. The value is 9 + 1 + 16 = 26."
+    },
+    {
+     "type": "nat",
+     "q": "A wire of length 40 cm is bent into a rectangle. What is the largest possible area, in cm²?",
+     "options": [],
+     "answer": "100",
+     "explanation": "With sides x and y, 2x + 2y = 40 gives y = 20 − x. The area is A = x(20 − x) = 20x − x². A′ = 20 − 2x = 0 gives x = 10, and A″ = −2 < 0, so it is a maximum. Then y = 10 and the area is 100 cm²."
+    },
+    {
+     "type": "msq",
+     "q": "Let f(x) = x·e⁻ˣ for real x. Which statements are true?",
+     "options": [
+      "f has a local maximum at x = 1",
+      "The maximum value of f is e",
+      "f is increasing on (−∞, 1)",
+      "f has a local minimum at x = 0"
+     ],
+     "answer": "A;C",
+     "explanation": "f′(x) = e⁻ˣ − x·e⁻ˣ = e⁻ˣ(1 − x). This is positive for x < 1 and negative for x > 1. So f increases on (−∞, 1), making C true, and has a local maximum at x = 1, making A true. The maximum value is f(1) = 1/e, not e, so B is false. f′(0) = 1 ≠ 0, so 0 is not a stationary point and D is false."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "msq",
+     "q": "Let f(x) = x³ − 3x² + 2 be a function defined on (−1, 3]. Which of the following statements is/are correct?",
+     "options": [
+      "f(x) has exactly two roots in [−0.9, 0].",
+      "f(x) has a minimum at 2 only.",
+      "f(x) has maximum at 0 only.",
+      "f(x) has a root at 1."
+     ],
+     "answer": "B;D",
+     "explanation": "f′(x) = 3x² − 6x = 3x(x − 2), so the stationary points are 0 and 2. f(0) = 2, f(2) = 8 − 12 + 2 = −2 and the endpoint f(3) = 27 − 27 + 2 = 2. The value 2 is reached at both 0 and 3, so the maximum is not at 0 only; C is false. Near the open end, f(x) approaches f(−1) = −2 but x = −1 is excluded, so the minimum −2 is attained only at x = 2; B is true. f(1) = 1 − 3 + 2 = 0, so D is true. On [−0.9, 0], f rises from about −1.16 to 2, crossing zero once, so A is false.",
+     "source": "https://db.gateoverflow.in/523198/gate-da-2026-question-17"
+    },
+    {
+     "year": 2025,
+     "type": "msq",
+     "q": "Consider the function f(x) = x³/3 + (7/2)x² + 10x + 133/2, x ∈ [−8, 0]. Which of the following statements is/are correct?",
+     "options": [
+      "The maximum value of f is attained at x = −5",
+      "The minimum value of f is attained at x = −2",
+      "The maximum value of f is 133/2",
+      "The minimum value of the derivative of f is attained at x = −7/2"
+     ],
+     "answer": "C;D",
+     "explanation": "f′(x) = x² + 7x + 10 = (x + 2)(x + 5), so the critical points are −5 and −2. Compare values at these and the endpoints. f(−8) = −512/3 + 224 − 80 + 66.5 ≈ 39.83. f(−5) = −125/3 + 87.5 − 50 + 66.5 ≈ 62.33. f(−2) = −8/3 + 14 − 20 + 66.5 ≈ 57.83. f(0) = 133/2 = 66.5. The maximum is 133/2 at x = 0, so C is true and A is false. The minimum is at x = −8, so B is false. The derivative x² + 7x + 10 is a parabola with its lowest point at x = −7/2, inside the interval, so D is true.",
+     "source": "https://gateoverflow.in/460983/gate-da-2025-question-39"
+    },
+    {
+     "year": 2025,
+     "type": "msq",
+     "q": "Let f: ℝ → ℝ be a twice-differentiable function and suppose its second derivative satisfies f″(x) > 0 for all x ∈ ℝ. Which of the following statements is/are ALWAYS correct?",
+     "options": [
+      "f has a local minima",
+      "There does not exist x and y, x ≠ y, such that f′(x) = f′(y) = 0",
+      "f has at most one global minimum",
+      "f has at most one local minimum"
+     ],
+     "answer": "B;C;D",
+     "explanation": "eˣ has f″ > 0 everywhere but no minimum at all, so A is not always true. Since f″ > 0, f′ is strictly increasing, so f′ can be zero at most once; B is true. Any local minimum must be a point where f′ = 0, so there is at most one local minimum; D is true. A global minimum is also a local minimum, so there is at most one; C is true. The answer is B, C and D.",
+     "source": "https://gateoverflow.in/460981/gate-da-2025-question-41"
+    },
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "For any twice differentiable function f: ℝ → ℝ, if at some x* ∈ ℝ, f′(x*) = 0 and f″(x*) > 0, then the function f necessarily has a ________ at x = x*.\n\nNote: ℝ denotes the set of real numbers.",
+     "options": [
+      "local minimum",
+      "global minimum",
+      "local maximum",
+      "global maximum"
+     ],
+     "answer": "A",
+     "explanation": "f′(x*) = 0 makes x* a stationary point. f″(x*) > 0 means the curve bends upward there, so by the second derivative test it is a local minimum. It need not be global: f(x) = x³ − 3x has a local minimum at x = 1 but goes to −∞ as x → −∞. The answer is local minimum.",
+     "source": "https://db.gateoverflow.in/422957/gate-ds%26ai-2024-question-5"
+    },
+    {
+     "year": 2024,
+     "type": "msq",
+     "q": "Consider the function f: ℝ → ℝ, where ℝ is the set of all real numbers.\n\nf(x) = x⁴/4 − 2x³/3 − 3x²/2 + 1\n\nWhich of the following statements is/are TRUE?",
+     "options": [
+      "x = 0 is a local maximum of f",
+      "x = 3 is a local minimum of f",
+      "x = −1 is a local maximum of f",
+      "x = 0 is a local minimum of f"
+     ],
+     "answer": "A;B",
+     "explanation": "f′(x) = x³ − 2x² − 3x = x(x − 3)(x + 1), so the stationary points are 0, 3 and −1. f″(x) = 3x² − 4x − 3. At 0, f″ = −3 < 0, a local maximum. At 3, f″ = 27 − 12 − 3 = 12 > 0, a local minimum. At −1, f″ = 3 + 4 − 3 = 4 > 0, a local minimum, not a maximum. So A and B are true.",
+     "source": "https://db.gateoverflow.in/422922/gate-ds%26ai-2024-question-40"
+    },
+    {
+     "year": 2023,
+     "type": "msq",
+     "q": "Let f(x) = x³ + 15x² − 33x − 36 be a real-valued function. Which of the following statements is/are TRUE?",
+     "options": [
+      "f(x) does not have a local maximum.",
+      "f(x) has a local maximum.",
+      "f(x) does not have a local minimum.",
+      "f(x) has a local minimum."
+     ],
+     "answer": "B;D",
+     "explanation": "f′(x) = 3x² + 30x − 33 = 3(x² + 10x − 11) = 3(x + 11)(x − 1). So the stationary points are −11 and 1. f″(x) = 6x + 30. At −11, f″ = −36 < 0, a local maximum. At 1, f″ = 36 > 0, a local minimum. The answer is B and D.",
+     "source": "https://gateoverflow.in/399293/gate-cse-2023-question-18"
+    },
+    {
+     "year": 2020,
+     "type": "mcq",
+     "q": "Consider the functions\n\nI. e⁻ˣ\n\nII. x² − sin x\n\nIII. √(x³ + 1)\n\nWhich of the above functions is/are increasing everywhere in [0, 1]?",
+     "options": [
+      "III only",
+      "II only",
+      "II and III only",
+      "I and III only"
+     ],
+     "answer": "A",
+     "explanation": "I: the derivative −e⁻ˣ is always negative, so e⁻ˣ decreases. II: the derivative 2x − cos x equals −1 at x = 0, so the function decreases near 0 and is not increasing on all of [0, 1]. III: the derivative 3x²/(2√(x³ + 1)) is at least 0 and positive for x > 0, so it increases on [0, 1]. The answer is III only.",
+     "source": "https://gateoverflow.in/333230/gate-cse-2020-question-1"
+    }
+   ]
+  },
+  {
+   "id": "calc-integration",
+   "title": "Integration and Definite Integrals",
+   "summary": "Antiderivatives, the fundamental theorem of calculus, substitution and integration by parts, properties of definite integrals such as symmetry and the King's rule, improper integrals, and areas. The CSE syllabus lists integration, and GATE asks a definite integral almost every year.",
+   "syllabusPoints": [
+    "Calculus: Limits, continuity and differentiability. Maxima and minima. Mean value theorem. Integration."
+   ],
+   "sections": [
+    {
+     "heading": "Antiderivatives and the fundamental theorem",
+     "body": "An **antiderivative** of f is a function F whose derivative is f. We write ∫ f(x) dx = F(x) + C, where C is any constant, because constants vanish when differentiated.\n\nThe **definite integral** ∫ from a to b of f(x) dx is the signed area between the graph of f and the x-axis from a to b. Area above the axis counts positive, area below counts negative.\n\n**Fundamental theorem of calculus, part 1.** If F is any antiderivative of f, then\n\n∫ from a to b of f(x) dx = F(b) − F(a).\n\n**Part 2.** If G(x) = ∫ from a to x of f(t) dt, then G′(x) = f(x). Integrating and then differentiating gives back the original function.\n\n**With variable limits (Leibniz rule).** d/dx of ∫ from u(x) to v(x) of f(t) dt equals f(v(x))·v′(x) − f(u(x))·u′(x).\n\n**Worked example.** Find d/dx of ∫ from 0 to x² of sin t dt.\n\nThe upper limit is v(x) = x², so the answer is sin(x²)·2x."
+    },
+    {
+     "heading": "Standard integrals and simple rules",
+     "body": "| Function | Integral |\n|---|---|\n| xⁿ, with n ≠ −1 | xⁿ⁺¹/(n + 1) |\n| 1/x | ln|x| |\n| eˣ | eˣ |\n| aˣ | aˣ/ln a |\n| sin x | −cos x |\n| cos x | sin x |\n| sec²x | tan x |\n| 1/(1 + x²) | tan⁻¹ x |\n| 1/√(1 − x²) | sin⁻¹ x |\n\nEach answer gets + C for an indefinite integral.\n\n**Linearity.** ∫ (a·f + b·g) = a·∫f + b·∫g.\n\n**Worked example.** Evaluate ∫ from 1 to 2 of (3x² + 1/x) dx.\n\nStep 1: an antiderivative is x³ + ln x.\n\nStep 2: at x = 2 it is 8 + ln 2. At x = 1 it is 1 + 0 = 1.\n\nStep 3: subtract: 7 + ln 2 ≈ 7.693.\n\n**Worked example.** Evaluate ∫ from 0 to π of sin x dx.\n\nAn antiderivative is −cos x. That gives −cos π − (−cos 0) = 1 + 1 = 2. The area under one arch of the sine curve is exactly 2."
+    },
+    {
+     "heading": "Substitution",
+     "body": "Substitution reverses the chain rule. When the integrand contains a function and its derivative, set u equal to the inner function.\n\n**Steps.**\n\n1. Choose u = g(x), usually the inner part of a composition.\n2. Compute du = g′(x) dx.\n3. Rewrite everything in terms of u, including the limits for a definite integral.\n4. Integrate in u.\n\n**Worked example 1.** ∫ from 0 to 1 of 2x·e^(x²) dx.\n\nLet u = x², so du = 2x dx. When x = 0, u = 0, and when x = 1, u = 1. The integral becomes ∫ from 0 to 1 of eᵘ du = e − 1 ≈ 1.718.\n\n**Worked example 2.** ∫ from 0 to π/2 of sin x·cos x dx.\n\nLet u = sin x, du = cos x dx. Limits: u from 0 to 1. The integral is ∫ from 0 to 1 of u du = 1/2.\n\n**Worked example 3.** ∫ of f′(x)/f(x) dx = ln|f(x)| + C. So ∫ from 0 to 1 of 2x/(1 + x²) dx = ln(1 + x²) from 0 to 1 = ln 2 ≈ 0.693.\n\n**Always change the limits** when you change the variable, or substitute back before evaluating. Mixing old limits with the new variable is a classic error."
+    },
+    {
+     "heading": "Integration by parts",
+     "body": "Integration by parts reverses the product rule:\n\n∫ u dv = u·v − ∫ v du.\n\nChoose u to be the part that gets simpler when differentiated. A common order of preference for u is **LIATE**: Logarithms, Inverse trig, Algebraic (powers of x), Trigonometric, Exponential.\n\n**Worked example 1.** ∫ from 0 to 1 of x·eˣ dx.\n\nStep 1: u = x, dv = eˣ dx. So du = dx and v = eˣ.\n\nStep 2: ∫ x·eˣ dx = x·eˣ − ∫ eˣ dx = x·eˣ − eˣ = eˣ(x − 1).\n\nStep 3: from 0 to 1: e¹(0) − e⁰(−1) = 0 + 1 = 1.\n\n**Worked example 2.** ∫ from 1 to e of ln x dx.\n\nStep 1: u = ln x, dv = dx. So du = dx/x and v = x.\n\nStep 2: ∫ ln x dx = x·ln x − ∫ x·(1/x) dx = x·ln x − x.\n\nStep 3: from 1 to e: (e·1 − e) − (1·0 − 1) = 0 + 1 = 1.\n\n**Worked example 3.** ∫ from 0 to π of x·sin x dx.\n\nu = x, dv = sin x dx, so v = −cos x. The integral is [−x·cos x] from 0 to π + ∫ from 0 to π of cos x dx = (−π·(−1) − 0) + 0 = π.\n\n**Repeated parts.** For x²·eˣ, apply parts twice. The result is eˣ(x² − 2x + 2) + C."
+    },
+    {
+     "heading": "Properties of definite integrals",
+     "body": "These properties often make a hard-looking integral trivial.\n\n1. ∫ from a to a of f = 0, and ∫ from b to a of f = −∫ from a to b of f.\n2. ∫ from a to b = ∫ from a to c + ∫ from c to b, for any c. Use this to split at points where a piecewise or absolute-value function changes form.\n3. **Odd and even functions on symmetric limits.** If f is odd, f(−x) = −f(x), then ∫ from −a to a of f = 0. If f is even, f(−x) = f(x), then ∫ from −a to a of f = 2∫ from 0 to a of f.\n4. **The King's rule.** ∫ from a to b of f(x) dx = ∫ from a to b of f(a + b − x) dx.\n5. **Periodic functions.** If f has period T, the integral over any interval of length T is the same.\n\n**Worked example 1.** ∫ from −1 to 1 of (x³ + x·cos x + 2) dx.\n\nx³ and x·cos x are odd, so they contribute 0. The constant 2 gives 2 × 2 = 4. The answer is 4.\n\n**Worked example 2.** I = ∫ from 0 to π/2 of sin x/(sin x + cos x) dx.\n\nBy the King's rule, replacing x with π/2 − x swaps sin and cos: I = ∫ from 0 to π/2 of cos x/(cos x + sin x) dx. Adding the two forms: 2I = ∫ from 0 to π/2 of 1 dx = π/2. So I = π/4 ≈ 0.785.\n\n**Worked example 3.** ∫ from 0 to 2 of |x − 1| dx.\n\nSplit at 1. From 0 to 1, |x − 1| = 1 − x, giving 1/2. From 1 to 2, it is x − 1, giving 1/2. Total: 1."
+    },
+    {
+     "heading": "Improper integrals and areas",
+     "body": "An integral is **improper** when a limit is infinite or the function blows up inside the range. It is defined as a limit, and it **converges** if that limit is finite.\n\n**Worked example 1.** ∫ from 0 to ∞ of e⁻ˣ dx = lim (b → ∞) [−e⁻ˣ] from 0 to b = lim (1 − e⁻ᵇ) = 1.\n\n**Worked example 2.** ∫ from 1 to ∞ of 1/x² dx = lim (b → ∞) [−1/x] from 1 to b = 1.\n\n**The p-test.**\n\n- ∫ from 1 to ∞ of 1/xᵖ dx converges exactly when p > 1.\n- ∫ from 0 to 1 of 1/xᵖ dx converges exactly when p < 1.\n\nSo ∫ from 1 to ∞ of 1/x dx diverges, because ln x grows without limit, while ∫ from 0 to 1 of 1/√x dx = 2 converges.\n\n**Gaussian and gamma integrals** appear in DA probability questions: ∫ from −∞ to ∞ of e^(−x²) dx = √π, and ∫ from 0 to ∞ of xⁿe⁻ˣ dx = n! for whole numbers n.\n\n**Area between curves.** The area between y = f(x) and y = g(x) from a to b, where f ≥ g, is ∫ from a to b of (f − g) dx.\n\n**Worked example 3.** Find the area between y = x and y = x².\n\nThey meet where x = x², at x = 0 and x = 1. On [0, 1], x ≥ x². Area = ∫ from 0 to 1 of (x − x²) dx = 1/2 − 1/3 = 1/6."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- A definite integral gives signed area. To get total area, split where the function changes sign and add absolute values.\n- ∫ 1/x dx is ln|x|, not x⁰/0.\n- When substituting, change the limits too.\n- Integration by parts: choose u so that du is simpler. Choosing u = eˣ for x·eˣ makes it worse.\n- Odd function on symmetric limits gives 0. Check for odd parts before integrating anything.\n- The King's rule with a + b − x is powerful whenever the integrand has a matching pair like sin and cos.\n- ∫ from 1 to ∞ of 1/x diverges, but ∫ from 1 to ∞ of 1/x² converges.\n- d/dx of ∫ from 0 to x² of f(t) dt is f(x²)·2x. Do not forget the chain factor."
+    }
+   ],
+   "keyPoints": [
+    "∫ from a to b of f = F(b) − F(a), where F′ = f.",
+    "d/dx ∫ from u(x) to v(x) of f(t) dt = f(v)·v′ − f(u)·u′.",
+    "Substitution reverses the chain rule; change the limits.",
+    "By parts: ∫ u dv = uv − ∫ v du; choose u by LIATE.",
+    "Odd f on [−a, a] integrates to 0; even f gives twice the integral on [0, a].",
+    "King's rule: ∫ from a to b of f(x) = ∫ from a to b of f(a + b − x).",
+    "∫ from 0 to ∞ of e⁻ˣ = 1; ∫ from 0 to ∞ of xⁿe⁻ˣ = n!; ∫ e^(−x²) over R = √π.",
+    "p-test: ∫ from 1 to ∞ of 1/xᵖ converges iff p > 1.",
+    "∫ from 0 to π of sin x = 2; ∫ from 0 to 1 of x·eˣ = 1; ∫ from 1 to e of ln x = 1."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Fundamental theorem of calculus",
+     "url": "https://en.wikipedia.org/wiki/Fundamental_theorem_of_calculus"
+    },
+    {
+     "title": "Wikipedia – Integration by parts",
+     "url": "https://en.wikipedia.org/wiki/Integration_by_parts"
+    },
+    {
+     "title": "Wikipedia – Integration by substitution",
+     "url": "https://en.wikipedia.org/wiki/Integration_by_substitution"
+    },
+    {
+     "title": "Wikipedia – Improper integral",
+     "url": "https://en.wikipedia.org/wiki/Improper_integral"
+    },
+    {
+     "title": "GATE Overflow – questions tagged definite-integral",
+     "url": "https://gateoverflow.in/tag/definite-integral"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "Evaluate ∫ from 0 to 1 of x²·eˣ dx. Give the answer to three decimal places.",
+     "options": [],
+     "answer": "0.717 to 0.719",
+     "explanation": "Integrating by parts twice gives the antiderivative eˣ(x² − 2x + 2). At x = 1 this is e(1 − 2 + 2) = e. At x = 0 it is 1·2 = 2. So the integral is e − 2 ≈ 0.718."
+    },
+    {
+     "type": "nat",
+     "q": "Evaluate ∫ from −2 to 2 of (x⁵ + 3x² − x·cos x) dx.",
+     "options": [],
+     "answer": "16",
+     "explanation": "x⁵ and x·cos x are odd functions, so on the symmetric interval from −2 to 2 they integrate to 0. The even part 3x² gives 2 × ∫ from 0 to 2 of 3x² dx = 2 × 8 = 16."
+    },
+    {
+     "type": "nat",
+     "q": "Evaluate ∫ from 0 to π/2 of √(sin x)/(√(sin x) + √(cos x)) dx. Give the answer to two decimal places.",
+     "options": [],
+     "answer": "0.78 to 0.79",
+     "explanation": "Call it I. By the King's rule, replacing x with π/2 − x swaps sin and cos, so I also equals the integral of √(cos x)/(√(cos x) + √(sin x)). Adding the two forms gives 2I = ∫ from 0 to π/2 of 1 dx = π/2. So I = π/4 ≈ 0.785."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of the following improper integrals converges?",
+     "options": [
+      "∫ from 1 to ∞ of 1/x dx",
+      "∫ from 1 to ∞ of 1/√x dx",
+      "∫ from 0 to 1 of 1/x² dx",
+      "∫ from 1 to ∞ of 1/x³ dx"
+     ],
+     "answer": "D",
+     "explanation": "By the p-test, ∫ from 1 to ∞ of 1/xᵖ converges only when p > 1. So A with p = 1 and B with p = 1/2 diverge, and D with p = 3 converges to 1/2. For ∫ from 0 to 1 of 1/xᵖ, convergence needs p < 1, so C with p = 2 diverges. Only D converges."
+    },
+    {
+     "type": "nat",
+     "q": "Let G(x) = ∫ from 1 to x² of ln t dt. What is G′(2)? Give the answer to two decimal places.",
+     "options": [],
+     "answer": "5.54 to 5.56",
+     "explanation": "By the Leibniz rule, G′(x) = ln(x²)·2x. At x = 2 this is ln 4 × 4 = 1.3863 × 4 ≈ 5.545."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "msq",
+     "q": "For a real number a, let I(a) = ∫ from −1 to 1 of (3x² − ax + 1) dx. Which of the following statements is/are true?",
+     "options": [
+      "The value of I(a) is independent of the value of a",
+      "The value of I(a) can vary with the value of a",
+      "There exists a ∈ (−∞, +∞) such that I(a) is a positive real number",
+      "There exists a ∈ (−∞, +∞) such that I(a) is a negative real number"
+     ],
+     "answer": "A;C",
+     "explanation": "The term −ax is an odd function, so over the symmetric interval from −1 to 1 it integrates to 0. The rest gives ∫ from −1 to 1 of (3x² + 1) dx = [x³ + x] from −1 to 1 = 2 − (−2) = 4. So I(a) = 4 for every a. It is independent of a and always positive, never negative. The answer is A and C.",
+     "source": "https://gateoverflow.in/523129/gate-cse-2026-set-2-question-17"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "mcq",
+     "q": "The value of x such that x > 1, satisfying the equation ∫ from 1 to x of t·ln t dt = 1/4, is",
+     "options": [
+      "√e",
+      "e",
+      "e²",
+      "e − 1"
+     ],
+     "answer": "A",
+     "explanation": "Integrate by parts with u = ln t and dv = t dt: ∫ t·ln t dt = (t²/2)·ln t − t²/4. From 1 to x this is (x²/2)·ln x − x²/4 + 1/4. Setting it equal to 1/4 gives (x²/2)·ln x = x²/4. Divide by x²/2: ln x = 1/2. So x = e^(1/2) = √e.",
+     "source": "https://gateoverflow.in/460833/gate-cse-2025-set-2-question-2"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "Let f(x) be a continuous function from ℝ to ℝ such that f(x) = 1 − f(2 − x). Which one of the following options is the CORRECT value of ∫ from 0 to 2 of f(x) dx?",
+     "options": [
+      "0",
+      "1",
+      "2",
+      "−1"
+     ],
+     "answer": "B",
+     "explanation": "Call the integral I. By the King's rule, I = ∫ from 0 to 2 of f(2 − x) dx. Add the two forms: 2I = ∫ from 0 to 2 of [f(x) + f(2 − x)] dx. The given relation says f(x) + f(2 − x) = 1. So 2I = ∫ from 0 to 2 of 1 dx = 2, and I = 1.",
+     "source": "https://gateoverflow.in/422891/gate-cse-2024-set-2-question-6"
+    },
+    {
+     "year": 2023,
+     "type": "nat",
+     "q": "The value of the definite integral\n\n∫ from −3 to 3 ∫ from −2 to 2 ∫ from −1 to 1 of (4x²y − z³) dz dy dx\n\nis ________. (Rounded off to the nearest integer)",
+     "options": [],
+     "answer": "0",
+     "explanation": "Split the integrand into 4x²y and −z³. The term 4x²y is odd in y, and y runs over the symmetric interval from −2 to 2, so its integral is 0. The term −z³ is odd in z, and z runs from −1 to 1, so its integral is 0 too. The whole integral is 0.",
+     "source": "https://gateoverflow.in/399290/gate-cse-2023-question-21"
+    },
+    {
+     "year": 2018,
+     "type": "nat",
+     "q": "The value of ∫ from 0 to π/4 of x·cos(x²) dx correct to three decimal places (assuming that π = 3.14) is ________.",
+     "options": [],
+     "answer": "0.288 to 0.289",
+     "explanation": "Substitute u = x², so du = 2x dx and x dx = du/2. The limits become 0 and (π/4)² = (0.785)² ≈ 0.6162. The integral is (1/2)·∫ from 0 to 0.6162 of cos u du = (1/2)·sin(0.6162). sin(0.6162) ≈ 0.578. Half of that is about 0.289.",
+     "source": "https://gateoverflow.in/204090/gate-cse-2018-question-16"
+    }
+   ]
+  }
+ ]
+}

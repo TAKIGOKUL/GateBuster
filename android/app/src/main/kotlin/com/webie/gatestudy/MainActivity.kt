@@ -1,9 +1,11 @@
 package com.webie.gatestudy
 
 import android.app.ActivityManager
+import android.app.DownloadManager
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -16,7 +18,10 @@ import io.flutter.plugin.common.MethodChannel
  *  - focus lock: startLockTask / stopLockTask (screen pinning; the system's own
  *    escape gesture stays available) and isInLockTask,
  *  - study calls: showing over the lock screen while the incoming-call screen
- *    is up, and asking the system to dismiss the keyguard on Accept.
+ *    is up, and asking the system to dismiss the keyguard on Accept,
+ *  - the Kokoro voice download: handed to Android's DownloadManager, which keeps
+ *    going when the app is minimised or closed, shows its own progress
+ *    notification, and resumes by itself after a dropped connection.
  */
 class MainActivity : FlutterActivity() {
     companion object {
@@ -106,6 +111,60 @@ class MainActivity : FlutterActivity() {
                             window.addFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD)
                         }
                     }
+                    result.success(null)
+                }
+                "downloadStart" -> {
+                    try {
+                        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                        val name = call.argument<String>("file") ?: "download.bin"
+                        // An old copy would make DownloadManager pick another name.
+                        getExternalFilesDir(null)?.let { java.io.File(it, name).delete() }
+                        val req = DownloadManager.Request(Uri.parse(call.argument<String>("url")))
+                            .setTitle(call.argument<String>("title") ?: "Download")
+                            .setDescription(call.argument<String>("description") ?: "")
+                            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+                            .setAllowedOverMetered(true)
+                            .setAllowedOverRoaming(true)
+                            .setDestinationInExternalFilesDir(this, null, name)
+                        result.success(dm.enqueue(req))
+                    } catch (e: Exception) {
+                        result.success(null)
+                    }
+                }
+                "downloadStatus" -> {
+                    val id = (call.argument<Number>("id") ?: -1).toLong()
+                    val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                    try {
+                        dm.query(DownloadManager.Query().setFilterById(id)).use { c ->
+                            if (c == null || !c.moveToFirst()) {
+                                result.success(mapOf("status" to "missing"))
+                                return@use
+                            }
+                            val status = when (c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))) {
+                                DownloadManager.STATUS_SUCCESSFUL -> "done"
+                                DownloadManager.STATUS_FAILED -> "failed"
+                                DownloadManager.STATUS_PAUSED -> "paused"
+                                DownloadManager.STATUS_PENDING -> "pending"
+                                else -> "running"
+                            }
+                            val local = c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI))
+                            result.success(mapOf(
+                                "status" to status,
+                                "got" to c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)),
+                                "total" to c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)),
+                                "reason" to c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON)),
+                                "path" to (local?.let { Uri.parse(it).path })
+                            ))
+                        }
+                    } catch (e: Exception) {
+                        result.success(mapOf("status" to "missing"))
+                    }
+                }
+                "downloadCancel" -> {
+                    try {
+                        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                        dm.remove((call.argument<Number>("id") ?: -1).toLong())
+                    } catch (_: Exception) {}
                     result.success(null)
                 }
                 else -> result.notImplemented()

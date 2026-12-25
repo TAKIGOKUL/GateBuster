@@ -4,17 +4,20 @@ import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as so;
 
+import '../native_bridge.dart';
 import 'kokoro_engine.dart';
 
 KokoroEngine createKokoroEngine() =>
-    defaultTargetPlatform == TargetPlatform.android ? _KokoroAndroid() : _NotHere();
+    defaultTargetPlatform == TargetPlatform.android && !Platform.environment.containsKey('FLUTTER_TEST')
+        ? _KokoroAndroid()
+        : _NotHere();
 
-/// Desktop builds and tests: no Kokoro.
+/// Desktop builds and widget tests: no Kokoro.
 class _NotHere extends KokoroEngine {
   _NotHere() : super.base();
   @override
@@ -46,8 +49,6 @@ class _KokoroAndroid extends KokoroEngine {
   KokoroState _state = KokoroState.missing;
   double _progress = 0;
   String? _error;
-  http.Client? _client;
-  bool _cancel = false;
 
   _Worker? _worker;
   Future<_Worker?>? _starting;
@@ -81,10 +82,25 @@ class _KokoroAndroid extends KokoroEngine {
         Directory('$d/espeak-ng-data').existsSync();
   }
 
+  static const _idKey = 'kokoro_download_id';
+  Timer? _poll;
+  int? _id;
+  bool _unpacking = false;
+
   @override
   Future<void> init() async {
     try {
-      _set(await _installed() ? KokoroState.ready : KokoroState.missing);
+      if (await _installed()) return _set(KokoroState.ready);
+      // A download that was started earlier keeps running in Android's
+      // DownloadManager even if the app was closed: pick it up again.
+      final prefs = await SharedPreferences.getInstance();
+      _id = prefs.getInt(_idKey);
+      if (_id != null) {
+        _set(KokoroState.downloading);
+        _startPolling();
+      } else {
+        _set(KokoroState.missing);
+      }
     } catch (_) {
       _set(KokoroState.missing);
     }
@@ -93,60 +109,101 @@ class _KokoroAndroid extends KokoroEngine {
   @override
   Future<void> download() async {
     if (_state == KokoroState.downloading || _state == KokoroState.ready) return;
-    _cancel = false;
     _progress = 0;
     _set(KokoroState.downloading);
-    final root = await _root();
-    await root.create(recursive: true);
-    final archive = File('${root.path}/$_modelName.tar.bz2');
-    try {
-      final client = _client = http.Client();
-      final res = await client.send(http.Request('GET', Uri.parse(_modelUrl)));
-      if (res.statusCode != 200) throw HttpException('HTTP ${res.statusCode}');
-      final total = res.contentLength ?? KokoroEngine.downloadMb * 1024 * 1024;
-      final sink = archive.openWrite();
-      var got = 0;
-      var lastNotify = 0.0;
-      await for (final chunk in res.stream) {
-        if (_cancel) break;
-        sink.add(chunk);
-        got += chunk.length;
-        _progress = (got / total).clamp(0.0, 0.99);
-        if (_progress - lastNotify > 0.01) {
-          lastNotify = _progress;
-          notifyListeners();
+    final id = await NativeBridge.downloadStart(
+      url: _modelUrl,
+      file: '$_modelName.tar.bz2',
+      title: 'Kokoro voice for Gate Blaster',
+      description: 'Soft read-aloud voice, about ${KokoroEngine.downloadMb} MB',
+    );
+    if (id == null) {
+      return _set(KokoroState.failed, error: "The download couldn't start. Try again.");
+    }
+    _id = id;
+    (await SharedPreferences.getInstance()).setInt(_idKey, id);
+    _startPolling();
+  }
+
+  void _startPolling() {
+    _poll?.cancel();
+    _poll = Timer.periodic(const Duration(milliseconds: 800), (_) => _check());
+    _check();
+  }
+
+  Future<void> _forget() async {
+    _poll?.cancel();
+    _poll = null;
+    _id = null;
+    (await SharedPreferences.getInstance()).remove(_idKey);
+  }
+
+  Future<void> _check() async {
+    final id = _id;
+    if (id == null || _unpacking) return;
+    final st = await NativeBridge.downloadStatus(id);
+    switch (st['status']) {
+      case 'done':
+        _unpacking = true;
+        _poll?.cancel();
+        await _unpack(st['path'] as String?);
+        _unpacking = false;
+      case 'failed':
+        await NativeBridge.downloadCancel(id);
+        await _forget();
+        _set(KokoroState.failed, error: 'The download stopped. Check the connection and try again.');
+      case 'missing':
+        // Removed from the system's download list (or cancelled there).
+        await _forget();
+        _set(await _installed() ? KokoroState.ready : KokoroState.missing);
+      default:
+        final got = (st['got'] as num?)?.toDouble() ?? 0;
+        var total = (st['total'] as num?)?.toDouble() ?? -1;
+        if (total <= 0) total = KokoroEngine.downloadMb * 1024 * 1024.0;
+        final p = (got / total).clamp(0.0, 0.99);
+        // Paused means Android is waiting for a connection; it resumes by itself.
+        final waiting = st['status'] == 'paused';
+        if ((p - _progress).abs() > 0.004 || waiting != _waiting || _state != KokoroState.downloading) {
+          _progress = p;
+          _waiting = waiting;
+          _set(KokoroState.downloading);
         }
-      }
-      await sink.close();
-      client.close();
-      _client = null;
-      if (_cancel) {
-        if (archive.existsSync()) archive.deleteSync();
-        _set(KokoroState.missing);
-        return;
-      }
-      // Unpack off the UI thread.
+    }
+  }
+
+  bool _waiting = false;
+
+  /// True while Android waits for a connection to carry on the download.
+  @override
+  bool get waitingForNetwork => _state == KokoroState.downloading && _waiting;
+
+  Future<void> _unpack(String? path) async {
+    final id = _id;
+    try {
+      if (path == null || !File(path).existsSync()) throw const FileSystemException('missing');
+      final root = await _root();
+      await root.create(recursive: true);
       final out = root.path;
-      final path = archive.path;
       await Isolate.run(() => extractFileToDisk(path, out));
-      archive.deleteSync();
       _progress = 1;
-      _set(await _installed() ? KokoroState.ready : KokoroState.failed,
-          error: await _installed() ? null : 'The voice files were incomplete. Try the download again.');
-    } catch (e) {
-      _client?.close();
-      _client = null;
-      try {
-        if (archive.existsSync()) archive.deleteSync();
-      } catch (_) {}
-      _set(KokoroState.failed, error: 'The download stopped. Check the connection and try again.');
+      final ok = await _installed();
+      _set(ok ? KokoroState.ready : KokoroState.failed,
+          error: ok ? null : 'The voice files were incomplete. Try the download again.');
+    } catch (_) {
+      _set(KokoroState.failed, error: "The voice couldn't be unpacked. Try the download again.");
+    } finally {
+      if (id != null) await NativeBridge.downloadCancel(id); // also deletes the archive
+      await _forget();
     }
   }
 
   @override
   Future<void> cancelDownload() async {
-    _cancel = true;
-    _client?.close();
+    final id = _id;
+    if (id != null) await NativeBridge.downloadCancel(id);
+    await _forget();
+    _progress = 0;
+    _set(KokoroState.missing);
   }
 
   @override
@@ -240,6 +297,7 @@ class _KokoroAndroid extends KokoroEngine {
 
   @override
   void dispose() {
+    _poll?.cancel();
     _player.dispose();
     _worker?.close();
     super.dispose();

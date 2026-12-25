@@ -208,6 +208,14 @@ class TtsService extends ChangeNotifier {
                     quality: quality, network: network, notInstalled: notInstalled, android: _android, offline: offline)));
           }
           if (list.isNotEmpty) {
+            // Only English (India) device voices are offered. A device with
+            // none keeps its other English voices so read-aloud still works.
+            final india = list.where((v) => v.locale.toLowerCase().replaceAll('_', '-').startsWith('en-in')).toList();
+            if (india.isNotEmpty) {
+              list
+                ..clear()
+                ..addAll(india);
+            }
             list.sort((a, b) => b.score != a.score ? b.score.compareTo(a.score) : a.name.compareTo(b.name));
             voices = list;
             break;

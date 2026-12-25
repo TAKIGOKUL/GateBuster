@@ -1,0 +1,656 @@
+{
+ "id": "os",
+ "exam": "CSE",
+ "title": "Operating System",
+ "topics": [
+  {
+   "id": "os-memory",
+   "title": "Memory Management: Allocation, Paging, TLB and Segmentation",
+   "summary": "How the OS places processes in physical memory, from contiguous partitions with first, best and worst fit to paging with page tables, TLBs and multilevel tables, and segmentation. GATE asks address splitting, page table sizes, number of levels, TLB effective access time and fit-strategy reasoning.",
+   "syllabusPoints": [
+    "Memory management and virtual memory."
+   ],
+   "sections": [
+    {
+     "heading": "Logical and physical addresses",
+     "body": "A program works with **logical addresses**, also called virtual addresses. The memory hardware works with **physical addresses**. The **memory management unit**, or MMU, translates each logical address into a physical one on every access.\n\nBinding a program to real addresses can happen at three times:\n\n- **Compile time:** the compiler writes fixed physical addresses. The program must always load at the same place.\n- **Load time:** the loader adjusts addresses when the program is loaded.\n- **Execution time:** translation happens on every access, so the process can be moved while running. This needs hardware, the MMU, and is what modern systems do.\n\nThe simplest MMU uses two registers. The **relocation register**, or base, is added to every logical address, and the **limit register** is checked first: if the logical address is not less than the limit, the hardware traps to the OS with an addressing error. This protects processes from each other.\n\n**What the MMU does in a paging system:** it looks up the page table to translate the address, and it raises a trap when the page table entry is invalid (a page fault) or when the access breaks a protection bit, such as a write to a read-only page. Creating and filling page tables is the OS's job, not the MMU's."
+    },
+    {
+     "heading": "Contiguous allocation and the fit strategies",
+     "body": "In **contiguous allocation**, each process gets one continuous block of physical memory.\n\nWith **fixed partitions**, memory is cut into blocks in advance. A process smaller than its partition wastes the leftover inside it. This waste inside an allocated block is **internal fragmentation**.\n\nWith **variable partitions**, each process gets exactly what it needs from a free region called a **hole**. Over time memory becomes a patchwork of small holes. When there is enough free memory in total but no single hole is big enough, that is **external fragmentation**. It can be fixed by **compaction**, which slides processes together, but that is slow and needs execution-time binding.\n\nTo choose a hole for a new process:\n\n- **First fit:** scan from the start and take the first hole big enough. Fast.\n- **Next fit:** like first fit, but continue scanning from where the last search stopped.\n- **Best fit:** take the smallest hole that is big enough. It leaves the smallest leftover, which is often too small to use.\n- **Worst fit:** take the largest hole, hoping the leftover is still useful.\n\n**Key fact.** Best fit picks the smallest hole that fits, so the hole it leaves is never larger than the hole any other strategy leaves. Other strategies may happen to pick the same hole, so comparisons like \"always larger\" are usually false.\n\n**Worked example.** Holes of 20, 4, 25, 18, 7, 9, 15 and 12 KB. Process P1 of 16 KB, then P2 of 9 KB, arrive. With best fit:\n\n1. For 16 KB, the holes that fit are 20, 25 and 18. The smallest is 18, leaving a 2 KB hole.\n2. For 9 KB, the 9 KB hole is an exact fit, leaving nothing.\n3. The holes are now 20, 4, 25, 2, 7, 15 and 12. Three of them, 4, 2 and 7, are smaller than 8 KB.\n\nWith first fit, P1 would take the 20 KB hole, leaving 4, and P2 would take the 25 KB hole, leaving 16."
+    },
+    {
+     "heading": "Paging and address splitting",
+     "body": "**Paging** removes external fragmentation. Logical memory is cut into fixed-size **pages**, and physical memory into **frames** of the same size. Any page can go in any frame. A per-process **page table** records which frame holds each page. The only waste is internal fragmentation in the last page, on average half a page per process.\n\nA logical address is split into a **page number** p and an **offset** d.\n\n- If the page size is 2ᵈ bytes, the low d bits are the offset.\n- The remaining high bits are the page number.\n\nThe physical address is the frame number followed by the same offset: physical address = frame × page size + offset.\n\n**Worked example.** Page size 2 KB = 2048 bytes. Pages 0, 1, 2 and 3 are in frames 1, 3, 2 and 0. Find the physical address for logical address 2500.\n\n1. Page number = ⌊2500 / 2048⌋ = 1.\n2. Offset = 2500 − 2048 = 452.\n3. Page 1 is in frame 3.\n4. Physical address = 3 × 2048 + 452 = 6144 + 452 = 6596.\n\n**Sizes to remember.**\n\n- Number of pages = logical address space / page size.\n- Number of frames = physical memory / page size.\n- Bits for a frame number = log₂(number of frames).\n- Page table size = number of pages × size of one entry.\n\n**Worked example.** 40-bit virtual addresses, 16 KB pages, 48-bit entries, one-level table.\n\n1. Offset bits = log₂(16 K) = 14.\n2. Number of pages = 2⁴⁰ / 2¹⁴ = 2²⁶.\n3. Each entry is 48 bits = 6 bytes.\n4. Table size = 2²⁶ × 6 bytes = 64 × 2²⁰ × 6 bytes = 384 MB.\n\nA page table entry usually holds the frame number plus a **valid bit**, protection bits, a **dirty bit** (page was written) and a **reference bit** (page was used recently)."
+    },
+    {
+     "heading": "The TLB and effective access time",
+     "body": "With the page table in memory, every data access needs two memory accesses: one for the page table entry, one for the data. To avoid this, the MMU has a small, fast, fully associative cache of recent translations called the **translation lookaside buffer**, or TLB. It compares the page number with all its entries in parallel.\n\n- **TLB hit:** the frame number comes straight from the TLB.\n- **TLB miss:** walk the page table in memory, then put the translation in the TLB.\n\n**Effective access time with one-level paging.** Let the TLB lookup take t, a memory access take m, and the hit ratio be h.\n\nEAT = h·(t + m) + (1 − h)·(t + 2m)\n\nIf the TLB time is ignored or overlapped, EAT = h·m + (1 − h)·2m.\n\n**Worked example.** m = 100 ns, t = 10 ns, h = 0.9.\n\n- Hit: 10 + 100 = 110 ns.\n- Miss: 10 + 100 + 100 = 210 ns.\n- EAT = 0.9 × 110 + 0.1 × 210 = 99 + 21 = 120 ns.\n\nWith k levels of page tables, a miss costs k memory accesses for the walk plus one for the data: miss time = t + (k + 1)·m.\n\n**TLB reach** is how much memory the TLB can map at once: number of entries × page size. With 128 entries and 8 KB pages, the reach is 128 × 8 KB = 1 MB. If memory is addressed by 4-byte words, that is 2²⁰ / 4 = 2¹⁸ words that can be accessed without a TLB miss.\n\n**TLB entry size.** An entry stores the page number (as a tag), the frame number, and some extra bits such as a process ID and control bits. Add the bit counts, round up to whole bytes, and multiply by the number of entries to get the TLB size.\n\nOn a context switch, the TLB must be flushed, unless each entry carries a process ID, often called an address space identifier."
+    },
+    {
+     "heading": "Multilevel, hashed and inverted page tables",
+     "body": "A one-level table for a large address space is huge. With 32-bit addresses, 4 KB pages and 4-byte entries, it has 2²⁰ entries and takes 4 MB per process, even if the process uses little memory. Three ideas shrink this.\n\n**Multilevel paging.** Page the page table itself. The page number is split into several indexes. The first index picks an entry in the outer table, which points to an inner table, and so on. Only inner tables that are actually used need to exist.\n\n**How many levels?** Usually each table must fit in one page.\n\n1. Entries per table = page size / entry size. If that is 2ˣ, each level uses x bits of the address.\n2. Page number bits = address bits − offset bits.\n3. Levels = ⌈page number bits / x⌉.\n\n**Worked example.** 57-bit virtual address, 4 KB pages, 8-byte entries.\n\n1. Offset = 12 bits, so the page number is 57 − 12 = 45 bits.\n2. Entries per table = 4096 / 8 = 512 = 2⁹, so 9 bits per level.\n3. Levels = ⌈45 / 9⌉ = 5.\n\n**Worked example.** 32-bit address, two levels, 4 KB pages, 8-byte inner entries. An inner table fits in one page, so it has 4096 / 8 = 512 entries and uses 9 bits. The offset uses 12 bits. The outer index gets 32 − 9 − 12 = 11 bits.\n\n**Hashed page tables.** Hash the page number into a table whose buckets hold linked lists of (page, frame) pairs. Pages that collide sit in the same chain, so the lookup time depends on the position in the chain.\n\n**Inverted page tables.** Keep one table for the whole system, with one entry per physical frame, saying which process and page live there. This saves a lot of memory, but finding a page means searching the table, so lookup time is not the same for every address. A hash table is often added to speed it up."
+    },
+    {
+     "heading": "Segmentation",
+     "body": "**Segmentation** divides a program into logical units of different sizes, such as code, data, stack and heap, matching how the programmer thinks. A logical address is a pair (segment number s, offset d).\n\nEach process has a **segment table**. Each entry holds a **base**, the starting physical address, and a **limit**, the segment length. The hardware does this:\n\n1. Look up entry s.\n2. If d ≥ limit, trap with a segmentation fault.\n3. Otherwise the physical address is base + d.\n\n**Worked example.** Segment 2 has base 4300 and limit 400. The address (2, 53) gives 4300 + 53 = 4353. The address (2, 450) has offset 450 ≥ 400, so it traps.\n\nSegmentation makes sharing and protection natural, since a whole code segment can be shared or marked read-only. But segments have different sizes, so it suffers from **external fragmentation**, just like variable partitions.\n\n**Segmentation with paging** combines both: each segment is itself paged, so segments need not be contiguous in memory. The Intel x86 design is the classic example.\n\n| Scheme | Internal fragmentation | External fragmentation |\n|---|---|---|\n| Fixed partitions | Yes | No |\n| Variable partitions | No | Yes |\n| Paging | Yes, last page only | No |\n| Segmentation | No | Yes |\n| Segmented paging | Yes, small | No |"
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Count offset bits from the page size, and frame bits from the physical memory size. Do not mix virtual and physical sizes.\n- Units: KB, MB and GB are powers of 2 here, and check whether memory is byte addressable or word addressable.\n- Page table size uses the number of **virtual** pages; the inverted table size uses the number of **physical** frames.\n- A TLB miss in k-level paging costs k extra memory accesses, not one.\n- Best fit never leaves a bigger hole than first fit, but worst fit can leave the same hole as first fit, so \"always larger\" is false.\n- The OS builds page tables; the MMU translates and raises traps.\n- Paging has no external fragmentation; segmentation has no internal fragmentation.\n- When asked for the number of levels, round up."
+    }
+   ],
+   "keyPoints": [
+    "Physical address = frame number × page size + offset.",
+    "Number of pages = virtual space / page size; page table size = pages × entry size.",
+    "EAT with TLB = h·(t + m) + (1 − h)·(t + 2m) for one-level paging.",
+    "A TLB miss with k-level paging costs k + 1 memory accesses.",
+    "TLB reach = TLB entries × page size.",
+    "Levels of paging = ⌈page number bits / log₂(page size / entry size)⌉.",
+    "Inverted page table: one entry per frame; saves space but lookup time varies.",
+    "Best fit leaves the smallest leftover; fixed partitions cause internal fragmentation, variable partitions external.",
+    "Segmentation uses base and limit; offset ≥ limit traps."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – GATE CSE 2023 Question 48 (levels of paging)",
+     "url": "https://gateoverflow.in/399263/gate-cse-2023-question-48"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2022 Question 28 (TLB and inverted page tables)",
+     "url": "https://gateoverflow.in/371908/gate-cse-2022-question-28"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2026 Set 2 Question 44 (TLB reach and size)",
+     "url": "https://gateoverflow.in/523102/gate-cse-2026-set-2-question-44"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2020 Question 11 (fit strategies)",
+     "url": "https://gateoverflow.in/333220/gate-cse-2020-question-11"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A system has 32-bit virtual addresses, 8 KB pages and 4-byte page table entries. What is the size of a one-level page table, in MB?",
+     "options": [],
+     "answer": "2",
+     "explanation": "8 KB is 2¹³ bytes, so the offset uses 13 bits. The page number uses 32 − 13 = 19 bits, so there are 2¹⁹ pages. Each entry is 4 bytes. The table size is 2¹⁹ × 4 = 2²¹ bytes, which is 2 MB."
+    },
+    {
+     "type": "nat",
+     "q": "Memory access takes 80 ns and a TLB lookup takes 20 ns. The TLB hit ratio is 0.8 and a one-level page table is used. What is the effective memory access time in ns?",
+     "options": [],
+     "answer": "116",
+     "explanation": "On a hit, we pay the TLB lookup and one memory access: 20 + 80 = 100 ns. On a miss, we pay the lookup, one access for the page table and one for the data: 20 + 80 + 80 = 180 ns. EAT = 0.8 × 100 + 0.2 × 180 = 80 + 36 = 116 ns."
+    },
+    {
+     "type": "nat",
+     "q": "A machine has 48-bit virtual addresses, 4 KB pages and 8-byte page table entries. Each page table must fit in one page. How many levels of paging are needed?",
+     "options": [],
+     "answer": "4",
+     "explanation": "The offset uses 12 bits, so the page number uses 48 − 12 = 36 bits. One page holds 4096 / 8 = 512 = 2⁹ entries, so each level uses 9 bits. The number of levels is ⌈36 / 9⌉ = 4."
+    },
+    {
+     "type": "mcq",
+     "q": "Holes of 10, 4, 20, 18, 7 and 9 KB exist in that order. A 12 KB request arrives. Which hole is chosen by first fit, best fit and worst fit respectively?",
+     "options": [
+      "20, 18, 20",
+      "10, 18, 20",
+      "20, 20, 18",
+      "18, 18, 20"
+     ],
+     "answer": "A",
+     "explanation": "First fit scans in order. 10 and 4 are too small, and 20 is the first hole that fits, so first fit picks 20. Best fit picks the smallest hole that fits; the holes that fit are 20 and 18, so it picks 18. Worst fit picks the largest hole, which is 20. So the answer is 20, 18, 20."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about memory management are TRUE?",
+     "options": [
+      "Paging eliminates external fragmentation",
+      "Segmentation eliminates internal fragmentation",
+      "An inverted page table has one entry per virtual page",
+      "A TLB is searched associatively"
+     ],
+     "answer": "A;B;D",
+     "explanation": "Any free frame can hold any page, so paging never has unusable gaps between allocations, and A is true. A segment is given exactly the length it needs, so there is no internal waste, and B is true. An inverted page table has one entry per physical frame, not per virtual page, so C is false. A TLB compares the page number with all entries at once, which is an associative search, so D is true."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "nat",
+     "q": "A system has a Translation Lookaside Buffer (TLB) that has a reach of 1 MB. TLB reach is defined as the total amount of physical memory that can be accessed through the TLB entries. The paging system uses pages of size 4 KB. The virtual address space is 64 GB and physical address space is 1 GB. If each TLB entry stores a 4-bit process id, page number, frame number, and a 2-bit control field, then the size of the TLB (in bytes) is ______. (answer in integer)\n\nNote: 1 K = 2¹⁰, 1 M = 2²⁰, 1 G = 2³⁰",
+     "options": [],
+     "answer": "1536",
+     "explanation": "The number of TLB entries is the reach divided by the page size: 2²⁰ / 2¹² = 2⁸ = 256. The virtual space is 2³⁶ bytes, so there are 2³⁶ / 2¹² = 2²⁴ pages, and the page number needs 24 bits. The physical space is 2³⁰ bytes, so there are 2¹⁸ frames, and the frame number needs 18 bits. One entry is 4 + 24 + 18 + 2 = 48 bits, which is 6 bytes. The TLB size is 256 × 6 = 1536 bytes.",
+     "source": "https://gateoverflow.in/523102/gate-cse-2026-set-2-question-44"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider contiguous allocation of physical memory to processes using a variable partitioning scheme. There are 8 holes in the memory of sizes 20 KB, 4 KB, 25 KB, 18 KB, 7 KB, 9 KB, 15 KB, and 12 KB. No two holes are adjacent. Two processes P1 and P2 of sizes 16 KB and 9 KB, respectively, arrive in that order and are allocated memory using the best-fit allocation strategy. After allocating space to P1 and P2, the number of holes of size less than 8 KB is ______. (answer in integer)\n\nNote: 1 K = 2¹⁰",
+     "options": [],
+     "answer": "3",
+     "explanation": "For P1 of 16 KB, the holes big enough are 20, 25 and 18 KB. Best fit picks the smallest, 18 KB, leaving a 2 KB hole. For P2 of 9 KB, the 9 KB hole fits exactly and disappears. The holes left are 20, 4, 25, 2, 7, 15 and 12 KB. Those smaller than 8 KB are 4, 2 and 7. So the answer is 3.",
+     "source": "https://gateoverflow.in/523101/gate-cse-2026-set-2-question-45"
+    },
+    {
+     "year": 2025,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider a computer system with a 32-bit logical address space that uses a two-level hierarchical paging scheme with a page size of 4096 bytes. A logical address is divided into a b-bit index to the outer page table, an offset within the page of the inner page table, and an offset within the desired page. Each entry of the inner page table is 8 bytes. All the pages in the system have the same size. The value of b is ______. (Answer in integer)",
+     "options": [],
+     "answer": "11",
+     "explanation": "The page size is 4096 = 2¹² bytes, so the offset within the page uses 12 bits. An inner page table fills one page, so it holds 2¹² / 2³ = 2⁹ entries. That means the inner index uses 9 bits. The three parts add up to 32 bits, so b = 32 − 9 − 12 = 11.",
+     "source": "https://gateoverflow.in/460845/gate-cse-2025-set-2-question-48"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider a memory management system that uses a page size of 2 KB. Assume that both the physical and virtual addresses start from 0. Assume that the pages 0, 1, 2, and 3 are stored in the page frames 1, 3, 2, and 0, respectively. The physical address (in decimal format) corresponding to the virtual address 2500 (in decimal format) is ______.",
+     "options": [],
+     "answer": "6596",
+     "explanation": "The page size is 2 KB, which is 2048 bytes. The page number is ⌊2500 / 2048⌋ = 1. The offset is 2500 − 2048 = 452. Page 1 is stored in frame 3. So the physical address is 3 × 2048 + 452 = 6144 + 452 = 6596.",
+     "source": "https://gateoverflow.in/422790/gate-cse-2024-set-1-question-52"
+    },
+    {
+     "year": 2023,
+     "type": "nat",
+     "q": "Consider a computer system with 57-bit virtual addressing using multi-level tree-structured page tables with L levels for virtual to physical address translation. The page size is 4 KB (1 KB = 1024 B) and a page table entry at any of the levels occupies 8 bytes. The value of L is ______.",
+     "options": [],
+     "answer": "5",
+     "explanation": "A 4 KB page needs a 12-bit offset. The remaining 57 − 12 = 45 bits form the page number. One page holds 4096 / 8 = 512 = 2⁹ entries, so each level of the tree uses 9 bits. The number of levels is 45 / 9 = 5.",
+     "source": "https://gateoverflow.in/399263/gate-cse-2023-question-48"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "Which one of the following statements is FALSE?",
+     "options": [
+      "The TLB performs an associative search in parallel on all its valid entries using page number of incoming virtual address.",
+      "If the virtual address of a word given by CPU has a TLB hit, but the subsequent search for the word results in a cache miss, then the word will always be present in the main memory.",
+      "The memory access time using a given inverted page table is always same for all incoming virtual addresses.",
+      "In a system that uses hashed page tables, if two distinct virtual addresses V1 and V2 map to the same value while hashing, then the memory access time of these addresses will not be the same."
+     ],
+     "answer": "C",
+     "explanation": "A TLB is an associative memory that compares the page number with all valid entries at once, so A is true. A TLB hit means the page has a frame in main memory, so after a cache miss the word is still found in main memory, and B is true. An inverted page table has one entry per frame, so finding a page means searching it, and the search may stop early or late, so the time is not always the same. That makes C false. In a hashed table, colliding addresses sit in one chain, and the one further down the chain takes longer, so D is true. The answer is C.",
+     "source": "https://gateoverflow.in/371908/gate-cse-2022-question-28"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider a three-level page table to translate a 39-bit virtual address to a physical address as shown below:\n\n| Level 1 offset | Level 2 offset | Level 3 offset | Page offset |\n|---|---|---|---|\n| 9 bits | 9 bits | 9 bits | 12 bits |\n\nThe page size is 4 KB (1 KB = 2¹⁰ bytes) and page table entry size at every level is 8 bytes. A process P is currently using 2 GB (1 GB = 2³⁰ bytes) virtual memory which is mapped to 2 GB of physical memory. The minimum amount of memory required for the page table of P across all levels is ______ KB.",
+     "options": [],
+     "answer": "4108",
+     "explanation": "Each table has 2⁹ entries of 8 bytes, so every table is exactly 4 KB. The process uses 2 GB, which is 2³¹ / 2¹² = 2¹⁹ pages. One level 3 table maps 2⁹ pages, so we need 2¹⁹ / 2⁹ = 2¹⁰ = 1024 level 3 tables. One level 2 table points to 2⁹ level 3 tables, so we need 1024 / 512 = 2 level 2 tables. One level 1 table is enough to point to those 2. The total is 1 + 2 + 1024 = 1027 tables, and 1027 × 4 KB = 4108 KB.",
+     "source": "https://gateoverflow.in/357489/gate-cse-2021-set-2-question-48"
+    },
+    {
+     "year": 2020,
+     "type": "mcq",
+     "q": "Consider allocation of memory to a new process. Assume that none of the existing holes in the memory will exactly fit the process's memory requirement. Hence, a new hole of smaller size will be created if allocation is made in any of the existing holes. Which one of the following statements is TRUE?",
+     "options": [
+      "The hole created by first fit is always larger than the hole created by next fit.",
+      "The hole created by worst fit is always larger than the hole created by first fit.",
+      "The hole created by best fit is never larger than the hole created by first fit.",
+      "The hole created by next fit is never larger than the hole created by best fit."
+     ],
+     "answer": "C",
+     "explanation": "Best fit picks the smallest hole that is big enough, so the leftover it creates is the smallest possible. Any other strategy picks a hole at least as big, so its leftover is at least as big. Hence the hole from best fit is never larger than the hole from first fit, and C is true. First fit and next fit depend on where the scan starts, so neither is always larger, and A is false. Worst fit and first fit can pick the very same hole, so worst fit's hole is not always strictly larger, and B is false. Next fit can pick a big hole while best fit picks a tight one, so D is false.",
+     "source": "https://gateoverflow.in/333220/gate-cse-2020-question-11"
+    },
+    {
+     "year": 2019,
+     "type": "mcq",
+     "q": "Assume that in a certain computer, the virtual addresses are 64 bits long and the physical addresses are 48 bits long. The memory is word addressible. The page size is 8 kB and the word size is 4 bytes. The Translation Look-aside Buffer (TLB) in the address translation path has 128 valid entries. At most how many distinct virtual addresses can be translated without any TLB miss?",
+     "options": [
+      "16 × 2¹⁰",
+      "256 × 2¹⁰",
+      "4 × 2²⁰",
+      "8 × 2²⁰"
+     ],
+     "answer": "B",
+     "explanation": "Each TLB entry maps one whole page. A page is 8 kB, and a word is 4 bytes, so one page holds 2¹³ / 2² = 2¹¹ words. Memory is word addressable, so each word is one address. With 128 = 2⁷ entries, the TLB covers 2⁷ × 2¹¹ = 2¹⁸ addresses. 2¹⁸ = 256 × 2¹⁰, which is option B. The address widths are not needed.",
+     "source": "https://gateoverflow.in/302815/gate-cse-2019-question-33"
+    },
+    {
+     "year": 2016,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider a computer system with 40-bit virtual addressing and page size of sixteen kilobytes. If the computer system has a one-level page table per process and each page table entry requires 48 bits, then the size of the per-process page table is ______ megabytes.",
+     "options": [],
+     "answer": "384",
+     "explanation": "Sixteen kilobytes is 2¹⁴ bytes, so the offset uses 14 bits. The number of pages is 2⁴⁰ / 2¹⁴ = 2²⁶. Each entry is 48 bits, which is 6 bytes. The table size is 2²⁶ × 6 bytes. Since 2²⁶ = 64 × 2²⁰, that is 64 × 6 = 384 MB.",
+     "source": "https://gateoverflow.in/39690/gate-cse-2016-set-1-question-47"
+    }
+   ]
+  },
+  {
+   "id": "os-virtual-memory",
+   "title": "Virtual Memory: Demand Paging and Page Replacement",
+   "summary": "How demand paging lets a process run with only part of it in memory, what a page fault costs, the replacement policies FIFO, optimal and LRU with Belady's anomaly, and thrashing with the working set. GATE asks fault counting on reference strings, effective access time with page faults, and fault counts for array loops.",
+   "syllabusPoints": [
+    "Memory management and virtual memory."
+   ],
+   "sections": [
+    {
+     "heading": "Demand paging and the page fault",
+     "body": "**Virtual memory** lets a process use an address space larger than physical memory. Only the pages it is using right now need to be in RAM; the rest wait on disk in the **swap space**, also called the backing store.\n\nWith **demand paging**, a page is loaded only when it is first touched. Each page table entry has a **valid bit**. If the bit says the page is not in memory, the access causes a **page fault**, which traps into the OS. The OS then:\n\n1. Checks that the address is legal. If not, it kills the process.\n2. Finds a free frame, or picks a victim frame using the replacement policy.\n3. If the victim page is **dirty**, meaning it was changed since it was loaded, writes it back to disk first.\n4. Reads the wanted page from disk into the frame. The process is blocked during this, and another process runs.\n5. Updates the page table and sets the valid bit.\n6. Restarts the instruction that caused the fault.\n\n**Pure demand paging** starts a process with no pages in memory at all, so its very first instruction faults.\n\nThe **dirty bit** saves work: a clean page can be thrown away, because the disk copy is still correct. Only dirty pages need writing back.\n\n**Locality of reference** is why this works. Programs tend to reuse recent addresses (temporal locality) and nearby addresses (spatial locality), so a small set of pages serves most accesses."
+    },
+    {
+     "heading": "Effective access time with page faults",
+     "body": "Let the memory access time be m, the page fault service time be s, and the page fault rate be p, a number between 0 and 1.\n\n**Effective access time:** EAT = (1 − p)·m + p·s\n\nBecause s is in milliseconds and m in nanoseconds, even a tiny p makes a big difference.\n\n**Worked example.** m = 200 ns, s = 8 ms = 8,000,000 ns, and one access in 1000 faults, so p = 0.001.\n\n- EAT = 0.999 × 200 + 0.001 × 8,000,000\n- = 199.8 + 8000\n- ≈ 8200 ns.\n\nThe fault rate of 0.1% made memory about 40 times slower.\n\n**Finding the fault rate from a measured time.** If the measured average is X, a normal access is M and a faulting access is D, then X = (1 − p)·M + p·D. Rearranging: X = M + p·(D − M), so p = (X − M) / (D − M).\n\n**Dirty pages.** If a fraction d of the replaced pages are dirty, a fault costs more: s = (1 − d)·(read time) + d·(write time + read time). Read each question for whether the given service time already includes this.\n\n**Adding the TLB.** A full model has three cases: TLB hit, TLB miss but page in memory, and page fault. Multiply each case's time by its probability and add."
+    },
+    {
+     "heading": "FIFO, optimal and LRU",
+     "body": "When no frame is free, the OS must evict a page. A good policy evicts a page that will not be needed soon.\n\n**FIFO** evicts the page that has been in memory longest. It is simple, but it may throw out a page that is used all the time.\n\n**Optimal (OPT, also called MIN)** evicts the page whose next use is farthest in the future, or never. It gives the fewest faults possible, but it needs to know the future, so it is used only as a yardstick.\n\n**LRU, least recently used,** evicts the page whose last use is longest ago. It looks backward instead of forward, and works well because of locality.\n\n**Worked example.** Reference string 7, 0, 1, 2, 0, 3, 0, 4, 2, 3 with 3 frames.\n\n**FIFO:**\n\n1. 7, 0, 1: three faults. Frames 7, 0, 1.\n2. 2: fault, evict 7 (oldest). Frames 0, 1, 2.\n3. 0: hit.\n4. 3: fault, evict 0. Frames 1, 2, 3.\n5. 0: fault, evict 1. Frames 2, 3, 0.\n6. 4: fault, evict 2. Frames 3, 0, 4.\n7. 2: fault, evict 3. Frames 0, 4, 2.\n8. 3: fault, evict 0. Frames 4, 2, 3.\n\nFIFO faults: 3 + 1 + 1 + 1 + 1 + 1 + 1 = 9.\n\n**Optimal:**\n\n1. 7, 0, 1: three faults.\n2. 2: fault. Next uses: 7 never, 0 soon, 1 never. Evict 7 (either 7 or 1 works). Frames 0, 1, 2.\n3. 0: hit.\n4. 3: fault. Next uses: 0 at position 7, 1 never, 2 at position 9. Evict 1. Frames 0, 2, 3.\n5. 0: hit.\n6. 4: fault. Next uses: 0 never, 2 next, 3 after. Evict 0. Frames 4, 2, 3.\n7. 2: hit. 3: hit.\n\nOptimal faults: 3 + 1 + 1 + 1 = 6.\n\n**LRU:**\n\n1. 7, 0, 1: three faults.\n2. 2: fault, evict 7 (least recent). Frames 0, 1, 2.\n3. 0: hit. Now 1 is least recent.\n4. 3: fault, evict 1. Frames 0, 2, 3.\n5. 0: hit. Now 2 is least recent.\n6. 4: fault, evict 2. Frames 0, 3, 4.\n7. 2: fault, evict 3. Frames 0, 4, 2.\n8. 3: fault, evict 0. Frames 4, 2, 3.\n\nLRU faults: 3 + 1 + 1 + 1 + 1 + 1 = 8.\n\n**Variants GATE has asked.** A policy that can see only the next few references acts like optimal inside that window and evicts any page that does not appear in the window first. Always apply the rule exactly as the question defines it."
+    },
+    {
+     "heading": "Belady's anomaly and stack algorithms",
+     "body": "You would expect more frames to mean fewer faults. For FIFO this is not always true. **Belady's anomaly** is when adding frames increases the number of faults.\n\n**Classic example.** Reference string 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 with FIFO.\n\n- With 3 frames, there are 9 faults.\n- With 4 frames, there are 10 faults.\n\n**Stack algorithms** never show the anomaly. A policy is a stack algorithm if the set of pages in memory with n frames is always a subset of the set with n + 1 frames. LRU and optimal are stack algorithms. FIFO is not, and neither are some frequency-based policies.\n\n**Approximating LRU.** Exact LRU needs a timestamp or a stack update on every access, which is too slow in hardware. Real systems use the **reference bit**, set by hardware on each access.\n\n- **Second chance, or clock:** keep the pages in a circle with a moving hand. At the hand, if the reference bit is 1, clear it and move on, giving the page a second chance. If it is 0, evict that page. If all bits are 1, it becomes FIFO.\n- **Enhanced second chance** also looks at the dirty bit and prefers to evict pages that are both unreferenced and clean.\n- **LFU** evicts the least frequently used page, and **MFU** evicts the most frequently used one. Both are rarely used.\n\n**Counting faults with distinct pages.** With n frames and k distinct pages in the string, there are at least k faults, because each page must be loaded once. If n ≥ k, every policy gives exactly k faults."
+    },
+    {
+     "heading": "Frames, thrashing and the working set",
+     "body": "**Allocating frames.** Each process needs some minimum number of frames, set by the instruction set: an instruction that touches several pages must have all of them in memory at once. Beyond that, frames can be shared equally or in proportion to process size. **Global replacement** lets a process take a frame from any process; **local replacement** limits it to its own frames.\n\n**Thrashing** happens when the processes together need more frames than exist. Each process keeps faulting, evicting pages that another process, or itself, will need right away. The CPU sits idle waiting for the disk. The scheduler sees low CPU use and admits more processes, which makes it worse. Throughput collapses.\n\n**The working set** of a process is the set of distinct pages it touched in the last Δ references, where Δ is a chosen window. If the sum of all working set sizes exceeds the number of frames, thrashing is likely, so the OS should suspend some processes.\n\n**Page fault frequency** control is a simpler idea: if a process faults too often, give it more frames; if it faults rarely, take some away.\n\n**Signs of thrashing:** very high disk activity on the paging device, low CPU utilisation, and a high page fault rate. The fix is to reduce the degree of multiprogramming, not to add processes."
+    },
+    {
+     "heading": "Page faults from array loops",
+     "body": "GATE often asks how many page faults a loop over a 2-D array causes. The key is how the array is laid out. C stores arrays in **row-major order**: row 0 first, then row 1, and so on.\n\n**Worked example.** int A[128][128], with 4-byte ints and 512-byte pages, so one page holds 128 ints, which is exactly one row. The process has only one frame for A, and A is not in memory at the start.\n\n**Row by row:**\n\n```c\nfor (i = 0; i < 128; i++)\n    for (j = 0; j < 128; j++)\n        A[i][j] = 0;\n```\n\nEach row is touched completely before moving on, so each page faults once. That is 128 faults.\n\n**Column by column:**\n\n```c\nfor (j = 0; j < 128; j++)\n    for (i = 0; i < 128; i++)\n        A[i][j] = 0;\n```\n\nConsecutive accesses jump from one row to the next, so each access is on a different page. With one frame, every access faults: 128 × 128 = 16,384 faults.\n\n**Steps for such questions:**\n\n1. Work out how many elements fit in one page.\n2. Work out which page each access falls on.\n3. Count when the page changes and the needed page is not in a frame.\n4. If there are enough frames to hold all the pages of one column pass, faults drop back to the number of pages."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- EAT = (1 − p)·m + p·s. Convert ms and ns to the same unit before adding.\n- Page fault rate p = (X − M) / (D − M).\n- The first reference to each distinct page always faults, unless the question says pages are already loaded.\n- For optimal, evict the page used farthest in the future; a page never used again is the best victim.\n- For LRU, look backward; for optimal, look forward.\n- Belady's anomaly can happen with FIFO, never with LRU or optimal.\n- Thrashing is cured by reducing the number of processes.\n- Only a dirty victim needs writing back to disk.\n- C arrays are row-major; column-wise loops over large arrays can fault on every access."
+    }
+   ],
+   "keyPoints": [
+    "A page fault traps to the OS, which loads the page from disk and restarts the instruction.",
+    "EAT = (1 − p)·m + p·s; page fault rate p = (X − M)/(D − M).",
+    "Optimal evicts the page used farthest in the future; it gives the fewest faults.",
+    "LRU evicts the page used longest ago; FIFO evicts the oldest loaded page.",
+    "Belady's anomaly: FIFO can fault more with more frames. LRU and optimal never do.",
+    "Only dirty pages must be written back when evicted.",
+    "Thrashing: processes spend more time paging than running; reduce multiprogramming.",
+    "Working set: distinct pages used in the last Δ references.",
+    "Row-major arrays: row-wise loops fault once per page, column-wise loops may fault on every access."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – questions tagged page-fault",
+     "url": "https://gateoverflow.in/tag/page-fault?start=0"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2018 Question 10 (page fault rate)",
+     "url": "https://gateoverflow.in/204084/gate-cse-2018-question-10"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2025 Set 1 Question 44 (limited look-ahead optimal)",
+     "url": "https://gateoverflow.in/460036/gate-cse-2025-set-1-question-44"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2023 Question 47 (page faults for an array loop)",
+     "url": "https://gateoverflow.in/399264/gate-cse-2023-question-47"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A process uses the reference string 1, 2, 3, 1, 4, 5, 2, 1 with 3 frames, initially empty. How many page faults occur with LRU replacement?",
+     "options": [],
+     "answer": "7",
+     "explanation": "1, 2 and 3 fault, giving 3 faults. 1 is a hit. 4 faults and evicts the least recent page, 2, leaving 1, 3, 4. 5 faults and evicts 3, leaving 1, 4, 5. 2 faults and evicts 1, leaving 4, 5, 2. 1 faults and evicts 4, leaving 5, 2, 1. The total is 3 + 1 + 1 + 1 + 1 = 7."
+    },
+    {
+     "type": "nat",
+     "q": "Memory access takes 100 ns and servicing a page fault takes 10 ms. What is the largest page fault rate, as a number of faults per million accesses, that keeps the effective access time at or below 200 ns? Ignore the time for the normal access on a fault.",
+     "options": [],
+     "answer": "10",
+     "explanation": "Let p be the fault rate. EAT = (1 − p) × 100 + p × 10,000,000 ns. Setting this to 200 gives 100 − 100p + 10,000,000p = 200. So 9,999,900p = 100, and p is about 0.00001. That is 10 faults per million accesses."
+    },
+    {
+     "type": "mcq",
+     "q": "Which page replacement policy can suffer from Belady's anomaly?",
+     "options": [
+      "Optimal",
+      "LRU",
+      "FIFO",
+      "None of these"
+     ],
+     "answer": "C",
+     "explanation": "Optimal and LRU are stack algorithms: the pages held with n frames are always a subset of those held with n + 1 frames, so more frames can never cause more faults. FIFO is not a stack algorithm, and the string 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 gives 9 faults with 3 frames but 10 with 4. The answer is C."
+    },
+    {
+     "type": "nat",
+     "q": "Using optimal page replacement with 3 frames, initially empty, how many page faults occur for the reference string 2, 3, 2, 1, 5, 2, 4, 5, 3, 2, 5, 2?",
+     "options": [],
+     "answer": "6",
+     "explanation": "2 and 3 fault, then 2 hits, then 1 faults, giving 3 faults with frames 2, 3, 1. 5 faults: the next uses are 2 soon, 3 at position 9, and 1 never, so evict 1. Frames 2, 3, 5. 2 hits. 4 faults: next uses are 2 at position 10, 3 at position 9 and 5 at position 8, so evict 2, the farthest. Frames 4, 3, 5. 5 hits, 3 hits. 2 faults: 4 is never used again, so evict 4. Frames 2, 3, 5. 5 hits, 2 hits. The total is 3 + 1 + 1 + 1 = 6."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following are signs of, or remedies for, thrashing?",
+     "options": [
+      "Low CPU utilisation with high paging disk activity",
+      "Increasing the degree of multiprogramming as a remedy",
+      "Suspending some processes as a remedy",
+      "Very low page fault rate"
+     ],
+     "answer": "A;C",
+     "explanation": "During thrashing, processes keep waiting for pages, so the CPU is idle while the paging disk is busy; A is a sign. Adding processes makes the shortage of frames worse, so B is not a remedy. Suspending processes frees frames for the others, so C is a remedy. Thrashing means a very high fault rate, not a low one, so D is wrong. The answer is A and C."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "nat",
+     "q": "The optimal page replacement algorithm (OPT) chooses a page for replacement that will not be used for the longest period of time in the future, which requires the operating system to know all future page references. Suppose the operating system can correctly predict only the next 4 page references (including the current page) at the time of allocating a frame to a page.\n\nA process accesses the pages in the following order of page numbers:\n\n1, 3, 2, 4, 2, 3, 1, 2, 4, 3, 1, 4\n\nIf the system has three memory frames that are initially empty, the number of page faults that will occur during the execution of the process is ______. (Answer in integer)",
+     "options": [],
+     "answer": "6",
+     "explanation": "The first three references, 1, 3 and 2, fill the empty frames, giving 3 faults. The reference to 4 faults; the window of the next 4 references is 4, 2, 3, 1, and among 1, 3 and 2 the page used farthest ahead is 1, so 1 is evicted. Frames are 4, 3, 2. The next 2 and 3 are hits. The reference to 1 faults; the window is 1, 2, 4, 3, and among 4, 3 and 2 the farthest is 3, so 3 is evicted. Frames are 4, 1, 2. The next 2 and 4 are hits. The reference to 3 faults; the window is 3, 1, 4, and page 2 does not appear in it, so 2 is evicted. Frames are 4, 1, 3. The last 1 and 4 are hits. Total faults are 3 + 1 + 1 + 1 = 6.",
+     "source": "https://gateoverflow.in/460036/gate-cse-2025-set-1-question-44"
+    },
+    {
+     "year": 2023,
+     "type": "nat",
+     "q": "Consider a two-dimensional array D in the C programming language, which is stored in row-major order. Demand paging is used for allocating memory and each physical page frame holds 512 elements of D. The Least Recently Used (LRU) page-replacement policy is used by the operating system. A total of 30 physical page frames are allocated to a process which executes the following code snippet. No other process runs concurrently. Assume that the array D was not in physical memory to begin with and is not referenced before this code runs.\n\n```c\nint D[128][128];\nfor (int i = 0; i < 128; i++)\n    for (int j = 0; j < 128; j++)\n        D[j][i] *= 10;\n```\n\nThe number of page faults generated during the execution of this code snippet is ______.",
+     "options": [],
+     "answer": "4096",
+     "explanation": "The array has 128 × 128 = 16384 elements, and a frame holds 512, so the array spans 32 pages. With row-major storage, each page holds 512 / 128 = 4 rows. The inner loop changes j, the row, so for a fixed i it walks down a column and touches all 32 pages in order. The process has only 30 frames. With LRU and a cyclic walk over 32 pages, the page needed next is always the one evicted longest ago, so every new page faults. That is 32 faults for each value of i. Over 128 values of i, the total is 32 × 128 = 4096.",
+     "source": "https://gateoverflow.in/399264/gate-cse-2023-question-47"
+    },
+    {
+     "year": 2022,
+     "type": "nat",
+     "q": "Consider a demand paging system with four page frames (initially empty) and LRU page replacement policy. For the following page reference string\n\n7, 2, 7, 3, 2, 5, 3, 4, 6, 7, 7, 1, 5, 6, 1\n\nthe page fault rate, defined as the ratio of number of page faults to the number of memory accesses (rounded off to one decimal place) is ______.",
+     "options": [],
+     "answer": "0.6",
+     "explanation": "7 and 2 fault, 7 hits, 3 faults, 2 hits, and 5 faults, filling the four frames with 4 faults so far. 3 hits. 4 faults and evicts the least recent page, 7. 6 faults and evicts 2. 7 faults and evicts 5. The next 7 hits. 1 faults and evicts 3. 5 faults and evicts 4. 6 and 1 hit. That is 9 faults out of 15 references. The rate is 9/15 = 0.6.",
+     "source": "https://gateoverflow.in/371882/gate-cse-2022-question-54"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "msq",
+     "q": "In the context of operating systems, which of the following statements is/are correct with respect to paging?",
+     "options": [
+      "Paging helps solve the issue of external fragmentation",
+      "Page size has no impact on internal fragmentation",
+      "Paging incurs memory overheads",
+      "Multi-level paging is necessary to support pages of different sizes"
+     ],
+     "answer": "A;C",
+     "explanation": "All pages and frames have the same size, so any free frame can hold any page, and there is no external fragmentation. So A is correct. The last page of a process is usually only partly used, and a bigger page wastes more, so page size does affect internal fragmentation, and B is wrong. Page tables themselves take memory, so C is correct. Multi-level paging is a way to shrink page tables; it is not required for supporting different page sizes, so D is wrong. The answer is A and C.",
+     "source": "https://gateoverflow.in/357441/gate-cse-2021-set-1-question-11"
+    },
+    {
+     "year": 2018,
+     "type": "mcq",
+     "q": "Consider a process executing on an operating system that uses demand paging. The average time for a memory access in the system is M units if the corresponding memory page is available in memory, and D units if the memory access causes a page fault. It has been experimentally measured that the average time taken for a memory access in the process is X units.\n\nWhich one of the following is the correct expression for the page fault rate experienced by the process?",
+     "options": [
+      "(D − M) / (X − M)",
+      "(X − M) / (D − M)",
+      "(D − X) / (D − M)",
+      "(X − M) / (D − X)"
+     ],
+     "answer": "B",
+     "explanation": "Let p be the page fault rate. The average access time is (1 − p)·M + p·D, and this equals X. Expanding gives X = M + p·(D − M). Subtract M from both sides to get X − M = p·(D − M). Divide by D − M to get p = (X − M)/(D − M). That is option B.",
+     "source": "https://gateoverflow.in/204084/gate-cse-2018-question-10"
+    },
+    {
+     "year": 2017,
+     "set": 1,
+     "type": "mcq",
+     "q": "Recall that Belady's anomaly is that the page-fault rate may increase as the number of allocated frames increases. Now, consider the following statements:\n\nS1: Random page replacement algorithm (where a page chosen at random is replaced) suffers from Belady's anomaly.\n\nS2: LRU page replacement algorithm suffers from Belady's anomaly.\n\nWhich of the following is CORRECT?",
+     "options": [
+      "S1 is true, S2 is true",
+      "S1 is true, S2 is false",
+      "S1 is false, S2 is true",
+      "S1 is false, S2 is false"
+     ],
+     "answer": "B",
+     "explanation": "Only algorithms that are not stack algorithms can show Belady's anomaly. A stack algorithm always keeps, with k frames, a subset of the pages it would keep with k + 1 frames, so more frames can never mean more faults. LRU is a stack algorithm, so S2 is false. Random replacement has no such guarantee; for example, its random choices can match exactly what FIFO would evict, and FIFO shows the anomaly. So random replacement can suffer from it, and S1 is true. The answer is B.",
+     "source": "https://gateoverflow.in/118323/gate-cse-2017-set-1-question-40"
+    },
+    {
+     "year": 2016,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider a computer system with ten physical page frames. The system is provided with an access sequence (a₁, a₂, …, a₂₀, a₁, a₂, …, a₂₀), where each aᵢ is a distinct virtual page number. The difference in the number of page faults between the last-in-first-out page replacement policy and the optimal page replacement policy is ______.",
+     "options": [],
+     "answer": "1",
+     "explanation": "Under last-in-first-out, a₁ to a₁₀ fill the frames with 10 faults. Each of a₁₁ to a₂₀ faults and replaces the page loaded just before it, so after the first pass the frames hold a₁ to a₉ and a₂₀, with 20 faults so far. In the second pass, a₁ to a₉ hit. Then a₁₀ faults and replaces a₂₀, and each of a₁₁ to a₂₀ faults and replaces the one before it, which is 11 more faults. LIFO gives 31 faults. Under optimal, each of a₁₁ to a₂₀ evicts the page needed farthest in the future, so the first pass also ends with a₁ to a₉ and a₂₀ in memory after 20 faults. In the second pass, a₁ to a₉ hit, and a₁₀ to a₁₉ fault, 10 faults, each evicting a page never needed again while keeping a₂₀. Then a₂₀ hits. Optimal gives 30 faults. The difference is 31 − 30 = 1.",
+     "source": "https://gateoverflow.in/39711/gate-cse-2016-set-1-question-49"
+    }
+   ]
+  },
+  {
+   "id": "os-files-io",
+   "title": "File Systems, Disk Scheduling and I/O",
+   "summary": "How files and directories are organised, the contiguous, linked, FAT and indexed (inode) allocation methods with maximum file size calculations, free space management, disk access time, and the disk scheduling policies FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK. GATE asks inode size questions, disk head movement counts and allocation trade-offs.",
+   "syllabusPoints": [
+    "File systems.",
+    "CPU and I/O scheduling."
+   ],
+   "sections": [
+    {
+     "heading": "Files and directories",
+     "body": "A **file** is a named collection of related data kept on secondary storage. The OS keeps **attributes** for each file: name, type, size, location on disk, protection bits, owner and timestamps. In Unix these live in a structure called the **inode**; the directory entry only maps a name to an inode number.\n\n**Basic operations:** create, open, read, write, seek (reposition), close, delete and truncate. Opening a file puts an entry in the **open file table**, so later reads need not search the directory again. A per-process table points into a system-wide table that holds the current file position and a count of how many processes have the file open.\n\n**Access methods.**\n\n- **Sequential:** read records in order, like a tape.\n- **Direct, or random:** jump to any block number.\n- **Indexed:** an index points to blocks, for fast lookup by key.\n\n**Directory structures.**\n\n- **Single-level:** one directory for everyone. Names clash.\n- **Two-level:** one directory per user.\n- **Tree:** directories inside directories, with absolute and relative path names.\n- **Acyclic graph:** a file can appear in more than one directory, through links.\n- **General graph:** cycles are allowed, which makes traversal and deletion harder.\n\n**Hard links and soft links.** A **hard link** is another directory entry pointing to the same inode. The inode keeps a link count, and the file is deleted only when the count reaches 0. Hard links cannot cross file systems and usually cannot point to directories. A **soft link**, or symbolic link, is a small file holding a path name. If the target is deleted, the soft link dangles."
+    },
+    {
+     "heading": "Allocation methods",
+     "body": "The file system must decide which disk blocks hold each file.\n\n**Contiguous allocation.** Each file occupies a run of consecutive blocks; the directory stores the start block and the length.\n\n- Very fast sequential and direct access: block i is at start + i.\n- Suffers external fragmentation, and files are hard to grow.\n\n**Linked allocation.** Each block holds a pointer to the next block; the directory stores the first and last block.\n\n- No external fragmentation, and files grow easily.\n- Direct access is slow: reaching block i needs i disk reads.\n- Pointers use space in every block, and one bad pointer loses the rest of the file.\n\n**FAT (file allocation table).** The linked list is moved out of the data blocks into a table at the start of the disk, with one entry per block. The table can be cached in memory, so following the chain is fast. MS-DOS and FAT32 use this.\n\n**Indexed allocation.** Each file has an **index block** holding the addresses of all its data blocks.\n\n- Direct access is fast and there is no external fragmentation.\n- The index block costs space, even for tiny files.\n\n**Internal fragmentation** appears in every block-based scheme: the last block of a file is usually only partly used.\n\n**Worked example on linked allocation.** Blocks are 1 KB and each block keeps 4 bytes for the next pointer. Then each block holds 1024 − 4 = 1020 bytes of data. A file of 5000 bytes needs ⌈5000 / 1020⌉ = 5 blocks. Those 5 blocks have 5 × 1020 = 5100 data bytes, so 100 bytes are wasted in the last block as internal fragmentation."
+    },
+    {
+     "heading": "Unix inodes and maximum file size",
+     "body": "The Unix **inode** is a clever indexed scheme. It holds some **direct** block pointers, plus one **single indirect**, one **double indirect** and one **triple indirect** pointer.\n\n- A direct pointer points straight to a data block.\n- A single indirect pointer points to a block full of data block pointers.\n- A double indirect pointer points to a block of pointers to single indirect blocks.\n- A triple indirect pointer adds one more level.\n\nLet the block size be B and each pointer be p bytes. One block holds k = B / p pointers.\n\n**Maximum file size** = (number of direct pointers + k + k² + k³) × B.\n\n**Worked example.** Block size 4 KB, pointers 4 bytes, 12 direct pointers, plus single, double and triple indirect.\n\n1. k = 4096 / 4 = 1024 = 2¹⁰ pointers per block.\n2. Direct: 12 blocks.\n3. Single indirect: 2¹⁰ blocks.\n4. Double indirect: 2²⁰ blocks.\n5. Triple indirect: 2³⁰ blocks.\n6. Total ≈ 2³⁰ blocks × 2¹² bytes = 2⁴² bytes = 4 TB. The other parts add only a little.\n\n**Disk accesses to read a block.** With the inode already in memory, a block reached through a direct pointer needs 1 access. Through the single indirect pointer, it needs 2: the indirect block, then the data. Double indirect needs 3, and triple indirect needs 4.\n\n**Limit from disk size.** The pointer size also limits the disk: with p-byte pointers, at most 2⁸ᵖ blocks can be addressed. So the largest file is also capped by 2⁸ᵖ × B."
+    },
+    {
+     "heading": "Free space management",
+     "body": "The file system must track which blocks are free.\n\n- **Bit vector, or bitmap:** one bit per block, 1 for free and 0 for used, or the other way round. It is compact and makes it easy to find runs of free blocks. A disk of n blocks needs n bits.\n- **Linked list:** each free block points to the next free block. No extra space, but walking the list is slow.\n- **Grouping:** the first free block stores the addresses of n free blocks, the last of which stores the next group.\n- **Counting:** store pairs of (first free block, number of free blocks that follow), which works well when free blocks come in runs.\n\n**Worked example.** A 1 GB disk with 4 KB blocks has 2³⁰ / 2¹² = 2¹⁸ blocks. The bitmap needs 2¹⁸ bits, which is 2¹⁵ bytes, or 32 KB.\n\n**Caching and consistency.** File systems cache blocks in memory for speed. If the system crashes before dirty blocks are written, the disk can be left inconsistent. **Journaling** file systems first write changes to a log, then apply them, so they can be replayed or undone after a crash."
+    },
+    {
+     "heading": "Disk structure and access time",
+     "body": "A hard disk has **platters** that spin at a fixed speed. Each surface has concentric **tracks**, divided into **sectors**. The tracks at the same position on all surfaces form a **cylinder**. A **head** on an arm reads each surface, and all arms move together.\n\nReading a sector costs three parts:\n\n1. **Seek time:** move the arm to the right track.\n2. **Rotational latency:** wait for the sector to come under the head. On average this is half a rotation.\n3. **Transfer time:** read the sector as it passes.\n\n**Worked example.** A disk spins at 6000 rpm, has 100 sectors per track of 512 bytes, and an average seek time of 5 ms.\n\n1. One rotation takes 60 / 6000 s = 10 ms.\n2. Average rotational latency = 10 / 2 = 5 ms.\n3. Transfer time for one sector = 10 ms / 100 = 0.1 ms.\n4. Average time to read one sector = 5 + 5 + 0.1 = 10.1 ms.\n\n**Capacity** = surfaces × tracks per surface × sectors per track × bytes per sector.\n\n**Data rate** = bytes per track × rotations per second.\n\n**I/O handling.** The CPU can learn that a device is ready by **polling**, checking a status register again and again, or by **interrupts**, where the device signals the CPU. For large transfers, **DMA**, direct memory access, lets a controller move a whole block between device and memory, interrupting the CPU only once at the end. **Buffering** smooths speed differences between devices, and **spooling** queues output, such as print jobs, on disk."
+    },
+    {
+     "heading": "Disk scheduling",
+     "body": "When many requests wait, the order in which the disk serves them changes the total head movement. Suppose the head is at cylinder 53, moving towards higher numbers, the disk has cylinders 0 to 199, and the queue is 98, 183, 37, 122, 14, 124, 65, 67.\n\n**FCFS:** serve in arrival order. 53 → 98 → 183 → 37 → 122 → 14 → 124 → 65 → 67. Movement: 45 + 85 + 146 + 85 + 108 + 110 + 59 + 2 = 640 cylinders. Fair but slow.\n\n**SSTF, shortest seek time first:** always go to the nearest pending request.\n\n- From 53, nearest is 65 (12), then 67 (2), then 37 (30), then 14 (23), then 98 (84), then 122 (24), then 124 (2), then 183 (59).\n- Total = 12 + 2 + 30 + 23 + 84 + 24 + 2 + 59 = 236.\n\nSSTF is much better than FCFS but can starve far requests.\n\n**SCAN, the elevator:** move in one direction to the **end of the disk**, serving requests, then reverse.\n\n- Up: 53 → 65 → 67 → 98 → 122 → 124 → 183 → 199, which is 146 cylinders.\n- Down: 199 → 37 → 14, which is 185 cylinders.\n- Total = 331.\n\n**LOOK:** like SCAN but reverse at the **last request** instead of the disk end.\n\n- Up to 183: 130. Then down to 14: 169. Total = 299.\n\n**C-SCAN:** move up to the end serving requests, jump back to cylinder 0 without serving, then continue up. This gives more uniform waiting times. Whether the jump counts as head movement depends on the question.\n\n**C-LOOK:** like C-SCAN but go only as far as the last request in each direction, then jump to the lowest pending request.\n\n**Read the question for:** the starting position, the initial direction, whether the head goes to the disk end, and whether the return jump counts."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Inode maximum file size: (direct + k + k² + k³) × block size, with k = block size / pointer size.\n- Linked allocation is poor for direct access; indexed and contiguous are good.\n- Contiguous allocation has external fragmentation; block schemes all have internal fragmentation in the last block.\n- A hard link shares the inode; deleting the original name does not delete the file while other links remain.\n- Average rotational latency is half a rotation.\n- SCAN goes to the end of the disk; LOOK turns at the last request.\n- In C-SCAN and C-LOOK, check whether the return seek is counted.\n- SSTF can starve requests far from the head.\n- Convert rpm to time per rotation: 60 seconds divided by rpm."
+    }
+   ],
+   "keyPoints": [
+    "Contiguous: fast access, external fragmentation. Linked: no fragmentation, slow direct access. Indexed: fast direct access, index overhead.",
+    "FAT keeps the linked list in a table that can be cached in memory.",
+    "Inode max file size = (direct + k + k² + k³) × B, where k = B / pointer size.",
+    "A hard link is another name for the same inode; a soft link stores a path.",
+    "Bitmap free-space list needs one bit per block.",
+    "Access time = seek + average rotational latency (half a rotation) + transfer time.",
+    "SSTF serves the nearest request and can starve far ones.",
+    "SCAN goes to the disk end and reverses; LOOK reverses at the last request.",
+    "C-SCAN and C-LOOK serve in one direction only, then jump back."
+   ],
+   "references": [
+    {
+     "title": "GATE Overflow – GATE CSE 2025 Set 1 Question 41 (linked allocation)",
+     "url": "https://gateoverflow.in/460039/gate-cse-2025-set-1-question-41"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2024 Set 1 Question 44 (disk geometry)",
+     "url": "https://gateoverflow.in/422798/gate-cse-2024-set-1-question-44"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2024 Set 2 Question 43 (disk access time)",
+     "url": "https://gateoverflow.in/422854/gate-cse-2024-set-2-question-43"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A file system uses 2 KB blocks and 4-byte block pointers. The inode has 10 direct pointers and one single indirect pointer only. What is the maximum file size in KB?",
+     "options": [],
+     "answer": "1044",
+     "explanation": "One block holds 2048 / 4 = 512 pointers. The direct pointers cover 10 blocks. The single indirect pointer covers 512 blocks. That is 522 blocks in total. Each block is 2 KB, so the maximum size is 522 × 2 = 1044 KB."
+    },
+    {
+     "type": "nat",
+     "q": "A disk spins at 7200 rpm. What is the average rotational latency in milliseconds? (Give the answer to two decimal places.)",
+     "options": [],
+     "answer": "4.16 to 4.17",
+     "explanation": "One rotation takes 60 / 7200 seconds, which is 1/120 s, about 8.33 ms. On average the sector is half a rotation away. So the average latency is 8.33 / 2 ≈ 4.17 ms."
+    },
+    {
+     "type": "nat",
+     "q": "The disk head is at cylinder 50 and the request queue is 20, 70, 10, 90, 60. Using SSTF, what is the total head movement in cylinders?",
+     "options": [],
+     "answer": "120",
+     "explanation": "From 50 the nearest request is 60, 10 away. From 60 the nearest is 70, 10 away. From 70 the nearest is 90, 20 away, since 20 is 50 away. From 90 the nearest is 20, 70 away. From 20 the last request is 10, 10 away. The total is 10 + 10 + 20 + 70 + 10 = 120."
+    },
+    {
+     "type": "mcq",
+     "q": "Which file allocation method gives the poorest performance for random (direct) access to the middle of a large file?",
+     "options": [
+      "Contiguous allocation",
+      "Linked allocation without a FAT",
+      "Indexed allocation",
+      "Unix inode-based allocation"
+     ],
+     "answer": "B",
+     "explanation": "In contiguous allocation, block i is at start + i, so it is found at once. In indexed and inode allocation, the index gives the block address in one or a few reads. In linked allocation without a FAT, the only way to reach block i is to read every block before it, following pointers. So linked allocation is the poorest, option B."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following are TRUE about links in a Unix file system?",
+     "options": [
+      "A hard link points to the same inode as the original name",
+      "Deleting the original name always deletes the data of a file that has another hard link",
+      "A symbolic link can point to a file on another file system",
+      "A symbolic link stores the target's inode number"
+     ],
+     "answer": "A;C",
+     "explanation": "A hard link is just another directory entry with the same inode number, so A is true. The data is freed only when the link count drops to 0, so another hard link keeps it alive, and B is false. A symbolic link stores a path name, which can name a file anywhere, even on another file system, so C is true and D is false. The answer is A and C."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2025,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider a 512 MB disk partitioned into blocks of size 64 KB. A file is stored in the disk using linked allocation, where each data block reserves 4 bytes to store the pointer to the next data block. The link part of the last data block contains a NULL pointer (also of 4 bytes). Suppose a file of 1 MB needs to be stored in the disk. The amount of space in bytes that will be wasted due to internal fragmentation is ______. (Answer in integer)\n\nNote: 1 K = 2¹⁰ and 1 M = 2²⁰",
+     "options": [],
+     "answer": "65468",
+     "explanation": "A block is 64 KB, which is 65536 bytes. Four bytes go to the pointer, so each block holds 65532 bytes of file data. The file is 1 MB, which is 1048576 bytes. Sixteen full blocks hold 16 × 65532 = 1048512 bytes, leaving 1048576 − 1048512 = 64 bytes for a 17th block. That last block has room for 65532 data bytes but uses only 64. The wasted space is 65532 − 64 = 65468 bytes.",
+     "source": "https://gateoverflow.in/460039/gate-cse-2025-set-1-question-41"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider a 512 GB hard disk with 32 storage surfaces. There are 4096 sectors per track and each sector holds 1024 bytes of data. The number of cylinders in the hard disk is ______.",
+     "options": [],
+     "answer": "4096",
+     "explanation": "Capacity equals surfaces × tracks per surface × sectors per track × bytes per sector, and the number of cylinders equals the number of tracks per surface. Write everything as powers of 2: 512 GB is 2³⁹ bytes, 32 is 2⁵, 4096 is 2¹² and 1024 is 2¹⁰. So 2³⁹ = 2⁵ × x × 2¹² × 2¹⁰ = x × 2²⁷. Solving gives x = 2¹² = 4096 cylinders.",
+     "source": "https://gateoverflow.in/422798/gate-cse-2024-set-1-question-44"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider a disk with the following specifications: rotation speed of 6000 RPM, average seek time of 5 milliseconds, 500 sectors/track, 512-byte sectors. A file has content stored in 3000 sectors located randomly on the disk. Assuming average rotational latency, the total time (in seconds, rounded off to 2 decimal places) to read the entire file from the disk is ______.",
+     "options": [],
+     "answer": "30.06",
+     "explanation": "One rotation takes 60 / 6000 s = 10 ms, so the average rotational latency is half of that, 5 ms. A track of 500 sectors passes in one rotation, so reading one sector takes 10 / 500 = 0.02 ms. The sectors are scattered at random, so each one needs its own seek and latency: 5 + 5 + 0.02 = 10.02 ms. For 3000 sectors that is 3000 × 10.02 = 30060 ms, which is 30.06 seconds.",
+     "source": "https://gateoverflow.in/422854/gate-cse-2024-set-2-question-43"
+    },
+    {
+     "year": 2022,
+     "type": "nat",
+     "q": "Consider two file systems A and B, that use contiguous allocation and linked allocation, respectively. A file of size 100 blocks is already stored in A and also in B. Now, consider inserting a new block in the middle of the file (between 50th and 51st block), whose data is already available in the memory. Assume that there are enough free blocks at the end of the file and that the file control blocks are already in memory. Let the number of disk accesses required to insert a block in the middle of the file in A and B are n_A and n_B, respectively, then the value of n_A + n_B is ______.",
+     "options": [],
+     "answer": "153",
+     "explanation": "In A the file must stay contiguous, so blocks 51 to 100 must each move one place to the right. That is 50 blocks, each needing one read and one write, so 100 accesses. Writing the new block into the gap adds 1, so n_A = 101. In B we must reach block 50 by following pointers from the start, which takes 50 reads. The new block, with its pointer set to the old block 51, is written once, and block 50 is written back with its pointer changed to the new block, which is 2 more writes. So n_B = 52. The total is 101 + 52 = 153.",
+     "source": "https://gateoverflow.in/371883/gate-cse-2022-question-53"
+    },
+    {
+     "year": 2020,
+     "type": "mcq",
+     "q": "Consider the following five disk access requests of the form (request id, cylinder number) that are present in the disk scheduler queue at a given time.\n\n(P, 155), (Q, 85), (R, 110), (S, 30), (T, 115)\n\nAssume the head is positioned at cylinder 100. The scheduler follows Shortest Seek Time First scheduling to service the requests.\n\nWhich one of the following statements is FALSE?",
+     "options": [
+      "T is serviced before P.",
+      "Q is serviced after S, but before T.",
+      "The head reverses its direction of movement between servicing of Q and P.",
+      "R is serviced before P."
+     ],
+     "answer": "B",
+     "explanation": "From cylinder 100 the distances are 55 to P, 15 to Q, 10 to R, 70 to S and 15 to T, so R at 110 goes first. From 110, T at 115 is 5 away, the nearest, so T is next. From 115, Q at 85 is 30 away and P at 155 is 40 away, so Q is next. From 85, S at 30 is 55 away and P is 70 away, so S is next, and P is last. The order is R, T, Q, S, P. T and R come before P, so A and D are true. The head goes up, then down to S, then up to P, so it reverses between Q and P, and C is true. Q comes before S and after T, so B is false.",
+     "source": "https://gateoverflow.in/333196/gate-cse-2020-question-35"
+    },
+    {
+     "year": 2018,
+     "type": "nat",
+     "q": "Consider a storage disk with 4 platters (numbered as 0, 1, 2 and 3), 200 cylinders (numbered as 0, 1, …, 199), and 256 sectors per track (numbered as 0, 1, …, 255). The following 6 disk requests of the form [sector number, cylinder number, platter number] are received by the disk controller at the same time:\n\n[120, 72, 2], [180, 134, 1], [60, 20, 0], [212, 86, 3], [56, 116, 2], [118, 16, 1]\n\nCurrently the head is positioned at sector number 100 of cylinder 80, and is moving towards higher cylinder numbers. The average power dissipation in moving the head over 100 cylinders is 20 milliwatts and for reversing the direction of the head movement once is 15 milliwatts. Power dissipation associated with rotational latency and switching of head between different platters is negligible.\n\nThe total power consumption in milliwatts to satisfy all of the above disk requests using the Shortest Seek Time First disk scheduling algorithm is ______.",
+     "options": [],
+     "answer": "85",
+     "explanation": "Only the cylinder numbers matter for seeking: 72, 134, 20, 86, 116 and 16. From 80, the nearest is 86, 6 away. From 86, the nearest is 72, 14 away. From 72, the nearest is 116, 44 away. From 116, the nearest is 134, 18 away. From 134, the nearest is 20, 114 away, and then 16, 4 away. The total movement is 6 + 14 + 44 + 18 + 114 + 4 = 200 cylinders, which costs 2 × 20 = 40 mW. The head starts moving up, turns down at 86, turns up at 72, and turns down at 134, which is 3 reversals costing 3 × 15 = 45 mW. The total is 40 + 45 = 85 mW.",
+     "source": "https://gateoverflow.in/204128/gate-cse-2018-question-53"
+    },
+    {
+     "year": 2019,
+     "type": "nat",
+     "q": "The index node (inode) of a Unix-like file system has 12 direct, one single-indirect and one double-indirect pointers. The disk block size is 4 kB, and the disk block address is 32-bits long. The maximum possible file size is (rounded off to 1 decimal place) ______ GB.",
+     "options": [],
+     "answer": "4.0 to 4.1",
+     "explanation": "A block is 4 kB, which is 2¹² bytes, and an address is 32 bits, which is 4 bytes. So one block holds 2¹² / 4 = 2¹⁰ addresses. The direct pointers reach 12 blocks. The single-indirect pointer reaches 2¹⁰ blocks. The double-indirect pointer reaches 2¹⁰ × 2¹⁰ = 2²⁰ blocks. The total is 12 + 2¹⁰ + 2²⁰ blocks, each of 2¹² bytes. The 2²⁰ part alone gives 2³² bytes, which is 4 GB, and the rest adds only about 4 MB. So the maximum size is about 4.0 GB.",
+     "source": "https://gateoverflow.in/302806/gate-cse-2019-question-42"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider a linear list based directory implementation in a file system. Each directory is a list of nodes, where each node contains the file name along with the file metadata, such as the list of pointers to the data blocks. Consider a given directory foo.\n\nWhich of the following operations will necessarily require a full scan of foo for successful completion?",
+     "options": [
+      "Creation of a new file in foo",
+      "Deletion of an existing file from foo",
+      "Renaming of an existing file in foo",
+      "Opening of an existing file in foo"
+     ],
+     "answer": "A;C",
+     "explanation": "File names in a directory must be unique. To create a file, the system must confirm that no existing entry already has the new name, and the only way to be sure is to look at every entry. So creation needs a full scan. Renaming gives a file a new name, which again must be checked against every entry, so it also needs a full scan. Deleting or opening an existing file only needs to find that file, and the search can stop as soon as it is found. So the answer is A and C.",
+     "source": "https://gateoverflow.in/357437/gate-cse-2021-set-1-question-15"
+    },
+    {
+     "year": 2016,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider a disk queue with requests for I/O to blocks on cylinders 47, 38, 121, 191, 87, 11, 92, 10. The C-LOOK scheduling algorithm is used. The head is initially at cylinder number 63, moving towards larger cylinder numbers on its servicing pass. The cylinders are numbered from 0 to 199. The total head movement (in number of cylinders) incurred while servicing these requests is ______.",
+     "options": [],
+     "answer": "346",
+     "explanation": "C-LOOK serves requests only while moving up. From 63 the head goes up through 87, 92 and 121 to the highest request, 191. That is 191 − 63 = 128 cylinders. It then jumps back to the lowest pending request, 10, which counts as 191 − 10 = 181 cylinders. Finally it moves up through 11 and 38 to 47, which is 47 − 10 = 37 cylinders. The total is 128 + 181 + 37 = 346.",
+     "source": "https://gateoverflow.in/39716/gate-cse-2016-set-1-question-48"
+    },
+    {
+     "year": 2017,
+     "set": 2,
+     "type": "mcq",
+     "q": "In a file allocation system, which of the following allocation scheme(s) can be used if no external fragmentation is allowed?\n\n1. Contiguous\n2. Linked\n3. Indexed",
+     "options": [
+      "1 and 3 only",
+      "2 only",
+      "3 only",
+      "2 and 3 only"
+     ],
+     "answer": "D",
+     "explanation": "Contiguous allocation needs one unbroken run of free blocks for each file. Over time free space breaks into small runs that cannot hold a file, which is external fragmentation. Linked allocation can place each block anywhere, following pointers, so any free block is usable. Indexed allocation also places blocks anywhere, recording them in the index block. So linked and indexed allocation have no external fragmentation, and the answer is D.",
+     "source": "https://gateoverflow.in/118437/gate-cse-2017-set-2-question-08"
+    }
+   ]
+  }
+ ]
+}

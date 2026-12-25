@@ -1,0 +1,283 @@
+{
+ "id": "dw",
+ "exam": "DA",
+ "title": "Data Transformation and Warehousing",
+ "topics": [
+  {
+   "id": "dw-transformation",
+   "title": "Data Transformation: Normalisation, Discretisation, Sampling, Compression",
+   "summary": "Preparing raw data for analysis: rescaling values with min-max, z-score and decimal scaling, turning numbers into bins or categories, drawing samples, and shrinking data with compression and dimensionality reduction. GATE DA asks short numerical questions on these formulas.",
+   "syllabusPoints": [
+    "Data transformation such as normalization, discretization, sampling, compression."
+   ],
+   "sections": [
+    {
+     "heading": "Why we transform data",
+     "body": "Real data is messy. Different columns use different units and ranges, some values are noisy, and there may be far more rows than we can process. **Data transformation** reshapes the data so that mining and machine learning work better.\n\nThe main tasks named in the syllabus are:\n\n- **Normalisation:** rescale numbers to a common range, so a column measured in lakhs does not drown out a column measured in single digits.\n- **Discretisation:** replace a continuous value with an interval or a label, like turning age into young, middle-aged and senior.\n- **Sampling:** work with a smaller, representative subset of rows.\n- **Compression:** store the same information in fewer bits or fewer dimensions.\n\nOther related steps are **smoothing** (removing noise, for example by binning), **aggregation** (summarising, like daily sales into monthly sales), **attribute construction** (making new features from old ones), and **concept hierarchy generation** (like city to state to country).\n\nNote that \"normalisation\" here means scaling numbers. It is different from database normalisation, which is about functional dependencies."
+    },
+    {
+     "heading": "Min-max, z-score and decimal scaling",
+     "body": "**Min-max normalisation** maps the old range [min, max] linearly onto a new range [new_min, new_max]:\n\nv′ = ((v − min) / (max − min)) × (new_max − new_min) + new_min\n\nFor the usual target range [0, 1], this is just v′ = (v − min) / (max − min). The smallest value becomes 0 and the largest becomes 1. It keeps the shape and the order of the data, but it is sensitive to outliers, and a future value outside the old range lands outside the new range.\n\n**Example.** Income ranges from 12,000 to 98,000. Map 73,600 to [0, 1].\n\n- v − min = 73,600 − 12,000 = 61,600.\n- max − min = 98,000 − 12,000 = 86,000.\n- v′ = 61,600 / 86,000 ≈ 0.716.\n\n**Z-score normalisation** (standardisation) uses the mean μ and standard deviation σ:\n\nv′ = (v − μ) / σ\n\nThe result has mean 0 and standard deviation 1. It tells how many standard deviations a value is from the mean. It works even when the true min and max are unknown, and it is less hurt by a single outlier.\n\n**Example.** Mean 54,000, standard deviation 16,000. Then 73,600 becomes (73,600 − 54,000) / 16,000 = 19,600 / 16,000 = 1.225.\n\nA variant uses the **mean absolute deviation** instead of σ, which is even more robust to outliers.\n\n**Decimal scaling** moves the decimal point: v′ = v / 10ʲ, where j is the smallest integer such that the largest absolute value of v′ is below 1.\n\n**Example.** Values range from −986 to 917. The largest absolute value is 986, so j = 3, and −986 becomes −0.986 while 917 becomes 0.917."
+    },
+    {
+     "heading": "Discretisation and binning",
+     "body": "**Discretisation** splits a continuous range into intervals and replaces each value by its interval label. It reduces the number of distinct values and often makes patterns easier to see.\n\n**Equal-width binning** splits the range into k intervals of the same width: width = (max − min) / k. It is simple but outliers can leave most bins nearly empty.\n\n**Equal-frequency (equal-depth) binning** puts roughly the same number of values in each bin.\n\n**Worked example.** Sorted prices: 4, 8, 15, 21, 21, 24, 25, 28, 34.\n\nEqual-frequency, 3 bins of 3 values each:\n\n- Bin 1: 4, 8, 15.\n- Bin 2: 21, 21, 24.\n- Bin 3: 25, 28, 34.\n\n**Smoothing by bin means** replaces each value by its bin's mean.\n\n- Bin 1 mean = (4 + 8 + 15) / 3 = 9, so the bin becomes 9, 9, 9.\n- Bin 2 mean = (21 + 21 + 24) / 3 = 22.\n- Bin 3 mean = (25 + 28 + 34) / 3 = 29.\n\n**Smoothing by bin boundaries** replaces each value by the nearer of its bin's min and max. Bin 1 becomes 4, 4, 15, because 8 is closer to 4 than to 15.\n\nEqual-width with 3 bins over [4, 34]: width = 30 / 3 = 10, so the bins are [4, 14), [14, 24) and [24, 34].\n\nOther methods: **histogram analysis**, **clustering** (group close values), **entropy-based** splitting that uses class labels (supervised), and **ChiMerge**, which merges neighbouring intervals with similar class distributions using the χ² test. Methods that use class labels are **supervised**; equal-width and equal-frequency are **unsupervised**."
+    },
+    {
+     "heading": "Sampling",
+     "body": "**Sampling** picks a subset of n rows from a data set of N rows, so that analysis is faster but still representative.\n\n- **Simple random sample without replacement (SRSWOR):** every row has the same chance, and a row once picked cannot be picked again. Each row ends up in the sample with probability n/N. The number of possible samples is the binomial coefficient C(N, n).\n- **Simple random sample with replacement (SRSWR):** after each pick the row goes back, so it can appear more than once. There are Nⁿ possible ordered samples.\n- **Cluster sampling:** the data is grouped into clusters (for example disk pages), and whole clusters are sampled.\n- **Stratified sampling:** the data is split into groups called strata (for example age groups), and a random sample is drawn from each. This guarantees that small groups are represented. In **proportional** allocation, each stratum's sample size is its share of N times n.\n\n**Example of proportional stratified sampling.** A data set has 10,000 rows: 6,000 students, 3,000 employees and 1,000 retired people. We want a sample of 500.\n\n- Students: (6,000 / 10,000) × 500 = 300.\n- Employees: (3,000 / 10,000) × 500 = 150.\n- Retired: (1,000 / 10,000) × 500 = 50.\n\n**Probability that a given row is never chosen** in n draws with replacement is (1 − 1/N)ⁿ. For N = n large, this is close to 1/e ≈ 0.368, which is why a bootstrap sample contains about 63.2 percent of the distinct rows.\n\nA useful fact: the cost of sampling depends on the sample size n, not on N, so sampling scales well to huge data."
+    },
+    {
+     "heading": "Compression and dimensionality reduction",
+     "body": "**Data compression** stores the data in fewer bits. It is **lossless** if the original can be rebuilt exactly, and **lossy** if only an approximation can.\n\n- Lossless examples: run-length encoding, Huffman coding, dictionary methods like LZ.\n- Lossy examples: keeping only the strongest wavelet or Fourier coefficients, or quantising values to fewer levels.\n\n**Run-length encoding example.** The string AAAABBBCCD becomes 4A 3B 2C 1D. Long runs compress well; data with no repeats can actually grow.\n\n**Dimensionality reduction** cuts the number of attributes.\n\n- **Principal component analysis (PCA)** finds new axes, the principal components, along which the data varies most. Keeping the top k components keeps most of the variance with fewer columns. The components are the eigenvectors of the covariance matrix, and their eigenvalues give the variance each one captures.\n- **Wavelet transforms** turn a vector into coefficients; small coefficients are dropped.\n- **Attribute subset selection** simply removes irrelevant or redundant attributes.\n\n**Numerosity reduction** replaces the data with a smaller model or summary, such as regression models, histograms, clusters, or samples.\n\n**Example.** If the eigenvalues of a covariance matrix are 6, 3 and 1, the first component explains 6 / 10 = 60 percent of the variance, and the first two together explain 9 / 10 = 90 percent."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Min-max uses (v − min) / (max − min), then stretch to the new range. Do not forget to add new_min.\n- A value outside the original min and max will map outside the target range.\n- Z-score uses the standard deviation, not the variance. A z-score of 0 means the value equals the mean.\n- Decimal scaling picks the smallest j that makes every |v′| < 1, based on the largest absolute value.\n- Equal-width fixes the width; equal-frequency fixes the count per bin.\n- Smoothing by bin boundaries replaces each value with the closer boundary, not the mean.\n- In SRSWOR each item has inclusion probability n/N; in SRSWR an item can appear more than once.\n- Proportional stratified sampling gives each stratum n × (its size / N) rows."
+    }
+   ],
+   "keyPoints": [
+    "Min-max: v′ = ((v − min)/(max − min))·(new_max − new_min) + new_min.",
+    "Z-score: v′ = (v − μ)/σ; result has mean 0 and standard deviation 1.",
+    "Decimal scaling: v′ = v/10ʲ with the smallest j making max |v′| < 1.",
+    "Equal-width bins: width = (max − min)/k; equal-frequency bins hold the same count.",
+    "Smoothing by bin means or by bin boundaries reduces noise.",
+    "SRSWOR: each row included with probability n/N; SRSWR allows repeats.",
+    "Stratified sampling draws from every stratum; proportional allocation uses each stratum's share.",
+    "Lossless compression rebuilds data exactly; PCA keeps the components with the largest eigenvalues."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Feature scaling",
+     "url": "https://en.wikipedia.org/wiki/Feature_scaling"
+    },
+    {
+     "title": "Wikipedia – Standard score",
+     "url": "https://en.wikipedia.org/wiki/Standard_score"
+    },
+    {
+     "title": "Wikipedia – Discretization of continuous features",
+     "url": "https://en.wikipedia.org/wiki/Discretization_of_continuous_features"
+    },
+    {
+     "title": "Wikipedia – Stratified sampling",
+     "url": "https://en.wikipedia.org/wiki/Stratified_sampling"
+    },
+    {
+     "title": "Wikipedia – Data compression",
+     "url": "https://en.wikipedia.org/wiki/Data_compression"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "The minimum and maximum values of an attribute are 20 and 120. Using min-max normalisation to the range [0, 10], what does the value 70 become?",
+     "options": [],
+     "answer": "5",
+     "explanation": "First find the fraction of the way from min to max: (70 − 20) / (120 − 20) = 50 / 100 = 0.5. Then stretch to the new range: 0.5 × (10 − 0) + 0 = 5."
+    },
+    {
+     "type": "nat",
+     "q": "An attribute has mean 50 and standard deviation 8. What is the z-score of the value 38? (Answer to one decimal place.)",
+     "options": [],
+     "answer": "-1.5",
+     "explanation": "The z-score is (v − μ) / σ. Here that is (38 − 50) / 8 = −12 / 8 = −1.5. The value is one and a half standard deviations below the mean."
+    },
+    {
+     "type": "nat",
+     "q": "The sorted values 2, 6, 7, 11, 15, 16, 20, 25, 30 are split into three equal-frequency bins and smoothed by bin means. What value replaces 16?",
+     "options": [],
+     "answer": "14",
+     "explanation": "Three equal-frequency bins of three values are {2, 6, 7}, {11, 15, 16} and {20, 25, 30}. The value 16 is in the second bin. Its mean is (11 + 15 + 16) / 3 = 42 / 3 = 14. So 16 is replaced by 14."
+    },
+    {
+     "type": "mcq",
+     "q": "Values of an attribute range from −450 to 3200. Using decimal scaling, what does 3200 become?",
+     "options": [
+      "3.2",
+      "0.32",
+      "0.032",
+      "0.0032"
+     ],
+     "answer": "B",
+     "explanation": "The largest absolute value is 3200. We need the smallest j such that 3200 / 10ʲ is below 1. With j = 3 we get 3.2, which is too big. With j = 4 we get 0.32. So j = 4, and 3200 becomes 0.32."
+    },
+    {
+     "type": "nat",
+     "q": "A data set of 2,000 records has three strata of sizes 1,200, 500 and 300. A proportional stratified sample of size 160 is drawn. How many records come from the stratum of size 500?",
+     "options": [],
+     "answer": "40",
+     "explanation": "In proportional allocation, each stratum gets its share of the sample. The share of the second stratum is 500 / 2000 = 0.25. So it contributes 0.25 × 160 = 40 records."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "Let the minimum, maximum, mean and standard deviation values for the attribute income of data scientists be ₹46000, ₹170000, ₹96000, and ₹21000, respectively. The z-score normalized income value of ₹106000 is closest to which ONE of the following options?",
+     "options": [
+      "0.217",
+      "0.476",
+      "0.623",
+      "2.304"
+     ],
+     "answer": "B",
+     "explanation": "The z-score uses only the mean and standard deviation. Subtract the mean: 106000 − 96000 = 10000. Divide by the standard deviation: 10000 / 21000 ≈ 0.476. The minimum and maximum are not needed; they would only matter for min-max normalisation. The answer is B.",
+     "source": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf"
+    }
+   ]
+  },
+  {
+   "id": "dw-warehouse",
+   "title": "Data Warehouse Modelling: Schemas, Cubes, Hierarchies and Measures",
+   "summary": "How a data warehouse organises data for analysis: fact and dimension tables, star, snowflake and fact constellation schemas, the data cube and its cuboids, OLAP operations like roll-up and drill-down, concept hierarchies, and distributive, algebraic and holistic measures. GATE DA asks which OLAP operation fits a request and how many cuboids a cube has.",
+   "syllabusPoints": [
+    "Data warehouse modelling: schema for multidimensional data models, concept hierarchies, measures: categorization and computations."
+   ],
+   "sections": [
+    {
+     "heading": "What a data warehouse is",
+     "body": "A **data warehouse** is a large store of data collected from many sources and kept for analysis and decision making, not for day-to-day transactions.\n\nIt differs from an ordinary operational database in clear ways.\n\n| | Operational database (OLTP) | Data warehouse (OLAP) |\n|---|---|---|\n| Purpose | Run daily transactions | Analyse trends |\n| Data | Current, detailed | Historical, summarised |\n| Queries | Short reads and updates | Long, complex, read-mostly |\n| Design | Normalised tables | Star or snowflake schemas |\n\nA common definition says a warehouse is **subject-oriented** (organised around topics like sales or customers), **integrated** (data from many sources is cleaned into one consistent form), **time-variant** (it keeps history, and every record has a time), and **non-volatile** (data is loaded and read, not updated in place).\n\nData reaches the warehouse through **ETL**: extract from sources, transform (clean, convert, integrate), and load. A smaller warehouse for one department is called a **data mart**."
+    },
+    {
+     "heading": "Facts, dimensions and the data cube",
+     "body": "The warehouse sees data as a **multidimensional cube**.\n\n- A **dimension** is a perspective we analyse by, like time, product, or location. Each dimension has its own **dimension table** with descriptive attributes, like product name, brand and category.\n- A **fact** is a numeric **measure** we want to analyse, like units sold or revenue. The **fact table** holds the measures plus a foreign key to each dimension table.\n\nFor example, a sales cube has dimensions time, item and location, and the measure dollars_sold. Each cell of the cube holds the total sales for one time, one item and one location.\n\n**Cuboids and the lattice.** Grouping by every subset of the dimensions gives a different summary, called a **cuboid**.\n\n- With n dimensions and no hierarchies, there are **2ⁿ** cuboids.\n- The cuboid that groups by all n dimensions is the **base cuboid**, the most detailed.\n- The cuboid that groups by none is the **apex cuboid**, a single grand total.\n\nFor time, item and location, there are 2³ = 8 cuboids: (time, item, location), three with two dimensions, three with one, and the apex ().\n\n**With concept hierarchies.** If dimension i has Lᵢ levels in its hierarchy (not counting the top level \"all\"), then each dimension can be at any of its Lᵢ levels or rolled up to \"all\". So the total number of cuboids is\n\nT = (L₁ + 1) × (L₂ + 1) × … × (Lₙ + 1).\n\nFor example, if each of 3 dimensions has a hierarchy of 3 levels, then T = 4 × 4 × 4 = 64."
+    },
+    {
+     "heading": "Star, snowflake and fact constellation",
+     "body": "Three schema shapes are standard.\n\n**Star schema.** One central fact table, joined to one table per dimension. The dimension tables are **not normalised**, so a product table may repeat the category name for every product. It looks like a star, is simple, and needs few joins, so queries are fast.\n\n**Snowflake schema.** Like a star, but some dimension tables are **normalised** into several smaller tables. For example, the item table points to a separate supplier table, and the location table points to a city table. This saves space and avoids redundancy, but queries need more joins, so they can be slower.\n\n**Fact constellation (galaxy schema).** Several fact tables **share** dimension tables. For example, a sales fact table and a shipping fact table both use the time, item and location dimensions. It suits a whole enterprise warehouse with many subjects.\n\n**Example.** A star schema for sales:\n\n- Fact table sales(time_key, item_key, branch_key, location_key, units_sold, dollars_sold).\n- Dimension tables time(time_key, day, month, quarter, year), item(item_key, name, brand, type), branch(branch_key, name, type), location(location_key, street, city, state, country).\n\nIn the snowflake version, location might be split into location(location_key, street, city_key) and city(city_key, city, state, country)."
+    },
+    {
+     "heading": "Concept hierarchies",
+     "body": "A **concept hierarchy** arranges the values of a dimension from detailed to general.\n\n- Location: street → city → state → country.\n- Time: day → month → quarter → year.\n\nHierarchies let us view data at different **levels of abstraction**.\n\n- A **schema hierarchy** is a total or partial order among attributes, like street < city < state < country. Time is often a partial order (lattice): day < month < quarter < year, and also day < week < year, because weeks do not fit neatly inside months.\n- A **set-grouping hierarchy** groups values into ranges, like price into the ranges 0 to 100 rupees, 100 to 200 rupees, and so on.\n\nHierarchies can be given by experts, or generated automatically. A simple automatic rule for nominal attributes: the attribute with the **most distinct values** goes at the **bottom**, and the one with the fewest goes at the top. For example, street has more distinct values than city, which has more than country.\n\nEvery hierarchy has an implicit top level called **all**, where the whole dimension is summarised into a single value."
+    },
+    {
+     "heading": "OLAP operations",
+     "body": "**OLAP** (online analytical processing) operations let an analyst move around the cube.\n\n- **Roll-up** (drill-up): summarise to a coarser level, either by climbing a concept hierarchy (city → country) or by removing a dimension. Data becomes less detailed.\n- **Drill-down:** the reverse. Go to a finer level (quarter → month), or add a dimension. Data becomes more detailed.\n- **Slice:** fix **one** dimension to a single value, giving a sub-cube with one fewer dimension. For example, time = Q1.\n- **Dice:** select on **two or more** dimensions, giving a smaller sub-cube. For example, location in {Delhi, Mumbai} and time in {Q1, Q2} and item in {phone, laptop}.\n- **Pivot** (rotate): turn the cube to view it along different axes, like swapping rows and columns of a table. The data is unchanged.\n\n**Quick test.** If the request moves from country to state, or from year to month, it is **drill-down**. If it moves from state to country, or month to year, it is **roll-up**. If it fixes one value of one dimension, it is **slice**. If it picks ranges or sets on several dimensions, it is **dice**.\n\n**Example.** A cube shows sales by product type, month and country. The analyst wants sales by product type, month and **state**. State is below country in the location hierarchy, so this needs a drill-down on location.\n\nIn SQL, a roll-up corresponds to a GROUP BY on fewer or coarser columns. SQL also has GROUP BY ROLLUP and GROUP BY CUBE: CUBE(a, b, c) computes all 2³ = 8 groupings, while ROLLUP(a, b, c) computes only the 4 prefixes (a, b, c), (a, b), (a) and ()."
+    },
+    {
+     "heading": "Measures: distributive, algebraic and holistic",
+     "body": "A **measure** is a numeric function computed for each cell. Measures are grouped by how easily they can be computed from parts, which matters when building higher cuboids from lower ones.\n\n**Distributive.** The measure of the whole can be computed by applying the same function to the measures of the parts. Examples: **count, sum, min, max**. The count of a big group is the sum of the counts of its sub-groups, and the max is the max of the sub-group maxes.\n\n**Algebraic.** The measure can be computed from a **fixed number** of distributive measures. Examples: **average** (sum divided by count), **standard deviation** and **variance** (from count, sum and sum of squares), min_N and max_N (the N smallest or largest values, for fixed N), and the centre of mass.\n\n**Holistic.** There is **no fixed-size summary** of the parts that gives the answer. Examples: **median, mode, rank**. To find the median of a big group, knowing the medians of sub-groups is not enough; we need essentially all the values.\n\n**Worked example.** Two branches report sales.\n\n- Branch 1: count 4, sum 200.\n- Branch 2: count 6, sum 480.\n\nThe total count is 4 + 6 = 10 and the total sum is 200 + 480 = 680, both by simple addition (distributive). The overall average is 680 / 10 = 68. Notice this is **not** the average of the two branch averages, which would be (50 + 80) / 2 = 65. The average is algebraic: keep sum and count, not the average itself.\n\nFor the median, if branch 1 has median 50 and branch 2 has median 78, the overall median cannot be found from these two numbers alone. That is why median is holistic.\n\nDistributive and algebraic measures are cheap to roll up, so cubes can be precomputed efficiently. Holistic measures are expensive and are usually approximated."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Star schema dimension tables are denormalised; snowflake normalises them. Fact constellation means several fact tables sharing dimensions.\n- Cuboids without hierarchies: 2ⁿ. With hierarchies: the product of (levels + 1) over all dimensions, where + 1 is the level \"all\".\n- Roll-up goes up a hierarchy (finer to coarser); drill-down goes down (coarser to finer).\n- Slice fixes one dimension; dice selects on two or more.\n- Pivot only changes the view; it computes nothing new.\n- Count, sum, min and max are distributive. Average, variance and standard deviation are algebraic. Median, mode and rank are holistic.\n- The average of averages is wrong unless the groups have equal counts. Keep sum and count."
+    }
+   ],
+   "keyPoints": [
+    "A warehouse is subject-oriented, integrated, time-variant and non-volatile.",
+    "Fact table holds measures and foreign keys; dimension tables hold descriptions.",
+    "Star: denormalised dimensions. Snowflake: normalised dimensions. Constellation: shared dimensions, several fact tables.",
+    "n dimensions give 2ⁿ cuboids; with hierarchies, ∏ (Lᵢ + 1).",
+    "Roll-up climbs a hierarchy or drops a dimension; drill-down does the reverse.",
+    "Slice fixes one dimension; dice selects on several; pivot rotates the view.",
+    "Distributive: count, sum, min, max. Algebraic: average, variance, std dev. Holistic: median, mode, rank.",
+    "GROUP BY CUBE over n columns gives 2ⁿ groupings; ROLLUP gives n + 1."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Data warehouse",
+     "url": "https://en.wikipedia.org/wiki/Data_warehouse"
+    },
+    {
+     "title": "Wikipedia – Star schema",
+     "url": "https://en.wikipedia.org/wiki/Star_schema"
+    },
+    {
+     "title": "Wikipedia – Snowflake schema",
+     "url": "https://en.wikipedia.org/wiki/Snowflake_schema"
+    },
+    {
+     "title": "Wikipedia – OLAP cube",
+     "url": "https://en.wikipedia.org/wiki/OLAP_cube"
+    },
+    {
+     "title": "GATE Overflow – Data Mining and Warehousing questions",
+     "url": "https://db.gateoverflow.in/qa/data-mining-and-warehousing"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A data cube has 4 dimensions and no concept hierarchies. How many cuboids does it have, including the base and apex cuboids?",
+     "options": [],
+     "answer": "16",
+     "explanation": "Each cuboid corresponds to a subset of the dimensions used for grouping. Four dimensions have 2⁴ = 16 subsets. This count includes the base cuboid with all four dimensions and the apex cuboid with none."
+    },
+    {
+     "type": "nat",
+     "q": "A data cube has three dimensions. Time has the hierarchy day < month < year (3 levels), location has city < country (2 levels), and product has no hierarchy (1 level). Not counting the special level 'all', how many cuboids does the cube have?",
+     "options": [],
+     "answer": "24",
+     "explanation": "Each dimension can sit at any of its levels or be rolled up to 'all'. So time has 3 + 1 = 4 choices, location has 2 + 1 = 3, and product has 1 + 1 = 2. The total is 4 × 3 × 2 = 24 cuboids."
+    },
+    {
+     "type": "mcq",
+     "q": "An analyst viewing yearly sales per country wants to see quarterly sales per country. Which OLAP operation is this?",
+     "options": [
+      "Roll-up",
+      "Drill-down",
+      "Slice",
+      "Pivot"
+     ],
+     "answer": "B",
+     "explanation": "Quarter is below year in the time hierarchy, so the request moves to a finer level of detail. Moving down a concept hierarchy is drill-down."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following measures are algebraic?",
+     "options": [
+      "Sum",
+      "Average",
+      "Standard deviation",
+      "Median"
+     ],
+     "answer": "B;C",
+     "explanation": "Sum is distributive, because the sum of parts adds up directly. Average is sum divided by count, two distributive measures, so it is algebraic. Standard deviation can be computed from count, sum and sum of squares, so it is algebraic. Median needs essentially all the values and has no fixed-size summary, so it is holistic."
+    },
+    {
+     "type": "mcq",
+     "q": "In which schema are some dimension tables normalised into several related tables?",
+     "options": [
+      "Star schema",
+      "Snowflake schema",
+      "Fact constellation with denormalised dimensions",
+      "Flat file"
+     ],
+     "answer": "B",
+     "explanation": "A snowflake schema takes a star schema and splits some dimension tables into smaller normalised tables, like separating city details from location. A star schema keeps each dimension as one denormalised table."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Consider that the visualization of a 3-dimensional data cube is showing Sales Quantity for each combination of the attributes Product Type, Month and Country. From this, if we want to further visualize the Sales Quantity for each combination of Product Type, Month and State, which of the following OLAP operations should be performed?",
+     "options": [
+      "Slicing",
+      "Dicing",
+      "Roll-up",
+      "Drill-down"
+     ],
+     "answer": "D",
+     "explanation": "In the location hierarchy, state sits below country, so state is the more detailed level. The request moves the location dimension from country down to state while keeping the other two dimensions. Moving to a finer level of a concept hierarchy is drill-down. Roll-up would go the other way, and slicing or dicing would select values rather than change the level. The answer is D.",
+     "source": "https://db.gateoverflow.in/523207/gate-da-2026-question-8"
+    },
+    {
+     "year": 2025,
+     "type": "mcq",
+     "q": "Consider a fact table in an OLAP application: Facts (D1, D2, val), where D1 and D2 are its dimension attributes and val is a dependent attribute. Suppose attribute D1 takes 3 values and D2 takes 2 values, and all combinations of these values are present in the table Facts. How many tuples are there in the result of the following query?\n\n```sql\nSELECT D1, D2, sum(val)\nFROM Facts\nGROUP BY CUBE (D1, D2);\n```",
+     "options": [
+      "1",
+      "6",
+      "9",
+      "12"
+     ],
+     "answer": "D",
+     "explanation": "GROUP BY CUBE over two attributes computes all four groupings: by (D1, D2), by D1 alone, by D2 alone, and the grand total. Grouping by both gives 3 × 2 = 6 rows, since every combination exists. Grouping by D1 gives 3 rows. Grouping by D2 gives 2 rows. The grand total gives 1 row. The total is 6 + 3 + 2 + 1 = 12.",
+     "source": "https://questions.examside.com/past-years/gate/gate-da/database-management-system-and-warehousing/structured-query-language/marks-2"
+    }
+   ]
+  }
+ ]
+}

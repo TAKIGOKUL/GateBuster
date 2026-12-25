@@ -1,0 +1,817 @@
+{
+ "id": "dl",
+ "exam": "CSE",
+ "title": "Digital Logic",
+ "topics": [
+  {
+   "id": "dl-boolean",
+   "title": "Boolean Algebra and Minimization",
+   "summary": "The laws of Boolean algebra, canonical sum-of-products and product-of-sums forms, and how to minimise a function with algebra, Karnaugh maps and the tabular (Quine–McCluskey) method. GATE asks for simplified forms, prime and essential prime implicants, equivalent expressions and minimum gate counts.",
+   "syllabusPoints": [
+    "Boolean algebra and minimization – algebraic technique, Karnaugh map, tabular method."
+   ],
+   "sections": [
+    {
+     "heading": "Boolean values, operators and the basic laws",
+     "body": "Boolean algebra works with only two values, 0 and 1. Think of 0 as false and 1 as true. There are three basic operations.\n\n- **AND**, written A·B or just AB, is 1 only when both inputs are 1.\n- **OR**, written A + B, is 1 when at least one input is 1.\n- **NOT**, written A′ or Ā, flips the value.\n\nTwo more operations appear all the time in GATE. **XOR**, written A ⊕ B, is 1 when the inputs differ, so A ⊕ B = A′B + AB′. **XNOR**, written A ⊙ B, is 1 when the inputs are equal, so A ⊙ B = AB + A′B′. XNOR is just the complement of XOR.\n\nThe laws below let you simplify any expression. Each one is easy to check with a truth table.\n\n| Law | AND form | OR form |\n|---|---|---|\n| Identity | A·1 = A | A + 0 = A |\n| Null | A·0 = 0 | A + 1 = 1 |\n| Idempotent | A·A = A | A + A = A |\n| Complement | A·A′ = 0 | A + A′ = 1 |\n| Absorption | A(A + B) = A | A + AB = A |\n| Distributive | A(B + C) = AB + AC | A + BC = (A + B)(A + C) |\n\nNotice the second distributive law. In ordinary arithmetic it is false, but in Boolean algebra A + BC really does equal (A + B)(A + C). A very handy result that follows from it is A + A′B = A + B."
+    },
+    {
+     "heading": "Duality, De Morgan, consensus and XOR facts",
+     "body": "**Duality.** If you swap AND with OR and swap 0 with 1 in a true identity, you get another true identity. For example, A + 0 = A gives A·1 = A. Do not complement the variables when taking the dual; only the operators and constants change.\n\n**De Morgan's laws** tell you how to complement an expression.\n\n- The complement of (A + B) is A′·B′.\n- The complement of (A·B) is A′ + B′.\n\nIn words: complement every variable and swap AND with OR. To complement a longer expression, apply this step by step. For example, the complement of (X + Y + Z)(X′ + Y) is X′Y′Z′ + XY′.\n\n**Consensus theorem.** XY + X′Z + YZ = XY + X′Z. The term YZ is redundant. Here is why: if Y and Z are both 1, then either X is 1 and XY is 1, or X is 0 and X′Z is 1. So YZ never adds anything new. The dual form is (X + Y)(X′ + Z)(Y + Z) = (X + Y)(X′ + Z).\n\n**Useful XOR facts.**\n\n- A ⊕ 0 = A, and A ⊕ 1 = A′.\n- A ⊕ A = 0, and A ⊕ A′ = 1.\n- XOR is commutative and associative, so you can regroup freely.\n- A′ ⊕ B = A ⊕ B′ = the complement of (A ⊕ B), which is A ⊙ B.\n- A′ ⊕ B′ = A ⊕ B. Complementing both inputs changes nothing.\n\nThe last two facts solve many one-mark questions instantly."
+    },
+    {
+     "heading": "Canonical forms: minterms and maxterms",
+     "body": "A **minterm** is an AND of all the variables, each appearing once, either plain or complemented. For three variables A, B, C there are eight minterms, numbered by reading the variables as a binary number with A as the most significant bit. So m₅ is AB′C, because 101 in binary is 5.\n\nA **maxterm** is an OR of all the variables. Maxterm Mᵢ is 0 for exactly one input row, row i. For example M₅ = (A′ + B + C′), which is 0 only when A = 1, B = 0, C = 1.\n\nEvery function can be written in two canonical ways.\n\n- **Sum of minterms (canonical SOP):** list the rows where the function is 1. We write F = ∑(list).\n- **Product of maxterms (canonical POS):** list the rows where the function is 0. We write F = ∏(list).\n\nThe two lists are complementary. If F(A, B, C) = ∑(3, 5, 6, 7), then the zero rows are 0, 1, 2 and 4, so F = ∏(0, 1, 2, 4). The complement F′ is ∑(0, 1, 2, 4).\n\n**Counting functions.** With n variables there are 2ⁿ rows in the truth table. Each row can be 0 or 1 independently, so there are 2^(2ⁿ) different Boolean functions of n variables. For n = 2 that is 16, and for n = 3 it is 256.\n\nA function is **self-dual** if its dual equals itself. The three-input majority function AB + BC + CA is a common example."
+    },
+    {
+     "heading": "Karnaugh maps step by step",
+     "body": "A Karnaugh map, or K-map, is the truth table drawn as a grid so that neighbouring cells differ in exactly one variable. The rows and columns use Gray code order, 00, 01, 11, 10, which is what makes neighbours differ by one bit. The map also wraps around: the left edge touches the right edge, and the top touches the bottom.\n\nThe grouping rules are simple.\n\n1. Put a 1 in each cell where the function is 1.\n2. Circle groups of 1s whose size is a power of two: 1, 2, 4, 8 or 16. Groups must be rectangles, and they may wrap around edges.\n3. Make every group as large as possible.\n4. Use as few groups as possible while covering every 1.\n5. Each group becomes one product term. Keep only the variables that stay constant across the whole group.\n\nA group of 2ᵏ cells in an n-variable map gives a term with n − k literals.\n\n**Worked example.** Minimise F(A, B, C, D) = ∑(0, 1, 2, 3, 8, 9, 10, 11).\n\n- Minterms 0 to 3 are the cells with A = 0 and B = 0.\n- Minterms 8 to 11 are the cells with A = 1 and B = 0.\n- Together, these eight cells are exactly the cells where B = 0.\n- A group of eight cells in a four-variable map leaves one literal.\n- So F = B′.\n\n**A second example.** F(P, Q, R, S) = ∑(1, 2, 3, 4, 5, 7, 10, 12, 13, 14).\n\n- Cells 1, 3, 5, 7 all have P = 0 and S = 1, giving the quad P′S.\n- Cells 4, 5, 12, 13 all have Q = 1 and R = 0, giving the quad QR′.\n- Cells 2, 10 and 14 are still uncovered.\n- Cell 2 can pair with 3 (P′Q′R) or with 10 (Q′RS′). Cell 14 can pair with 10 (PRS′) or with 12 (PQS′).\n- No single group covers 2, 10 and 14, because RS′ would also need cell 6, which is 0.\n- So two more pairs are needed, and there are two equally small answers: P′S + QR′ + P′Q′R + PRS′, and P′S + QR′ + PQS′ + Q′RS′.\n\nA function can have more than one minimal form. GATE likes to test exactly this."
+    },
+    {
+     "heading": "Don't cares, prime implicants and essential prime implicants",
+     "body": "A **don't care**, marked d or X, is an input row whose output we do not care about, perhaps because it never occurs. In a K-map you may include a don't care in a group if it helps make the group bigger, and leave it out otherwise.\n\nA few definitions decide many GATE questions.\n\n- An **implicant** is any product term that is 1 only where F is 1 (or don't care).\n- A **prime implicant** is an implicant that cannot be made bigger. In K-map terms, it is a group that cannot be doubled without covering a 0.\n- An **essential prime implicant** is a prime implicant that covers at least one true minterm that no other prime implicant covers. Every minimal expression must contain all the essential ones.\n\nDon't cares can help form prime implicants, but a prime implicant is essential only because of a real 1, never because of a don't care.\n\n**Worked example.** F(P, Q, R, S) = ∑m(0, 2, 5, 7, 9, 11) + d(3, 8, 10, 12, 14). Count the essential prime implicants.\n\n- Minterm 0 sits with 2, 8 and 10 (8 and 10 are don't cares), forming the quad Q′S′. Minterm 0 has no other way to join a bigger group, so Q′S′ is essential.\n- Minterm 5 (0101) has neighbours 1, 4, 7 and 13. Only 7 is usable, giving P′QS. Nothing else covers 5, so P′QS is essential.\n- Minterm 9 (1001) can join 8, 10 and 11 to form the quad PQ′. That is the only prime implicant covering 9, so it is essential.\n- These three groups already cover 0, 2, 5, 7, 9 and 11.\n- So the function has 3 essential prime implicants, and F = Q′S′ + P′QS + PQ′.\n\n**Cyclic functions.** Some functions have prime implicants but no essential ones. F(A, B, C) = ∑(0, 1, 2, 5, 6, 7) has six prime implicants, each a pair, and none of them is essential. You then choose a minimum cover by trial."
+    },
+    {
+     "heading": "The tabular (Quine–McCluskey) method",
+     "body": "K-maps become messy beyond five or six variables. The tabular method does the same job by a mechanical procedure that a computer can follow.\n\n**Step 1. Group by number of 1s.** Write every minterm (and don't care) in binary and sort them into groups by how many 1 bits they have.\n\n**Step 2. Combine neighbours.** Compare each term in one group with each term in the next group. If two terms differ in exactly one bit, combine them, writing a dash in that position, and tick both originals.\n\n**Step 3. Repeat.** Combine the new terms the same way. Two dashed terms combine only if their dashes are in the same positions and they differ in one more bit.\n\n**Step 4. Collect prime implicants.** Any term that was never ticked is a prime implicant.\n\n**Step 5. Prime implicant chart.** Make a table with prime implicants as rows and true minterms as columns (leave out don't cares). A column with a single mark shows an essential prime implicant. Pick those first, then cover the rest with as few extra rows as possible.\n\n**Worked example.** F(A, B, C) = ∑(0, 1, 2, 5, 6, 7).\n\n- Group 0 (no ones): 000.\n- Group 1 (one 1): 001, 010.\n- Group 2 (two ones): 101, 110.\n- Group 3 (three ones): 111.\n- Pairs: 000 with 001 gives 00−. 000 with 010 gives 0−0. 001 with 101 gives −01. 010 with 110 gives −10. 101 with 111 gives 1−1. 110 with 111 gives 11−.\n- No two pairs can combine further, because no two share dash positions and differ in one bit.\n- So there are six prime implicants: A′B′, A′C′, B′C, BC′, AC and AB.\n- In the chart, every minterm is covered by two prime implicants, so none is essential. A minimal cover uses three of them, for example A′B′ + BC′ + AC."
+    },
+    {
+     "heading": "Gate counting with NAND and NOR",
+     "body": "NAND and NOR are called **universal gates**, because you can build NOT, AND and OR from either one alone.\n\n- NOT from NAND: tie both inputs together, so NAND(A, A) = A′.\n- An SOP expression maps directly onto two levels of NAND gates. AB + CD equals NAND(NAND(A, B), NAND(C, D)), which uses three 2-input NAND gates.\n- A POS expression maps directly onto two levels of NOR gates. (A + B)(C + D) equals NOR(NOR(A, B), NOR(C, D)).\n\nWhen a question says that complements of the inputs are available, you do not need gates for inverters.\n\n**Worked example.** Find the minimum number of 2-input NOR gates for f(A, B, C, D) = ∑(0, 2, 5, 7, 8, 10, 13, 15), with complements available.\n\n- Minterms 0, 2, 8, 10 are the cells with B = 0 and D = 0, giving B′D′.\n- Minterms 5, 7, 13, 15 are the cells with B = 1 and D = 1, giving BD.\n- So f = BD + B′D′, which is B ⊙ D, the XNOR of B and D.\n- Write it as a product of sums: f = (B + D′)(B′ + D).\n- NOR(B, D′) gives the complement of (B + D′). NOR(B′, D) gives the complement of (B′ + D).\n- A third NOR of these two outputs gives (B + D′)(B′ + D), which is f.\n- So 3 NOR gates are enough, and two gates cannot produce XNOR. The answer is 3.\n\nThe lesson: for NOR gates, aim for a short POS form; for NAND gates, aim for a short SOP form."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- x + 1 = 1, not x. And x·x = x, not 0. Students mix these up with ordinary arithmetic.\n- The dual swaps operators and constants only. The complement also flips every variable. Do not confuse the two.\n- ∑ lists the 1 rows and ∏ lists the 0 rows. Converting between them means taking the missing numbers, not the same numbers.\n- Always check which variable is the most significant bit before numbering minterms.\n- K-map groups must be rectangles of size 1, 2, 4, 8 or 16. A group of three or six is never allowed. Remember the wrap-around.\n- A minimal SOP need not be unique. When the options list two different covers, check each one fully; both may be correct.\n- Don't cares never make a prime implicant essential.\n- When asked for gate counts, read carefully whether complements are available and whether only one type of gate is allowed."
+    }
+   ],
+   "keyPoints": [
+    "A + 1 = 1, A·A = A, A + A′B = A + B, A + BC = (A + B)(A + C).",
+    "De Morgan: complement each variable and swap AND with OR.",
+    "Consensus: XY + X′Z + YZ = XY + X′Z.",
+    "A′ ⊕ B = A ⊕ B′ = A ⊙ B, while A′ ⊕ B′ = A ⊕ B.",
+    "∑ lists the rows where F = 1; ∏ lists the rows where F = 0; the lists are complementary.",
+    "There are 2^(2ⁿ) Boolean functions of n variables.",
+    "A K-map group of 2ᵏ cells in an n-variable map gives a term with n − k literals.",
+    "A prime implicant cannot be enlarged; an essential one covers some true minterm that no other prime implicant covers.",
+    "NAND–NAND realises SOP directly; NOR–NOR realises POS directly.",
+    "Quine–McCluskey: group by number of 1s, combine terms differing in one bit, then use the prime implicant chart."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Karnaugh map",
+     "url": "https://en.wikipedia.org/wiki/Karnaugh_map"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2018 Question 49 (essential prime implicants)",
+     "url": "https://gateoverflow.in/204124/gate-cse-2018-question-49"
+    },
+    {
+     "title": "GATE Overflow – questions tagged digital-logic",
+     "url": "https://gateoverflow.in/tag/digital-logic"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "Which one of the following is equal to XY + X′Z + YZ?",
+     "options": [
+      "XY + X′Z",
+      "XY + YZ",
+      "X′Z + YZ",
+      "Y + Z"
+     ],
+     "answer": "A",
+     "explanation": "This is the consensus pattern. When Y and Z are both 1, either X = 1 makes XY true or X = 0 makes X′Z true. So the term YZ never covers a row that the other two miss. It can be dropped, leaving XY + X′Z."
+    },
+    {
+     "type": "nat",
+     "q": "How many different Boolean functions of three variables are there?",
+     "options": [],
+     "answer": "256",
+     "explanation": "Three variables give 2³ = 8 rows in the truth table. Each row's output can be 0 or 1 independently. So the number of functions is 2⁸ = 256."
+    },
+    {
+     "type": "nat",
+     "q": "How many prime implicants does F(A, B, C) = ∑(0, 1, 2, 5, 6, 7) have?",
+     "options": [],
+     "answer": "6",
+     "explanation": "List the adjacent pairs of minterms that are both 1. They are 0 and 1 (A′B′), 0 and 2 (A′C′), 1 and 5 (B′C), 2 and 6 (BC′), 5 and 7 (AC), and 6 and 7 (AB). Now check for groups of four. Each possible quad needs minterm 3 or minterm 4, and both of those are 0. So no pair can grow, and each of the six pairs is a prime implicant. The answer is 6."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following expressions are equal to A ⊕ B?",
+     "options": [
+      "AB′ + A′B",
+      "(A + B)(A′ + B′)",
+      "A ⊙ B′",
+      "(A + B′)(A′ + B)"
+     ],
+     "answer": "A;B;C",
+     "explanation": "Option A is the definition of XOR. Expanding option B gives AA′ + AB′ + A′B + BB′, which simplifies to AB′ + A′B, so it is XOR too. Option C is the XNOR of A and B′, which is 1 when A equals B′, that is, when A and B differ, so it is XOR. Expanding option D gives AB + A′B′, which is XNOR, the opposite. So A, B and C are correct."
+    },
+    {
+     "type": "nat",
+     "q": "What is the minimum number of 2-input NAND gates needed to implement F = AB + CD? The true forms of the inputs are available.",
+     "options": [],
+     "answer": "3",
+     "explanation": "An SOP expression maps directly onto two levels of NAND gates. The first gate computes NAND(A, B), the complement of AB. The second computes NAND(C, D). A third NAND of these two gives, by De Morgan, AB + CD. One gate alone cannot produce a function of four inputs, and two 2-input gates cannot either, because together they see at most three of the four inputs at the final gate. So the minimum is 3."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider the following Boolean expression of a function F:\n\nF(P, Q) = (P̄ + Q) ⊕ (P̄Q)\n\nWhich of the following expressions is/are equivalent to F?",
+     "options": [
+      "¬(P ⊕ Q), the complement of P ⊕ Q",
+      "P ⊕ Q",
+      "P̄ ⊕ Q",
+      "P̄ ⊕ Q̄"
+     ],
+     "answer": "A;C",
+     "explanation": "Build the truth table of F row by row. For P = 0, Q = 0: P̄ + Q = 1 and P̄Q = 0, so F = 1 ⊕ 0 = 1. For P = 0, Q = 1: both parts are 1, so F = 0. For P = 1, Q = 0: both parts are 0, so F = 0. For P = 1, Q = 1: P̄ + Q = 1 and P̄Q = 0, so F = 1. F is 1 exactly when P equals Q, so F is the XNOR of P and Q. Option A, the complement of P ⊕ Q, is XNOR. Option C, P̄ ⊕ Q, is also XNOR, because complementing one input of an XOR complements the result. Option D complements both inputs, which leaves plain XOR, and option B is plain XOR. So the answer is A and C.",
+     "source": "https://gateoverflow.in/523069/gate-cse-2026-set-1-question-11"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider a Boolean function F with the following minterm expression:\n\nF(P, Q, R, S) = ∑m(1, 2, 3, 4, 5, 7, 10, 12, 13, 14)\n\nWhich of the following options is/are the minimal sum-of-products expression(s) of F?",
+     "options": [
+      "P̄S + QR̄ + P̄Q̄R + Q̄RS̄",
+      "P̄S + QR̄ + P̄Q̄R + PRS̄",
+      "P̄S + QR̄ + PQS̄ + PRS̄",
+      "P̄S + QR̄ + PQS̄ + Q̄RS̄"
+     ],
+     "answer": "B;D",
+     "explanation": "Minterms 1, 3, 5 and 7 all have P = 0 and S = 1, so P̄S is a quad and must be used. Minterms 4, 5, 12 and 13 all have Q = 1 and R = 0, so QR̄ is another quad. The minterms still uncovered are 2, 10 and 14. No single group covers all three, because RS̄ would also need minterm 6, which is 0. So two pairs are needed. Minterm 2 pairs with 3 (P̄Q̄R) or with 10 (Q̄RS̄). Minterm 14 pairs with 10 (PRS̄) or with 12 (PQS̄). Option B uses P̄Q̄R for 2 and PRS̄ for 10 and 14, covering everything. Option D uses PQS̄ for 14 and Q̄RS̄ for 2 and 10, covering everything. Option A misses 14 and option C misses 2. So B and D are the minimal forms.",
+     "source": "https://gateoverflow.in/523042/gate-cse-2026-set-1-question-38"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "Which one of the following options is **not** a property of Boolean Algebra?\n\nNote: + is OR operation, · is AND operation, and ′ is NOT operation.",
+     "options": [
+      "a + b = b + a",
+      "a · a′ = 1",
+      "a + a′ = 1",
+      "a · b = b · a"
+     ],
+     "answer": "B",
+     "explanation": "Options A and D are the commutative laws for OR and AND, which hold. Option C is the complement law for OR, which holds. For AND, a and a′ are never both 1, so a · a′ is always 0, not 1. So option B is not a property.",
+     "source": "https://gateoverflow.in/523140/gate-cse-2026-set-2-question-6"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "mcq",
+     "q": "A 4-variable Boolean function is given by F(A, B, C, D) = ∑m(0, 1, 2, 3, 8, 9, 10, 11), where A is the MSB and D is the LSB. Which one of the following is the minimal sum-of-products form of F?\n\nNote: + is OR, · is AND, and ′ is NOT.",
+     "options": [
+      "A′ + B′ + C′ + D′",
+      "B′",
+      "A′·B′ + A·B",
+      "A′"
+     ],
+     "answer": "B",
+     "explanation": "Write the minterms in binary with A as the leftmost bit. Minterms 0 to 3 are 0000 to 0011, so A = 0 and B = 0. Minterms 8 to 11 are 1000 to 1011, so A = 1 and B = 0. In all eight minterms B is 0, and A, C and D take every combination. These eight cells form one group in the K-map, leaving only B′. So F = B′.",
+     "source": "https://gateoverflow.in/523116/gate-cse-2026-set-2-question-30"
+    },
+    {
+     "year": 2024,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider a Boolean expression given by F(X, Y, Z) = ∑(3, 5, 6, 7). Which of the following statements is/are CORRECT?",
+     "options": [
+      "F(X, Y, Z) = ∏(0, 1, 2, 4)",
+      "F(X, Y, Z) = XY + YZ + XZ",
+      "F(X, Y, Z) is independent of input Y",
+      "F(X, Y, Z) is independent of input X"
+     ],
+     "answer": "A;B",
+     "explanation": "The rows where F is 0 are the ones not listed, which are 0, 1, 2 and 4. So F = ∏(0, 1, 2, 4), and option A is correct. Minterms 3, 5, 6 and 7 are 011, 101, 110 and 111, exactly the rows with at least two 1s. That is the majority function XY + YZ + XZ, so option B is correct. Changing only Y from 100 (F = 0) to 110 (F = 1) changes F, so F depends on Y and option C is wrong. Changing only X from 010 (F = 0) to 110 (F = 1) changes F, so F depends on X and option D is wrong. The answer is A and B.",
+     "source": "https://gateoverflow.in/422805/gate-cse-2024-set-1-question-37"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "msq",
+     "q": "For a Boolean variable x, which of the following statements is/are FALSE?",
+     "options": [
+      "x · 1 = x",
+      "x + 1 = x",
+      "x · x = 0",
+      "x + x̄ = 1"
+     ],
+     "answer": "B;C",
+     "explanation": "Option A is the identity law, so it is true. In option B, OR with 1 always gives 1, so x + 1 = 1, not x; it is false. In option C, x · x equals x by the idempotent law, not 0; it is false. Option D is the complement law, so it is true. The false statements are B and C.",
+     "source": "https://gateoverflow.in/422877/gate-cse-2024-set-2-question-20"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider the following Boolean expression.\n\nF = (X + Y + Z)(X̄ + Y)(Ȳ + Z)\n\nWhich of the following Boolean expressions is/are equivalent to F̄ (complement of F)?",
+     "options": [
+      "(X̄ + Ȳ + Z̄)(X + Ȳ)(Y + Z̄)",
+      "XȲ + Z̄",
+      "(X + Z̄)(Ȳ + Z̄)",
+      "XȲ + YZ̄ + X̄ȲZ̄"
+     ],
+     "answer": "B;C;D",
+     "explanation": "Apply De Morgan to each bracket of F. The complement of (X + Y + Z) is X̄ȲZ̄. The complement of (X̄ + Y) is XȲ. The complement of (Ȳ + Z) is YZ̄. The complement of a product is the sum of these, so F̄ = X̄ȲZ̄ + XȲ + YZ̄, which is option D. Now simplify. The terms X̄ȲZ̄ and YZ̄ together cover every row with Z = 0 except X = 1, Y = 0, and XȲ covers that one. So F̄ = XȲ + Z̄, which is option B. Expanding option C gives XȲ + XZ̄ + ȲZ̄ + Z̄, which absorbs to XȲ + Z̄, so it is also correct. Option A only complemented the variables without swapping AND and OR; at X = 0, Y = 1, Z = 0 it gives 0 while F̄ is 1. So the answer is B, C and D.",
+     "source": "https://gateoverflow.in/357409/gate-cse-2021-set-1-question-42"
+    },
+    {
+     "year": 2019,
+     "type": "nat",
+     "q": "What is the minimum number of 2-input NOR gates required to implement a 4-variable function expressed in sum-of-minterms form as f = ∑(0, 2, 5, 7, 8, 10, 13, 15)? Assume that all the inputs and their complements are available.",
+     "options": [],
+     "answer": "3",
+     "explanation": "Write the variables as A, B, C, D with A as the MSB. Minterms 0, 2, 8 and 10 are exactly the cells with B = 0 and D = 0, giving B′D′. Minterms 5, 7, 13 and 15 are exactly the cells with B = 1 and D = 1, giving BD. So f = BD + B′D′, the XNOR of B and D. In product-of-sums form, f = (B + D′)(B′ + D). One NOR gate on B and D′ gives the complement of (B + D′). A second NOR gate on B′ and D gives the complement of (B′ + D). A third NOR gate on those two outputs gives (B + D′)(B′ + D), which is f. Fewer gates cannot make XNOR, so the minimum is 3.",
+     "source": "https://gateoverflow.in/302798/gate-cse-2019-question-50"
+    },
+    {
+     "year": 2018,
+     "type": "nat",
+     "q": "Consider the minterm list form of a Boolean function F given below.\n\nF(P, Q, R, S) = ∑m(0, 2, 5, 7, 9, 11) + d(3, 8, 10, 12, 14)\n\nHere, m denotes a minterm and d denotes a don't care term. The number of essential prime implicants of the function F is ______.",
+     "options": [],
+     "answer": "3",
+     "explanation": "Minterm 0 groups with 2, 8 and 10 (using the don't cares 8 and 10) to form the quad Q′S′, and it has no other prime implicant, so Q′S′ is essential. Minterm 5 has neighbours 1, 4, 7 and 13, and only 7 is usable, so the pair P′QS is the only prime implicant covering 5, and it is essential. Minterm 9 joins 8, 10 and 11 to form the quad PQ′, and that is the only prime implicant covering 9, so it is essential. These three already cover all of 0, 2, 5, 7, 9 and 11. Other prime implicants, such as P′RS from 3 and 7, cover nothing new. So there are 3 essential prime implicants.",
+     "source": "https://gateoverflow.in/204124/gate-cse-2018-question-49"
+    }
+   ]
+  },
+  {
+   "id": "dl-combinational",
+   "title": "Combinational Circuits: Adders, Multiplexers, Decoders and Encoders",
+   "summary": "Circuits whose outputs depend only on present inputs: half and full adders, ripple-carry and carry-lookahead adders, subtractors, multiplexers and demultiplexers, decoders, encoders and comparators. GATE asks for adder delays, implementing functions with multiplexers and decoders, select-line counts and timing hazards.",
+   "syllabusPoints": [
+    "Design of combinational and sequential circuits."
+   ],
+   "sections": [
+    {
+     "heading": "How to design a combinational circuit",
+     "body": "A combinational circuit has no memory. Its outputs at any moment depend only on its inputs at that moment.\n\nThe design steps are always the same.\n\n1. Decide the inputs and outputs and give them names.\n2. Write the truth table.\n3. Write each output as a sum of minterms.\n4. Minimise each output with a K-map or algebra.\n5. Draw the gates.\n\nReal gates take time to respond, called the **propagation delay**. The delay of a circuit is the delay along its slowest path from any input to any output, called the **critical path**. A circuit with more levels of gates is slower. Two-level SOP logic is fast but may need gates with many inputs; multi-level logic uses smaller gates but adds delay.\n\nGATE questions about delay usually give each gate type a delay and ask for the critical path. Draw the path, add up the delays, and remember that a signal waits for the slowest input of each gate."
+    },
+    {
+     "heading": "Half adder, full adder and ripple-carry adder",
+     "body": "A **half adder** adds two bits A and B.\n\n- Sum S = A ⊕ B.\n- Carry C = A·B.\n\nA **full adder** adds three bits: A, B and a carry-in Cᵢₙ.\n\n- Sum S = A ⊕ B ⊕ Cᵢₙ.\n- Carry-out Cₒᵤₜ = AB + Cᵢₙ(A ⊕ B), which also equals AB + BCᵢₙ + ACᵢₙ, the majority of the three bits.\n\nA full adder can be built from two half adders and one OR gate. The first half adder adds A and B. The second adds that sum to Cᵢₙ. The OR gate combines the two carries.\n\nAn **n-bit ripple-carry adder** chains n full adders, feeding each carry-out into the next carry-in. It is simple, but the carry must travel through every stage, so the delay grows linearly with n.\n\n**Worked example.** In an 8-bit ripple-carry adder, each stage produces its carry-out 2 ns after its carry-in is ready, and its sum 3 ns after its carry-in is ready. The first carry-in is ready at time 0.\n\n- c₁ is ready at 2 ns, c₂ at 4 ns, and so on.\n- c₇, the carry into the last stage, is ready at 7 × 2 = 14 ns.\n- The last sum bit is ready 3 ns later, at 17 ns.\n\n**When is the ripple longest?** The carry travels furthest when every stage propagates it, that is, when A ⊕ B = 1 in every bit position and a carry is generated at the bottom. For example, adding 1 (00000001) to −1 (11111111) makes a carry start at bit 0 and ripple all the way to the top."
+    },
+    {
+     "heading": "Subtraction and carry-lookahead adders",
+     "body": "**Subtraction.** In two's complement, A − B = A + B′ + 1. So a single adder can subtract: put an XOR gate on each B input, controlled by a mode line M. When M = 0 the XORs pass B unchanged and the carry-in is 0, giving A + B. When M = 1 the XORs invert B and M also feeds the carry-in as 1, giving A − B.\n\n**Carry-lookahead adder (CLA).** The idea is to compute every carry directly from the inputs instead of waiting for it to ripple. For each bit position define:\n\n- generate gᵢ = Aᵢ·Bᵢ, meaning this position makes a carry by itself;\n- propagate pᵢ = Aᵢ ⊕ Bᵢ, meaning this position passes an incoming carry on.\n\nThen cᵢ₊₁ = gᵢ + pᵢ·cᵢ. Expanding:\n\n- c₁ = g₀ + p₀c₀\n- c₂ = g₁ + p₁g₀ + p₁p₀c₀\n- c₃ = g₂ + p₂g₁ + p₂p₁g₀ + p₂p₁p₀c₀\n\nEach carry is a two-level SOP of the g and p signals, so with unlimited fan-in every carry is ready after a constant number of gate delays. The cost is that the gates get very wide as n grows.\n\nIf gates may have **fan-in of at most two**, the wide ANDs and ORs must become trees, whose depth grows like log n. So a carry-lookahead adder built from 2-input gates adds two n-bit numbers in Θ(log n) time, while a ripple-carry adder takes Θ(n)."
+    },
+    {
+     "heading": "Multiplexers and demultiplexers",
+     "body": "A **multiplexer** (MUX) is a data selector. A 2ⁿ-to-1 MUX has 2ⁿ data inputs, n select lines and one output. The select lines, read as a binary number, choose which input appears at the output. A 4-to-1 MUX computes Y = S₁′S₀′I₀ + S₁′S₀I₁ + S₁S₀′I₂ + S₁S₀I₃.\n\nTo choose one of N inputs you need ⌈log₂ N⌉ select lines. So to move one of 32 registers into an accumulator, the MUX needs log₂ 32 = 5 select lines.\n\n**Building bigger MUXes.** A tree of 2-to-1 MUXes can make any size. A 2ⁿ-to-1 MUX needs 2ⁿ − 1 two-to-one MUXes; a 16-to-1 needs 15.\n\n**Implementing a function with a MUX.** A 2ⁿ-to-1 MUX can implement any function of n variables: connect the variables to the select lines, and tie each data input to the function's value, 0 or 1, for that row.\n\nIt can also implement any function of **n + 1** variables. Put n of them on the select lines. For each select combination, look at how the function depends on the remaining variable, call it C. The data input is then 0, 1, C or C′.\n\n**Worked example.** A 4-to-1 MUX has S₁ = A, S₀ = B, I₀ = 0, I₁ = C, I₂ = C′ and I₃ = 1. Which minterms of F(A, B, C) does it produce?\n\n- AB = 00 selects I₀ = 0, so rows 000 and 001 give 0.\n- AB = 01 selects I₁ = C, so row 011 gives 1. That is minterm 3.\n- AB = 10 selects I₂ = C′, so row 100 gives 1. That is minterm 4.\n- AB = 11 selects I₃ = 1, so rows 110 and 111 give 1. Those are minterms 6 and 7.\n- So F = ∑(3, 4, 6, 7).\n\nA **demultiplexer** does the opposite: it sends one input to one of 2ⁿ outputs chosen by the select lines. A decoder with an enable input is the same circuit, with the enable acting as the data input."
+    },
+    {
+     "heading": "Decoders, encoders and comparators",
+     "body": "An **n-to-2ⁿ decoder** has n inputs and 2ⁿ outputs. Exactly one output is 1: the one whose number matches the input. In other words, each output is one minterm of the inputs.\n\nSo a decoder plus an OR gate can implement any function: OR together the outputs for the function's minterms. A 3-to-8 decoder and an OR gate on outputs 3, 5, 6 and 7 gives the majority function.\n\nDecoders select memory chips. To give every byte of a 1 KB memory its own select line, a decoder needs log₂ 1024 = 10 input lines and 1024 output lines.\n\nLarger decoders are built from smaller ones with enables. A 4-to-16 decoder can be made from five 2-to-4 decoders: one decodes the top two bits and enables one of the other four, which decode the bottom two bits.\n\nAn **encoder** does the reverse: 2ⁿ inputs, n outputs, giving the number of the active input. A plain encoder assumes only one input is active. A **priority encoder** allows several and reports the highest-priority one. With inputs D₃ to D₀ and D₃ highest, the input 0110 outputs 10, because D₂ is the highest active line. A priority encoder usually also has a valid output that is 0 when no input is active.\n\nA **magnitude comparator** compares two numbers. For single bits, A > B is AB′, A < B is A′B, and A = B is A ⊙ B. For multi-bit numbers, compare from the most significant bit downwards; the first position where they differ decides."
+    },
+    {
+     "heading": "Hazards and glitches",
+     "body": "Because gates have delays, a combinational output can briefly show a wrong value while inputs change. This short wrong pulse is called a **glitch**, and the circuit property that allows it is a **hazard**.\n\n**Worked example.** Take Y = X·X′, built from an inverter and an AND gate. Logically Y is always 0.\n\n- Suppose X goes from 0 to 1.\n- The AND gate sees the new X = 1 immediately.\n- The inverter output is still 1 for one inverter delay before it drops to 0.\n- During that moment the AND gate sees 1 and 1, so Y pulses to 1.\n- When X goes from 1 to 0, the AND input X drops first, so no 1 pulse appears; Y stays 0.\n\nIn the same way, X + X′ is always 1 in theory, but can briefly drop to 0.\n\nA **static-1 hazard** in an SOP circuit appears when two adjacent 1 cells of the K-map are covered by different product terms, so changing one variable switches from one term to the other. The cure is to add the consensus term that covers both cells. For F = AB + A′C, add BC; then while B = C = 1, the output stays 1 regardless of A.\n\nSynchronous design avoids most hazard problems, because flip-flops only sample after the outputs have settled."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- A full adder's carry-out is the majority function AB + BC + CA. Its sum is a three-input XOR, which is 1 when an odd number of inputs are 1.\n- In ripple-carry timing, count stages carefully. An n-bit adder has n − 1 carry hops before the last stage, then one more sum delay.\n- Select lines for N inputs: ⌈log₂ N⌉. Decoder outputs for n inputs: 2ⁿ.\n- A 2ⁿ-to-1 MUX can implement any function of n + 1 variables when the extra variable and its complement are available.\n- A decoder's outputs are minterms. Use an OR gate for the 1s, or a NOR gate on the 0s to get the same function.\n- The longest ripple in an adder happens when every bit propagates. Adding 1 and −1 in two's complement is the classic case.\n- Carry-lookahead is Θ(log n) only when fan-in is limited. With unlimited fan-in it is constant depth, but needs huge gates.\n- Read a question's timing assumptions twice; the answer changes with them."
+    }
+   ],
+   "keyPoints": [
+    "Half adder: S = A ⊕ B, C = AB. Full adder: S = A ⊕ B ⊕ Cᵢₙ, Cₒᵤₜ = AB + BCᵢₙ + ACᵢₙ.",
+    "A full adder is two half adders plus an OR gate.",
+    "Ripple-carry delay grows as Θ(n); carry-lookahead with 2-input gates grows as Θ(log n).",
+    "Generate gᵢ = AᵢBᵢ, propagate pᵢ = Aᵢ ⊕ Bᵢ, and cᵢ₊₁ = gᵢ + pᵢcᵢ.",
+    "A − B = A + B′ + 1: XOR gates on B and carry-in 1 turn an adder into a subtractor.",
+    "Choosing one of N inputs needs ⌈log₂ N⌉ select lines; a 2ⁿ-to-1 MUX needs 2ⁿ − 1 two-to-one MUXes.",
+    "A 2ⁿ-to-1 MUX implements any function of n + 1 variables.",
+    "An n-to-2ⁿ decoder outputs every minterm; decoder plus OR implements any function.",
+    "A priority encoder reports the highest-priority active input.",
+    "A static hazard is removed by adding the consensus term."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Adder (electronics)",
+     "url": "https://en.wikipedia.org/wiki/Adder_(electronics)"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2016 Set 1 Question 33 (carry lookahead adder)",
+     "url": "https://gateoverflow.in/39688/gate-cse-2016-set-1-question-33"
+    },
+    {
+     "title": "GATE Overflow – questions tagged digital-logic",
+     "url": "https://gateoverflow.in/tag/digital-logic"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "How many 2-to-1 multiplexers are needed to build a 16-to-1 multiplexer, using a tree of 2-to-1 multiplexers only?",
+     "options": [],
+     "answer": "15",
+     "explanation": "Each 2-to-1 multiplexer takes two signals and passes on one, so it removes exactly one signal. We start with 16 signals and must end with 1, so 15 signals must be removed. That needs 15 multiplexers, arranged as 8, then 4, then 2, then 1."
+    },
+    {
+     "type": "mcq",
+     "q": "A 4-to-1 multiplexer has select lines S1 = A and S0 = B, and data inputs I0 = 0, I1 = C, I2 = C′ and I3 = 1. Which function F(A, B, C) does it implement?",
+     "options": [
+      "∑(3, 4, 6, 7)",
+      "∑(1, 2, 6, 7)",
+      "∑(3, 5, 6, 7)",
+      "∑(2, 4, 6, 7)"
+     ],
+     "answer": "A",
+     "explanation": "When AB = 00 the output is I0 = 0, so minterms 0 and 1 are excluded. When AB = 01 the output is C, so only 011, minterm 3, is 1. When AB = 10 the output is C′, so only 100, minterm 4, is 1. When AB = 11 the output is 1, so minterms 6 and 7 are 1. That gives ∑(3, 4, 6, 7)."
+    },
+    {
+     "type": "nat",
+     "q": "An 8-bit ripple-carry adder is built from full adders. Each full adder produces its carry-out 2 ns after its carry-in is ready and its sum 3 ns after its carry-in is ready. The input bits and the first carry-in are ready at time 0. What is the worst-case time, in ns, until all sum bits are valid?",
+     "options": [],
+     "answer": "17",
+     "explanation": "The carry into stage 1 is ready at 2 ns, into stage 2 at 4 ns, and so on. The carry into stage 7, the last stage, is ready after 7 hops, at 7 × 2 = 14 ns. That stage then needs 3 ns more for its sum. So all sum bits are valid at 14 + 3 = 17 ns."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements are correct?",
+     "options": [
+      "A 3-to-8 decoder together with one OR gate can implement any Boolean function of 3 variables",
+      "A decoder with n inputs has 2ⁿ outputs",
+      "A 4-input priority encoder with D3 as the highest priority outputs binary 10 for the input D3D2D1D0 = 0110",
+      "Every output of a decoder is a maxterm of its inputs"
+     ],
+     "answer": "A;B;C",
+     "explanation": "A 3-to-8 decoder produces all eight minterms, so ORing the right ones gives any 3-variable function; A is correct. An n-input decoder has one output per input combination, which is 2ⁿ; B is correct. Each output is 1 for exactly one input row, so it is a minterm, not a maxterm; D is wrong. For input 0110 the highest active line is D2, and 2 in binary is 10; C is correct."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2020,
+     "type": "nat",
+     "q": "A multiplexer is placed between a group of 32 registers and an accumulator to regulate data movement such that at any given point in time the content of only one register will move to the accumulator. The number of select lines needed for the multiplexer is ______.",
+     "options": [],
+     "answer": "5",
+     "explanation": "The multiplexer must choose one of 32 registers. With k select lines it can choose among 2ᵏ inputs. We need 2ᵏ ≥ 32, and 2⁵ = 32 exactly. So 5 select lines are needed.",
+     "source": "https://gateoverflow.in/333212/gate-cse-2020-question-19"
+    },
+    {
+     "year": 2016,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider a carry look ahead adder for adding two n-bit integers, built using gates of fan-in at most two. The time to perform addition using this adder is",
+     "options": [
+      "Θ(1)",
+      "Θ(log(n))",
+      "Θ(√n)",
+      "Θ(n)"
+     ],
+     "answer": "B",
+     "explanation": "In a carry lookahead adder, each carry is a sum of products of generate and propagate signals, and the widest terms involve about n inputs. With unlimited fan-in this would take a constant number of gate levels. But each gate here takes at most two inputs, so an AND or OR of n signals must be built as a binary tree. A binary tree over n inputs has depth about log₂ n. So the addition time grows as Θ(log n), option B.",
+     "source": "https://gateoverflow.in/39688/gate-cse-2016-set-1-question-33"
+    },
+    {
+     "year": 2016,
+     "set": 2,
+     "type": "nat",
+     "q": "Consider an eight-bit ripple-carry adder for computing the sum of A and B, where A and B are integers represented in 2's complement form. If the decimal value of A is one, the decimal value of B that leads to the longest latency for the sum to stabilize is ______.",
+     "options": [],
+     "answer": "-1",
+     "explanation": "The latency is longest when a carry is created at the lowest bit and has to ripple through all eight stages. A = 1 is 00000001, so bit 0 creates a carry only if B's bit 0 is also 1. For the carry to keep moving, every higher position must have exactly one of A and B equal to 1. A's higher bits are all 0, so B's higher bits must all be 1. So B = 11111111, which is −1 in two's complement.",
+     "source": "https://gateoverflow.in/39575/gate-cse-2016-set-2-question-07"
+    }
+   ]
+  },
+  {
+   "id": "dl-sequential",
+   "title": "Sequential Circuits: Latches, Flip-flops, Counters and State Machines",
+   "summary": "Circuits with memory: latches, the SR, D, JK and T flip-flops with their characteristic and excitation tables, registers, ring and Johnson counters, synchronous and ripple counters, and finite state machines. GATE asks counter sequences, flip-flop input equations, minimum flip-flop counts and timing.",
+   "syllabusPoints": [
+    "Design of combinational and sequential circuits."
+   ],
+   "sections": [
+    {
+     "heading": "What makes a circuit sequential",
+     "body": "A combinational circuit's output depends only on its present inputs. A **sequential** circuit also remembers something about the past. That memory is called its **state**, and it is held in storage elements, usually flip-flops.\n\nMost sequential circuits in GATE are **synchronous**: every flip-flop changes at the same moment, on a clock edge. Between edges, combinational logic works out the next state from the present state and the inputs. At the edge, the flip-flops capture it.\n\nSo every synchronous circuit has the same shape.\n\n1. Flip-flops hold the present state.\n2. Combinational logic computes the next state and the outputs.\n3. The clock edge loads the next state.\n\nIn an **asynchronous** or **ripple** circuit, some flip-flops are clocked by the outputs of others, so they do not all change together. These are simpler but slower, and they can show brief wrong values while the change ripples through."
+    },
+    {
+     "heading": "Latches and flip-flops",
+     "body": "A **latch** is level-sensitive. A gated D latch copies D to Q for as long as the enable is high, and holds the last value while enable is low. It is transparent while enabled.\n\nA **flip-flop** is edge-triggered. It samples its input only at the rising (or falling) edge of the clock, and holds Q steady at all other times.\n\nThe basic SR latch, built from two cross-coupled NOR gates, has inputs S (set) and R (reset). S = 1 makes Q = 1, R = 1 makes Q = 0, and S = R = 0 holds. S = R = 1 is not allowed, because both outputs are forced to 0 and the final state after releasing is unpredictable.\n\nThe four flip-flop types are described by their **characteristic equations**, which give the next state Q⁺.\n\n| Type | Behaviour | Characteristic equation |\n|---|---|---|\n| D | Q⁺ copies D | Q⁺ = D |\n| T | toggles when T = 1, holds when T = 0 | Q⁺ = T ⊕ Q |\n| JK | J = K = 0 hold, J = 1 K = 0 set, J = 0 K = 1 reset, J = K = 1 toggle | Q⁺ = JQ′ + K′Q |\n| SR | like JK, but S = R = 1 forbidden | Q⁺ = S + R′Q |\n\nA JK flip-flop with J and K tied together acts as a T flip-flop. A D flip-flop whose input is fed from Q′ toggles on every clock edge, so it divides the clock frequency by two."
+    },
+    {
+     "heading": "Excitation tables and designing with flip-flops",
+     "body": "When you design a circuit, you know each flip-flop's present state Q and the next state Q⁺ you want. The **excitation table** tells you what input to apply.\n\n| Q → Q⁺ | D | T | J | K |\n|---|---|---|---|---|\n| 0 → 0 | 0 | 0 | 0 | X |\n| 0 → 1 | 1 | 1 | 1 | X |\n| 1 → 0 | 0 | 1 | X | 1 |\n| 1 → 1 | 1 | 0 | X | 0 |\n\nX means don't care. In words: D is always the next state. T is 1 exactly when the bit must change, so T = Q ⊕ Q⁺. For JK, going from 0 you only care about J, and going from 1 you only care about K.\n\n**The design recipe.**\n\n1. Draw the state diagram or next-state table.\n2. Choose the number of flip-flops and assign a binary code to each state.\n3. For each row, use the excitation table to fill in each flip-flop's inputs.\n4. Minimise each input function with a K-map, using unused states as don't cares.\n\n**Worked example.** A 2-bit saturating up-counter goes 00 → 01 → 10 → 11 → 11. Find the T inputs.\n\n- T₁ = Q₁ ⊕ Q₁⁺. Row by row: 00→01 gives 0, 01→10 gives 1, 10→11 gives 0, 11→11 gives 0. So T₁ = Q₁′Q₀.\n- T₀ = Q₀ ⊕ Q₀⁺. Row by row: 00→01 gives 1, 01→10 gives 1, 10→11 gives 1, 11→11 gives 0. So T₀ is 1 except in state 11, which means T₀ = Q₁′ + Q₀′."
+    },
+    {
+     "heading": "Registers, shift registers, ring and Johnson counters",
+     "body": "A **register** is a group of flip-flops sharing a clock, storing one word. A **shift register** passes each bit to its neighbour on every clock edge. Shift registers convert between serial and parallel data, and they form two simple counters.\n\n**Ring counter.** Connect the last output back to the first input. Start with a single 1, such as 1000. The 1 circulates: 1000, 0100, 0010, 0001, 1000. An n-bit ring counter has only **n** states.\n\n**Johnson (twisted ring) counter.** Feed the **complement** of the last output back to the first input. Starting from 0000 and shifting right, the sequence is:\n\n- 0000 (0)\n- 1000 (8)\n- 1100 (12)\n- 1110 (14)\n- 1111 (15)\n- 0111 (7)\n- 0011 (3)\n- 0001 (1)\n- then back to 0000.\n\nAn n-bit Johnson counter has **2n** states. Each step changes only one bit, which makes decoding the states easy and glitch-free.\n\nIn each case the remaining patterns are unused states. If noise pushes the counter into one, it may get stuck in a different loop, so practical designs add self-correcting logic."
+    },
+    {
+     "heading": "Synchronous and ripple counters",
+     "body": "A **binary counter** with n flip-flops counts from 0 to 2ⁿ − 1 and wraps. A **mod-N** counter has N states and needs ⌈log₂ N⌉ flip-flops. A mod-10 (decade) counter needs 4, a mod-12 needs 4, and a mod-17 needs 5.\n\n**Ripple (asynchronous) counter.** Each T flip-flop toggles on the falling edge of the previous flip-flop's output. Only the first flip-flop sees the real clock. The output settles only after the change has rippled through all n stages, so if each flip-flop has delay t, the clock period must be at least n·t. With 4 stages of 10 ns each, the period is at least 40 ns, so the maximum clock frequency is 1/(40 ns) = 25 MHz.\n\n**Synchronous counter.** All flip-flops share the clock. In a binary up-counter, bit i toggles when all lower bits are 1, so Tᵢ = Q₀·Q₁·…·Qᵢ₋₁. The settling time is one flip-flop delay plus the AND-gate delay, regardless of the counter's length.\n\n**Counters with repeated values.** If a counter must output a sequence such as 0, 0, 1, 1, 2, 2, 3, 3, then the same output value appears in two different situations. The circuit must remember which one it is in, so these are really 8 distinct states, and you need ⌈log₂ 8⌉ = 3 flip-flops. Count states, not distinct output values.\n\n**Worked example.** How many flip-flops does a synchronous counter need for the sequence 0, 0, 1, 1, 2, 2, 3, 3, then repeat?\n\n- The sequence has 8 positions before it repeats.\n- Each position must be a separate state, because what comes next depends on the position, not just the value.\n- 8 states need log₂ 8 = 3 flip-flops."
+    },
+    {
+     "heading": "Finite state machines: Mealy and Moore",
+     "body": "A finite state machine (FSM) is the abstract model of a sequential circuit. It has a set of states, inputs, outputs, a next-state function and an output function.\n\n- In a **Moore machine**, the output depends only on the present state. Outputs change only after a clock edge.\n- In a **Mealy machine**, the output depends on the present state and the present input. It can respond within the same clock cycle and often needs fewer states.\n\n**Sequence detectors** are a favourite example. To detect the pattern 101 with overlap allowed, a Mealy machine needs 3 states: nothing matched, last bit 1, and last bits 10. A Moore machine needs one more state, because it must have a separate state that means 101 was just seen, so that it can output 1 from that state.\n\n**Reading a circuit.** To trace a circuit, write each flip-flop's input as a function of the present state, then step the clock. Track the state as a tuple at each step. For example, if D₁ = Q₀ and D₀ = input, then the state simply shifts in one input bit per clock. A state has a self-loop exactly when some input leaves the state unchanged; here that happens for state 00 on input 0 and for state 11 on input 1.\n\n**Timing.** A synchronous circuit's minimum clock period is the flip-flop clock-to-output delay, plus the longest combinational path delay, plus the set-up time of the receiving flip-flop."
+    },
+    {
+     "heading": "Tracing mixed flip-flop circuits step by step",
+     "body": "Many GATE questions connect two different flip-flops and ask for the output sequence. The safe method is to make a table and update every flip-flop at once, using the values from before the clock edge.\n\n**Worked example.** A D flip-flop's output Q_D drives both J and K of a JK flip-flop. The JK output Q_J drives the D input. Initially Q_D = 1 and Q_J = 0. Find the sequence on Q_J.\n\n- Before clock 1: Q_D = 1, Q_J = 0. So J = K = 1 (toggle) and D = 0.\n- After clock 1: Q_J toggles to 1, Q_D becomes 0.\n- Before clock 2: J = K = 0 (hold), D = 1.\n- After clock 2: Q_J stays 1, Q_D becomes 1.\n- Before clock 3: J = K = 1 (toggle), D = 1.\n- After clock 3: Q_J toggles to 0, Q_D becomes 1.\n- Before clock 4: J = K = 1, D = 0.\n- After clock 4: Q_J becomes 1, Q_D becomes 0.\n- From here the pattern repeats every three clocks.\n- So Q_J reads 0, 1, 1, 0, 1, 1, 0, and so on.\n\nThe key mistake to avoid is updating one flip-flop and then using its new value for the other in the same clock edge. Real flip-flops all sample at the same instant."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- A latch is level-triggered; a flip-flop is edge-triggered. Questions about transparency are testing this difference.\n- For the SR latch, S = R = 1 is invalid. For the JK flip-flop the same input means toggle.\n- An n-bit ring counter has n states, an n-bit Johnson counter has 2n, and a binary counter has 2ⁿ.\n- A Johnson counter shifts in the complement of the last bit. Check the direction of shifting in the question before writing the decimal sequence.\n- When a count sequence repeats a value, count positions, not distinct values.\n- In a ripple counter the delays add up; in a synchronous counter they do not.\n- Update all flip-flops together from the old state. Never use a freshly computed value within the same clock step.\n- T = Q ⊕ Q⁺ and D = Q⁺. Learn these two so you can read off input equations in seconds."
+    }
+   ],
+   "keyPoints": [
+    "Characteristic equations: D: Q⁺ = D; T: Q⁺ = T ⊕ Q; JK: Q⁺ = JQ′ + K′Q; SR: Q⁺ = S + R′Q.",
+    "Excitation: D = Q⁺, T = Q ⊕ Q⁺; JK needs only J when Q = 0 and only K when Q = 1.",
+    "JK with J = K = 1 toggles; SR with S = R = 1 is forbidden.",
+    "Latches are level-sensitive; flip-flops are edge-triggered.",
+    "Ring counter: n states; Johnson counter: 2n states; binary counter: 2ⁿ states.",
+    "A mod-N counter needs ⌈log₂ N⌉ flip-flops; count positions when values repeat.",
+    "Ripple counter with n stages of delay t: clock period at least n·t.",
+    "Moore outputs depend on state only; Mealy outputs depend on state and input.",
+    "Minimum clock period = clock-to-Q delay + longest logic delay + set-up time."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Flip-flop (electronics)",
+     "url": "https://en.wikipedia.org/wiki/Flip-flop_(electronics)"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2015 Set 1 Question 20 (Johnson counter)",
+     "url": "https://gateoverflow.in/8219/gate-cse-2015-set-1-question-20"
+    },
+    {
+     "title": "GATE Overflow – questions tagged flip-flop",
+     "url": "https://gateoverflow.in/tag/flip-flop"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "A JK flip-flop has its J and K inputs tied together to a single input X. The resulting circuit behaves like which flip-flop?",
+     "options": [
+      "T flip-flop",
+      "D flip-flop",
+      "SR flip-flop with S = R = 1 allowed",
+      "A transparent latch"
+     ],
+     "answer": "A",
+     "explanation": "When X = 0, J = K = 0, so the flip-flop holds its state. When X = 1, J = K = 1, so it toggles. Holding on 0 and toggling on 1 is exactly the behaviour of a T flip-flop."
+    },
+    {
+     "type": "nat",
+     "q": "How many distinct states does a 5-bit Johnson counter go through before it repeats?",
+     "options": [],
+     "answer": "10",
+     "explanation": "A Johnson counter feeds the complement of the last bit back into the first. Starting from all zeros, it fills with 1s one bit at a time, which takes 5 steps, and then empties one bit at a time, which takes another 5 steps. So an n-bit Johnson counter has 2n states, and here 2 × 5 = 10."
+    },
+    {
+     "type": "nat",
+     "q": "A 4-bit ripple counter is built from T flip-flops, each with a propagation delay of 10 ns. Ignoring all other delays, what is the maximum clock frequency in MHz at which every count can be read correctly?",
+     "options": [],
+     "answer": "25",
+     "explanation": "In a ripple counter each flip-flop is clocked by the one before it, so the worst-case change passes through all 4 flip-flops one after another. That takes 4 × 10 = 40 ns. The clock period must be at least 40 ns. So the maximum frequency is 1 ÷ 40 ns = 25 MHz."
+    },
+    {
+     "type": "msq",
+     "q": "A JK flip-flop is currently storing Q = 1. Which (J, K) input pairs make it store 0 after the next clock edge?",
+     "options": [
+      "J = 0, K = 1",
+      "J = 1, K = 1",
+      "J = 1, K = 0",
+      "J = 0, K = 0"
+     ],
+     "answer": "A;B",
+     "explanation": "J = 0, K = 1 is the reset command, so Q becomes 0. J = 1, K = 1 is the toggle command, and toggling 1 gives 0. J = 1, K = 0 sets Q to 1, and J = 0, K = 0 holds the 1. So only A and B work, which matches the excitation table entry for 1 → 0: J is don't care and K = 1."
+    },
+    {
+     "type": "nat",
+     "q": "What is the minimum number of flip-flops needed for a synchronous counter that cycles through 12 states?",
+     "options": [],
+     "answer": "4",
+     "explanation": "k flip-flops can hold at most 2ᵏ different states. Three flip-flops give only 8 states, which is fewer than 12. Four flip-flops give 16 states, which is enough. So the minimum is ⌈log₂ 12⌉ = 4."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "A 2-bit saturating up/down counter has state Q1Q0 and a mode input P. When P = 0 it counts up and saturates at 11; when P = 1 it counts down and saturates at 00. Its next-state table is:\n\n| P | Q1 | Q0 | Q1⁺ | Q0⁺ |\n|---|---|---|---|---|\n| 0 | 0 | 0 | 0 | 1 |\n| 0 | 0 | 1 | 1 | 0 |\n| 0 | 1 | 0 | 1 | 1 |\n| 0 | 1 | 1 | 1 | 1 |\n| 1 | 0 | 0 | 0 | 0 |\n| 1 | 0 | 1 | 0 | 0 |\n| 1 | 1 | 0 | 0 | 1 |\n| 1 | 1 | 1 | 1 | 0 |\n\nThe counter is implemented using D flip-flops. Which one of the following gives the flip-flop inputs D1 and D0?",
+     "options": [
+      "D1 = PQ1 + P̄Q0 + Q1Q0; D0 = PQ0 + P̄Q1 + Q1Q̄0",
+      "D1 = P̄Q1 + P̄Q0 + Q1Q0; D0 = P̄Q̄0 + P̄Q1 + Q1Q̄0",
+      "D1 = P̄Q̄1 + P̄Q0 + Q1Q0; D0 = P̄Q0 + P̄Q1 + Q1Q̄0",
+      "D1 = PQ̄1 + P̄Q0 + Q1Q0; D0 = PQ̄0 + P̄Q1 + Q1Q̄0"
+     ],
+     "answer": "B",
+     "explanation": "For a D flip-flop the input equals the next state, so D1 = Q1⁺ and D0 = Q0⁺. Writing each row as the bits P, Q1, Q0, the next state Q1⁺ is 1 in rows 001, 010, 011 and 111. When P = 0 it is 1 whenever Q1 or Q0 is 1, which gives P̄Q1 + P̄Q0, and the row 111 is covered by Q1Q0. So D1 = P̄Q1 + P̄Q0 + Q1Q0. In the same notation, Q0⁺ is 1 in rows 000, 010, 011 and 110. P̄Q̄0 covers 000 and 010, P̄Q1 covers 010 and 011, and Q1Q̄0 covers 010 and 110. So D0 = P̄Q̄0 + P̄Q1 + Q1Q̄0. This matches option B.",
+     "source": "https://gateoverflow.in/523053/gate-cse-2026-set-1-question-27"
+    },
+    {
+     "year": 2017,
+     "set": 2,
+     "type": "mcq",
+     "q": "The next state table of a 2-bit saturating up-counter is given below.\n\n| Q1 | Q0 | Q1⁺ | Q0⁺ |\n|---|---|---|---|\n| 0 | 0 | 0 | 1 |\n| 0 | 1 | 1 | 0 |\n| 1 | 0 | 1 | 1 |\n| 1 | 1 | 1 | 1 |\n\nThe counter is built as a synchronous sequential circuit using T flip-flops. The expressions for T1 and T0 are",
+     "options": [
+      "T1 = Q1Q0, T0 = Q̄1Q̄0",
+      "T1 = Q̄1Q0, T0 = Q̄1 + Q̄0",
+      "T1 = Q1 + Q0, T0 = Q̄1Q̄0",
+      "T1 = Q̄1Q0, T0 = Q1 + Q0"
+     ],
+     "answer": "B",
+     "explanation": "A T flip-flop must be 1 exactly when its bit changes, so T = Q ⊕ Q⁺. For Q1, the rows give 0→0, 0→1, 1→1 and 1→1, so T1 is 1 only in state 01, which is Q̄1Q0. For Q0, the rows give 0→1, 1→0, 0→1 and 1→1, so T0 is 1 in every state except 11. That is the complement of Q1Q0, which equals Q̄1 + Q̄0. So the answer is option B.",
+     "source": "https://gateoverflow.in/118557/gate-cse-2017-set-2-question-42"
+    },
+    {
+     "year": 2015,
+     "set": 1,
+     "type": "mcq",
+     "q": "A positive edge-triggered D flip-flop is connected to a positive edge-triggered JK flip-flop as follows. The Q output of the D flip-flop is connected to both the J and K inputs of the JK flip-flop, while the Q output of the JK flip-flop is connected to the input of the D flip-flop. Initially, the output of the D flip-flop is set to logic one and the output of the JK flip-flop is cleared. Which one of the following is the bit sequence (including the initial state) generated at the Q output of the JK flip-flop when the flip-flops are connected to a free-running common clock? Assume that J = K = 1 is the toggle mode and J = K = 0 is the state-holding mode of the JK flip-flop. Both the flip-flops have non-zero propagation delays.",
+     "options": [
+      "0110110…",
+      "0100100…",
+      "011101110…",
+      "011001100…"
+     ],
+     "answer": "A",
+     "explanation": "Call the outputs Q_D and Q_J, starting at Q_D = 1 and Q_J = 0. At each edge, both flip-flops use the values from just before the edge. Edge 1: J = K = 1, so Q_J toggles to 1, and Q_D takes the old Q_J, which is 0. Edge 2: J = K = 0, so Q_J holds at 1, and Q_D becomes 1. Edge 3: J = K = 1, so Q_J toggles to 0, and Q_D becomes 1. Edge 4: J = K = 1, so Q_J toggles to 1, and Q_D becomes 0. The pattern now repeats every three edges. So Q_J reads 0, 1, 1, 0, 1, 1, 0, which is option A.",
+     "source": "https://gateoverflow.in/8287/gate-cse-2015-set-1-question-37"
+    },
+    {
+     "year": 2015,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider a 4-bit Johnson counter with an initial value of 0000. The counting sequence of this counter is",
+     "options": [
+      "0, 1, 3, 7, 15, 14, 12, 8, 0",
+      "0, 1, 3, 5, 7, 9, 11, 13, 15, 0",
+      "0, 2, 4, 6, 8, 10, 12, 14, 0",
+      "0, 8, 12, 14, 15, 7, 3, 1, 0"
+     ],
+     "answer": "D",
+     "explanation": "A Johnson counter shifts right and feeds the complement of the last bit into the first bit. From 0000 the last bit is 0, so a 1 enters: 1000, which is 8. Then 1100, which is 12, then 1110, which is 14, then 1111, which is 15. Now the last bit is 1, so 0s enter: 0111 is 7, 0011 is 3, 0001 is 1, and then 0000 again. The sequence is 0, 8, 12, 14, 15, 7, 3, 1, 0, which is option D. It has 2 × 4 = 8 states, as every 4-bit Johnson counter should.",
+     "source": "https://gateoverflow.in/8219/gate-cse-2015-set-1-question-20"
+    },
+    {
+     "year": 2015,
+     "set": 2,
+     "type": "nat",
+     "q": "The minimum number of JK flip-flops required to construct a synchronous counter with the count sequence (0, 0, 1, 1, 2, 2, 3, 3, 0, 0, …) is ______.",
+     "options": [],
+     "answer": "3",
+     "explanation": "Each value appears twice in a row, so after a 0 the counter sometimes outputs 0 again and sometimes outputs 1. The circuit must therefore remember which copy of the value it is on. That makes each position in the cycle a separate state. The cycle 0, 0, 1, 1, 2, 2, 3, 3 has 8 positions. Eight states need log₂ 8 = 3 flip-flops.",
+     "source": "https://gateoverflow.in/8054/gate-cse-2015-set-2-question-7"
+    }
+   ]
+  },
+  {
+   "id": "dl-number-representation",
+   "title": "Number Representation and Computer Arithmetic",
+   "summary": "Number bases, signed integers in sign-magnitude, one's and two's complement, overflow, fixed-point numbers and IEEE 754 floating point. GATE asks base conversions, ranges, overflow checks, decoding and encoding IEEE 754 bit patterns, and floating-point addition and multiplication.",
+   "syllabusPoints": [
+    "Number representation and arithmetic (fixed and floating point)."
+   ],
+   "sections": [
+    {
+     "heading": "Number bases and conversions",
+     "body": "A number in base r uses digits 0 to r − 1, and each position is worth a power of r. So 132 in base 4 means 1·4² + 3·4 + 2 = 16 + 12 + 2 = 30 in decimal.\n\n**Decimal to base r (integers).** Divide by r repeatedly and read the remainders from bottom to top.\n\n- 30 ÷ 5 = 6, remainder 0.\n- 6 ÷ 5 = 1, remainder 1.\n- 1 ÷ 5 = 0, remainder 1.\n- Reading upwards, 30 is 110 in base 5.\n\n**Fractions.** Multiply the fraction by r repeatedly and read the integer parts from top to bottom. For 0.8125 to binary: 0.8125 × 2 = 1.625 (digit 1), 0.625 × 2 = 1.25 (digit 1), 0.25 × 2 = 0.5 (digit 0), 0.5 × 2 = 1.0 (digit 1). So 0.8125 = 0.1101 in binary. Going the other way, 0.1101 in binary is 1/2 + 1/4 + 1/16 = 13/16 = 0.8125.\n\nA fraction like 0.1 in decimal never ends in binary, which is why floating point cannot store it exactly.\n\n**Binary, octal and hexadecimal.** Since 8 = 2³ and 16 = 2⁴, group binary digits in threes for octal and in fours for hexadecimal, starting from the binary point. For example 1011 0110 is B6 in hex.\n\n**A trick for unknown bases.** If a question says (121) in base r equals 64, write r² + 2r + 1 = 64, so (r + 1)² = 64 and r = 7. Remember each digit must be smaller than the base."
+    },
+    {
+     "heading": "Signed integers: sign-magnitude, one's and two's complement",
+     "body": "With n bits there are three classic ways to store signed numbers.\n\n**Sign-magnitude.** The leftmost bit is the sign (0 for plus, 1 for minus) and the rest is the size. In 8 bits, 10110100 is −52, because 0110100 is 52. The range is −(2ⁿ⁻¹ − 1) to +(2ⁿ⁻¹ − 1), and there are two zeros, +0 and −0.\n\n**One's complement.** To negate, flip every bit. The range is the same as sign-magnitude, and there are again two zeros.\n\n**Two's complement.** To negate, flip every bit and add 1. Equivalently, the leftmost bit has weight −2ⁿ⁻¹ and the others are positive. So in 8 bits, 11110110 = −128 + 64 + 32 + 16 + 4 + 2 = −10. The range is −2ⁿ⁻¹ to 2ⁿ⁻¹ − 1, so for 4 bits it is −8 to +7, and for 8 bits it is −128 to +127. There is only one zero, and the range has one extra negative number.\n\n| 4-bit pattern | Unsigned | Sign-magnitude | One's complement | Two's complement |\n|---|---|---|---|---|\n| 0111 | 7 | +7 | +7 | +7 |\n| 1000 | 8 | −0 | −7 | −8 |\n| 1011 | 11 | −3 | −4 | −5 |\n| 1111 | 15 | −7 | −0 | −1 |\n\n**Sign extension.** To widen a two's complement number, copy the sign bit into the new positions. 1010 (−6) becomes 11111010, which is still −6.\n\nTwo's complement is used everywhere because the same adder hardware works for signed and unsigned numbers, and subtraction A − B is just A + (B′ + 1)."
+    },
+    {
+     "heading": "Overflow in integer arithmetic",
+     "body": "Overflow means the true answer lies outside the range that the bits can hold.\n\nFor **two's complement addition** there are three equivalent tests.\n\n1. Two positive numbers give a negative result, or two negative numbers give a positive result.\n2. The carry into the sign bit differs from the carry out of the sign bit.\n3. The true sum lies outside −2ⁿ⁻¹ to 2ⁿ⁻¹ − 1.\n\nAdding a positive and a negative number can never overflow, because the result lies between them.\n\n**Worked example.** In 4-bit two's complement, take N1 = 1011, N2 = 1101, N3 = 1010 and N4 = 1001. Which sums overflow?\n\n- Decode them: N1 = −5, N2 = −3, N3 = −6, N4 = −7. The range is −8 to +7.\n- N1 + N2 = −8, inside the range, so no overflow.\n- N2 + N3 = −9, outside the range, so overflow.\n- N3 − N4 = −6 + 7 = 1, no overflow.\n- N1 + N4 = −12, overflow.\n\nFor **sign-magnitude** numbers, think in decimal. With 8 bits the range is −127 to +127, so a true result of −128 or +128 overflows, even though −128 fits in two's complement.\n\nA carry out of the leftmost bit is **not** overflow for signed numbers. It only signals overflow for unsigned addition."
+    },
+    {
+     "heading": "Fixed-point numbers",
+     "body": "A fixed-point number puts the binary point at an agreed position. For example, an 8-bit unsigned format with 4 integer bits and 4 fraction bits stores 1011.0110 as 8 + 2 + 1 + 0.25 + 0.125 = 11.375.\n\nKey facts:\n\n- With f fraction bits, the smallest step, called the resolution, is 2⁻ᶠ.\n- A fixed-point value is just an integer scaled by 2⁻ᶠ. So addition and subtraction work exactly like integer arithmetic, provided both numbers use the same format.\n- Multiplying two numbers with f fraction bits gives 2f fraction bits, so the result must be shifted back.\n- Signed fixed point usually uses two's complement on the whole bit pattern.\n\n**Worked example.** In an 8-bit two's complement format with 4 fraction bits, what does 1111.1000 mean? As an integer the pattern is 11111000 = −8. Divide by 2⁴ = 16 to get −0.5.\n\nFixed point is fast and simple, but its range is small. Floating point trades a little precision for a huge range."
+    },
+    {
+     "heading": "IEEE 754 floating point",
+     "body": "A floating-point number is stored like scientific notation in binary: value = (−1)ˢ × 1.M × 2^(E − bias).\n\n| Format | Sign | Exponent | Mantissa (fraction) | Bias |\n|---|---|---|---|---|\n| Single precision, 32 bits | 1 | 8 | 23 | 127 |\n| Double precision, 64 bits | 1 | 11 | 52 | 1023 |\n\nThe leading 1 before the binary point is not stored; it is called the hidden bit. This is the **normalised** case, used when the exponent field E is between 1 and 254 in single precision.\n\n**Special exponent values (single precision).**\n\n- E = 0 and M = 0: zero, either +0 or −0.\n- E = 0 and M ≠ 0: a **denormal** (subnormal) number, value = (−1)ˢ × 0.M × 2⁻¹²⁶. There is no hidden 1.\n- E = 255 and M = 0: plus or minus infinity.\n- E = 255 and M ≠ 0: NaN, meaning not a number.\n\n**Limits (single precision).**\n\n- Smallest positive normalised number: E = 00000001, M = 0, value 2⁻¹²⁶.\n- Largest finite number: E = 11111110, M all 1s, value (2 − 2⁻²³) × 2¹²⁷.\n- Smallest positive denormal: 2⁻¹⁴⁹.\n\nBecause the exponent is stored with a bias, positive floats compare in the same order as their bit patterns read as unsigned integers. That is why a larger exponent field means a larger number, up to 254."
+    },
+    {
+     "heading": "Decoding and encoding IEEE 754, step by step",
+     "body": "**Decoding.** Convert the hex to binary, then split it into 1, 8 and 23 bits.\n\nExample: 0xC2710000.\n\n- In binary: 1100 0010 0111 0001 0000 … 0.\n- Sign bit: 1, so the number is negative.\n- Exponent bits: 1000 0100 = 132. Subtract the bias: 132 − 127 = 5.\n- Mantissa bits: 1110 0010 0 …, so the significand is 1.1110001 in binary.\n- Shift the point right by 5: 111100.01 in binary, which is 60 + 0.25 = 60.25.\n- The value is −60.25.\n\n**Encoding.** Example: −7.75.\n\n- 7.75 in binary is 111.11.\n- Normalise: 1.1111 × 2².\n- Exponent field: 2 + 127 = 129 = 10000001.\n- Mantissa field: 1111 followed by nineteen 0s.\n- Sign bit 1. Bits: 1 10000001 1111000…0, which is 0xC0F80000.\n\n**Quick hex reading.** The first three hex digits hold the sign, the exponent and the first three mantissa bits. Practise reading 0x3F800000 as 1.0, 0x40000000 as 2.0, 0x41200000 as 10.0 and 0xC1400000 as −12.0."
+    },
+    {
+     "heading": "Floating-point addition and multiplication",
+     "body": "**Addition** has four steps.\n\n1. Align: shift the significand of the number with the smaller exponent to the right until the exponents match.\n2. Add or subtract the significands.\n3. Normalise the result back to the form 1.xxx, adjusting the exponent.\n4. Round to fit the mantissa bits.\n\nWorked example: X = 0x35C00000 and Y = 0x34A00000.\n\n- X: exponent bits 01101011 = 107, significand 1.1 in binary, so X = 1.5 × 2⁻²⁰.\n- Y: exponent bits 01101001 = 105, significand 1.01 in binary, so Y = 1.25 × 2⁻²².\n- Align Y to exponent −20: 1.25 × 2⁻²² = 0.3125 × 2⁻²⁰.\n- Add: 1.5 + 0.3125 = 1.8125, which is 1.1101 in binary. It is already normalised.\n- Exponent field stays 107 = 01101011, mantissa 1101 followed by zeros.\n- Bits: 0 01101011 1101000…, which is 0x35E80000.\n\n**Multiplication.** Multiply the significands, add the true exponents, and XOR the signs. Multiplying by an exact power of two only changes the exponent. For example, multiplying any normalised number by −16 adds 4 to the exponent field and flips the sign bit, while the mantissa bits stay the same.\n\n**Division.** Divide the significands and subtract the exponents. For example, 40 ÷ (−10) = −4, and −4 = −1.0 × 2², which is 0xC0800000."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- The bias for single precision is 127, not 128. The true exponent is E − 127.\n- Do not forget the hidden 1 for normalised numbers, and do not add it for denormals.\n- Exponent 255 is reserved. A pattern with E = 11111111 is infinity or NaN, never the largest number.\n- The smallest normalised exponent field is 00000001, not 00000000.\n- In two's complement the range is lopsided: −128 fits in 8 bits but +128 does not. In sign-magnitude neither does.\n- Overflow and carry out are different ideas for signed numbers. Check signs or check the range.\n- When converting between bases, make sure every digit is smaller than the base; a 7 cannot appear in base 6.\n- Keep track of the sign bit in NAT answers. Many students write 60.25 when the answer is −60.25."
+    }
+   ],
+   "keyPoints": [
+    "n-bit two's complement range: −2ⁿ⁻¹ to 2ⁿ⁻¹ − 1; sign-magnitude and one's complement: ±(2ⁿ⁻¹ − 1) with two zeros.",
+    "Negate in two's complement: flip all bits and add 1.",
+    "Signed overflow: two operands of the same sign give a result of the other sign.",
+    "Adding numbers of opposite signs never overflows.",
+    "IEEE single: 1 sign, 8 exponent, 23 mantissa bits, bias 127; value (−1)ˢ × 1.M × 2^(E − 127).",
+    "IEEE double: 1, 11, 52 bits, bias 1023.",
+    "E = 0 means zero or denormal; E = 255 means infinity or NaN.",
+    "Smallest normalised single: 2⁻¹²⁶ (E = 00000001, M = 0).",
+    "Float addition: align, add, normalise, round. Multiplication: multiply significands, add exponents.",
+    "Fixed point with f fraction bits has resolution 2⁻ᶠ."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – IEEE 754",
+     "url": "https://en.wikipedia.org/wiki/IEEE_754"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2026 Set 2 Question 24 (decoding IEEE 754)",
+     "url": "https://gateoverflow.in/523122/gate-cse-2026-set-2-question-24"
+    },
+    {
+     "title": "GATE Overflow – GATE CSE 2023 Question 35 (floating-point multiplication)",
+     "url": "https://gateoverflow.in/399276/gate-cse-2023-question-35"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "What is the decimal value of the 8-bit two's complement number 11110110?",
+     "options": [],
+     "answer": "-10",
+     "explanation": "The leading 1 tells us the number is negative. Flip every bit to get 00001001. Add 1 to get 00001010, which is 10. So the original pattern is −10."
+    },
+    {
+     "type": "mcq",
+     "q": "Which decimal number does the IEEE 754 single-precision pattern 0x40A00000 represent?",
+     "options": [
+      "5.0",
+      "2.5",
+      "10.0",
+      "−5.0"
+     ],
+     "answer": "A",
+     "explanation": "In binary the pattern starts 0100 0000 1010 0000. The sign bit is 0, so the number is positive. The exponent bits are 10000001 = 129, so the true exponent is 129 − 127 = 2. The mantissa starts 01, so the significand is 1.01 in binary, which is 1.25. The value is 1.25 × 2² = 5.0."
+    },
+    {
+     "type": "msq",
+     "q": "Two n-bit two's complement numbers are added. Which of the following conditions correctly indicate signed overflow?",
+     "options": [
+      "The carry into the sign bit differs from the carry out of the sign bit",
+      "Both operands are positive and the result is negative",
+      "One operand is positive and the other is negative",
+      "Both operands have the same sign and the result has the opposite sign"
+     ],
+     "answer": "A;B;D",
+     "explanation": "Option A is the standard hardware test for overflow. Option B is a specific case of overflow, since two positives can never truly sum to a negative. Option C can never overflow, because the true sum lies between the two operands, which are both in range. Option D is the general rule that covers both the positive and negative cases. So A, B and D are correct."
+    },
+    {
+     "type": "nat",
+     "q": "An 8-bit unsigned fixed-point format uses 4 integer bits and 4 fraction bits. What decimal value is stored by the pattern 1011.0110?",
+     "options": [],
+     "answer": "11.375",
+     "explanation": "The integer part 1011 is 8 + 2 + 1 = 11. The fraction part 0110 means 0·(1/2) + 1·(1/4) + 1·(1/8) + 0·(1/16) = 0.25 + 0.125 = 0.375. Adding the two parts gives 11.375."
+    },
+    {
+     "type": "nat",
+     "q": "In base r, the number 121 equals 64 in decimal. What is r?",
+     "options": [],
+     "answer": "7",
+     "explanation": "The base-r number 121 means 1·r² + 2·r + 1. Set r² + 2r + 1 = 64. The left side is (r + 1)², so r + 1 = 8. Therefore r = 7, which is larger than every digit used, so it is valid."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "msq",
+     "q": "Consider the 8-bit signed integers X, Y and Z represented using the sign-magnitude form. The binary representations of X and Y are as follows:\n\nX: 10110100    Y: 01001100\n\nWhich of the following operations to compute Z result(s) in an arithmetic overflow?",
+     "options": [
+      "Z = X + Y",
+      "Z = X − Y",
+      "Z = −X + Y",
+      "Z = −X − Y"
+     ],
+     "answer": "B;C",
+     "explanation": "In sign-magnitude, the first bit is the sign and the other seven bits are the size. X has sign 1 and magnitude 0110100 = 52, so X = −52. Y has sign 0 and magnitude 1001100 = 76, so Y = +76. With seven magnitude bits the range is −127 to +127. X + Y = 24, which fits. X − Y = −128, which does not fit, so it overflows. −X + Y = 52 + 76 = 128, which also overflows. −X − Y = 52 − 76 = −24, which fits. So B and C overflow.",
+     "source": "https://gateoverflow.in/523068/gate-cse-2026-set-1-question-12"
+    },
+    {
+     "year": 2026,
+     "set": 1,
+     "type": "mcq",
+     "q": "Consider the real valued variables X, Y and Z represented using the IEEE 754 single precision floating-point format. The binary representations of X and Y in hexadecimal notation are as follows:\n\nX: 35C00000    Y: 34A00000\n\nLet Z = X + Y. Which one of the following is the binary representation of Z, in hexadecimal notation?",
+     "options": [
+      "35C80000",
+      "35CC0000",
+      "35E80000",
+      "35EC0000"
+     ],
+     "answer": "C",
+     "explanation": "Write X in binary: 0011 0101 1100 0000 and so on. Its sign is 0, its exponent bits are 01101011 = 107, and its mantissa starts with 1, so X = 1.1 in binary × 2^(107 − 127) = 1.5 × 2⁻²⁰. Write Y in binary: 0011 0100 1010 0000 and so on. Its exponent bits are 01101001 = 105 and its mantissa starts 01, so Y = 1.25 × 2⁻²². Align Y to the larger exponent: 1.25 × 2⁻²² = 0.3125 × 2⁻²⁰. Add the significands: 1.5 + 0.3125 = 1.8125, which is 1.1101 in binary and already normalised. The exponent field stays 107 = 01101011, and the mantissa becomes 1101 followed by zeros. The bits are 0 01101011 1101000…, which group as 0011 0101 1110 1000, giving 35E80000.",
+     "source": "https://gateoverflow.in/523054/gate-cse-2026-set-1-question-26"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "msq",
+     "q": "In a system, numbers are represented using 4-bit two's complement form. Consider four numbers N1 = 1011, N2 = 1101, N3 = 1010 and N4 = 1001 in the system. Which of the following operations will result in arithmetic overflow?",
+     "options": [
+      "N1 + N2",
+      "N2 + N3",
+      "N3 − N4",
+      "N1 + N4"
+     ],
+     "answer": "B;D",
+     "explanation": "Decode each number. N1 = 1011 = −5, N2 = 1101 = −3, N3 = 1010 = −6, and N4 = 1001 = −7. The 4-bit two's complement range is −8 to +7. N1 + N2 = −8, which fits. N2 + N3 = −9, which overflows. N3 − N4 = −6 + 7 = 1, which fits. N1 + N4 = −12, which overflows. So B and D overflow.",
+     "source": "https://gateoverflow.in/523128/gate-cse-2026-set-2-question-18"
+    },
+    {
+     "year": 2026,
+     "set": 2,
+     "type": "nat",
+     "q": "The 32-bit IEEE 754 single precision representation of a number is 0xC2710000. The number in decimal representation is ______. (rounded off to two decimal places)",
+     "options": [],
+     "answer": "-60.25",
+     "explanation": "Write the hex in binary: 1100 0010 0111 0001 0000 and then zeros. The sign bit is 1, so the number is negative. The exponent bits are 10000100 = 132, so the true exponent is 132 − 127 = 5. The mantissa bits are 1110001 followed by zeros, so the significand is 1.1110001 in binary. Moving the point five places right gives 111100.01 in binary. That is 32 + 16 + 8 + 4 + 0.25 = 60.25. With the sign, the value is −60.25.",
+     "source": "https://gateoverflow.in/523122/gate-cse-2026-set-2-question-24"
+    },
+    {
+     "year": 2024,
+     "set": 2,
+     "type": "mcq",
+     "q": "The format of a single-precision floating-point number as per the IEEE 754 standard is:\n\n| Sign (1 bit) | Exponent (8 bits) | Mantissa (23 bits) |\n|---|---|---|\n\nChoose the largest floating-point number among the following options.",
+     "options": [
+      "Sign 0, Exponent 01111111, Mantissa 11111111111111111111111",
+      "Sign 0, Exponent 11111110, Mantissa 11111111111111111111111",
+      "Sign 0, Exponent 11111111, Mantissa 11111111111111111111111",
+      "Sign 0, Exponent 01111111, Mantissa 00000000000000000000000"
+     ],
+     "answer": "B",
+     "explanation": "An exponent field of all 1s, as in option C, is reserved; with a non-zero mantissa it means NaN, which is not a number at all. Among the valid numbers, all are positive, so the one with the larger exponent field is larger. Options A and D have exponent 127, which means values near 1 or 2. Option B has exponent 254, the largest allowed for a normal number, with the largest mantissa. So option B is the largest finite number.",
+     "source": "https://gateoverflow.in/422893/gate-cse-2024-set-2-question-4"
+    },
+    {
+     "year": 2023,
+     "type": "nat",
+     "q": "A particular number is written as 132 in radix-4 representation. The same number in radix-5 representation is ______.",
+     "options": [],
+     "answer": "110",
+     "explanation": "First convert to decimal: 1·4² + 3·4 + 2 = 16 + 12 + 2 = 30. Now divide by 5 repeatedly. 30 ÷ 5 = 6 remainder 0. 6 ÷ 5 = 1 remainder 1. 1 ÷ 5 = 0 remainder 1. Reading the remainders upwards gives 110 in base 5.",
+     "source": "https://gateoverflow.in/399289/gate-cse-2023-question-22"
+    },
+    {
+     "year": 2023,
+     "type": "mcq",
+     "q": "Consider the IEEE-754 single precision floating point numbers P = 0xC1800000 and Q = 0x3F5C2EF4. Which one of the following corresponds to the product of these numbers (i.e., P × Q), represented in the IEEE-754 single precision format?",
+     "options": [
+      "0x404C2EF4",
+      "0x405C2EF4",
+      "0xC15C2EF4",
+      "0xC14C2EF4"
+     ],
+     "answer": "C",
+     "explanation": "Decode P: 0xC1800000 is 1100 0001 1000 0000 and so on. Its sign is 1, its exponent bits are 10000011 = 131, so the true exponent is 4, and its mantissa is zero. So P = −16, an exact power of two. Multiplying Q by −16 flips the sign and adds 4 to the exponent, while the mantissa stays the same. Q = 0x3F5C2EF4 has sign 0 and exponent bits 01111110 = 126. The product has sign 1 and exponent bits 126 + 4 = 130 = 10000010, with the same mantissa. The first nine bits are 1 10000010, and the next seven mantissa bits are still 1011100, so the first two bytes become 1100 0001 0101 1100, which is C15C. The remaining bytes 2EF4 are unchanged, giving 0xC15C2EF4.",
+     "source": "https://gateoverflow.in/399276/gate-cse-2023-question-35"
+    },
+    {
+     "year": 2022,
+     "type": "mcq",
+     "q": "Consider three floating point numbers A, B and C stored in registers R_A, R_B and R_C, respectively as per IEEE-754 single precision floating point format. The 32-bit content stored in these registers (in hexadecimal form) are as follows.\n\nR_A = 0xC1400000    R_B = 0x42100000    R_C = 0x41400000\n\nWhich one of the following is FALSE?",
+     "options": [
+      "A + C = 0",
+      "C = A + B",
+      "B = 3C",
+      "(B − C) > 0"
+     ],
+     "answer": "B",
+     "explanation": "Decode R_A: sign 1, exponent bits 10000010 = 130, so the true exponent is 3, and the significand is 1.1 in binary = 1.5. So A = −1.5 × 8 = −12. R_C has the same bits except the sign, so C = +12. Decode R_B: sign 0, exponent bits 10000100 = 132, true exponent 5, significand 1.001 in binary = 1.125. So B = 1.125 × 32 = 36. Now check each option. A + C = 0 is true. A + B = 24, which is not 12, so C = A + B is false. B = 36 = 3 × 12 is true. B − C = 24 > 0 is true. So option B is the false statement.",
+     "source": "https://gateoverflow.in/371905/gate-cse-2022-question-31"
+    },
+    {
+     "year": 2021,
+     "set": 1,
+     "type": "nat",
+     "q": "Consider the following representation of a number in IEEE 754 single-precision floating point format with a bias of 127.\n\nS: 1    E: 10000001    F: 11110000000000000000000\n\nHere S, E and F denote the sign, exponent, and fraction components of the floating point representation. The decimal value corresponding to the above representation (rounded to 2 decimal places) is ______.",
+     "options": [],
+     "answer": "-7.75",
+     "explanation": "The sign bit is 1, so the number is negative. The exponent field 10000001 is 129, so the true exponent is 129 − 127 = 2. The fraction 1111 gives a significand of 1.1111 in binary, which is 1 + 0.5 + 0.25 + 0.125 + 0.0625 = 1.9375. Multiply by 2² = 4 to get 7.75. With the sign, the value is −7.75.",
+     "source": "https://gateoverflow.in/357427/gate-cse-2021-set-1-question-24"
+    },
+    {
+     "year": 2021,
+     "set": 2,
+     "type": "nat",
+     "q": "If x and y are two decimal digits and (0.1101)₂ = (0.8xy5)₁₀, the decimal value of x + y is ______.",
+     "options": [],
+     "answer": "3",
+     "explanation": "Each binary place after the point is worth 1/2, 1/4, 1/8 and 1/16. So 0.1101 in binary is 1/2 + 1/4 + 0 + 1/16 = 13/16. As a decimal, 13/16 = 0.8125. Matching this with 0.8xy5 gives x = 1 and y = 2. So x + y = 3.",
+     "source": "https://gateoverflow.in/357522/gate-cse-2021-set-2-question-18"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,775 @@
+{
+ "id": "ai",
+ "exam": "DA",
+ "title": "Artificial Intelligence",
+ "topics": [
+  {
+   "id": "ai-uninformed-search",
+   "title": "Uninformed Search",
+   "summary": "How an agent searches a state space with no extra knowledge about where the goal is, using breadth-first, depth-first, depth-limited, uniform cost and iterative deepening search. GATE asks which strategy is complete or optimal, node counts, and expansion orders.",
+   "syllabusPoints": [
+    "Search: informed, uninformed, adversarial."
+   ],
+   "sections": [
+    {
+     "heading": "What a search problem is",
+     "body": "Many AI tasks can be written as a search problem. We need five things.\n\n- **States**: the situations the world can be in, such as a city on a map or a board position.\n- **Initial state**: where the agent starts.\n- **Actions**: the moves allowed in each state.\n- **Goal test**: a check that tells us whether a state is a goal.\n- **Path cost**: a number for each step, added up along a path.\n\nA solution is a sequence of actions from the start to a goal. An optimal solution is one with the lowest total path cost.\n\nSearch builds a tree of paths. The **frontier** (also called the open list) holds the nodes we have generated but not yet expanded. To **expand** a node means to take it off the frontier and generate all its children. In **graph search** we also keep an **explored set** (the closed list), so that we never expand the same state twice. Without it, a loop in the state space can make the search run forever.\n\nThe only difference between the uninformed strategies is the order in which they take nodes off the frontier."
+    },
+    {
+     "heading": "How we judge a strategy",
+     "body": "We compare strategies on four questions.\n\n1. **Complete**: if a solution exists, is it always found?\n2. **Optimal**: is the solution found always a cheapest one?\n3. **Time**: how many nodes are generated?\n4. **Space**: how many nodes must be kept in memory at once?\n\nWe measure size with three numbers.\n\n- **b** is the branching factor, the most children any node has.\n- **d** is the depth of the shallowest goal.\n- **m** is the maximum depth of the state space, which may be infinite.\n\nA tree with branching factor b has 1 node at depth 0, b nodes at depth 1, b² at depth 2, and bᵏ at depth k. So the nodes up to depth d add up to about bᵈ. Exponential growth is the whole story of search: with b = 10, going one level deeper multiplies the work by ten."
+    },
+    {
+     "heading": "Breadth-first and depth-first search",
+     "body": "**Breadth-first search (BFS)** expands the shallowest node first. The frontier is a FIFO queue: new children join at the back, and we always take from the front. So BFS finishes all of depth 1, then all of depth 2, and so on.\n\n- Complete, as long as b is finite.\n- Optimal when every step costs the same, because it finds the shallowest goal first.\n- Time and space are both O(bᵈ). Memory is the real problem, because BFS keeps a whole level of the tree in the frontier.\n\n**Depth-first search (DFS)** expands the deepest node first. The frontier is a LIFO stack, or we simply use recursion. DFS dives down one branch until it hits a dead end, then backs up.\n\n- Not complete in general. In an infinite tree it can dive forever down a branch with no goal. As tree search it can also loop forever around a cycle.\n- Not optimal. It returns the first goal it reaches, which may be deep and costly.\n- Time is O(bᵐ), which is terrible if m is much bigger than d.\n- Space is only O(b·m). It stores one path plus the unexpanded siblings along that path. This small memory is its big advantage.\n\n**Depth-limited search** is DFS that refuses to go below a fixed depth limit l. It can never loop forever, but it misses the goal if l < d. Its time is O(bˡ) and its space is O(b·l)."
+    },
+    {
+     "heading": "Uniform cost search",
+     "body": "When steps have different costs, the shallowest goal need not be the cheapest. **Uniform cost search (UCS)** fixes this. It keeps the frontier in a priority queue ordered by g(n), the total path cost from the start to node n, and always expands the node with the smallest g.\n\nTwo details matter.\n\n- The goal test is done when a node is **taken off** the frontier, not when it is generated. A goal may first be reached by an expensive path, and a cheaper path may show up later.\n- If a state already on the frontier is reached again by a cheaper path, we replace the old entry with the cheaper one.\n\nUCS is complete and optimal as long as every step cost is at least some small positive number ε. If C* is the cost of the best solution, its time and space are O(b^(1 + ⌊C*/ε⌋)). When all steps cost the same, UCS behaves like BFS.\n\n**Worked example.** Directed edges with costs: S→A 1, S→B 5, A→B 2, A→C 6, B→C 2, B→G 6, C→G 1. Find the cheapest path from S to G.\n\n1. Expand S. Frontier: A with g = 1, B with g = 5.\n2. Expand A (g = 1). B through A costs 1 + 2 = 3, which beats 5, so B is updated to 3. C gets g = 1 + 6 = 7.\n3. Expand B (g = 3). C through B costs 3 + 2 = 5, better than 7, so C becomes 5. G gets g = 3 + 6 = 9.\n4. Expand C (g = 5). G through C costs 5 + 1 = 6, better than 9, so G becomes 6.\n5. Take G off the frontier with g = 6. It is the goal, so we stop.\n\nThe path is S, A, B, C, G with cost 6. Notice that a goal entry with cost 9 sat on the frontier for a while. Stopping when it was generated would have given a wrong answer."
+    },
+    {
+     "heading": "Iterative deepening search",
+     "body": "**Iterative deepening search (IDS)** runs depth-limited search with limit 0, then limit 1, then limit 2, and keeps going until a goal is found. It combines the good parts of BFS and DFS.\n\n- Complete when b is finite, like BFS.\n- Optimal when all steps cost the same, because it finds the shallowest goal.\n- Space O(b·d), like DFS.\n- Time O(bᵈ).\n\nIt looks wasteful to redo the top levels again and again, but most nodes of a tree are at the bottom level, so the repeated work is small. With the goal at depth d, nodes at depth 1 are generated d times, nodes at depth 2 are generated d − 1 times, and the bottom level is generated once.\n\n**Worked example.** Take b = 10 and d = 5, and do not count the root.\n\n- BFS generates 10 + 100 + 1,000 + 10,000 + 100,000 = 111,110 nodes.\n- IDS generates 5×10 + 4×100 + 3×1,000 + 2×10,000 + 1×100,000.\n- That is 50 + 400 + 3,000 + 20,000 + 100,000 = 123,450 nodes.\n\nSo IDS does only about 11 percent more work than BFS, while using a tiny fraction of the memory. For large unknown depths, IDS is the preferred uninformed method.\n\n**Bidirectional search** runs one search forward from the start and one backward from the goal, and stops when they meet. Each search only needs to reach depth d/2, so the cost drops to about O(b^(d/2))."
+    },
+    {
+     "heading": "Summary table and a traversal example",
+     "body": "| Strategy | Complete | Optimal | Time | Space |\n|---|---|---|---|---|\n| BFS | Yes, if b finite | Yes, if equal step costs | O(bᵈ) | O(bᵈ) |\n| Uniform cost | Yes, if costs ≥ ε | Yes | O(b^(1+⌊C*/ε⌋)) | same as time |\n| DFS | No | No | O(bᵐ) | O(b·m) |\n| Depth-limited | No | No | O(bˡ) | O(b·l) |\n| Iterative deepening | Yes, if b finite | Yes, if equal step costs | O(bᵈ) | O(b·d) |\n\n**Traversal example.** An undirected graph has edges A–B, A–C, B–D, B–E, C–F, E–G and F–G. Start at A and visit neighbours in alphabetical order.\n\n- BFS takes A, then its neighbours B and C, then the neighbours of B, which are D and E, then the new neighbour of C, which is F, and finally G. The order is A, B, C, D, E, F, G.\n- DFS goes A, then B, then D. D has no new neighbour, so it backs up to B and goes to E, then G, then F, then C. The order is A, B, D, E, G, F, C.\n\nAlways write the frontier at each step when a question asks for an order. It is easy to slip by one node."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- A* is **not** uninformed. It uses a heuristic. Greedy best-first search is also informed. The uninformed family is BFS, DFS, depth-limited, iterative deepening, uniform cost and bidirectional search.\n- BFS is optimal only when all step costs are equal. With unequal costs, use uniform cost search.\n- Uniform cost search tests for the goal when a node is removed from the frontier. Testing at generation can return a costlier path.\n- DFS memory is O(b·m), linear in depth. BFS memory is exponential. That is why IDS exists.\n- DFS as tree search can loop forever on a graph with cycles, even if the graph is finite. Keeping an explored set fixes this in finite graphs.\n- Depth-limited search is incomplete when the limit is below the goal depth.\n- When counting nodes for IDS, remember that the shallow levels are generated many times. Level k is generated d − k + 1 times."
+    }
+   ],
+   "keyPoints": [
+    "BFS uses a FIFO queue, DFS a LIFO stack, uniform cost search a priority queue on g(n).",
+    "BFS: complete, optimal for equal step costs, time and space O(bᵈ).",
+    "DFS: not complete, not optimal, time O(bᵐ), space only O(b·m).",
+    "Uniform cost search is optimal for step costs ≥ ε > 0; goal test when a node is removed.",
+    "Iterative deepening: complete, optimal for unit costs, time O(bᵈ), space O(b·d).",
+    "In IDS, depth k nodes are generated d − k + 1 times; overhead over BFS is small.",
+    "Bidirectional search costs about O(b^(d/2)).",
+    "A* and greedy best-first are informed, not uninformed."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Iterative deepening depth-first search",
+     "url": "https://en.wikipedia.org/wiki/Iterative_deepening_depth-first_search"
+    },
+    {
+     "title": "University of Edinburgh – Inf2D Search Strategies slides",
+     "url": "https://www.inf.ed.ac.uk/teaching/courses/inf2d/slides/03_Search_Strategies.pdf"
+    },
+    {
+     "title": "University of Iowa – Uninformed search notes",
+     "url": "https://homepage.divms.uiowa.edu/~tinelli/classes/4420/Spring18/notes/3a-uninformed-search.pdf"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2026 questions",
+     "url": "https://gateoverflow.in/tag/gateda-2026"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "An agent must search a tree whose goal depth is unknown. All step costs are equal and memory is very limited. Which strategy is complete, optimal and uses memory linear in the goal depth?",
+     "options": [
+      "Breadth-first search",
+      "Depth-first search",
+      "Iterative deepening search",
+      "Uniform cost search"
+     ],
+     "answer": "C",
+     "explanation": "Breadth-first search is complete and optimal here, but it needs O(bᵈ) memory. Depth-first search needs little memory but is neither complete nor optimal. Uniform cost search behaves like breadth-first search when costs are equal, so its memory is also exponential. Iterative deepening is complete and optimal for equal step costs and needs only O(b·d) memory. So the answer is iterative deepening search."
+    },
+    {
+     "type": "nat",
+     "q": "Iterative deepening search is run on a tree with branching factor 3. The only goal is the last node generated at depth 3. Counting every node generation, including the root once in each iteration, how many nodes are generated in total?",
+     "options": [],
+     "answer": "58",
+     "explanation": "Iteration with limit 0 generates only the root, which is 1 node. Limit 1 generates 1 + 3 = 4 nodes. Limit 2 generates 1 + 3 + 9 = 13 nodes. Limit 3 generates 1 + 3 + 9 + 27 = 40 nodes, since the goal is the very last one. The total is 1 + 4 + 13 + 40 = 58."
+    },
+    {
+     "type": "nat",
+     "q": "Directed edges with costs are: S→A 1, S→B 5, A→B 2, A→C 6, B→C 2, B→G 6, C→G 1. Uniform cost search is run from S to the goal G, with the goal test done when a node is removed from the frontier. What is the cost of the path it returns?",
+     "options": [],
+     "answer": "6",
+     "explanation": "Expanding S gives A with cost 1 and B with cost 5. Expanding A improves B to 1 + 2 = 3 and gives C with cost 7. Expanding B improves C to 3 + 2 = 5 and gives G with cost 9. Expanding C improves G to 5 + 1 = 6. G is then removed with cost 6, so the path S, A, B, C, G of cost 6 is returned."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements is/are TRUE?",
+     "options": [
+      "Breadth-first search is complete when the branching factor is finite.",
+      "Depth-first tree search is complete on every finite graph, even one with cycles.",
+      "Uniform cost search is optimal when every step cost is at least some ε > 0.",
+      "Depth-first search needs O(b·m) memory, where m is the maximum depth."
+     ],
+     "answer": "A;C;D",
+     "explanation": "A is true because BFS reaches every depth level in turn and each level is finite. B is false because tree search keeps no explored set, so on a cycle it can go round forever. C is true, which is the standard optimality result for uniform cost search. D is true because DFS stores one path and the siblings along it. So the answer is A, C and D."
+    },
+    {
+     "type": "mcq",
+     "q": "An undirected graph has edges A–B, A–C, B–D, B–E, C–F, E–G and F–G. Depth-first search starts at A and visits neighbours in alphabetical order. In what order are the nodes visited?",
+     "options": [
+      "A, B, D, E, G, F, C",
+      "A, B, C, D, E, F, G",
+      "A, B, D, E, G, C, F",
+      "A, C, F, G, E, B, D"
+     ],
+     "answer": "A",
+     "explanation": "Start at A and go to its first neighbour B. From B go to D. D has no unvisited neighbour, so return to B and go to E. From E go to G. From G the unvisited neighbour is F. From F the unvisited neighbour is C. The order is A, B, D, E, G, F, C, which is option A."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Which of the following algorithms is **NOT** an example of uninformed search?",
+     "options": [
+      "Breadth First Search",
+      "Depth First Search",
+      "A* Search",
+      "Depth-limited Search"
+     ],
+     "answer": "C",
+     "explanation": "Uninformed search uses only the problem definition: states, actions, step costs and the goal test. Breadth-first search picks nodes by depth using a queue, with no estimate of the distance to the goal. Depth-first search uses a stack, again with no estimate. Depth-limited search is depth-first search with a depth cut-off. A* orders nodes by f(n) = g(n) + h(n), where h is a heuristic estimate of the remaining cost. Using a heuristic makes A* an informed search, so the answer is C.",
+     "source": "https://gateoverflow.in/523212/gate-da-2026-question-3"
+    }
+   ]
+  },
+  {
+   "id": "ai-informed-search",
+   "title": "Informed Search and Heuristics",
+   "summary": "Search that uses a heuristic estimate of the distance to the goal: greedy best-first search and A*, with admissible and consistent heuristics. GATE asks about admissibility, combining heuristics, and A* expansion order.",
+   "syllabusPoints": [
+    "Search: informed, uninformed, adversarial."
+   ],
+   "sections": [
+    {
+     "heading": "Heuristics and best-first search",
+     "body": "Uninformed search has no idea which direction leads to the goal. Informed search uses a **heuristic function** h(n). It is an estimate of the cost of the cheapest path from node n to a goal. For a goal node, h is 0.\n\nA heuristic usually comes from a simpler version of the problem. On a road map, the straight-line distance to the destination is a good heuristic, because no road can be shorter than a straight line.\n\n**Best-first search** is the general idea: keep the frontier in a priority queue ordered by some evaluation function f(n), and always expand the node with the smallest f. Different choices of f give different algorithms.\n\n- f(n) = g(n) gives uniform cost search, which uses no heuristic.\n- f(n) = h(n) gives greedy best-first search.\n- f(n) = g(n) + h(n) gives A* search.\n\nHere g(n) is the cost already paid to reach n from the start."
+    },
+    {
+     "heading": "Greedy best-first search",
+     "body": "Greedy best-first search always expands the node that **looks** closest to the goal, that is, the node with the smallest h(n). It ignores the cost already paid.\n\nIt is often fast, but it has two weaknesses.\n\n- **Not optimal.** It may grab a path that starts promisingly but turns out costly.\n- **Not complete** as tree search. It can get stuck going back and forth between two states. Graph search fixes this on finite spaces.\n\nIts worst-case time and space are O(bᵐ), though a good heuristic usually does far better.\n\n**Example.** Edges: S→A 1, S→B 4, A→B 2, A→C 5, B→C 1, C→G 3. Heuristic values: h(S) = 6, h(A) = 5, h(B) = 3, h(C) = 2, h(G) = 0.\n\nFrom S, greedy compares h(A) = 5 with h(B) = 3 and picks B. From B it goes to C, and from C to G. The path S, B, C, G costs 4 + 1 + 3 = 8. We will see that a cheaper path of cost 7 exists."
+    },
+    {
+     "heading": "A* search, worked step by step",
+     "body": "A* uses f(n) = g(n) + h(n). In words, f is the estimated cost of the best complete solution that passes through n. The goal test is done when a node is removed from the frontier, just as in uniform cost search.\n\nUse the same graph: S→A 1, S→B 4, A→B 2, A→C 5, B→C 1, C→G 3, with h(S) = 6, h(A) = 5, h(B) = 3, h(C) = 2, h(G) = 0.\n\n1. Start: S has g = 0 and f = 0 + 6 = 6.\n2. Expand S. A gets g = 1, f = 1 + 5 = 6. B gets g = 4, f = 4 + 3 = 7.\n3. Expand A, the smallest f. B through A has g = 3, so f = 3 + 3 = 6, which beats 7, so B is updated. C gets g = 6, f = 6 + 2 = 8.\n4. Expand B with f = 6. C through B has g = 4, so f = 4 + 2 = 6, which beats 8. C is updated.\n5. Expand C with f = 6. G gets g = 7, f = 7 + 0 = 7.\n6. Remove G with f = 7. It is the goal, so we stop.\n\nThe expansion order is S, A, B, C, G and the path S, A, B, C, G costs 7. This is optimal, unlike greedy search which paid 8.\n\nNote that if h(n) = 0 for every node, A* becomes uniform cost search."
+    },
+    {
+     "heading": "Admissible and consistent heuristics",
+     "body": "Let h*(n) be the true cost of the cheapest path from n to a goal.\n\n**Admissible** means the heuristic never overestimates: h(n) ≤ h*(n) for every node n. It is optimistic.\n\n**Consistent**, also called monotone, means that for every edge from n to n' with cost c(n, n'), we have h(n) ≤ c(n, n') + h(n'). This is a triangle inequality: the estimate from n cannot drop by more than the cost of the step you take.\n\nThe key facts:\n\n- Every consistent heuristic is admissible, as long as h is 0 at goals. The reverse is not always true.\n- With a consistent heuristic, the f values along any path never decrease.\n- A* **tree search** is optimal if h is admissible.\n- A* **graph search** that never re-opens closed nodes is optimal if h is consistent. With only an admissible heuristic, graph search may need to re-open nodes to stay optimal.\n\n**Checking the example.** The true costs are h*(C) = 3, h*(B) = 4, h*(A) = 6 and h*(S) = 7. Every h value is at most these, so h is admissible. Now check each edge. For S→A: 6 ≤ 1 + 5. For A→B: 5 ≤ 2 + 3. For B→C: 3 ≤ 1 + 2. For C→G: 2 ≤ 3 + 0. The other edges pass too, so h is also consistent."
+    },
+    {
+     "heading": "Designing and combining heuristics",
+     "body": "**The 8-puzzle.** Two classic admissible heuristics are:\n\n- h₁ = the number of misplaced tiles, not counting the blank.\n- h₂ = the sum of the Manhattan distances of the tiles from their goal squares. Manhattan distance is the number of rows plus the number of columns a tile must move.\n\nEach move slides one tile by one square, so neither heuristic can overestimate. Also h₂ ≥ h₁ for every state, because every misplaced tile is at least one step away. We say h₂ **dominates** h₁. A dominating admissible heuristic is better, because A* will expand no more nodes with it.\n\n**Relaxed problems.** Both heuristics are exact costs of easier puzzles. If a tile could jump anywhere, the cost would be h₁. If a tile could slide through other tiles, the cost would be h₂. Exact costs of a relaxed problem are always admissible.\n\n**Combining two admissible heuristics h₁ and h₂.**\n\n- max(h₁, h₂) is admissible, and it dominates both.\n- min(h₁, h₂), any average such as (h₁ + h₂)/2, and |h₁ − h₂| are all admissible, because each is at most max(h₁, h₂).\n- h₁ + h₂ is **not** always admissible. If the true cost is 10 and the heuristics say 6 and 5, the sum 11 overestimates.\n- The product h₁ × h₂ and a ratio h₁ / h₂ can also overestimate.\n\nA heuristic multiplied by a weight greater than 1, as in weighted A*, is faster but loses the optimality guarantee."
+    },
+    {
+     "heading": "Properties of A* and its variants",
+     "body": "- **Complete**: yes, if the branching factor is finite and every step cost is at least ε > 0.\n- **Optimal**: yes, under the conditions above.\n- **Optimally efficient**: among algorithms that use the same consistent heuristic and extend paths from the start, no algorithm is guaranteed to expand fewer nodes. A* expands every node with f(n) < C*, where C* is the optimal cost, and no node with f(n) > C*.\n- **Space** is its weakness: it keeps every generated node, which is exponential in the worst case.\n\n**IDA*** (iterative deepening A*) does depth-first search with a cut-off on f instead of on depth. After each round, the cut-off rises to the smallest f value that went over the old cut-off. It uses little memory, like iterative deepening.\n\n**Beam search** keeps only the k best nodes at each level. It saves memory but is neither complete nor optimal."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Greedy best-first uses f = h only, and is not optimal even with an admissible heuristic.\n- A* with an admissible heuristic is optimal only when the goal test happens on removal from the frontier.\n- Consistent implies admissible, but admissible does not imply consistent.\n- The sum of two admissible heuristics can overestimate. The maximum of them is always admissible.\n- h = 0 is admissible and consistent. It turns A* into uniform cost search.\n- When asked for an expansion order, write the frontier with g, h and f after every step, and update an entry when a cheaper path to it appears.\n- Do not count the blank as a misplaced tile in the 8-puzzle."
+    }
+   ],
+   "keyPoints": [
+    "Greedy best-first: f(n) = h(n); fast but neither optimal nor complete as tree search.",
+    "A*: f(n) = g(n) + h(n); with h = 0 it is uniform cost search.",
+    "Admissible: h(n) ≤ h*(n), never overestimates.",
+    "Consistent: h(n) ≤ c(n, n') + h(n') for every edge; consistent implies admissible.",
+    "A* tree search is optimal with admissible h; graph search without re-opening needs consistent h.",
+    "max(h₁, h₂) of admissible heuristics is admissible and dominates both; h₁ + h₂ may not be.",
+    "8-puzzle: Manhattan distance dominates misplaced tiles; both are admissible.",
+    "A* expands all nodes with f < C* and none with f > C*."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – A* search algorithm",
+     "url": "https://en.wikipedia.org/wiki/A*_search_algorithm"
+    },
+    {
+     "title": "Wikipedia – Admissible heuristic",
+     "url": "https://en.wikipedia.org/wiki/Admissible_heuristic"
+    },
+    {
+     "title": "Wikipedia – Consistent heuristic",
+     "url": "https://en.wikipedia.org/wiki/Consistent_heuristic"
+    },
+    {
+     "title": "GATE Overflow – GATE DS&AI 2024 questions",
+     "url": "https://db.gateoverflow.in/tag/gate-ds-ai-2024"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "Let h₁ and h₂ be admissible heuristics for the same problem. Which one of the following is always admissible?",
+     "options": [
+      "h₁ + h₂",
+      "2·h₁",
+      "(h₁ + h₂)/2",
+      "h₁ × h₂"
+     ],
+     "answer": "C",
+     "explanation": "The average (h₁ + h₂)/2 is never more than the larger of h₁ and h₂. The larger one is at most the true cost h*, so the average is also at most h*, which makes it admissible. The sum can overestimate, for example 6 + 5 = 11 when the true cost is 10. Doubling h₁ can overestimate when h₁ is close to h*. The product 6 × 5 = 30 overestimates too. So the answer is C."
+    },
+    {
+     "type": "nat",
+     "q": "Directed edges with costs: S→A 1, S→B 2, A→D 5, B→D 2, D→G 1, A→G 7. Heuristic: h(S) = 4, h(A) = 5, h(B) = 2, h(D) = 1, h(G) = 0. A* graph search is run from S to G, with the goal test done when a node is removed from the frontier. How many nodes are removed from the frontier, counting both S and G?",
+     "options": [],
+     "answer": "4",
+     "explanation": "S is removed first with f = 0 + 4 = 4. It generates A with f = 1 + 5 = 6 and B with f = 2 + 2 = 4. B is removed next and generates D with g = 4 and f = 4 + 1 = 5. D is removed and generates G with g = 5 and f = 5. G has f = 5, which is less than A's f of 6, so G is removed next and the search stops. The removed nodes are S, B, D and G, which is 4 nodes."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements is/are TRUE?",
+     "options": [
+      "Every consistent heuristic (with h = 0 at goals) is admissible.",
+      "Every admissible heuristic is consistent.",
+      "A* with h(n) = 0 for all n expands nodes in the same order as uniform cost search.",
+      "Greedy best-first search is optimal whenever its heuristic is admissible."
+     ],
+     "answer": "A;C",
+     "explanation": "A is true: adding up the consistency inequality along the cheapest path to a goal shows h(n) ≤ h*(n). B is false: a heuristic can be optimistic everywhere yet drop by more than one step cost across some edge. C is true because f = g + 0 = g, which is exactly the uniform cost ordering. D is false because greedy search ignores g and can return a costly path. So the answer is A and C."
+    },
+    {
+     "type": "nat",
+     "q": "In the 8-puzzle, the goal state has rows (1 2 3), (8 _ 4), (7 6 5), where _ is the blank. The current state has rows (2 8 3), (1 6 4), (7 _ 5). What is the value of the Manhattan distance heuristic for the current state? Do not count the blank.",
+     "options": [],
+     "answer": "5",
+     "explanation": "Compare each tile with its goal square. Tile 2 is at row 1 column 1 and belongs at row 1 column 2, which is 1 move. Tile 8 is at row 1 column 2 and belongs at row 2 column 1, which is 1 + 1 = 2 moves. Tile 1 is at row 2 column 1 and belongs at row 1 column 1, which is 1 move. Tile 6 is at row 2 column 2 and belongs at row 3 column 2, which is 1 move. Tiles 3, 4, 5 and 7 are already in place. The total is 1 + 2 + 1 + 1 = 5."
+    },
+    {
+     "type": "mcq",
+     "q": "For the same 8-puzzle state, with rows (2 8 3), (1 6 4), (7 _ 5) and goal rows (1 2 3), (8 _ 4), (7 6 5), what is the number-of-misplaced-tiles heuristic, not counting the blank?",
+     "options": [
+      "3",
+      "4",
+      "5",
+      "6"
+     ],
+     "answer": "B",
+     "explanation": "Tiles 2, 8, 1 and 6 are not on their goal squares. Tiles 3, 4, 5 and 7 are on their goal squares. So four tiles are misplaced and the heuristic value is 4. It is smaller than the Manhattan value of 5, as expected, since Manhattan distance dominates misplaced tiles."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "Let h₁ and h₂ be two admissible heuristics used in A* search.\n\nWhich **ONE** of the following expressions is always an admissible heuristic?",
+     "options": [
+      "h₁ + h₂",
+      "h₁ × h₂",
+      "h₁ / h₂, (h₂ ≠ 0)",
+      "|h₁ − h₂|"
+     ],
+     "answer": "D",
+     "explanation": "Admissible means the value never exceeds the true cost h* to the goal. Both h₁ and h₂ lie between 0 and h*. The absolute difference |h₁ − h₂| is at most the larger of the two, so it is at most h*, and it is never negative. So |h₁ − h₂| is always admissible. The sum can overestimate: with h* = 10, h₁ = 6 and h₂ = 5 give 11. The product 6 × 5 = 30 also overestimates. A ratio such as 6 / 0.5 = 12 can overestimate too. So the answer is D.",
+     "source": "https://db.gateoverflow.in/422949/gate-ds%26ai-2024-question-13"
+    }
+   ]
+  },
+  {
+   "id": "ai-adversarial",
+   "title": "Adversarial Search: Minimax and Alpha–Beta",
+   "summary": "Search in two-player games where an opponent works against you: the minimax rule, alpha–beta pruning, move ordering and evaluation functions. GATE asks for minimax values, which branches get pruned, and the meaning of alpha and beta.",
+   "syllabusPoints": [
+    "Search: informed, uninformed, adversarial."
+   ],
+   "sections": [
+    {
+     "heading": "Games as search",
+     "body": "In adversarial search, two players take turns, and each tries to win. We study the simplest kind of game.\n\n- **Two players**, called MAX and MIN. MAX moves first.\n- **Zero-sum**: one player's gain is exactly the other's loss.\n- **Perfect information**: both players see the whole state, as in chess or tic-tac-toe.\n- **Deterministic**: no dice.\n\nThe game is a tree. The root is the current position with MAX to move. Levels alternate between MAX nodes and MIN nodes. Each level is called a **ply**. The leaves are finished games, and a **utility function** gives each leaf a number from MAX's point of view. A big number is good for MAX and bad for MIN.\n\nMAX wants to reach a leaf with the highest utility. MIN wants the lowest. Neither can force the other, so MAX needs a strategy that works whatever MIN does."
+    },
+    {
+     "heading": "The minimax rule, worked",
+     "body": "The **minimax value** of a node is the utility MAX can guarantee from there, assuming both sides play perfectly.\n\n- At a leaf, the value is its utility.\n- At a MAX node, the value is the **largest** value among its children.\n- At a MIN node, the value is the **smallest** value among its children.\n\nWe compute values from the leaves upward. The best move for MAX at the root is the child with the largest value.\n\n**Example.** The root is a MAX node with three MIN children B, C and D. The leaves under B are 3, 12 and 8. Under C they are 2, 4 and 6. Under D they are 14, 5 and 2.\n\n1. B is a MIN node, so B = min(3, 12, 8) = 3.\n2. C = min(2, 4, 6) = 2.\n3. D = min(14, 5, 2) = 2.\n4. The root is a MAX node, so its value is max(3, 2, 2) = 3.\n\nMAX should move to B, and can guarantee a utility of 3.\n\nMinimax is a depth-first walk over the whole tree. For branching factor b and depth m, it takes O(bᵐ) time and O(b·m) space. For chess, with b about 35 and m about 100, this is hopeless, which is why we need pruning and depth limits."
+    },
+    {
+     "heading": "Alpha–beta pruning: the idea",
+     "body": "Alpha–beta pruning gives exactly the same root value as minimax, but skips branches that cannot change the result. It carries two numbers down the tree.\n\n- **α (alpha)** is the **highest** value found so far for MAX along the current path. It is the best that MAX is already sure of. It starts at −∞.\n- **β (beta)** is the **lowest** value found so far for MIN along the current path. It is the best that MIN is already sure of. It starts at +∞.\n\nAt a MAX node, each child's value can raise α. At a MIN node, each child's value can lower β. Whenever **α ≥ β**, the current node's remaining children are pruned. The reason is simple: one player already has a better option elsewhere, so play will never reach this part of the tree.\n\nThink of it this way. MAX is at the root and already has a move worth 3. MAX looks at another move, and finds that MIN can answer it with something worth 2. MAX now knows this move is worth at most 2, which is worse than 3, so there is no need to see what else MIN could do."
+    },
+    {
+     "heading": "Alpha–beta, step by step",
+     "body": "Use the same tree: MAX root, MIN children B, C, D, with leaves (3, 12, 8), (2, 4, 6) and (14, 5, 2), searched left to right.\n\n1. Enter B with α = −∞ and β = +∞. Leaf 3 sets β = 3. Leaf 12 does not lower β. Leaf 8 does not lower β. B = 3.\n2. Back at the root, α becomes 3.\n3. Enter C with α = 3 and β = +∞. The first leaf 2 sets β = 2. Now α = 3 ≥ β = 2, so we prune. Leaves 4 and 6 are never looked at. C is worth at most 2.\n4. Enter D with α = 3 and β = +∞. Leaf 14 sets β = 14. Leaf 5 sets β = 5. Leaf 2 sets β = 2. D = 2. Nothing was pruned here, because the small leaf came last.\n5. The root value is 3, the same as plain minimax.\n\nTwo leaves were pruned. If D's children had been in the order 2, 5, 14, then two more leaves would have been pruned. **Move ordering** matters a lot.\n\n- With perfect ordering, alpha–beta looks at about O(b^(m/2)) nodes. That is like halving the depth, so it can search twice as deep in the same time.\n- With random ordering, it is about O(b^(3m/4)).\n- With the worst ordering, nothing is pruned and it is O(bᵐ), the same as minimax.\n\nAlpha–beta never changes the root value. It only saves work."
+    },
+    {
+     "heading": "Finding when a leaf gets pruned",
+     "body": "GATE likes questions where a leaf value is unknown, say x, and you must find for which x a branch is pruned. The method is always the same: work out α and β at the moment the branch would be visited, and ask when α ≥ β.\n\n**Example.** The root is MAX. Its left child is a MIN node with leaves 5 and 6. Its right child is a MIN node with leaves x and then 3. When is the leaf 3 pruned?\n\n1. The left MIN node is worth min(5, 6) = 5, so at the root α = 5.\n2. Enter the right MIN node with α = 5 and β = +∞.\n3. The first leaf x sets β = x.\n4. Pruning happens when α ≥ β, that is, when 5 ≥ x.\n\nSo the leaf 3 is pruned exactly when x ≤ 5. If x is larger than 5, we must look at the leaf 3 to learn how low MIN can go.\n\nA useful check: the root value does not depend on any pruned leaf. Here, if x ≤ 5 the right node is worth at most x, which is at most 5, so the root is 5 whatever the leaf 3 holds."
+    },
+    {
+     "heading": "Real games: depth limits and chance",
+     "body": "Real game trees are too deep to search to the end, so programs stop at a fixed depth and apply an **evaluation function** to the positions there. It estimates how good the position is for MAX. In chess a simple one counts material, such as 1 for a pawn and 9 for a queen. The cut-off positions are then treated as if they were leaves.\n\nTwo known problems:\n\n- The **horizon effect**: a bad event just past the depth limit is invisible, so the program may make pointless moves that only delay it.\n- **Quiescence**: positions in the middle of a capture sequence give wild evaluations. Good programs search such unstable positions a little deeper.\n\nGames with dice add **chance nodes**. The **expectiminimax** value of a chance node is the probability-weighted average of its children. For example, a chance node with outcomes worth 4 and 10, each with probability 0.5, has value 0.5 × 4 + 0.5 × 10 = 7. MAX and MIN nodes work as before."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- α is the highest value for MAX so far, β is the lowest value for MIN so far. α starts at −∞ and β at +∞.\n- Prune when α ≥ β. Most textbooks prune on equality too.\n- Alpha–beta returns the same root value as minimax. It can only save work, never change the answer.\n- Pruning depends on the order children are visited. Unless told otherwise, go left to right.\n- MAX nodes update α only, MIN nodes update β only. Values of α and β are passed down to children, not up.\n- A pruned subtree is skipped entirely, including all its leaves. When counting pruned leaves, count every leaf below a pruned node.\n- Best-case alpha–beta is O(b^(m/2)) nodes. Put another way, the effective branching factor drops from b to about √b."
+    }
+   ],
+   "keyPoints": [
+    "MAX nodes take the maximum of children, MIN nodes the minimum.",
+    "Minimax is depth-first: time O(bᵐ), space O(b·m).",
+    "α = highest value for MAX so far (starts −∞); β = lowest value for MIN so far (starts +∞).",
+    "Prune the remaining children when α ≥ β.",
+    "Alpha–beta gives exactly the minimax value at the root.",
+    "Perfect move ordering: about O(b^(m/2)) nodes, so twice the depth.",
+    "Depth-limited search uses an evaluation function; beware the horizon effect.",
+    "Chance nodes take the probability-weighted average (expectiminimax)."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Alpha–beta pruning",
+     "url": "https://en.wikipedia.org/wiki/Alpha%E2%80%93beta_pruning"
+    },
+    {
+     "title": "University of Vermont – Alpha-beta pruning notes",
+     "url": "https://www.uvm.edu/%7Ecbcafier/cs2510/content/03_adversarial_games/ab_pruning.html"
+    },
+    {
+     "title": "Saylor Academy – The Alpha Beta Pruning Algorithm",
+     "url": "https://learn.saylor.org/mod/page/view.php?id=80823"
+    },
+    {
+     "title": "GATE Overflow – GATE DS&AI 2024 questions",
+     "url": "https://db.gateoverflow.in/tag/gate-ds-ai-2024"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A game tree has a MAX root with two MIN children L and R. L has two MAX children: a with leaves 4 and 7, and b with leaves 2 and 9. R has two MAX children: c with leaves 1 and 3, and d with leaves 8 and 6. What is the minimax value of the root?",
+     "options": [],
+     "answer": "7",
+     "explanation": "First the MAX nodes: a = max(4, 7) = 7, b = max(2, 9) = 9, c = max(1, 3) = 3, and d = max(8, 6) = 8. Then the MIN nodes: L = min(7, 9) = 7 and R = min(3, 8) = 3. Finally the root is MAX, so its value is max(7, 3) = 7."
+    },
+    {
+     "type": "nat",
+     "q": "For the same tree (MAX root; MIN child L over MAX nodes a(4, 7) and b(2, 9); MIN child R over MAX nodes c(1, 3) and d(8, 6)), alpha–beta pruning is run left to right. How many leaves are never evaluated?",
+     "options": [],
+     "answer": "2",
+     "explanation": "Node a sees 4 and 7, so a = 7 and L sets β = 7. Node b is entered with β = 7. Its first leaf 2 is below 7, so b continues to leaf 9. That is b's last leaf, so nothing is pruned, and L = 7. The root now has α = 7. Node R is entered with α = 7. Node c sees 1 and 3, giving c = 3, so R sets β = 3. Now α = 7 ≥ β = 3, so the whole of d is pruned. Its two leaves, 8 and 6, are never evaluated. The answer is 2."
+    },
+    {
+     "type": "mcq",
+     "q": "With perfect move ordering, roughly how many nodes does alpha–beta pruning examine in a game tree with branching factor b and depth m?",
+     "options": [
+      "O(bᵐ)",
+      "O(b^(m/2))",
+      "O(b^(3m/4))",
+      "O(b·m)"
+     ],
+     "answer": "B",
+     "explanation": "When the best move is always tried first, alpha–beta only needs to examine about b^(m/2) nodes. This is the same as plain minimax searching to half the depth. O(b^(3m/4)) is the rough figure for random ordering, O(bᵐ) is the worst case with no pruning, and O(b·m) is the memory, not the time. So the answer is B."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about minimax and alpha–beta pruning is/are TRUE?",
+     "options": [
+      "Alpha–beta pruning always returns the same root value as minimax.",
+      "The number of nodes pruned depends on the order in which children are visited.",
+      "Alpha–beta pruning can make MAX choose a move with a lower minimax value.",
+      "Depth-first minimax on a tree of depth m and branching factor b needs O(b·m) memory."
+     ],
+     "answer": "A;B;D",
+     "explanation": "A is true: pruning only skips branches that cannot affect the root value. B is true: visiting good moves first creates tighter bounds earlier and prunes more. C is false, because the root value and the best move value are unchanged. D is true: a depth-first walk keeps one path and the siblings along it. So the answer is A, B and D."
+    },
+    {
+     "type": "mcq",
+     "q": "A MAX root has two MIN children. The left MIN child has leaves 5 and 6. The right MIN child has leaves x and then 3. Alpha–beta pruning searches left to right and prunes when α ≥ β. For which values of x is the leaf 3 pruned?",
+     "options": [
+      "x ≤ 5",
+      "x ≥ 5",
+      "x < 3",
+      "For every value of x"
+     ],
+     "answer": "A",
+     "explanation": "The left MIN child is worth min(5, 6) = 5, so the root has α = 5. In the right MIN child, the first leaf sets β = x. Pruning happens when α ≥ β, that is, when 5 ≥ x. So the leaf 3 is pruned exactly when x ≤ 5, which is option A."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2024,
+     "type": "mcq",
+     "q": "Consider the following statement:\n\nIn adversarial search, α−β pruning can be applied to game trees of any depth where α is the **(m)** value choice we have formed so far at any choice point along the path for the MAX player and β is the **(n)** value choice we have formed so far at any choice point along the path for the MIN player.\n\nWhich ONE of the following choices of (m) and (n) makes the above statement valid?",
+     "options": [
+      "(m) = highest, (n) = highest",
+      "(m) = lowest, (n) = highest",
+      "(m) = highest, (n) = lowest",
+      "(m) = lowest, (n) = lowest"
+     ],
+     "answer": "C",
+     "explanation": "MAX wants the largest utility, so the best choice MAX has found so far is the highest value, and that is α. MIN wants the smallest utility, so the best choice MIN has found so far is the lowest value, and that is β. This is why α starts at −∞ and can only rise, while β starts at +∞ and can only fall. Pruning happens once α ≥ β. So (m) is highest and (n) is lowest, which is option C.",
+     "source": "https://db.gateoverflow.in/422947/gate-ds%26ai-2024-question-15"
+    }
+   ]
+  },
+  {
+   "id": "ai-logic",
+   "title": "Propositional and Predicate Logic",
+   "summary": "Representing knowledge with propositional and first-order (predicate) logic: truth tables, validity, equivalences, CNF and resolution, quantifiers and translating English. GATE asks for tautologies, correct translations, and valid quantifier statements.",
+   "syllabusPoints": [
+    "Logic: propositional, predicate."
+   ],
+   "sections": [
+    {
+     "heading": "Propositional logic: syntax and truth tables",
+     "body": "A **proposition** is a statement that is either true or false, such as \"it is raining\". We name propositions with letters like p, q and r, and join them with connectives.\n\n| Connective | Symbol | True when |\n|---|---|---|\n| not | ¬p | p is false |\n| and | p ∧ q | both are true |\n| or | p ∨ q | at least one is true |\n| implies | p ⇒ q | p is false, or q is true |\n| if and only if | p ⇔ q | both have the same value |\n\nThe implication is the one that trips people up. p ⇒ q is false in exactly one case: p true and q false. If p is false, the implication is true whatever q is. Think of it as a promise: \"if you pass, I will treat you\" is only broken if you pass and get no treat.\n\nA **model** is one assignment of true or false to every letter. With n letters there are 2ⁿ models, one per row of the truth table. Precedence from tightest to loosest is ¬, then ∧, then ∨, then ⇒, then ⇔."
+    },
+    {
+     "heading": "Validity, satisfiability and entailment",
+     "body": "- A sentence is **valid**, or a **tautology**, if it is true in every model. Example: p ∨ ¬p.\n- It is **satisfiable** if it is true in at least one model.\n- It is **unsatisfiable**, a **contradiction**, if it is true in no model. Example: p ∧ ¬p.\n- A sentence that is satisfiable but not valid is a **contingency**.\n\nα **entails** β, written α ⊨ β, if β is true in every model where α is true.\n\nTwo links make proofs easy:\n\n- α ⊨ β exactly when α ⇒ β is valid.\n- α ⊨ β exactly when α ∧ ¬β is unsatisfiable. This is proof by contradiction, and it is how resolution works.\n\n**Fast tautology check.** An implication X ⇒ Y can only be false when X is true and Y is false. So try to make the right side false, and see whether the left side can then be true.\n\nExample: is (p ∧ ¬q) ⇒ (¬p ⇒ q) a tautology? To make the right side false we need ¬p true and q false, so p is false. But then p ∧ ¬q is false. The left side cannot be true when the right side is false, so the sentence is a tautology."
+    },
+    {
+     "heading": "Equivalences you must know",
+     "body": "Two sentences are **equivalent** if they have the same truth value in every model.\n\n- **Implication**: p ⇒ q ≡ ¬p ∨ q.\n- **Contrapositive**: p ⇒ q ≡ ¬q ⇒ ¬p. The **converse** q ⇒ p and the **inverse** ¬p ⇒ ¬q are not equivalent to p ⇒ q.\n- **Biconditional**: p ⇔ q ≡ (p ⇒ q) ∧ (q ⇒ p).\n- **De Morgan**: ¬(p ∧ q) ≡ ¬p ∨ ¬q, and ¬(p ∨ q) ≡ ¬p ∧ ¬q.\n- **Double negation**: ¬¬p ≡ p.\n- **Distribution**: p ∨ (q ∧ r) ≡ (p ∨ q) ∧ (p ∨ r), and p ∧ (q ∨ r) ≡ (p ∧ q) ∨ (p ∧ r).\n- **Exportation**: (p ∧ q) ⇒ r ≡ p ⇒ (q ⇒ r).\n\n**Example.** Simplify (D ⇒ S) ∨ ¬S. Replace the implication: ¬D ∨ S ∨ ¬S. Since S ∨ ¬S is always true, the whole thing is a tautology.\n\n**Translating English.** \"q if p\" is p ⇒ q. \"p only if q\" is also p ⇒ q. \"p unless q\" is ¬q ⇒ p, which is p ∨ q. \"p is necessary for q\" is q ⇒ p."
+    },
+    {
+     "heading": "Inference: CNF and resolution",
+     "body": "**Modus ponens**: from p and p ⇒ q, conclude q.\n\n**Resolution**: from two clauses where one has a literal and the other has its negation, conclude a clause with everything else. From (p ∨ q) and (¬q ∨ r) we get (p ∨ r). Resolution is complete for refutation: if a set of clauses is unsatisfiable, repeated resolution will eventually produce the empty clause.\n\nResolution needs **conjunctive normal form (CNF)**: an AND of clauses, where each clause is an OR of literals. To convert:\n\n1. Replace p ⇔ q by (p ⇒ q) ∧ (q ⇒ p).\n2. Replace p ⇒ q by ¬p ∨ q.\n3. Push ¬ inward with De Morgan and double negation.\n4. Distribute ∨ over ∧.\n\n**Worked proof.** Knowledge: p ⇒ q, q ⇒ r, and p. Prove r.\n\n1. Clauses: (¬p ∨ q), (¬q ∨ r), (p). Add the negated goal (¬r).\n2. Resolve (¬p ∨ q) with (p) to get (q).\n3. Resolve (q) with (¬q ∨ r) to get (r).\n4. Resolve (r) with (¬r) to get the empty clause.\n\nThe set with ¬r is unsatisfiable, so the knowledge entails r.\n\n**Horn clauses** have at most one positive literal, such as ¬p ∨ ¬q ∨ r, which is (p ∧ q) ⇒ r. For Horn knowledge bases, forward chaining and backward chaining decide entailment in linear time."
+    },
+    {
+     "heading": "Predicate (first-order) logic",
+     "body": "Propositional logic cannot talk about objects and their properties in general. **First-order logic** adds:\n\n- **Constants** for objects, like Ravi.\n- **Variables** like x and y.\n- **Predicates** that are true or false of objects, like Human(x) or Likes(x, y).\n- **Functions** that return objects, like Father(x).\n- **Quantifiers**: ∀x means \"for every x\", and ∃x means \"there is at least one x\".\n\n**The two translation patterns.**\n\n- \"All humans are mortal\" is ∀x (Human(x) ⇒ Mortal(x)). Use ⇒ with ∀.\n- \"Some human is a doctor\" is ∃x (Human(x) ∧ Doctor(x)). Use ∧ with ∃.\n\nSwapping them is the classic error. ∀x (Human(x) ∧ Mortal(x)) says that **everything** in the world is a human and mortal. ∃x (Human(x) ⇒ Doctor(x)) is true as soon as one thing is not human, which is far too weak.\n\n**Negating quantifiers.** ¬∀x P(x) ≡ ∃x ¬P(x), and ¬∃x P(x) ≡ ∀x ¬P(x). Move the ¬ past the quantifier and flip it.\n\n**Order matters.** ∀x ∃y Loves(x, y) says everyone loves someone, perhaps different people. ∃y ∀x Loves(x, y) says there is one person whom everyone loves. The second implies the first, but not the other way round. In general ∃x ∀y P(x, y) ⇒ ∀y ∃x P(x, y) is valid, and its converse is not."
+    },
+    {
+     "heading": "Validity in first-order logic, and FOL resolution",
+     "body": "A first-order sentence is **valid** if it is true in every interpretation over every non-empty domain.\n\n- ∀x P(x) ⇒ ∃x P(x) is valid. If everything has P and the domain is not empty, then something has P.\n- ∃x P(x) ⇒ ∀x P(x) is not valid. In the domain {2, 3} with P meaning \"is even\", the left side is true and the right side is false.\n- ∀x (P(x) ∧ Q(x)) ≡ ∀x P(x) ∧ ∀x Q(x), and ∃x (P(x) ∨ Q(x)) ≡ ∃x P(x) ∨ ∃x Q(x).\n- But ∀ does not split over ∨, and ∃ does not split over ∧. Only one direction holds: ∀x P(x) ∨ ∀x Q(x) ⇒ ∀x (P(x) ∨ Q(x)), and ∃x (P(x) ∧ Q(x)) ⇒ ∃x P(x) ∧ ∃x Q(x).\n\n**Resolution for first-order logic** needs two extra steps.\n\n- **Skolemization** removes ∃. In ∀x ∃y Loves(x, y), the y depends on x, so we replace it by a new function: ∀x Loves(x, F(x)). A lone ∃x P(x) becomes P(C) for a new constant C.\n- **Unification** finds a substitution that makes two literals match. Human(x) and Human(Ravi) unify with x = Ravi. Then ¬Human(x) ∨ Mortal(x) and Human(Ravi) resolve to Mortal(Ravi).\n\nFirst-order entailment is semi-decidable: if a sentence is entailed, resolution will find a proof, but if it is not, the search may never stop."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- p ⇒ q is true whenever p is false. Only true ⇒ false is false.\n- The contrapositive is equivalent. The converse and the inverse are not.\n- Use ⇒ under ∀ and ∧ under ∃.\n- \"All A are B except C\" usually means A is B exactly when it is not C, a two-way statement. Check both directions.\n- To test a tautology quickly, force the conclusion false and see if the premise can still be true.\n- ¬∀ becomes ∃¬, and ¬∃ becomes ∀¬.\n- ∀x P(x) ⇒ ∃x P(x) is valid because domains are non-empty. The reverse is not valid.\n- Valid means true in every model. Satisfiable means true in at least one. A sentence can be satisfiable and still not valid."
+    }
+   ],
+   "keyPoints": [
+    "p ⇒ q ≡ ¬p ∨ q; it is false only when p is true and q is false.",
+    "Contrapositive ¬q ⇒ ¬p is equivalent to p ⇒ q; the converse is not.",
+    "Valid: true in all models. Satisfiable: true in some. Unsatisfiable: true in none.",
+    "α ⊨ β exactly when α ∧ ¬β is unsatisfiable (basis of resolution refutation).",
+    "Resolution: (p ∨ q) and (¬q ∨ r) give (p ∨ r); needs CNF.",
+    "Translate ∀ with ⇒ and ∃ with ∧.",
+    "¬∀x P(x) ≡ ∃x ¬P(x); ¬∃x P(x) ≡ ∀x ¬P(x).",
+    "∃x ∀y P ⇒ ∀y ∃x P is valid; the converse is not. ∀x P(x) ⇒ ∃x P(x) is valid."
+   ],
+   "references": [
+    {
+     "title": "Wikibooks – Logic for Computer Scientists: Predicate Logic Resolution",
+     "url": "https://en.wikibooks.org/wiki/Logic_for_Computer_Scientists/Predicate_Logic/Resolution"
+    },
+    {
+     "title": "Carnegie Mellon University – Resolution slides (15-311)",
+     "url": "https://www.cs.cmu.edu/~mheule/15311-s26/slides/resolution.pdf"
+    },
+    {
+     "title": "University of Oslo – Resolution notes (INF3170)",
+     "url": "https://uio.no/studier/emner/matnat/ifi/INF3170/h16/undervisningsmateriale/resolution.pdf"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2026 questions",
+     "url": "https://gateoverflow.in/tag/gateda-2026"
+    }
+   ],
+   "practice": [
+    {
+     "type": "mcq",
+     "q": "Which one of the following is a tautology?",
+     "options": [
+      "(p ⇒ q) ⇔ (q ⇒ p)",
+      "(p ⇒ q) ⇔ (¬q ⇒ ¬p)",
+      "(p ⇒ q) ⇔ (¬p ⇒ ¬q)",
+      "(p ⇒ q) ⇔ (p ∧ q)"
+     ],
+     "answer": "B",
+     "explanation": "An implication is always equivalent to its contrapositive, so B is true in every model. The converse in A differs when p is false and q is true. The inverse in C differs in the same row. In D, when p and q are both false, p ⇒ q is true but p ∧ q is false. So only B is a tautology."
+    },
+    {
+     "type": "msq",
+     "q": "Let Student(x), Course(y) and Likes(x, y) have their natural meanings. Which of the following correctly express \"Some student likes every course\"?",
+     "options": [
+      "∃x (Student(x) ∧ ∀y (Course(y) ⇒ Likes(x, y)))",
+      "∃x (Student(x) ⇒ ∀y (Course(y) ⇒ Likes(x, y)))",
+      "∀y (Course(y) ⇒ ∃x (Student(x) ∧ Likes(x, y)))",
+      "¬∀x (Student(x) ⇒ ∃y (Course(y) ∧ ¬Likes(x, y)))"
+     ],
+     "answer": "A;D",
+     "explanation": "A is the direct translation: there is a student, and every course is liked by that student. B uses ⇒ under ∃, so it becomes true as soon as one thing is not a student, which is wrong. C says every course is liked by some student, possibly a different student per course, which is weaker. For D, push the negation in step by step. ¬∀x (S ⇒ ∃y (C ∧ ¬L)) becomes ∃x ¬(S ⇒ ∃y (C ∧ ¬L)). That is ∃x (S ∧ ¬∃y (C ∧ ¬L)), which is ∃x (S ∧ ∀y (C ⇒ L)). This matches A. So the answer is A and D."
+    },
+    {
+     "type": "nat",
+     "q": "How many of the 8 truth assignments to p, q, r make the formula (p ∨ q) ∧ (¬p ∨ r) true?",
+     "options": [],
+     "answer": "4",
+     "explanation": "Split on p. If p is true, the first clause holds, and the second clause needs r true. q is free, so that gives 2 assignments. If p is false, the second clause holds, and the first clause needs q true. r is free, so that gives 2 more. The total is 2 + 2 = 4."
+    },
+    {
+     "type": "mcq",
+     "q": "What is the resolvent of the clauses (P ∨ ¬Q ∨ R) and (Q ∨ S)?",
+     "options": [
+      "P ∨ R ∨ S",
+      "P ∨ R",
+      "¬Q ∨ Q",
+      "P ∨ Q ∨ R ∨ S"
+     ],
+     "answer": "A",
+     "explanation": "The clauses contain the complementary pair ¬Q and Q. Resolution removes that pair and joins everything else with OR. What remains from the first clause is P ∨ R, and from the second is S. So the resolvent is P ∨ R ∨ S."
+    },
+    {
+     "type": "mcq",
+     "q": "Which one of the following first-order sentences is valid?",
+     "options": [
+      "∀y ∃x L(x, y) ⇒ ∃x ∀y L(x, y)",
+      "∃x ∀y L(x, y) ⇒ ∀y ∃x L(x, y)",
+      "∃x P(x) ⇒ ∀x P(x)",
+      "∀x (P(x) ∨ Q(x)) ⇒ ∀x P(x) ∨ ∀x Q(x)"
+     ],
+     "answer": "B",
+     "explanation": "For B, if one x relates to every y, then for each y that same x works, so the right side holds. B is valid. A fails when every y is related to a different x, for example L meaning \"x equals y\" on two objects. C fails on {2, 3} with P meaning even. D fails when half the objects have P and the other half have Q. So the answer is B."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2026,
+     "type": "msq",
+     "q": "Sentence X is said to entail Sentence Y if whenever X is TRUE, Y also must hold TRUE.\n\nWhich of the following statements is/are correct if X entails Y?",
+     "options": [
+      "X ⇒ Y",
+      "X ∧ ¬Y is False",
+      "if X then Y",
+      "if Y then X"
+     ],
+     "answer": "A;B;C",
+     "explanation": "X entails Y means that in every model where X is true, Y is also true. That is exactly saying the implication X ⇒ Y is true in every model, so A is correct. X ⇒ Y is the same as ¬X ∨ Y, and its negation is X ∧ ¬Y, so X ∧ ¬Y can never be true, and B is correct. \"If X then Y\" is just X ⇒ Y in words, so C is correct. \"If Y then X\" is the converse, which entailment does not give: for example, a false sentence X entails every Y, but a true Y does not make X true. The answer is A, B and C.",
+     "source": "https://gateoverflow.in/523201/gate-da-2026-question-14"
+    },
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Which of the following statements is **NOT** true?\n\n(The names of the predicates are intuitive.)",
+     "options": [
+      "∀x ∀y Classmate(x, y) ⇒ Classmate(y, x)",
+      "∀x Likes(x, Icecream) ⇒ ¬∃x ¬Likes(x, Icecream)",
+      "\"Each king is a person\" is equivalent to ∀x IsKing(x) ∧ IsPerson(x)",
+      "\"All humans are mortal\" is equivalent to ∀x IsHuman(x) ⇒ IsMortal(x)"
+     ],
+     "answer": "C",
+     "explanation": "Option A says that being classmates is symmetric, which is true for the intuitive meaning of classmate. In option B, ¬∃x ¬Likes(x, Icecream) is the same as ∀x Likes(x, Icecream), so the statement says P implies P, which is true. Option D uses the correct pattern for a universal statement: ∀ with ⇒. Option C uses ∧ under ∀, which claims that every object in the domain is a king and a person. The correct translation is ∀x (IsKing(x) ⇒ IsPerson(x)). So C is the statement that is not true.",
+     "source": "https://gateoverflow.in/523211/gate-da-2026-question-4"
+    },
+    {
+     "year": 2026,
+     "type": "mcq",
+     "q": "Assume that a Creative (C) person will Succeed (S) if the person is also Disciplined (D), but will not succeed otherwise. Now, consider the following statements:\n\n(i) C ∧ S ⇔ D\n\n(ii) C ⇒ (S ⇔ D)\n\n(iii) C ⇔ ((D ⇒ S) ∨ ¬S)\n\nWhich of the following options is correct?",
+     "options": [
+      "Both (i) and (ii) are TRUE",
+      "Only (ii) is TRUE",
+      "Both (ii) and (iii) are TRUE",
+      "Only (iii) is TRUE"
+     ],
+     "answer": "B",
+     "explanation": "The sentence says: for a creative person, success happens exactly when the person is disciplined. That is C ⇒ (S ⇔ D), which is statement (ii), so (ii) is a correct representation. Statement (i) fails when C is false and D is true: the left side C ∧ S is false and the right side is true, so (i) forces something the sentence never says. For (iii), rewrite D ⇒ S as ¬D ∨ S, so the right side becomes ¬D ∨ S ∨ ¬S, which is always true. Then (iii) reduces to C ⇔ True, which just says C, that everyone is creative, and that is not what the sentence says. Only (ii) is correct, so the answer is B.",
+     "source": "https://gateoverflow.in/523187/gate-da-2026-question-28"
+    },
+    {
+     "year": 2026,
+     "type": "msq",
+     "q": "Let P(x) be a predicate.\n\nWhich of the following statements is/are **NOT** valid in first-order logic?",
+     "options": [
+      "∀x P(x) ⇒ ∃x P(x)",
+      "∃x P(x) ⇒ ∀x P(x)",
+      "∃x P(x) ⇔ ∀x P(x)",
+      "∀x P(x) ⇒ ∃x ¬P(x)"
+     ],
+     "answer": "B;C;D",
+     "explanation": "Valid means true in every interpretation over every non-empty domain. For A, if every element has P and the domain has at least one element, then some element has P, so A is valid. For B, take the domain {2, 3} with P meaning even: some element is even, but not every element is, so B is false there and not valid. C contains B as one direction, so the same example breaks it and C is not valid. For D, take a domain where every element has P: the left side is true and the right side is false, so D is not valid. The statements that are not valid are B, C and D.",
+     "source": "https://gateoverflow.in/523177/gate-da-2026-question-38"
+    },
+    {
+     "year": 2025,
+     "type": "mcq",
+     "q": "Let p and q be any two propositions. Consider the following propositional statements.\n\nS₁: p → q,   S₂: ¬p ∧ q,   S₃: ¬p ∨ q,   S₄: ¬p ∨ ¬q,\n\nwhere ∧ denotes conjunction (AND operation), ∨ denotes disjunction (OR operation), and ¬ denotes negation (NOT operation). Which one of the following options is correct?\n\n(Note: ≡ denotes logical equivalence)",
+     "options": [
+      "S₁ ≡ S₃",
+      "S₂ ≡ S₃",
+      "S₂ ≡ S₄",
+      "S₁ ≡ S₄"
+     ],
+     "answer": "A",
+     "explanation": "Write each statement's truth values for the rows (p, q) = (T, T), (T, F), (F, T), (F, F). S₁, p → q, is false only when p is true and q is false, giving T, F, T, T. S₃, ¬p ∨ q, gives T, F, T, T as well. S₂, ¬p ∧ q, is true only in the row (F, T), giving F, F, T, F. S₄, ¬p ∨ ¬q, is false only in the row (T, T), giving F, T, T, T. Only S₁ and S₃ have identical columns, which is the standard rule that p → q is the same as ¬p ∨ q. The answer is A.",
+     "source": "https://gateoverflow.in/461017/gate-da-2025-question-5"
+    },
+    {
+     "year": 2024,
+     "type": "msq",
+     "q": "Let x and y be two propositions. Which of the following statements is a tautology /are tautologies?",
+     "options": [
+      "(¬x ∧ y) ⇒ (y ⇒ x)",
+      "(x ∧ ¬y) ⇒ (¬x ⇒ y)",
+      "(¬x ∧ y) ⇒ (¬x ⇒ y)",
+      "(x ∧ ¬y) ⇒ (y ⇒ x)"
+     ],
+     "answer": "B;C;D",
+     "explanation": "An implication is false only when its left side is true and its right side is false. In A, the left side is true only for x false and y true, and then y ⇒ x is true ⇒ false, which is false, so A is not a tautology. In B, the left side is true only for x true and y false, and then ¬x is false, so ¬x ⇒ y is true, and B is a tautology. In C, the left side is true only for x false and y true, and then ¬x ⇒ y is true ⇒ true, which is true, so C is a tautology. In D, the left side forces x true, so y ⇒ x is true, and D is a tautology. The answer is B, C and D.",
+     "source": "https://db.gateoverflow.in/422943/gate-ds%26ai-2024-question-19"
+    },
+    {
+     "year": 2024,
+     "type": "msq",
+     "q": "Let game(ball, rugby) be true if the ball is used in rugby and false otherwise.\n\nLet shape(ball, round) be true if the ball is round and false otherwise.\n\nWhich of the following choices is/are logical representations of the assertion, \"All balls are round except balls used in rugby\"?\n\ns1: ∀ball ¬game(ball, rugby) ⇒ shape(ball, round)\n\ns2: ∀ball ¬shape(ball, round) ⇒ game(ball, rugby)\n\ns3: ∀ball game(ball, rugby) ⇒ ¬shape(ball, round)\n\ns4: ∀ball shape(ball, round) ⇒ ¬game(ball, rugby)",
+     "options": [
+      "s1 ∧ s3",
+      "s1 ∧ s2",
+      "s2 ∧ s3",
+      "s3 ∧ s4"
+     ],
+     "answer": "A;C",
+     "explanation": "The assertion has two parts: a ball not used in rugby is round, and a ball used in rugby is not round. Together they say round exactly when not rugby. The first part is s1. The second part is s3. Now notice that s2 is the contrapositive of s1, so s2 says the same thing as s1. Likewise s4 is the contrapositive of s3. So s1 ∧ s3 captures both parts, and s2 ∧ s3 also captures both parts. But s1 ∧ s2 is just the first part twice, and s3 ∧ s4 is just the second part twice. The answer is A and C.",
+     "source": "https://db.gateoverflow.in/422918/gate-ds%26ai-2024-question-44"
+    }
+   ]
+  },
+  {
+   "id": "ai-bayes-nets",
+   "title": "Bayesian Networks and Inference",
+   "summary": "Reasoning under uncertainty with Bayesian networks: conditional independence, factorising the joint distribution, exact inference by variable elimination, and approximate inference by sampling. GATE asks for joint probabilities from tables, independence statements, and which inference methods are exact.",
+   "syllabusPoints": [
+    "Reasoning under uncertainty topics: conditional independence representation, exact inference through variable elimination, and approximate inference through sampling."
+   ],
+   "sections": [
+    {
+     "heading": "Probability tools we need",
+     "body": "A quick refresher of the rules used in every Bayesian network question.\n\n- **Joint probability** P(A, B) is the chance that A and B both happen.\n- **Conditional probability**: P(A | B) = P(A, B) / P(B), the chance of A once we know B.\n- **Product rule**: P(A, B) = P(A | B) · P(B).\n- **Chain rule**: P(X₁, X₂, …, Xₙ) = P(X₁) · P(X₂ | X₁) · P(X₃ | X₁, X₂) · … and so on. It always holds.\n- **Marginalisation**: to get P(A), add the joint over every value of the other variable: P(A) = ∑ over b of P(A, b).\n- **Bayes rule**: P(A | B) = P(B | A) · P(A) / P(B).\n\n**Independence.** A and B are independent if P(A, B) = P(A) · P(B), or equally P(A | B) = P(A).\n\n**Conditional independence.** A and B are independent given C if P(A, B | C) = P(A | C) · P(B | C). In words, once C is known, learning B tells you nothing more about A.\n\nThese are different ideas. Two variables can be independent but become dependent once a third is known, and the other way round."
+    },
+    {
+     "heading": "What a Bayesian network is",
+     "body": "A full joint table over n true-or-false variables needs 2ⁿ − 1 numbers, which explodes quickly. A **Bayesian network** uses conditional independence to store the same distribution far more compactly.\n\nIt has two parts.\n\n1. A **directed acyclic graph**. Each node is a random variable. An arrow from A to B roughly means A directly influences B. The nodes with arrows into X are the **parents** of X.\n2. For each node, a **conditional probability table (CPT)** giving P(X | parents of X).\n\nThe network says that the joint distribution factorises as a product of the local tables:\n\nP(X₁, …, Xₙ) = ∏ P(Xᵢ | Parents(Xᵢ)).\n\n**Counting parameters.** For true-or-false variables, a node with k parents needs 2ᵏ numbers, one per combination of parent values. Example: A → C, B → C, C → D, C → E. A and B need 1 each, C has two parents and needs 4, D and E need 2 each. That is 10 numbers, compared with 2⁵ − 1 = 31 for the full joint.\n\n**Worked joint probability.** U is a parent of V and W, and V and W are parents of Z. To find P(U=1, V=1, W=1, Z=1), multiply one entry from each table: P(U=1) · P(V=1 | U=1) · P(W=1 | U=1) · P(Z=1 | V=1, W=1). Read each number from its row, and multiply."
+    },
+    {
+     "heading": "Reading conditional independence from the graph",
+     "body": "Every node is conditionally independent of its non-descendants, given its parents. Beyond that rule, three small patterns decide everything.\n\n**1. Chain: A → B → C.** A and C are dependent. Once B is known, they become independent. Knowing B blocks the flow.\n\n**2. Fork, or common cause: A ← B → C.** Example: B is fire, A is smoke, C is heat. A and C are dependent, since smoke suggests fire which suggests heat. Given B, they are independent.\n\n**3. Collider, or common effect: A → B ← C.** Example: A is a burglary, C is an earthquake, B is the alarm. A and C are independent on their own. But once B is known, they become **dependent**. If the alarm rang and you learn there was an earthquake, a burglary becomes less likely. This is called **explaining away**. Knowing any descendant of B also opens the path.\n\n**d-separation.** Two variables are independent given evidence E if every path between them is blocked. A path is blocked if it has a chain or fork node that is in E, or a collider node such that neither it nor any of its descendants is in E.\n\n**Markov blanket.** A node's parents, its children, and its children's other parents. Given its Markov blanket, a node is independent of everything else in the network.\n\n**Example.** P(U, V, W, X, Y) = P(U) P(V) P(W | U, V) P(X | W) P(Y | W). The graph has U → W ← V, and W → X, W → Y. U and V are independent, but given W they are dependent, because W is a collider. X and Y share the parent W, a fork, so they are independent given W."
+    },
+    {
+     "heading": "Exact inference: enumeration and variable elimination",
+     "body": "**Inference** means computing P(query | evidence). The basic method, **enumeration**, writes the query as a sum of products of CPT entries over all hidden variables. It repeats the same sub-products many times.\n\n**Variable elimination** removes the repeats. It treats each CPT as a **factor**, a table over some variables, and gets rid of hidden variables one at a time.\n\n1. Pick a hidden variable.\n2. Multiply together all factors that mention it.\n3. Sum it out, giving a smaller factor without it.\n4. Repeat until only the query variable is left, then normalise.\n\n**Worked example.** A chain A → B → C. P(A=1) = 0.3. P(B=1 | A=1) = 0.8 and P(B=1 | A=0) = 0.1. P(C=1 | B=1) = 0.9 and P(C=1 | B=0) = 0.2. Find P(C=1).\n\n1. Eliminate A. f(B=1) = 0.3 × 0.8 + 0.7 × 0.1 = 0.24 + 0.07 = 0.31. So f(B=0) = 0.69.\n2. Eliminate B. P(C=1) = 0.31 × 0.9 + 0.69 × 0.2 = 0.279 + 0.138 = 0.417.\n\nNow find P(A=1 | C=1).\n\n1. P(A=1, C=1) = 0.3 × (0.8 × 0.9 + 0.2 × 0.2) = 0.3 × 0.76 = 0.228.\n2. Divide by P(C=1): 0.228 / 0.417 ≈ 0.547.\n\nVariable elimination is **exact**. Its cost depends heavily on the elimination order, because a bad order creates large intermediate factors. On a polytree, a network with at most one undirected path between any two nodes, it runs in linear time. In general, exact inference is NP-hard."
+    },
+    {
+     "heading": "Approximate inference by sampling",
+     "body": "When exact inference is too slow, we estimate probabilities by drawing random samples. The more samples, the closer the estimate, but it is never guaranteed to be exact.\n\n**Prior (direct) sampling.** Visit the nodes in topological order, parents first. Draw each value from its CPT given the parents already drawn. Each complete sample is one possible world. P(X = x) is estimated by the fraction of samples with X = x.\n\n**Rejection sampling.** To estimate P(X | e), draw prior samples and throw away every sample that disagrees with the evidence e. Count among the rest. It is correct in the limit, but wasteful when the evidence is rare, since most samples are rejected.\n\n**Likelihood weighting.** Fix the evidence variables to their observed values instead of sampling them. Sample only the others. Give each sample a weight equal to the product of P(evidence value | parents) for each evidence variable. Estimate with weighted counts. No sample is wasted.\n\n**Gibbs sampling**, a Markov chain Monte Carlo method. Start from any state that agrees with the evidence. Repeatedly pick a non-evidence variable and resample it given its Markov blanket. In the long run, the fraction of time spent in each state approaches the true posterior.\n\n**Example of rejection.** Suppose 1,000 prior samples are drawn and 120 agree with the evidence. Of those 120, 30 have X = true. The estimate of P(X = true | e) is 30 / 120 = 0.25. The other 880 samples are wasted."
+    },
+    {
+     "heading": "Worked example: reading CPT tables",
+     "body": "U is a parent of V and of W. V and W are both parents of Z. All four take values 0 or 1.\n\n| Table | Values |\n|---|---|\n| P(U=1) | 0.4 |\n| P(V=1 given U) | 0.3 for U=0, 0.6 for U=1 |\n| P(W=1 given U) | 0 for U=0, 1 for U=1 |\n| P(Z=1 given V, W) | 0.8 if V = W, 0.1 if V ≠ W |\n\n**Find P(U=1, V=1, W=1, Z=1).**\n\n1. P(U=1) = 0.4.\n2. P(V=1 | U=1) = 0.6.\n3. P(W=1 | U=1) = 1.\n4. P(Z=1 | V=1, W=1) = 0.8, because V = W.\n5. Multiply: 0.4 × 0.6 × 1 × 0.8 = 0.192.\n\n**Find P(Z=1)** by summing out. W always equals U here, so for each value of U only V varies.\n\n1. U = 0, with probability 0.6, forces W = 0. Then V = 0 with probability 0.7 gives Z = 1 with probability 0.8, and V = 1 with probability 0.3 gives Z = 1 with probability 0.1. Contribution: 0.6 × (0.7 × 0.8 + 0.3 × 0.1) = 0.6 × 0.59 = 0.354.\n2. U = 1, with probability 0.4, forces W = 1. Then V = 1 with probability 0.6 gives 0.8, and V = 0 with probability 0.4 gives 0.1. Contribution: 0.4 × (0.48 + 0.04) = 0.4 × 0.52 = 0.208.\n3. Total: P(Z=1) = 0.354 + 0.208 = 0.562.\n\nThis is variable elimination done by hand: we summed out U, V and W, keeping only the rows that can happen."
+    },
+    {
+     "heading": "Common traps",
+     "body": "- Marginal independence and conditional independence are different. In a collider A → C ← B, A and B are independent, but dependent given C.\n- In a chain or fork, the middle node blocks the path when it is observed. In a collider it opens the path.\n- Observing a descendant of a collider also opens the path.\n- A node with k Boolean parents needs 2ᵏ independent numbers in its table, not 2ᵏ⁺¹.\n- Variable elimination and enumeration are exact. Rejection sampling, likelihood weighting and Gibbs sampling are approximate.\n- Variable elimination computes marginal and conditional probabilities. Its speed depends on the elimination order, but its answer does not.\n- To get a full joint entry, multiply exactly one row from every table. Do not forget the root nodes' tables."
+    }
+   ],
+   "keyPoints": [
+    "Joint factorises as ∏ P(Xᵢ | Parents(Xᵢ)).",
+    "A Boolean node with k Boolean parents needs 2ᵏ table numbers.",
+    "Chain and fork: middle node observed blocks dependence. Collider: observing it creates dependence.",
+    "A node is independent of all others given its Markov blanket (parents, children, children's other parents).",
+    "Variable elimination: multiply factors with a variable, sum it out; exact, order affects cost.",
+    "Exact inference is NP-hard in general, linear on polytrees.",
+    "Rejection sampling discards samples that contradict evidence; likelihood weighting fixes evidence and weights.",
+    "Gibbs sampling resamples one variable at a time given its Markov blanket; approximate."
+   ],
+   "references": [
+    {
+     "title": "Wikipedia – Bayesian network",
+     "url": "https://en.wikipedia.org/wiki/Bayesian_network"
+    },
+    {
+     "title": "Carnegie Mellon University – 15-281 Bayes Nets course notes",
+     "url": "https://www.cs.cmu.edu/~15281/coursenotes/bayesnets/"
+    },
+    {
+     "title": "University of Washington – CSE 473 Bayes net inference slides",
+     "url": "https://courses.cs.washington.edu/courses/cse473/12sp/slides/25-bn-inference.pdf"
+    },
+    {
+     "title": "GATE Overflow – GATE DA 2025 questions",
+     "url": "https://gateoverflow.in/tag/gateda-2025"
+    }
+   ],
+   "practice": [
+    {
+     "type": "nat",
+     "q": "A Bayesian network over five Boolean variables has edges A → C, B → C, C → D and C → E. How many independent probability values are needed to specify all its conditional probability tables?",
+     "options": [],
+     "answer": "10",
+     "explanation": "A has no parents and needs 1 value. B also needs 1. C has two Boolean parents, so it needs 2² = 4 values. D has one parent and needs 2. E has one parent and needs 2. The total is 1 + 1 + 4 + 2 + 2 = 10."
+    },
+    {
+     "type": "mcq",
+     "q": "In a Bayesian network with only the edges A → C and B → C, which one of the following is TRUE?",
+     "options": [
+      "A and B are dependent, but independent given C.",
+      "A and B are independent, but may be dependent given C.",
+      "A and B are independent, and stay independent given C.",
+      "A and B are dependent, and stay dependent given C."
+     ],
+     "answer": "B",
+     "explanation": "C is a collider, a common effect of A and B. With nothing observed, the only path A → C ← B is blocked at the collider, so A and B are independent. Observing C opens that path, so A and B can become dependent, which is the explaining away effect. So the answer is B."
+    },
+    {
+     "type": "nat",
+     "q": "A chain A → B → C has P(A=1) = 0.5, P(B=1 | A=1) = 0.6, P(B=1 | A=0) = 0.2, P(C=1 | B=1) = 0.5 and P(C=1 | B=0) = 0.1. What is P(C=1)?",
+     "options": [],
+     "answer": "0.26",
+     "explanation": "First eliminate A. P(B=1) = 0.5 × 0.6 + 0.5 × 0.2 = 0.3 + 0.1 = 0.4, so P(B=0) = 0.6. Then eliminate B. P(C=1) = 0.4 × 0.5 + 0.6 × 0.1 = 0.2 + 0.06 = 0.26."
+    },
+    {
+     "type": "msq",
+     "q": "Which of the following statements about inference in Bayesian networks is/are TRUE?",
+     "options": [
+      "Rejection sampling throws away samples that do not agree with the evidence.",
+      "Likelihood weighting fixes the evidence variables and weights each sample by the likelihood of the evidence.",
+      "Gibbs sampling gives the exact posterior after a finite number of samples.",
+      "The answer given by variable elimination depends on the elimination order."
+     ],
+     "answer": "A;B",
+     "explanation": "A is true, that is the definition of rejection sampling. B is true, that is how likelihood weighting avoids wasting samples. C is false: Gibbs sampling only converges to the posterior in the limit. D is false: the order changes the amount of work, but variable elimination is exact, so the answer is always the same. So the answer is A and B."
+    },
+    {
+     "type": "mcq",
+     "q": "In a Bayesian network, the Markov blanket of a node X consists of",
+     "options": [
+      "the parents of X only",
+      "the parents and children of X",
+      "the parents of X, the children of X, and the other parents of the children of X",
+      "all ancestors and descendants of X"
+     ],
+     "answer": "C",
+     "explanation": "Given its parents, X is independent of its non-descendants, but its children still carry information. Through each child, the child's other parents also matter, because the child acts as a collider. The smallest set that shields X from everything else is parents, children and children's other parents. So the answer is C."
+    }
+   ],
+   "pyqs": [
+    {
+     "year": 2025,
+     "type": "msq",
+     "q": "Which of the following statements is/are correct in a Bayesian network?",
+     "options": [
+      "Variable elimination is an approximate inference algorithm",
+      "Gibbs sampling is an exact inference algorithm",
+      "Variable elimination is used to determine conditional probabilities",
+      "Rejection sampling is an approximate inference algorithm"
+     ],
+     "answer": "C;D",
+     "explanation": "Variable elimination sums out hidden variables from products of the tables, with no randomness, so it is exact and A is wrong. Gibbs sampling estimates probabilities from random samples and only converges in the limit, so it is approximate and B is wrong. Variable elimination is used to compute marginal and conditional probabilities such as P(query | evidence), so C is correct. Rejection sampling estimates from the samples that agree with the evidence, so it is approximate and D is correct. The answer is C and D.",
+     "source": "https://gateoverflow.in/461006/gate-da-2025-question-16"
+    },
+    {
+     "year": 2024,
+     "type": "nat",
+     "q": "Given the following Bayesian Network consisting of four Bernoulli random variables and the associated conditional probability tables:\n\nThe network has edges U → V, U → W, V → Z and W → Z.\n\n| U | P(U) |\n|---|---|\n| 0 | 0.5 |\n| 1 | 0.5 |\n\n| U | P(V=0 given U) | P(V=1 given U) |\n|---|---|---|\n| 0 | 0.5 | 0.5 |\n| 1 | 0.5 | 0.5 |\n\n| U | P(W=0 given U) | P(W=1 given U) |\n|---|---|---|\n| 0 | 1 | 0 |\n| 1 | 0 | 1 |\n\n| V | W | P(Z=0 given V, W) | P(Z=1 given V, W) |\n|---|---|---|---|\n| 0 | 0 | 0.5 | 0.5 |\n| 0 | 1 | 1 | 0 |\n| 1 | 0 | 1 | 0 |\n| 1 | 1 | 0.5 | 0.5 |\n\nThe value of P(U=1, V=1, W=1, Z=1) = ______ (rounded off to three decimal places).",
+     "options": [],
+     "answer": "0.125",
+     "explanation": "The network factorises the joint as P(U) · P(V | U) · P(W | U) · P(Z | V, W). Read P(U=1) = 0.5 from the first table. Read P(V=1 | U=1) = 0.5 from the second table. Read P(W=1 | U=1) = 1 from the third table. Read P(Z=1 | V=1, W=1) = 0.5 from the last table. Multiply: 0.5 × 0.5 × 1 × 0.5 = 0.125.",
+     "source": "https://db.gateoverflow.in/422908/gate-ds%26ai-2024-question-54"
+    }
+   ]
+  }
+ ]
+}

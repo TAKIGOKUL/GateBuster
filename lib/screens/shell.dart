@@ -1,3 +1,5 @@
+import '../services/kokoro/kokoro_engine.dart';
+import '../state/app_state.dart';
 import '../theme.dart';
 import '../ui.dart';
 import '../widgets/common.dart';
@@ -28,6 +30,25 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
   final _visited = <int>{0};
+
+  @override
+  void initState() {
+    super.initState();
+    // Android: offer the Kokoro voice download straight away. It runs in the
+    // background (Android's own downloader), so nothing waits for it.
+    Future<void>.delayed(const Duration(milliseconds: 1500), _offerKokoro);
+  }
+
+  Future<void> _offerKokoro() async {
+    if (!mounted) return;
+    final k = AppScope.read(context).tts.kokoro;
+    if (!k.supported || k.state == KokoroState.ready || k.state == KokoroState.downloading) return;
+    final go = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (ctx) => const _KokoroOffer(),
+    );
+    if (go == true) await k.download();
+  }
 
   void _select(int i) => setState(() {
         _index = i;
@@ -76,4 +97,41 @@ class PracticeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const PracticeHub();
+}
+
+/// First launch on Android: get the soft Kokoro voice before reading.
+class _KokoroOffer extends StatelessWidget {
+  const _KokoroOffer();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    final t = Theme.of(context).textTheme;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 4, 22, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              Icon(Icons.graphic_eq_rounded, color: c.warm),
+              const SizedBox(width: 10),
+              Expanded(child: Text('Get the Kokoro reading voice', style: t.titleMedium)),
+            ]),
+            const SizedBox(height: 10),
+            Text(
+              'A soft, natural voice for read-aloud. About ${KokoroEngine.downloadMb} MB, once, and it works offline after that. '
+              'It downloads in the background, so you can keep studying or leave the app.',
+              style: TextStyle(color: c.muted, height: 1.4),
+            ),
+            const SizedBox(height: 18),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Download now')),
+            const SizedBox(height: 4),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Not now')),
+          ],
+        ),
+      ),
+    );
+  }
 }
