@@ -63,7 +63,8 @@ class PillNavBar extends StatelessWidget {
     return Center(
       heightFactor: 1,
       child: GlassPanel(
-        padding: const EdgeInsets.all(5),
+        borderRadius: BorderRadius.circular(26),
+        padding: const EdgeInsets.all(6),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -88,6 +89,36 @@ class _PillNavButton extends StatelessWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final c = AppColors.of(context);
+    // Phone bar: icon-only rounded squares; the selected one is a lit tile.
+    if (!vertical) {
+      final litBg = dark ? const Color(0xFFE9E7E4) : theme.colorScheme.primary;
+      final litFg = dark ? const Color(0xFF17140F) : theme.colorScheme.onPrimary;
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: item.label,
+        excludeSemantics: true,
+        child: Tooltip(
+          message: item.label,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: Material(
+              color: selected ? litBg : (dark ? Colors.white.withValues(alpha: 0.06) : c.selected.withValues(alpha: 0.05)),
+              shape: squircle(18, side: BorderSide(color: selected ? Colors.transparent : c.hairline)),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: SizedBox(
+                  width: 56,
+                  height: 52,
+                  child: Icon(selected ? item.selectedIcon : item.icon, size: 22, color: selected ? litFg : c.muted),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final fg = selected ? c.selected : c.muted;
     final fill = selected ? (dark ? Colors.white.withValues(alpha: 0.10) : c.selected.withValues(alpha: 0.10)) : Colors.transparent;
     final label = Text(
@@ -95,7 +126,7 @@ class _PillNavButton extends StatelessWidget {
       maxLines: 1,
       style: theme.textTheme.labelLarge?.copyWith(
         color: fg,
-        fontSize: vertical ? 11.5 : 14,
+        fontSize: 11.5,
         fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
       ),
     );
@@ -113,16 +144,12 @@ class _PillNavButton extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
-            padding: vertical
-                ? const EdgeInsets.symmetric(vertical: 10, horizontal: 6)
-                : const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
             decoration: BoxDecoration(
               color: fill,
               borderRadius: BorderRadius.circular(Radii.control),
             ),
-            child: vertical
-                ? Column(mainAxisSize: MainAxisSize.min, children: [icon, const SizedBox(height: 4), label])
-                : Row(mainAxisSize: MainAxisSize.min, children: [icon, const SizedBox(width: 8), label]),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [icon, const SizedBox(height: 4), label]),
           ),
         ),
       ),

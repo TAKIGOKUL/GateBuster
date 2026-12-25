@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../theme.dart';
 import '../ui.dart';
+import 'glow.dart';
 
 /// Width at which the layout switches to rail + centred column.
 const wideBreakpoint = 900.0;
@@ -684,7 +685,7 @@ class SettingBlock extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 36),
               child: Row(
                 children: [
-                  IconBadge(icon: icon, size: 32, color: color),
+                  _SettingIcon(icon: icon, color: color),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -711,17 +712,64 @@ class SettingBlock extends StatelessWidget {
   }
 }
 
-/// A heading and a GroupCard: one settings group.
+/// A heading and a GroupCard: one settings group. Each group gets its own
+/// glow colour, which tints the icon tiles of its rows.
 class SettingsGroup extends StatelessWidget {
   final String title;
   final List<Widget> children;
   const SettingsGroup(this.title, {super.key, required this.children});
 
+  static Glow glowFor(String title) => switch (title) {
+        'Appearance' => Glow.ember,
+        'Study' => Glow.amber,
+        'Read aloud' => Glow.violet,
+        'Practice' => Glow.teal,
+        'Focus' => Glow.indigo,
+        'Study calls' => Glow.emerald,
+        'Data' => Glow.slate,
+        _ => Glow.blue,
+      };
+
   @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [SectionLabel(title), GroupCard(dividerIndent: SettingBlock.indent, children: children)],
+  Widget build(BuildContext context) => _GroupGlow(
+        glow: glowFor(title),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [SectionLabel(title), GroupCard(dividerIndent: SettingBlock.indent, children: children)],
+        ),
       );
+}
+
+class _GroupGlow extends InheritedWidget {
+  final Glow glow;
+  const _GroupGlow({required this.glow, required super.child});
+  @override
+  bool updateShouldNotify(_GroupGlow old) => old.glow.base != glow.base;
+}
+
+/// Settings row icon: a small gradient tile with a white icon inside a
+/// settings group, or the plain badge elsewhere. A row with its own colour
+/// (like Reset) keeps the plain tinted badge.
+class _SettingIcon extends StatelessWidget {
+  final IconData icon;
+  final Color? color;
+  const _SettingIcon({required this.icon, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final g = context.dependOnInheritedWidgetOfExactType<_GroupGlow>()?.glow;
+    if (g == null || color != null) return IconBadge(icon: icon, size: 32, color: color);
+    return Container(
+      width: 32,
+      height: 32,
+      alignment: Alignment.center,
+      decoration: ShapeDecoration(
+        shape: squircle(10),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [g.base, g.deep]),
+      ),
+      child: Icon(icon, size: 17, color: Colors.white),
+    );
+  }
 }
 
 /// Chip for filters and multi-choice options, same box as the dropdowns.

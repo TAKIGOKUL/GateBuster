@@ -5,6 +5,7 @@ import '../theme.dart';
 import '../ui.dart';
 import '../widgets/accuracy_chart.dart' show shortDate;
 import '../widgets/common.dart';
+import '../widgets/glow.dart';
 import '../widgets/practice_widgets.dart' show TipCard;
 import 'reader_screen.dart';
 import 'review_screen.dart';
@@ -106,18 +107,27 @@ class _StudyScreenState extends State<StudyScreen> {
   }
 }
 
-/// Date, page title and the saved button.
+/// Greeting, page title and the saved button.
 class _Header extends StatelessWidget {
   const _Header();
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    const wd = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    return PageHeader(
-      'Study',
-      overline: '${wd[now.weekday - 1]}, ${shortDate(now)}',
-      actions: [
+    final c = AppColors.of(context);
+    final h = DateTime.now().hour;
+    final greeting = h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(greeting, style: TextStyle(fontSize: 14, color: c.muted)),
+              const SizedBox(height: 2),
+              Text('Study', style: TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w600, letterSpacing: -0.6, color: Theme.of(context).colorScheme.onSurface)),
+            ],
+          ),
+        ),
         RingIconButton(
           icon: Icons.bookmarks_outlined,
           tooltip: 'Saved highlights and bookmarks',
@@ -128,8 +138,8 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// The one hero card: days to the chosen exam (and the other one, small),
-/// then the next topic with its button seated in the card's notched corner.
+/// The hero: days to the chosen exam in dot numbers, syllabus progress as a
+/// tick bar, and the next topic as a glass button.
 class _Overview extends StatelessWidget {
   final String examId;
   const _Overview({required this.examId});
@@ -137,9 +147,6 @@ class _Overview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final on = scheme.onPrimary;
-    final soft = on.withValues(alpha: 0.72);
     // Aptitude is in both papers: count down to the nearer one.
     final cse = app.daysToExamFor('CSE'), da = app.daysToExamFor('DA');
     final id = examId == 'GA' ? (cse >= 0 && (da < 0 || cse <= da) ? 'CSE' : 'DA') : examId;
@@ -148,91 +155,95 @@ class _Overview extends StatelessWidget {
     final otherDays = app.daysToExamFor(other);
     final t = nextTopic(app, examId);
     final started = t != null && app.secondsRead(t.id) > 0;
-    final subject = t == null ? null : app.content.subject(t.subjectId);
-
-    final top = Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Semantics(
-            label: days >= 0 ? '$days days to GATE $id' : 'GATE $id date passed',
-            excludeSemantics: true,
-            child: Text('${days < 0 ? 0 : days}',
-                style: TextStyle(fontSize: 44, height: 1, fontWeight: FontWeight.w600, color: on, letterSpacing: -1.2, fontFeatures: const [FontFeature.tabularFigures()])),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: Text('days to GATE $id\n${shortDate(app.examDateFor(id))}',
-                  style: TextStyle(fontSize: 13, height: 1.3, color: soft, fontWeight: FontWeight.w500)),
-            ),
-          ),
-          if (otherDays >= 0)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: Text('$other in $otherDays days', style: TextStyle(fontSize: 12.5, color: soft, fontWeight: FontWeight.w500)),
-            ),
-        ],
-      ),
-    );
-
-    if (t == null) {
-      return Material(
-        color: scheme.primary,
-        shape: squircle(Radii.card),
-        child: Padding(padding: const EdgeInsets.only(bottom: 18), child: top),
-      );
+    var read = 0, total = 0;
+    for (final s in app.content.subjectsForExam(examId)) {
+      final (r, n) = app.subjectProgress(s);
+      read += r;
+      total += n;
     }
+    final minutes = ((app.dailySeconds[AppState.dayKey(DateTime.now())] ?? 0) / 60).round();
+    const soft = Color(0xD9FFFFFF);
 
-    return NotchedCard(
-      color: scheme.primary,
-      notch: 132,
-      notchHeight: 58,
-      action: FilledButton(
-        onPressed: () => Navigator.of(context).push(ReaderScreen.route(t.id)),
-        style: FilledButton.styleFrom(
-          backgroundColor: scheme.surface,
-          foregroundColor: scheme.onSurface,
-          padding: EdgeInsets.zero,
-          shape: squircle(Radii.control + 2),
-          textStyle: const TextStyle(fontFamily: sansFont, fontSize: 15, fontWeight: FontWeight.w600),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(started ? 'Continue' : 'Start'),
-          const SizedBox(width: 4),
-          const Icon(Icons.arrow_forward_rounded, size: 18),
-        ]),
-      ),
+    return GlowCard(
+      glow: Glow.ember,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          top,
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.14)),
+                child: const Icon(Icons.hourglass_bottom_rounded, size: 17),
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: Text('GATE $id', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w500))),
+              GlassChip(shortDate(app.examDateFor(id))),
+            ],
+          ),
           const SizedBox(height: 18),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 148, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Semantics(
+            label: days >= 0 ? '$days days to GATE $id' : 'GATE $id date passed',
+            excludeSemantics: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(t.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 16.5, height: 1.3, fontWeight: FontWeight.w600, color: on)),
-                const SizedBox(height: 2),
-                Text(
-                  [if (subject != null) sectionShortName(subject.title), '${readMinutes(t)} min'].join(' · '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12.5, color: soft),
+                DotNumber('${days < 0 ? 0 : days}', dot: 9),
+                const SizedBox(width: 10),
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 2),
+                  child: Text('days', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: soft)),
                 ),
+                const Spacer(),
+                if (otherDays >= 0)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Text('$other in $otherDays', style: const TextStyle(fontSize: 13, color: soft)),
+                  ),
               ],
             ),
           ),
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: _Stat(value: '$read/$total', unit: 'topics', label: 'Syllabus read')),
+              _Stat(value: '$minutes', unit: 'min', label: 'Studied today', end: true),
+            ],
+          ),
+          const SizedBox(height: 10),
+          TickBar(value: total == 0 ? 0 : read / total, height: 26),
+          if (t != null) ...[
+            const SizedBox(height: 14),
+            GlassAction(
+              '${started ? 'Continue' : 'Start'}: ${t.title}',
+              onTap: () => Navigator.of(context).push(ReaderScreen.route(t.id)),
+            ),
+          ],
         ],
       ),
     );
   }
+}
+
+class _Stat extends StatelessWidget {
+  final String value, unit, label;
+  final bool end;
+  const _Stat({required this.value, required this.unit, required this.label, this.end = false});
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          Text.rich(TextSpan(children: [
+            TextSpan(text: value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()])),
+            TextSpan(text: ' $unit', style: const TextStyle(fontSize: 13, color: Color(0xD9FFFFFF))),
+          ])),
+          Text(label, style: const TextStyle(fontSize: 12.5, color: Color(0xB3FFFFFF))),
+        ],
+      );
 }
 
 /// Review-due row, only when something is due.
@@ -334,45 +345,31 @@ class _Subjects extends StatelessWidget {
     final app = AppScope.of(context);
     final entries = _entries(app);
     if (entries.isEmpty) return const EmptyState(icon: Icons.hourglass_empty_rounded, title: 'Notes coming soon');
-
-    // Every section starts closed so the page stays short.
-    final openSet = open ?? <int>{};
-
-    return GroupCard(
-      dividerIndent: 0,
-      children: [
-        for (var i = 0; i < entries.length; i++)
-          _SectionRow(
-            index: i + 1,
-            entry: entries[i],
-            open: openSet.contains(i),
-            onToggle: () => onChanged(openSet.contains(i) ? ({...openSet}..remove(i)) : {...openSet, i}),
-          ),
-      ],
-    );
+    return LayoutBuilder(builder: (context, cons) {
+      final cols = cons.maxWidth >= 700 ? 3 : 2;
+      const gap = 12.0;
+      final w = (cons.maxWidth - gap * (cols - 1)) / cols;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final e in entries) SizedBox(width: w, height: w * 1.22, child: _SubjectCard(entry: e)),
+        ],
+      );
+    });
   }
 }
 
-class _SectionRow extends StatefulWidget {
-  final int index;
+/// A subject as a picture card: short name, art, title, progress, arrow.
+class _SubjectCard extends StatelessWidget {
   final _Entry entry;
-  final bool open;
-  final VoidCallback onToggle;
-  const _SectionRow({required this.index, required this.entry, required this.open, required this.onToggle});
-
-  @override
-  State<_SectionRow> createState() => _SectionRowState();
-}
-
-class _SectionRowState extends State<_SectionRow> {
-  bool _points = false;
+  const _SubjectCard({required this.entry});
 
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final theme = Theme.of(context);
-    final c = AppColors.of(context);
-    final e = widget.entry;
+    final e = entry;
+    final (glow, motif) = subjectLook(e.title);
     final hasNotes = e.subjects.isNotEmpty;
     var read = 0, total = 0;
     for (final s in e.subjects) {
@@ -380,104 +377,130 @@ class _SectionRowState extends State<_SectionRow> {
       read += r;
       total += n;
     }
-    final done = hasNotes && read == total;
-    final subtitle = hasNotes ? '$read of ${plural(total, 'topic')} read' : 'Notes coming soon';
-    final reduce = MediaQuery.disableAnimationsOf(context);
+    final card = GlowCard(
+      glow: glow,
+      radius: 24,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      lightAt: const Alignment(-0.9, 1.0),
+      semanticLabel: '${e.title}, ${hasNotes ? '$read of $total topics read' : 'notes coming soon'}',
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _SubjectScreen(entry: e))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Flexible(child: GlassChip(sectionShortName(e.title).toUpperCase())),
+            const SizedBox(width: 6),
+            if (hasNotes && read == total && total > 0) const Icon(Icons.check_circle_rounded, size: 18),
+          ]),
+          const Expanded(child: SizedBox()),
+          Text(e.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 15.5, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: -0.2)),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+              child: Text(hasNotes ? '$read/$total read' : 'Syllabus only',
+                  style: const TextStyle(fontSize: 12.5, color: Color(0xCCFFFFFF), fontFeatures: [FontFeature.tabularFigures()])),
+            ),
+            const ArrowCircle(size: 32),
+          ]),
+        ],
+      ),
+    );
+    return Stack(children: [
+      Positioned.fill(child: card),
+      Positioned(left: 0, right: 0, top: 30, bottom: 70, child: IgnorePointer(child: SubjectArt(motif))),
+    ]);
+  }
+}
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          button: true,
-          expanded: widget.open,
-          child: RowTile(
-            leading: IconBadge(text: '${widget.index}'.padLeft(2, '0'), color: hasNotes ? c.warm : null),
-            title: e.title,
-            subtitle: subtitle,
-            dim: !hasNotes,
-            onTap: widget.onToggle,
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
+/// One subject's page: a picture banner, then its topics and official points.
+class _SubjectScreen extends StatelessWidget {
+  final _Entry entry;
+  const _SubjectScreen({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    final e = entry;
+    final (glow, motif) = subjectLook(e.title);
+    var read = 0, total = 0;
+    for (final s in e.subjects) {
+      final (r, n) = app.subjectProgress(s);
+      read += r;
+      total += n;
+    }
+    return Scaffold(
+      appBar: AppBar(title: Text(sectionShortName(e.title))),
+      body: ListView(
+        padding: pagePadding(context).copyWith(top: Space.s, bottom: 48),
+        children: [
+          CenteredColumn(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (done) ...[Icon(Icons.check_circle_rounded, size: 18, color: c.sage), const SizedBox(width: 6)],
-                AnimatedRotation(
-                  turns: widget.open ? 0.5 : 0,
-                  duration: reduce ? Duration.zero : const Duration(milliseconds: 200),
-                  child: Icon(Icons.expand_more_rounded, size: 22, color: c.muted),
+                SizedBox(
+                  height: 190,
+                  child: Stack(children: [
+                    Positioned.fill(
+                      child: GlowCard(
+                        glow: glow,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Spacer(),
+                            Text(e.title, style: const TextStyle(fontSize: 22, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: -0.4)),
+                            const SizedBox(height: 4),
+                            Text(total == 0 ? 'Notes coming soon' : '$read of ${plural(total, 'topic')} read',
+                                style: const TextStyle(fontSize: 13.5, color: Color(0xD9FFFFFF))),
+                            const SizedBox(height: 10),
+                            TickBar(value: total == 0 ? 0 : read / total, height: 18),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Positioned(right: 0, top: 0, width: 200, height: 120, child: IgnorePointer(child: SubjectArt(motif))),
+                  ]),
                 ),
+                for (final sub in e.subjects) ...[
+                  SectionLabel(e.subjects.length > 1 || sub.title != e.title ? sub.title : 'Topics'),
+                  GroupCard(children: [
+                    for (var i = 0; i < sub.topics.length; i++) _TopicRow(index: i + 1, topic: sub.topics[i]),
+                  ]),
+                ],
+                if (e.points.isNotEmpty) ...[
+                  SectionLabel('Official syllabus'),
+                  GroupCard(children: [
+                    Padding(
+                      padding: const EdgeInsets.all(Space.l),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final p in e.points)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: Space.s),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 8, right: Space.m),
+                                    child: Container(width: 5, height: 5, decoration: BoxDecoration(color: glow.base, shape: BoxShape.circle)),
+                                  ),
+                                  Expanded(child: Text(p, style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.5))),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ]),
+                ],
               ],
             ),
           ),
-        ),
-        AnimatedSize(
-          duration: reduce ? Duration.zero : const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topCenter,
-          child: !widget.open
-              ? const SizedBox(width: double.infinity)
-              : Container(
-                  color: AppColors.of(context).tint,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Hairline(),
-                      for (final s in e.subjects) ...[
-                        if (e.subjects.length > 1 || s.title != e.title)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(66, Space.m, Space.l, Space.xs),
-                            child: Text(s.title, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.muted)),
-                          ),
-                        for (var i = 0; i < s.topics.length; i++) ...[
-                          if (i > 0) const Hairline(indent: 66),
-                          _TopicRow(index: i + 1, topic: s.topics[i]),
-                        ],
-                      ],
-                      if (e.points.isNotEmpty) ...[
-                        if (hasNotes) const Hairline(indent: 66),
-                        InkWell(
-                          onTap: () => setState(() => _points = !_points),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(66, Space.m, Space.l, Space.m),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text('Official syllabus · ${e.points.length}',
-                                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: c.muted)),
-                                ),
-                                Icon(_points ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 20, color: c.muted),
-                              ],
-                            ),
-                          ),
-                        ),
-                        if (_points)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(66, 0, Space.l, Space.m),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (final p in e.points)
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: Space.s),
-                                    child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(top: 8, right: Space.m),
-                                          child: Container(width: 4, height: 4, decoration: BoxDecoration(color: c.warm, shape: BoxShape.circle)),
-                                        ),
-                                        Expanded(child: Text(p, style: theme.textTheme.bodyMedium?.copyWith(height: 1.5))),
-                                      ],
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ],
-                  ),
-                ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -147,15 +147,20 @@ void main() {
     // Study tab: exam toggle, syllabus bar and the classes of the exam.
     expect(find.text('CSE'), findsWidgets);
     expect(find.text('Programming and Data Structures'), findsWidgets);
-    // Sections start closed; opening one lists its topics.
+    // Subjects are picture cards; opening one lists its topics.
     expect(find.text('Recursion'), findsNothing);
     await tester.ensureVisible(find.text('Programming and Data Structures').first);
     await tester.pump();
     await tester.tap(find.text('Programming and Data Structures').first);
     await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Recursion'), findsWidgets);
+    await tester.pageBack();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
     // Practice tab, then Progress through the chart icon at the top right.
-    await tester.tap(find.text('Practice').first);
+    await tester.tap(find.byTooltip('Practice').first);
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Past questions'), findsOneWidget);
     await tester.tap(find.byTooltip('Progress'));

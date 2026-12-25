@@ -5,6 +5,7 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../ui.dart';
 import '../widgets/common.dart';
+import '../widgets/glow.dart';
 import '../widgets/question_card.dart';
 import 'flashcards_screen.dart';
 import 'reader_screen.dart';
@@ -41,12 +42,37 @@ class PracticeScreen extends StatelessWidget {
     ]);
     final tools = Padding(
       padding: EdgeInsets.fromLTRB(pad.left, 0, pad.right, Space.m),
-      child: Row(
-        children: [
-          Expanded(child: ToolCard(icon: Icons.timer_outlined, title: 'Timed session', onTap: timed)),
-          const SizedBox(width: Space.m),
-          Expanded(child: ToolCard(icon: Icons.style_outlined, title: 'Flashcards', color: AppColors.of(context).cool, onTap: flash)),
-        ],
+      child: SizedBox(
+        height: 128,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _ToolGlow(
+                glow: Glow.ember,
+                icon: Icons.timer_outlined,
+                title: 'Timed session',
+                number: '25',
+                unit: 'questions',
+                onTap: timed,
+              ),
+            ),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: ListenableBuilder(
+                listenable: app.practice,
+                builder: (context, _) => _ToolGlow(
+                  glow: Glow.violet,
+                  icon: Icons.style_outlined,
+                  title: 'Flashcards',
+                  number: '${app.practice.dueQuestions().length}',
+                  unit: 'to review',
+                  onTap: flash,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
     final body = TabBarView(
@@ -470,3 +496,57 @@ class _Dropdown<T> extends StatelessWidget {
   }
 }
 
+
+
+/// Gradient tool card on the Practice tab: icon chip, a dot-matrix number
+/// and a title, with the white arrow button.
+class _ToolGlow extends StatelessWidget {
+  final Glow glow;
+  final IconData icon;
+  final String title;
+  final String number;
+  final String unit;
+  final VoidCallback onTap;
+  const _ToolGlow({required this.glow, required this.icon, required this.title, required this.number, required this.unit, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GlowCard(
+      glow: glow,
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      radius: 24,
+      semanticLabel: '$title, $number $unit',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(icon, size: 18, color: Colors.white),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+            ),
+          ]),
+          const Spacer(),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              DotNumber(number, dot: 5),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(unit,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12.5)),
+              ),
+              const ArrowCircle(size: 32),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

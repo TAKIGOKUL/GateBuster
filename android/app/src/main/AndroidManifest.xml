@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <application
-        android:label="GATE Study"
+        android:label="Gate Blaster"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

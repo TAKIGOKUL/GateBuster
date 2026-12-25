@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APK and IPA
 
 on:
   push:
@@ -45,10 +45,53 @@ jobs:
           name: gate-blaster-apk
           path: gate-blaster.apk
 
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Build unsigned iOS app
+        run: flutter build ios --release --no-codesign
+
+      - name: Package the IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry gate-blaster.ipa Payload
+
+      - name: Keep the IPA on this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-blaster-ipa
+          path: gate-blaster.ipa
+
+  release:
+    needs: [apk, ipa]
+    if: ${{ !cancelled() && (needs.apk.result == 'success' || needs.ipa.result == 'success') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
       - name: Publish as the latest download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Gate Blaster build ${{ github.run_number }}
           make_latest: true
-          files: gate-blaster.apk
+          body: |
+            Android: download gate-blaster.apk and open it on the phone.
+            iPhone: gate-blaster.ipa is unsigned, so install it with AltStore or Sideloadly using your Apple ID.
+          files: out/*

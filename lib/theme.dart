@@ -86,9 +86,64 @@ class AppPalette {
 
   Tones tones(Brightness b) => b == Brightness.dark ? dark : light;
 
-  static AppPalette byId(String? id) => all.firstWhere((p) => p.id == id, orElse: () => zen);
+  static AppPalette byId(String? id) => all.firstWhere((p) => p.id == id, orElse: () => ember);
 
-  static const all = [zen, neutral, sage, ink];
+  static const all = [ember, zen, neutral, sage, ink];
+
+  /// Near-black with glowing ember-orange and violet cards.
+  static const ember = AppPalette(
+    'ember',
+    'Ember glow',
+    'Deep black with glowing orange and violet cards',
+    light: Tones(
+      bg: Color(0xFFF6F4F1),
+      bgTop: Color(0xFFFBFAF8),
+      bgBottom: Color(0xFFF1EEEA),
+      surface: Color(0xFFFFFFFF),
+      surfaceLow: Color(0xFFFAF8F6),
+      sunken: Color(0xFFECE8E3),
+      text: Color(0xFF17140F),
+      muted: Color(0xFF5A554F),
+      hairline: Color(0xFFE4DFD8),
+      primary: Color(0xFF17140F),
+      onPrimary: Color(0xFFFFFFFF),
+      warm: Color(0xFFE8581C),
+      warmText: Color(0xFFB33F0C),
+      cool: Color(0xFF8B2FD9),
+      coolFill: Color(0xFFA855F7),
+      correct: Color(0xFF15803D),
+      wrong: Color(0xFFB91C1C),
+      amber: Color(0xFFB45309),
+      hero: Color(0xFF17140F),
+      codeBg: Color(0xFFF3F0EC),
+      glass: Color(0xE6FFFFFF),
+      sunkenFill: Color(0xFFECE8E3),
+    ),
+    dark: Tones(
+      bg: Color(0xFF0A0A0B),
+      bgTop: Color(0xFF101011),
+      bgBottom: Color(0xFF070708),
+      surface: Color(0xFF161618),
+      surfaceLow: Color(0xFF121214),
+      sunken: Color(0xFF222225),
+      text: Color(0xFFF5F5F4),
+      muted: Color(0xFFA8A8AE),
+      hairline: Color(0xFF27272B),
+      primary: Color(0xFFF5F5F4),
+      onPrimary: Color(0xFF0A0A0B),
+      warm: Color(0xFFFF7A3D),
+      warmText: Color(0xFFFFA47A),
+      cool: Color(0xFFD9A2F5),
+      coolFill: Color(0xFFB06AD6),
+      correct: Color(0xFF86EFAC),
+      wrong: Color(0xFFFCA5A5),
+      amber: Color(0xFFFCD34D),
+      hero: Color(0xFFF5F5F4),
+      codeBg: Color(0xFF141416),
+      glass: Color(0x14FFFFFF),
+      sunkenFill: Color(0x14FFFFFF),
+    ),
+  );
 
   /// Zen browser's own sandal paper, dark ink and terracotta.
   static const zen = AppPalette(
@@ -437,8 +492,8 @@ class AppColors extends ThemeExtension<AppColors> {
 
   static AppColors of(BuildContext context) => Theme.of(context).extension<AppColors>() ?? light;
 
-  static final light = AppColors.fromTones(AppPalette.zen.light, Brightness.light);
-  static final dark = AppColors.fromTones(AppPalette.zen.dark, Brightness.dark);
+  static final light = AppColors.fromTones(AppPalette.ember.light, Brightness.light);
+  static final dark = AppColors.fromTones(AppPalette.ember.dark, Brightness.dark);
 }
 
 const monoFont = 'DejaVuSansMono';
@@ -493,7 +548,7 @@ Gradient pageGradient(BuildContext context) {
   );
 }
 
-ThemeData buildTheme(Brightness b, [AppPalette palette = AppPalette.zen]) {
+ThemeData buildTheme(Brightness b, [AppPalette palette = AppPalette.ember]) {
   final dark = b == Brightness.dark;
   final t = palette.tones(b);
   final ext = AppColors.fromTones(t, b);

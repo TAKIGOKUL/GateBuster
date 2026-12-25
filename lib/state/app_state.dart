@@ -21,7 +21,7 @@ class Settings {
   String palette; // AppPalette id
 
   Settings({
-    this.themeMode = ThemeMode.system,
+    this.themeMode = ThemeMode.dark,
     DateTime? examDate,
     DateTime? daExamDate,
     this.pyqMinutes = 5,
@@ -29,7 +29,7 @@ class Settings {
     this.voiceName,
     this.voiceLocale,
     this.textScale = 1.0,
-    this.palette = 'zen',
+    this.palette = 'ember',
   })  : examDate = examDate ?? DateTime(2027, 2, 6),
         daExamDate = daExamDate ?? DateTime(2027, 2, 14);
 
@@ -46,7 +46,7 @@ class Settings {
       };
 
   factory Settings.fromJson(Map<String, dynamic> j) => Settings(
-        themeMode: ThemeMode.values.firstWhere((m) => m.name == j['theme'], orElse: () => ThemeMode.system),
+        themeMode: ThemeMode.values.firstWhere((m) => m.name == j['theme'], orElse: () => ThemeMode.dark),
         examDate: DateTime.tryParse((j['exam'] ?? '').toString()),
         daExamDate: DateTime.tryParse((j['examDA'] ?? '').toString()),
         pyqMinutes: (j['pyqMin'] as num?)?.toInt() == 10 ? 10 : 5,
@@ -54,7 +54,7 @@ class Settings {
         voiceName: j['voice'] as String?,
         voiceLocale: j['voiceLocale'] as String?,
         textScale: ((j['scale'] as num?)?.toDouble() ?? 1.0).clamp(0.8, 2.0),
-        palette: (j['palette'] as String?) ?? 'zen',
+        palette: (j['palette'] as String?) ?? 'ember',
       );
 }
 

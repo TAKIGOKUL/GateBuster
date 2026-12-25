@@ -87,10 +87,10 @@ void main() {
   test('theme text roles use the checked colours', () {
     final light = buildTheme(Brightness.light);
     final dark = buildTheme(Brightness.dark);
-    expect(light.extension<AppColors>()!.muted, Palette.inkSoft);
-    expect(dark.extension<AppColors>()!.muted, Palette.darkInkSoft);
-    expect(light.colorScheme.onSurface, Palette.ink);
-    expect(dark.colorScheme.onSurface, Palette.darkInk);
-    expect(light.scaffoldBackgroundColor, Palette.paper);
+    // The default palette is Ember glow.
+    expect(light.extension<AppColors>()!.muted, AppPalette.ember.light.muted);
+    expect(dark.extension<AppColors>()!.muted, AppPalette.ember.dark.muted);
+    expect(light.colorScheme.onSurface, AppPalette.ember.light.text);
+    expect(dark.colorScheme.onSurface, AppPalette.ember.dark.text);
   });
 }

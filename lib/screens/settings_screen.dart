@@ -3,6 +3,7 @@ import '../theme.dart';
 import '../ui.dart';
 import '../widgets/accuracy_chart.dart' show shortDate;
 import '../widgets/common.dart';
+import '../widgets/glow.dart';
 import '../widgets/platform_settings.dart';
 import '../widgets/practice_widgets.dart';
 import '../widgets/voice_picker.dart';
@@ -32,6 +33,8 @@ class SettingsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const PageHeader('Settings'),
+                const SizedBox(height: Space.l),
+                const _ExamHero(),
                 const SizedBox(height: Space.s),
                 SettingsGroup('Appearance', children: [
                   SettingBlock(
@@ -162,7 +165,7 @@ class SettingsScreen extends StatelessWidget {
                 SettingsGroup('About', children: [
                   SettingBlock(
                     icon: Icons.info_outline_rounded,
-                    title: 'GATE Study',
+                    title: 'Gate Blaster',
                     subtitle: '${app.content.subjects.length} subjects · ${app.content.allTopics.length} topics · '
                         '${app.content.allQuestions.length} questions',
                     child: app.content.warnings.isEmpty
@@ -179,6 +182,50 @@ class SettingsScreen extends StatelessWidget {
         ],
       ),
       ),
+    );
+  }
+}
+
+
+/// Top card on Settings: both exam countdowns side by side as dot numbers.
+/// Tap a half to change that date.
+class _ExamHero extends StatelessWidget {
+  const _ExamHero();
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    Widget half(String id) {
+      final d = app.daysToExamFor(id);
+      final date = app.examDateFor(id);
+      return Expanded(
+        child: Semantics(
+          label: 'GATE $id in ${d < 0 ? 0 : d} days, ${shortDate(date)}',
+          excludeSemantics: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              GlassChip('GATE $id', icon: Icons.event_outlined),
+              const SizedBox(height: 14),
+              DotNumber('${d < 0 ? 0 : d}', dot: 6),
+              const SizedBox(height: 8),
+              Text('days · ${shortDate(date)}',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return GlowCard(
+      glow: Glow.ember,
+      padding: const EdgeInsets.all(18),
+      child: Row(children: [
+        half('CSE'),
+        Container(width: 1, height: 70, color: Colors.white.withValues(alpha: 0.18)),
+        const SizedBox(width: 18),
+        half('DA'),
+      ]),
     );
   }
 }
