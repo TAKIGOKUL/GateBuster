@@ -6,7 +6,6 @@ import '../widgets/common.dart';
 import '../widgets/platform_settings.dart';
 import '../widgets/practice_widgets.dart';
 import '../widgets/voice_picker.dart';
-import '../widgets/zoom_controls.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -35,26 +34,30 @@ class SettingsScreen extends StatelessWidget {
                   SettingBlock(
                     icon: Icons.palette_outlined,
                     title: 'Colours',
-                    subtitle: AppPalette.byId(s.palette).name,
+                    trailing: Text(AppPalette.byId(s.palette).name, style: TextStyle(fontSize: 13, color: c.muted)),
                     child: const _PaletteDots(),
                   ),
                   SettingBlock(
                     icon: Icons.contrast_rounded,
                     title: 'Theme',
-                    child: PillToggle<ThemeMode>(
-                      items: const [(ThemeMode.system, 'System'), (ThemeMode.light, 'Light'), (ThemeMode.dark, 'Dark')],
+                    trailing: PillToggle<ThemeMode>(
+                      compact: true,
+                      expand: false,
+                      items: const [(ThemeMode.system, 'Auto'), (ThemeMode.light, 'Light'), (ThemeMode.dark, 'Dark')],
                       value: s.themeMode,
                       onChanged: (v) => app.updateSettings((x) => x.themeMode = v),
                     ),
                   ),
                   SettingBlock(
                     icon: Icons.format_size_rounded,
-                    title: 'Page zoom in notes',
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const ZoomControls(),
-                      ],
+                    title: 'Note zoom',
+                    trailing: MiniStepper(
+                      label: '${(s.textScale * 100).round()}%',
+                      minusTip: 'Zoom out',
+                      plusTip: 'Zoom in',
+                      onMinus: s.textScale <= 0.8 ? null : () => app.setTextScale(((s.textScale - 0.1) * 10).roundToDouble() / 10),
+                      onPlus: s.textScale >= 2.0 ? null : () => app.setTextScale(((s.textScale + 0.1) * 10).roundToDouble() / 10),
+                      onLabelTap: () => app.setTextScale(1.0),
                     ),
                   ),
                 ]),
@@ -84,32 +87,44 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   SettingBlock(
                     icon: Icons.lock_clock_outlined,
-                    title: 'Past questions open after',
-                    child: PillToggle<int>(
-                      items: const [(5, '5 minutes'), (10, '10 minutes')],
+                    title: 'Past questions unlock',
+                    trailing: PillToggle<int>(
+                      compact: true,
+                      expand: false,
+                      items: const [(5, '5 min'), (10, '10 min')],
                       value: s.pyqMinutes,
                       onChanged: (v) => app.updateSettings((x) => x.pyqMinutes = v),
                     ),
                   ),
                 ]),
                 SettingsGroup('Read aloud', children: [
-                  const SettingBlock(icon: Icons.speed_rounded, title: 'Default speed', child: SpeedSlider()),
+                  SettingBlock(
+                    icon: Icons.speed_rounded,
+                    title: 'Default speed',
+                    trailing: MiniStepper(
+                      label: '${s.speed.toStringAsFixed(2)}×',
+                      minusTip: 'Slower',
+                      plusTip: 'Faster',
+                      onMinus: s.speed <= 0.5 ? null : () => app.tts.setSpeed(((s.speed - 0.05) * 20).roundToDouble() / 20),
+                      onPlus: s.speed >= 2.0 ? null : () => app.tts.setSpeed(((s.speed + 0.05) * 20).roundToDouble() / 20),
+                    ),
+                  ),
                   ListenableBuilder(
                     listenable: app.tts,
                     builder: (context, _) => SettingBlock(
                       icon: Icons.record_voice_over_outlined,
                       title: 'Voice',
                       subtitle: s.voiceName == null ? 'Automatic · ${app.tts.voiceLabel}' : app.tts.voiceLabel,
-                      trailing: Icon(Icons.chevron_right_rounded, size: 20, color: c.muted),
+                      trailing: IconButton(
+                        tooltip: 'Play a sample',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: app.tts.preview,
+                        icon: Icon(Icons.play_circle_outline_rounded, size: 22, color: c.warmText),
+                      ),
                       onTap: () => showVoicePicker(context),
                     ),
                   ),
-                  SettingBlock(
-                    icon: Icons.volume_up_outlined,
-                    title: 'Play a sample',
-                    trailing: Icon(Icons.play_arrow_rounded, size: 22, color: c.warmText),
-                    onTap: app.tts.preview,
-                  ),
+
                 ]),
                 const PracticeSettingsGroup(),
                 const PlatformSettingsSection(), // focus lock + study calls
@@ -182,8 +197,8 @@ class _PaletteDots extends StatelessWidget {
     final b = Theme.of(context).brightness;
     final current = AppPalette.byId(app.settings.palette).id;
     return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+      spacing: 8,
+      runSpacing: 8,
       children: [
         for (final p in AppPalette.all)
           Semantics(
@@ -195,11 +210,11 @@ class _PaletteDots extends StatelessWidget {
               message: p.name,
               child: InkResponse(
                 onTap: () => app.updateSettings((x) => x.palette = p.id),
-                radius: 26,
+                radius: 22,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
-                  width: 44,
-                  height: 44,
+                  width: 38,
+                  height: 38,
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,

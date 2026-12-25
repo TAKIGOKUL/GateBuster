@@ -159,19 +159,14 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
-    // Practice tab: review card first, then the four start cards. Start
-    // review opens the review page with the progress graph.
+    // Practice tab: the four start cards, then review and the progress
+    // graph on the same page.
     await tester.tap(find.byTooltip('Practice').first);
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Past questions'), findsOneWidget);
     expect(find.text('Timed session'), findsOneWidget);
-    await tester.tap(find.text('Start review'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Review'), findsOneWidget);
     expect(find.text('Progress, last 30 days'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
     // No separate Home, Syllabus or Progress destinations any more.
     expect(find.text('Home'), findsNothing);
     expect(find.text('Syllabus'), findsNothing);

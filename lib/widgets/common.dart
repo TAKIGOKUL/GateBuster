@@ -186,7 +186,9 @@ class PillToggle<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final bool expand;
   final bool dots;
-  const PillToggle({super.key, required this.items, required this.value, required this.onChanged, this.expand = true, this.dots = false});
+  /// Smaller, for a settings row's trailing slot.
+  final bool compact;
+  const PillToggle({super.key, required this.items, required this.value, required this.onChanged, this.expand = true, this.dots = false, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
@@ -209,8 +211,8 @@ class PillToggle<T> extends StatelessWidget {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
-              height: 36,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              height: compact ? 28 : 36,
+              padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14),
               decoration: BoxDecoration(
                 color: sel ? (dark ? Colors.white.withValues(alpha: 0.12) : theme.colorScheme.surface) : Colors.transparent,
                 borderRadius: BorderRadius.circular(Radii.control - 3),
@@ -233,7 +235,7 @@ class PillToggle<T> extends StatelessWidget {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: sel ? FontWeight.w600 : FontWeight.w500),
+                      style: theme.textTheme.labelLarge?.copyWith(color: fg, fontSize: compact ? 12.5 : null, fontWeight: sel ? FontWeight.w600 : FontWeight.w500),
                     ),
                   ),
                 ],
@@ -246,7 +248,7 @@ class PillToggle<T> extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: EdgeInsets.all(compact ? 2 : 3),
       decoration: BoxDecoration(color: c.sunken, borderRadius: BorderRadius.circular(Radii.control)),
       child: Row(
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -668,7 +670,7 @@ class SettingBlock extends StatelessWidget {
   final Color? color;
   const SettingBlock({super.key, required this.icon, required this.title, this.subtitle, this.trailing, this.child, this.onTap, this.color});
 
-  static const indent = 14.0 + 28 + 12;
+  static const indent = 14.0 + 26 + 12;
 
   @override
   Widget build(BuildContext context) {
@@ -677,12 +679,12 @@ class SettingBlock extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
+        padding: const EdgeInsets.fromLTRB(14, 7, 12, 7),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 34),
+              constraints: const BoxConstraints(minHeight: 32),
               child: Row(
                 children: [
                   _SettingIcon(icon: icon, color: color),
@@ -692,9 +694,9 @@ class SettingBlock extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(title, style: TextStyle(fontSize: 14.5, height: 1.25, fontWeight: FontWeight.w500, color: theme.colorScheme.onSurface)),
+                        Text(title, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w500, color: theme.colorScheme.onSurface)),
                         if (subtitle != null) ...[
-                          Text(subtitle!, style: TextStyle(fontSize: 12.5, height: 1.25, color: c.muted)),
+                          Text(subtitle!, style: TextStyle(fontSize: 12, height: 1.25, color: c.muted)),
                         ],
                       ],
                     ),
@@ -703,7 +705,7 @@ class SettingBlock extends StatelessWidget {
                 ],
               ),
             ),
-            if (child != null) Padding(padding: const EdgeInsets.only(left: indent - 14, top: 8), child: child),
+            if (child != null) Padding(padding: const EdgeInsets.only(left: indent - 14, top: 6), child: child),
           ],
         ),
       ),
@@ -734,7 +736,7 @@ class SettingsGroup extends StatelessWidget {
         glow: glowFor(title),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [SectionLabel(title, padding: const EdgeInsets.only(top: 20, bottom: 8)), GroupCard(dividerIndent: SettingBlock.indent, children: children)],
+          children: [SectionLabel(title, padding: const EdgeInsets.only(top: 16, bottom: 6)), GroupCard(dividerIndent: SettingBlock.indent, children: children)],
         ),
       );
 }
@@ -757,16 +759,16 @@ class _SettingIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final g = context.dependOnInheritedWidgetOfExactType<_GroupGlow>()?.glow;
-    if (g == null || color != null) return IconBadge(icon: icon, size: 28, color: color);
+    if (g == null || color != null) return IconBadge(icon: icon, size: 26, color: color);
     return Container(
-      width: 28,
-      height: 28,
+      width: 26,
+      height: 26,
       alignment: Alignment.center,
       decoration: ShapeDecoration(
-        shape: squircle(9),
+        shape: squircle(8),
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [g.base, g.deep]),
       ),
-      child: Icon(icon, size: 15, color: Colors.white),
+      child: Icon(icon, size: 14, color: Colors.white),
     );
   }
 }
@@ -887,4 +889,99 @@ class _NotchClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_NotchClipper old) => old.nw != nw || old.nh != nh;
+}
+
+
+/// A small pill that shows the current choice and opens a menu of the
+/// others: keeps a settings row to one line.
+class ValueMenu<T> extends StatelessWidget {
+  final List<(T, String)> items;
+  final T value;
+  final ValueChanged<T>? onChanged;
+  final String tooltip;
+  const ValueMenu({super.key, required this.items, required this.value, required this.onChanged, required this.tooltip});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = AppColors.of(context);
+    final label = items.firstWhere((e) => e.$1 == value, orElse: () => items.first).$2;
+    final enabled = onChanged != null;
+    return Opacity(
+      opacity: enabled ? 1 : 0.45,
+      child: PopupMenuButton<T>(
+        tooltip: tooltip,
+        enabled: enabled,
+        initialValue: value,
+        onSelected: (v) => onChanged?.call(v),
+        position: PopupMenuPosition.under,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        itemBuilder: (_) => [
+          for (final (v, l) in items)
+            PopupMenuItem<T>(
+              value: v,
+              height: 40,
+              child: Row(children: [
+                Expanded(child: Text(l)),
+                if (v == value) Icon(Icons.check_rounded, size: 18, color: c.warmText),
+              ]),
+            ),
+        ],
+        child: Container(
+          height: 30,
+          padding: const EdgeInsets.only(left: 12, right: 6),
+          decoration: BoxDecoration(color: c.sunken, borderRadius: BorderRadius.circular(Radii.control)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface, fontFeatures: const [FontFeature.tabularFigures()])),
+            const SizedBox(width: 2),
+            Icon(Icons.unfold_more_rounded, size: 16, color: c.muted),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// "−  value  +" in one small pill, for a number setting on one line.
+class MiniStepper extends StatelessWidget {
+  final String label;
+  final VoidCallback? onMinus;
+  final VoidCallback? onPlus;
+  final String minusTip;
+  final String plusTip;
+  final VoidCallback? onLabelTap;
+  const MiniStepper({super.key, required this.label, this.onMinus, this.onPlus, required this.minusTip, required this.plusTip, this.onLabelTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = AppColors.of(context);
+    Widget btn(IconData i, String tip, VoidCallback? f) => IconButton(
+          tooltip: tip,
+          onPressed: f,
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints.tightFor(width: 34, height: 30),
+          padding: EdgeInsets.zero,
+          iconSize: 16,
+          icon: Icon(i),
+        );
+    return Container(
+      height: 30,
+      decoration: BoxDecoration(color: c.sunken, borderRadius: BorderRadius.circular(Radii.control)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        btn(Icons.remove_rounded, minusTip, onMinus),
+        GestureDetector(
+          onTap: onLabelTap,
+          child: SizedBox(
+            width: 48,
+            child: Text(label,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface, fontFeatures: const [FontFeature.tabularFigures()])),
+          ),
+        ),
+        btn(Icons.add_rounded, plusTip, onPlus),
+      ]),
+    );
+  }
 }

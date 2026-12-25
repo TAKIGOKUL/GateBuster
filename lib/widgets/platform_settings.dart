@@ -56,18 +56,12 @@ class _FocusSettings {
       ),
       SettingBlock(
         icon: Icons.hourglass_bottom_rounded,
-        title: 'Reading session length',
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final m in FocusLock.minuteChoices)
-              SelectChip(
-                label: '$m min',
-                selected: lock.readingMinutes == m,
-                onTap: lock.readingLockEnabled ? () => lock.setReadingMinutes(m) : null,
-              ),
-          ],
+        title: 'Session length',
+        trailing: ValueMenu<int>(
+          tooltip: 'Session length',
+          items: [for (final m in FocusLock.minuteChoices) (m, '$m min')],
+          value: lock.readingMinutes,
+          onChanged: lock.readingLockEnabled ? lock.setReadingMinutes : null,
         ),
       ),
       if (lock.isActive)
@@ -135,10 +129,20 @@ class _ReminderSettings {
       nextLine = '$topic · $day at ${_fmtMinute(context, next.at!.hour * 60 + next.at!.minute)}';
     }
 
-    Widget timeButton(bool start) => OutlinedButton(
-          onPressed: () => _pickTime(context, start: start),
-          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(40), padding: EdgeInsets.zero),
-          child: Text(_fmtMinute(context, start ? s.startMinute : s.endMinute)),
+    Widget timeButton(bool start) => Material(
+          color: c.sunken,
+          borderRadius: BorderRadius.circular(Radii.control),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(Radii.control),
+            onTap: () => _pickTime(context, start: start),
+            child: Container(
+              height: 30,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              alignment: Alignment.center,
+              child: Text(_fmtMinute(context, start ? s.startMinute : s.endMinute),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
+            ),
+          ),
         );
 
     return [
@@ -156,24 +160,23 @@ class _ReminderSettings {
       SettingBlock(
         icon: Icons.repeat_rounded,
         title: 'Ring every',
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (var h = 1; h <= 6; h++)
-              SelectChip(label: '$h h', selected: s.intervalHours == h, onTap: () => rem.update((x) => x.intervalHours = h)),
-          ],
+        trailing: ValueMenu<int>(
+          tooltip: 'Ring every',
+          items: [for (var h = 1; h <= 6; h++) (h, h == 1 ? '1 hour' : '$h hours')],
+          value: s.intervalHours,
+          onChanged: (h) => rem.update((x) => x.intervalHours = h),
         ),
       ),
       SettingBlock(
         icon: Icons.schedule_rounded,
         title: 'Calling hours',
         subtitle: crosses ? 'Runs past midnight' : null,
-        child: Row(
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(child: timeButton(true)),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: Text('to', style: TextStyle(color: c.muted))),
-            Expanded(child: timeButton(false)),
+            timeButton(true),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text('–', style: TextStyle(color: c.muted))),
+            timeButton(false),
           ],
         ),
       ),
@@ -181,7 +184,7 @@ class _ReminderSettings {
       SettingBlock(
         icon: Icons.ring_volume_outlined,
         title: 'Try a call',
-        trailing: Icon(Icons.play_arrow_rounded, size: 22, color: c.warmText),
+        trailing: Icon(Icons.play_circle_outline_rounded, size: 22, color: c.warmText),
         onTap: () {
           rem.testCall();
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(

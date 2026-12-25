@@ -220,9 +220,12 @@ class PracticeSettingsGroup extends StatelessWidget {
       builder: (context, _) => SettingsGroup('Practice', children: [
         SettingBlock(
           icon: Icons.timer_outlined,
-          title: 'Questions per timed session',
-          child: PillToggle<int>(
-            items: const [(20, '20 · 55 min'), (25, '25 · 69 min')],
+          title: 'Timed session',
+          subtitle: store.sessionSize == 20 ? '20 questions · 55 min' : '25 questions · 69 min',
+          trailing: PillToggle<int>(
+            compact: true,
+            expand: false,
+            items: const [(20, '20'), (25, '25')],
             value: store.sessionSize,
             onChanged: (v) => store.sessionSize = v,
           ),
@@ -230,7 +233,7 @@ class PracticeSettingsGroup extends StatelessWidget {
         SettingBlock(
           icon: Icons.swipe_outlined,
           title: 'Swap flashcard swipe',
-          subtitle: store.swapSwipe ? 'Left mastered · right repeat' : 'Right mastered · left repeat',
+          subtitle: store.swapSwipe ? 'Left mastered, right repeat' : 'Right mastered, left repeat',
           trailing: Switch(value: store.swapSwipe, onChanged: (v) => store.swapSwipe = v),
           onTap: () => store.swapSwipe = !store.swapSwipe,
         ),

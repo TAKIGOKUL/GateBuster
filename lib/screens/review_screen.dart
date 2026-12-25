@@ -16,7 +16,10 @@ import 'session_setup_screen.dart';
 class ReviewDeck extends StatefulWidget {
   /// Shows the 30-day accuracy graph under the counts (the Review page).
   final bool showProgress;
-  const ReviewDeck({super.key, this.showProgress = false});
+
+  /// Laid out as a plain column inside another scrolling page (Practice).
+  final bool embedded;
+  const ReviewDeck({super.key, this.showProgress = false, this.embedded = false});
 
   @override
   State<ReviewDeck> createState() => _ReviewDeckState();
@@ -32,10 +35,10 @@ class _ReviewDeckState extends State<ReviewDeck> with AutomaticKeepAliveClientMi
   bool get wantKeepAlive => true;
 
   void _refresh() => setState(() {
-        _ids = null;
-        _index = 0;
-        _session.clear();
-      });
+    _ids = null;
+    _index = 0;
+    _session.clear();
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -54,28 +57,39 @@ class _ReviewDeckState extends State<ReviewDeck> with AutomaticKeepAliveClientMi
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GroupCard(dividerIndent: 0, children: [
-          Padding(
-            padding: const EdgeInsets.all(Space.l),
-            child: Row(
-              children: [
-                Expanded(child: StatCell(value: '${dueNow.length}', label: 'due now', color: dueNow.isEmpty ? null : c.warmText)),
-                Expanded(child: StatCell(value: '${upcoming.length}', label: 'coming later')),
-                Expanded(child: StatCell(value: '$dueCards', label: 'cards due')),
-              ],
+        GroupCard(
+          dividerIndent: 0,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(Space.l),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: StatCell(value: '${dueNow.length}', label: 'due now', color: dueNow.isEmpty ? null : c.warmText),
+                  ),
+                  Expanded(
+                    child: StatCell(value: '${upcoming.length}', label: 'coming later'),
+                  ),
+                  Expanded(
+                    child: StatCell(value: '$dueCards', label: 'cards due'),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.m),
-            child: Row(
-              children: [
-                Icon(Icons.event_repeat_rounded, size: 17, color: c.muted),
-                const SizedBox(width: Space.s),
-                Expanded(child: Text('Misses return after 1, 3, 7 and 14 days', style: TextStyle(color: c.muted, fontSize: 13))),
-              ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.m),
+              child: Row(
+                children: [
+                  Icon(Icons.event_repeat_rounded, size: 17, color: c.muted),
+                  const SizedBox(width: Space.s),
+                  Expanded(
+                    child: Text('Misses return after 1, 3, 7 and 14 days', style: TextStyle(color: c.muted, fontSize: 13)),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ]),
+          ],
+        ),
         if (dueCards > 0 || fresh > 0) ...[
           const SizedBox(height: Space.m),
           Wrap(
@@ -93,7 +107,7 @@ class _ReviewDeckState extends State<ReviewDeck> with AutomaticKeepAliveClientMi
             ],
           ),
         ],
-        if (widget.showProgress) const _ProgressPeek(),
+        if (widget.showProgress && !widget.embedded) const _ProgressPeek(),
         const SizedBox(height: Space.l),
       ],
     );
@@ -105,28 +119,29 @@ class _ReviewDeckState extends State<ReviewDeck> with AutomaticKeepAliveClientMi
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          GroupCard(children: [
-            EmptyState(
-              icon: finished ? Icons.task_alt_rounded : Icons.spa_outlined,
-              title: finished ? 'Reviews done for now' : 'Nothing due today',
-              message: finished
-                  ? '$right of ${_session.length} right'
-                  : (upcoming.isEmpty ? null : 'Next on ${shortDate(upcoming.first.due)}'),
-              action: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  if (finished) OutlinedButton(onPressed: _refresh, child: const Text('Check again')),
-                  FilledButton.tonalIcon(
-                    onPressed: () => Navigator.of(context).push(SessionSetupScreen.route()),
-                    icon: const Icon(Icons.timer_outlined),
-                    label: const Text('Timed session'),
-                  ),
-                ],
+          GroupCard(
+            children: [
+              EmptyState(
+                icon: finished ? Icons.task_alt_rounded : Icons.spa_outlined,
+                title: finished ? 'Reviews done for now' : 'Nothing due today',
+                message: finished ? '$right of ${_session.length} right' : (upcoming.isEmpty ? null : 'Next on ${shortDate(upcoming.first.due)}'),
+                action: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    if (finished) OutlinedButton(onPressed: _refresh, child: const Text('Check again')),
+                    if (!widget.embedded)
+                      FilledButton.tonalIcon(
+                        onPressed: () => Navigator.of(context).push(SessionSetupScreen.route()),
+                        icon: const Icon(Icons.timer_outlined),
+                        label: const Text('Timed session'),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
           if (upcoming.isNotEmpty) ...[
             const SectionLabel('Coming up'),
             GroupCard(children: [for (final it in upcoming.take(8)) _UpcomingRow(item: it)]),
@@ -142,8 +157,19 @@ class _ReviewDeckState extends State<ReviewDeck> with AutomaticKeepAliveClientMi
         children: [
           Row(
             children: [
-              Text('${_index + 1}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface, fontFeatures: const [FontFeature.tabularFigures()])),
-              Text(' / ${deck.length}', style: TextStyle(fontSize: 15, color: c.muted, fontFeatures: const [FontFeature.tabularFigures()])),
+              Text(
+                '${_index + 1}',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: theme.colorScheme.onSurface,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              Text(
+                ' / ${deck.length}',
+                style: TextStyle(fontSize: 15, color: c.muted, fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
               const SizedBox(width: Space.m),
               Expanded(child: ThinBar(value: (_index + 1) / deck.length)),
               if (item != null) ...[
@@ -160,12 +186,7 @@ class _ReviewDeckState extends State<ReviewDeck> with AutomaticKeepAliveClientMi
             ],
           ),
           const SizedBox(height: Space.s),
-          QuestionCard(
-            key: ValueKey('review-${q.id}'),
-            question: q,
-            title: null,
-            onAttempt: (a) => setState(() => _session[q.id] = a.correct),
-          ),
+          QuestionCard(key: ValueKey('review-${q.id}'), question: q, title: null, onAttempt: (a) => setState(() => _session[q.id] = a.correct)),
           const SizedBox(height: Space.l),
           Row(
             children: [
@@ -190,13 +211,14 @@ class _ReviewDeckState extends State<ReviewDeck> with AutomaticKeepAliveClientMi
       );
     }
 
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [header, body, if (widget.showProgress && widget.embedded) const _ProgressPeek()],
+    );
+    if (widget.embedded) return content;
     return ListView(
       padding: pagePadding(context).copyWith(top: Space.xs, bottom: 120),
-      children: [
-        CenteredColumn(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header, body]),
-        ),
-      ],
+      children: [CenteredColumn(child: content)],
     );
   }
 }
@@ -210,9 +232,7 @@ class _UpcomingRow extends StatelessWidget {
     final app = AppScope.of(context);
     final c = AppColors.of(context);
     final q = app.content.question(item.id);
-    final title = q != null
-        ? (q.kind == QKind.pyq ? q.pyqLabel : 'Practice · ${q.typeLabel}')
-        : 'Flashcard';
+    final title = q != null ? (q.kind == QKind.pyq ? q.pyqLabel : 'Practice · ${q.typeLabel}') : 'Flashcard';
     final topic = app.content.topic(q?.topicId ?? item.id.split(':').elementAtOrNull(1) ?? '');
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.l, 12, Space.l, 12),
@@ -222,13 +242,27 @@ class _UpcomingRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: Theme.of(context).colorScheme.onSurface)),
-                if (topic != null) Text(topic.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: c.muted)),
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: Theme.of(context).colorScheme.onSurface),
+                ),
+                if (topic != null)
+                  Text(
+                    topic.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12.5, color: c.muted),
+                  ),
               ],
             ),
           ),
           const SizedBox(width: Space.m),
-          Text(shortDate(item.due), style: TextStyle(color: c.muted, fontSize: 13, fontFeatures: const [FontFeature.tabularFigures()])),
+          Text(
+            shortDate(item.due),
+            style: TextStyle(color: c.muted, fontSize: 13, fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
         ],
       ),
     );
@@ -243,11 +277,10 @@ class ReviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Review')),
-        body: const ReviewDeck(showProgress: true),
-      );
+    appBar: AppBar(title: const Text('Review')),
+    body: const ReviewDeck(showProgress: true),
+  );
 }
-
 
 /// Last 30 days of accuracy as a small graph, with the full Progress page
 /// one tap away.
@@ -286,13 +319,7 @@ class _ProgressPeek extends StatelessWidget {
                   children: [
                     Text(sentence, style: TextStyle(color: c.muted, fontSize: 13.5)),
                     const SizedBox(height: Space.m),
-                    AccuracyChart(
-                      daily: dailyAccuracy(list),
-                      rolling: rollingByDay(list),
-                      start: from,
-                      end: DateTime.now(),
-                      height: 170,
-                    ),
+                    AccuracyChart(daily: dailyAccuracy(list), rolling: rollingByDay(list), start: from, end: DateTime.now(), height: 170),
                   ],
                 ),
         ),

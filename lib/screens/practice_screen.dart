@@ -582,8 +582,6 @@ class PracticeHub extends StatelessWidget {
                 children: [
                   const PageHeader('Practice'),
                   const SizedBox(height: Space.l),
-                  const _ReviewHero(),
-                  const SizedBox(height: Space.l),
                   ListenableBuilder(
                     listenable: app.practice,
                     builder: (context, _) {
@@ -633,117 +631,14 @@ class PracticeHub extends StatelessWidget {
                       });
                     },
                   ),
+                  const SectionLabel('Review'),
+                  const ReviewDeck(showProgress: true, embedded: true),
                 ],
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Review card: questions due today in large type, overall accuracy, and
-/// Start review in the cut-out corner. Opens the review page, which also
-/// shows the progress graph.
-class _ReviewHero extends StatelessWidget {
-  const _ReviewHero();
-
-  @override
-  Widget build(BuildContext context) {
-    final app = AppScope.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final c = AppColors.of(context);
-    final on = scheme.onPrimary;
-    final soft = on.withValues(alpha: 0.75);
-    return ListenableBuilder(
-      listenable: app.practice,
-      builder: (context, _) {
-        final due = app.practice.dueQuestions().length;
-        final answered = app.attempts.where((a) => !a.revealed).toList();
-        final right = answered.where((a) => a.correct).length;
-        final acc = answered.isEmpty ? null : (right * 100 / answered.length).round();
-        void go() => Navigator.of(context).push(ReviewScreen.route());
-        return NotchedCard(
-          color: scheme.primary,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color.lerp(scheme.primary, c.cool, 0.32)!, scheme.primary],
-          ),
-          notch: 150,
-          notchHeight: 56,
-          action: FilledButton(
-            onPressed: go,
-            style: FilledButton.styleFrom(
-              backgroundColor: scheme.primary,
-              foregroundColor: on,
-              padding: EdgeInsets.zero,
-              shape: squircle(Radii.control + 2),
-              textStyle: const TextStyle(fontFamily: sansFont, fontSize: 15, fontWeight: FontWeight.w600),
-            ),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text('Start review'),
-                  SizedBox(width: 4),
-                  Icon(Icons.arrow_forward_rounded, size: 18),
-                ]),
-              ),
-            ),
-          ),
-          child: Stack(
-            children: [
-              Positioned(
-                right: -10,
-                top: -8,
-                width: 150,
-                height: 130,
-                child: SubjectArt(Motif.graph, color: on, centre: const Offset(0.6, 0.45)),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-                child: Semantics(
-                  label: '$due questions due for review${acc == null ? '' : ', $acc percent right overall'}',
-                  excludeSemantics: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Review', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: soft, letterSpacing: 0.2)),
-                      const SizedBox(height: 6),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text('$due',
-                              style: TextStyle(fontSize: 56, height: 0.95, fontWeight: FontWeight.w600, color: on, letterSpacing: -2, fontFeatures: const [FontFeature.tabularFigures()])),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: Text('due today', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: soft)),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 150),
-                        child: Text(
-                          acc == null ? 'Missed questions come back here' : '$acc% right · ${plural(answered.length, 'answer')}',
-                          maxLines: 2,
-                          style: TextStyle(fontSize: 13.5, color: on, fontWeight: FontWeight.w500),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }
