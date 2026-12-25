@@ -71,6 +71,21 @@ class _QuestionBodyState extends State<QuestionBody> {
     return l.join(', ');
   }
 
+  /// Picking the option of a single-answer question submits it. Questions with
+  /// several right options wait for Check.
+  void _pick(String letter) {
+    setState(() {
+      if (q.type == QType.mcq) {
+        _selected
+          ..clear()
+          ..add(letter);
+      } else if (!_selected.remove(letter)) {
+        _selected.add(letter);
+      }
+    });
+    if (q.type == QType.mcq) _check();
+  }
+
   void _check() {
     if (!_canCheck) return;
     FocusScope.of(context).unfocus();
@@ -235,15 +250,7 @@ class _QuestionBodyState extends State<QuestionBody> {
           child: InkWell(
             onTap: _checked
                 ? null
-                : () => setState(() {
-                      if (q.type == QType.mcq) {
-                        _selected
-                          ..clear()
-                          ..add(letter);
-                      } else {
-                        sel ? _selected.remove(letter) : _selected.add(letter);
-                      }
-                    }),
+                : () => _pick(letter),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
@@ -297,7 +304,7 @@ class _QuestionBodyState extends State<QuestionBody> {
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        FilledButton(onPressed: _canCheck ? _check : null, child: const Text('Check')),
+        if (q.type != QType.mcq) FilledButton(onPressed: _canCheck ? _check : null, child: const Text('Check')),
         TextButton(onPressed: _reveal, child: const Text('Show answer')),
       ],
     );
