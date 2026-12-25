@@ -38,9 +38,9 @@ class _VoiceSheet extends StatelessWidget {
                     children: [
                       Expanded(child: Text('Reading voice', style: Theme.of(context).textTheme.titleMedium)),
                       TextButton.icon(
-                        onPressed: tts.preview,
-                        icon: const Icon(Icons.volume_up_outlined, size: 18),
-                        label: const Text('Preview'),
+                        onPressed: tts.preparingPreview ? null : tts.preview,
+                        icon: tts.preparingPreview ? const _Spinner(18) : const Icon(Icons.volume_up_outlined, size: 18),
+                        label: Text(tts.preparingPreview ? 'Preparing…' : 'Preview'),
                       ),
                     ],
                   ),
@@ -99,7 +99,9 @@ class _VoiceSheet extends StatelessWidget {
             selected: sel,
             selectedTileColor: Theme.of(context).colorScheme.primaryContainer,
             selectedColor: Theme.of(context).colorScheme.onSurface,
-            leading: Icon(sel ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded),
+            leading: sel && tts.preparingPreview
+                ? const _Spinner(24)
+                : Icon(sel ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded),
             title: Text(v.name),
             subtitle: Text('${v.accent} English'),
             onTap: () => tts.setKokoroVoice(v),
@@ -155,6 +157,18 @@ class _VoiceSheet extends StatelessWidget {
       },
     );
   }
+}
+
+class _Spinner extends StatelessWidget {
+  final double size;
+  const _Spinner(this.size);
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: const Padding(padding: EdgeInsets.all(2), child: CircularProgressIndicator(strokeWidth: 2)),
+      );
 }
 
 /// Compact speed control: 0.5x – 2.0x.

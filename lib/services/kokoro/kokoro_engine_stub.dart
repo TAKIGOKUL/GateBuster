@@ -20,7 +20,7 @@ class _Unsupported extends KokoroEngine {
   @override
   Future<void> deleteModel() async {}
   @override
-  Future<bool> speak(String text, {required int sid, double speed = 1.0, String? upcoming}) async => false;
+  Future<bool> speak(String text, {required int sid, double speed = 1.0, String? upcoming, bool sample = false, void Function()? onStart}) async => false;
   @override
   Future<void> stop() async {}
 }

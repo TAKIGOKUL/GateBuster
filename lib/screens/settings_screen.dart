@@ -118,8 +118,10 @@ class SettingsScreen extends StatelessWidget {
                       trailing: IconButton(
                         tooltip: 'Play a sample',
                         visualDensity: VisualDensity.compact,
-                        onPressed: app.tts.preview,
-                        icon: Icon(Icons.play_circle_outline_rounded, size: 22, color: c.warmText),
+                        onPressed: app.tts.preparingPreview ? null : app.tts.preview,
+                        icon: app.tts.preparingPreview
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                            : Icon(Icons.play_circle_outline_rounded, size: 22, color: c.warmText),
                       ),
                       onTap: () => showVoicePicker(context),
                     ),

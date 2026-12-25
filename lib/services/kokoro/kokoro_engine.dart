@@ -59,8 +59,10 @@ abstract class KokoroEngine extends ChangeNotifier {
 
   /// Speaks [text] and completes when the audio has finished playing, or
   /// returns false if it could not be spoken. [upcoming] is generated in the
-  /// background so the next sentence starts without a gap.
-  Future<bool> speak(String text, {required int sid, double speed = 1.0, String? upcoming});
+  /// background so the next sentence starts without a gap. [onStart] runs
+  /// when the audio is ready to play. A [sample] is kept on the device, so the
+  /// same voice and speed play at once the next time.
+  Future<bool> speak(String text, {required int sid, double speed = 1.0, String? upcoming, bool sample = false, void Function()? onStart});
 
   Future<void> stop();
 }

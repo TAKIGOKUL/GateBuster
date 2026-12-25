@@ -331,12 +331,34 @@ class TtsService extends ChangeNotifier {
     if (state == SpeakState.playing) _restartCurrent();
   }
 
+  /// True while a Kokoro sample is being made (a few seconds the first time).
+  bool get preparingPreview => _preparing;
+  bool _preparing = false;
+  int _previews = 0;
+
+  void _setPreparing(bool v) {
+    if (_preparing == v) return;
+    _preparing = v;
+    notifyListeners();
+  }
+
   Future<void> preview() async {
+    final mine = ++_previews;
+    if (usingKokoro) _setPreparing(true);
     await stop();
-    const sample = 'Hello. This is how your notes will sound when they are read aloud.';
+    if (mine != _previews) return; // a newer tap took over
+    const sample = 'Hello, this is how your notes will sound.';
     if (usingKokoro) {
       final gen = ++_gen;
-      if (await kokoro.speak(sample, sid: kokoroVoice.sid, speed: speed) || gen != _gen) return;
+      _setPreparing(true);
+      final spoken = await kokoro.speak(sample, sid: kokoroVoice.sid, speed: speed, sample: true, onStart: () {
+        if (gen == _gen) _setPreparing(false);
+      });
+      if (gen != _gen) return;
+      _setPreparing(false);
+      if (spoken) return;
+    } else {
+      _setPreparing(false);
     }
     await _applyVoice();
     try {
@@ -437,6 +459,7 @@ class TtsService extends ChangeNotifier {
 
   Future<void> _halt() async {
     _gen++;
+    _preparing = false;
     _clock.stop();
     _complete();
     try {

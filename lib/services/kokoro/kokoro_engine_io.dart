@@ -32,7 +32,7 @@ class _NotHere extends KokoroEngine {
   @override
   Future<void> deleteModel() async {}
   @override
-  Future<bool> speak(String text, {required int sid, double speed = 1.0, String? upcoming}) async => false;
+  Future<bool> speak(String text, {required int sid, double speed = 1.0, String? upcoming, bool sample = false, void Function()? onStart}) async => false;
   @override
   Future<void> stop() async {}
 }
@@ -50,6 +50,7 @@ class _KokoroAndroid extends KokoroEngine {
   bool _cancel = false;
 
   _Worker? _worker;
+  Future<_Worker?>? _starting;
   final AudioPlayer _player = AudioPlayer();
   int _gen = 0;
 
@@ -162,11 +163,23 @@ class _KokoroAndroid extends KokoroEngine {
 
   Future<_Worker?> _ensureWorker() async {
     if (_worker != null) return _worker;
+    // Quick taps share one start, so the model is only loaded once.
+    try {
+      return await (_starting ??= _startWorker());
+    } finally {
+      _starting = null;
+    }
+  }
+
+  Future<_Worker?> _startWorker() async {
     if (!await _installed()) return null;
     final tmp = await getTemporaryDirectory();
-    _worker = await _Worker.start(await _modelDir(), '${tmp.path}/kokoro');
-    return _worker;
+    return _worker = await _Worker.start(await _modelDir(), '${tmp.path}/kokoro');
   }
+
+  /// Where the sample of a voice at a speed is kept.
+  Future<File> _sampleFile(int sid, double speed) async =>
+      File('${(await _root()).path}/samples/v1-$sid-${speed.toStringAsFixed(2)}.wav');
 
   Future<String?> _audioFor(String text, int sid, double speed) {
     final key = '$sid|$speed|$text';
@@ -177,12 +190,24 @@ class _KokoroAndroid extends KokoroEngine {
   }
 
   @override
-  Future<bool> speak(String text, {required int sid, double speed = 1.0, String? upcoming}) async {
+  Future<bool> speak(String text, {required int sid, double speed = 1.0, String? upcoming, bool sample = false, void Function()? onStart}) async {
     if (_state != KokoroState.ready) return false;
     final gen = ++_gen;
     try {
-      final path = await _audioFor(text, sid, speed);
-      _cache.remove('$sid|$speed|$text');
+      final kept = sample ? await _sampleFile(sid, speed) : null;
+      if (gen != _gen) return true;
+      var path = kept != null && kept.existsSync() ? kept.path : null;
+      if (path == null) {
+        path = await _audioFor(text, sid, speed);
+        _cache.remove('$sid|$speed|$text');
+        if (kept != null && path != null) {
+          await kept.parent.create(recursive: true);
+          // Temporary name first, so a half-written sample is never kept.
+          final part = await File(path).copy('${kept.path}.part');
+          File(path).deleteSync();
+          path = (await part.rename(kept.path)).path;
+        }
+      }
       if (upcoming != null && upcoming.trim().isNotEmpty) {
         // Start the next sentence now so it is ready when this one ends.
         unawaited(_audioFor(upcoming, sid, speed));
@@ -190,10 +215,13 @@ class _KokoroAndroid extends KokoroEngine {
       if (path == null || gen != _gen) return gen != _gen;
       await _player.setFilePath(path);
       if (gen != _gen) return true;
+      onStart?.call();
       await _player.play(); // completes when playback ends or is stopped
-      try {
-        File(path).deleteSync();
-      } catch (_) {}
+      if (kept == null) {
+        try {
+          File(path).deleteSync();
+        } catch (_) {}
+      }
       return true;
     } catch (_) {
       return false;
@@ -204,6 +232,7 @@ class _KokoroAndroid extends KokoroEngine {
   Future<void> stop() async {
     _gen++;
     _cache.clear();
+    _worker?.dropWaiting();
     try {
       await _player.stop();
     } catch (_) {}
@@ -224,12 +253,19 @@ class _Worker {
   final SendPort _send;
   final ReceivePort _inbox;
   final Map<int, Completer<String?>> _pending = {};
+
+  /// Jobs not handed to the isolate yet. It cannot be interrupted while it
+  /// generates, so it gets one job at a time and the rest can be dropped.
+  final List<List<Object>> _waiting = [];
+  bool _busy = false;
   int _next = 0;
 
   _Worker._(this._isolate, this._send, this._inbox) {
     _inbox.listen((msg) {
       if (msg is List && msg.length == 2) {
+        _busy = false;
         _pending.remove(msg[0] as int)?.complete(msg[1] as String?);
+        _sendNext();
       }
     });
   }
@@ -259,8 +295,24 @@ class _Worker {
     final id = _next++;
     final c = Completer<String?>();
     _pending[id] = c;
-    _send.send([id, text, sid, speed]);
+    _waiting.add([id, text, sid, speed]);
+    _sendNext();
     return c.future;
+  }
+
+  void _sendNext() {
+    if (_busy || _waiting.isEmpty) return;
+    _busy = true;
+    _send.send(_waiting.removeAt(0));
+  }
+
+  /// Forgets jobs that have not started; their futures complete with null.
+  void dropWaiting() {
+    final ids = [for (final job in _waiting) job[0] as int];
+    _waiting.clear();
+    for (final id in ids) {
+      _pending.remove(id)?.complete(null);
+    }
   }
 
   void close() {
@@ -268,6 +320,7 @@ class _Worker {
       if (!c.isCompleted) c.complete(null);
     }
     _pending.clear();
+    _waiting.clear();
     _inbox.close();
     _isolate.kill(priority: Isolate.immediate);
   }
