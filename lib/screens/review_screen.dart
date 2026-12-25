@@ -217,7 +217,7 @@ class _ReviewDeckState extends State<ReviewDeck> with AutomaticKeepAliveClientMi
     );
     if (widget.embedded) return content;
     return ListView(
-      padding: pagePadding(context).copyWith(top: Space.xs, bottom: 120),
+      padding: pagePadding(context).copyWith(top: Space.xs, bottom: pageEndSpace(context)),
       children: [CenteredColumn(child: content)],
     );
   }

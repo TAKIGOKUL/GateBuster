@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import '../services/app_navigator.dart';
@@ -6,8 +7,8 @@ import '../services/native_bridge.dart';
 import '../theme.dart';
 import '../ui.dart';
 
-/// Sits above every route (MaterialApp.builder): a small countdown pill while
-/// the focus lock runs, and on web a gentle "come back" notice after the tab
+/// Sits above every route (MaterialApp.builder): a black countdown island
+/// around the front camera while the focus lock runs, and on web a gentle "come back" notice after the tab
 /// was hidden.
 class FocusOverlay extends StatelessWidget {
   final Widget child;
@@ -27,11 +28,9 @@ class FocusOverlay extends StatelessWidget {
           listenable: Listenable.merge([lock, pillHiders]),
           builder: (context, _) {
             if (!lock.isActive || pillHiders.value > 0) return const SizedBox.shrink();
-            final pad = MediaQuery.paddingOf(context);
-            return Positioned(
-              top: pad.top + 64,
-              right: pad.right + 16,
-              child: const _FocusPill(),
+            return Positioned.fromRect(
+              rect: focusIslandRect(MediaQuery.of(context), long: lock.remaining.value.inHours > 0),
+              child: const _FocusIsland(),
             );
           },
         ),
@@ -44,58 +43,99 @@ class FocusOverlay extends StatelessWidget {
   }
 }
 
-class _FocusPill extends StatelessWidget {
-  const _FocusPill();
+const _islandHeight = 37.0;
+
+/// Clear space in the middle of the island for the camera (about 24 wide). The
+/// icon and the time both start at its edges, equally far from the lens.
+const _cameraGap = 44.0;
+
+/// Where the island goes: centred on a camera hole at the top of the screen,
+/// otherwise centred at the top. [long] makes room for hours.
+@visibleForTesting
+Rect focusIslandRect(MediaQueryData mq, {bool long = false}) {
+  final width = _cameraGap + 2 * (long ? 68.0 : 52.0);
+  var center = Offset(mq.size.width / 2, math.max(mq.padding.top / 2, 8 + _islandHeight / 2));
+  for (final f in mq.displayFeatures) {
+    final b = f.bounds;
+    // Only a small hole near the middle of the top edge; the island cannot
+    // wrap a wide notch or a corner camera.
+    if (f.type == ui.DisplayFeatureType.cutout &&
+        b.width <= 60 &&
+        b.top < 60 &&
+        (b.center.dx - mq.size.width / 2).abs() < 40) {
+      // Reported bounds can be lopsided (the Nothing Phone (2a) ends its box at
+      // the middle of the lens) or reach the screen edge, so use the screen's
+      // midline across and keep the island fully on screen.
+      center = Offset(center.dx, math.max(b.center.dy, 4 + _islandHeight / 2));
+      break;
+    }
+  }
+  return Rect.fromCenter(center: center, width: width, height: _islandHeight);
+}
+
+/// The countdown, styled after the iPhone's Dynamic Island: solid black in
+/// every theme, icon on the left of the camera and time on the right.
+class _FocusIsland extends StatelessWidget {
+  const _FocusIsland();
+
+  static const _accent = Color(0xFFFF9F0A);
 
   @override
   Widget build(BuildContext context) {
     final lock = FocusLock.instance;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final dark = theme.brightness == Brightness.dark;
-    return Material(
-      type: MaterialType.transparency,
-      child: ValueListenableBuilder<Duration>(
-        valueListenable: lock.remaining,
-        builder: (context, left, _) {
-          final text = FocusLock.format(left);
-          return Semantics(
-            button: true,
-            label: 'Focus session, ${left.inMinutes} minutes left. Tap for options.',
-            excludeSemantics: true,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(Radii.pill),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                child: InkWell(
-                  onTap: () => _showOptions(),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: scheme.surface.withValues(alpha: dark ? 0.70 : 0.80),
-                      borderRadius: BorderRadius.circular(Radii.pill),
-                      border: Border.all(color: AppColors.of(context).hairline),
+    final still = MediaQuery.disableAnimationsOf(context);
+    return TweenAnimationBuilder<double>(
+      // Grows out of the camera when a session starts.
+      tween: Tween(begin: still ? 1 : 0.25, end: 1),
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutBack,
+      builder: (context, t, child) => Transform.scale(scaleX: t, scaleY: math.min(1, 0.6 + 0.4 * t), child: child),
+      child: Material(
+        color: Colors.black,
+        clipBehavior: Clip.antiAlias,
+        // A faint rim keeps the shape visible on the black theme.
+        shape: StadiumBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.14), width: 0.8)),
+        child: InkWell(
+          onTap: _showOptions,
+          child: ValueListenableBuilder<Duration>(
+            valueListenable: lock.remaining,
+            builder: (context, left, _) => Semantics(
+              button: true,
+              label: 'Focus session, ${left.inMinutes} minutes left. Tap for options.',
+              excludeSemantics: true,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Icon(lock.pinned ? Icons.lock_rounded : Icons.timer_rounded, size: 23, color: _accent),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(lock.pinned ? Icons.lock_outline_rounded : Icons.timer_outlined, size: 15, color: AppColors.of(context).warmText),
-                        const SizedBox(width: 6),
-                        Text(
-                          text,
-                          style: theme.textTheme.labelLarge?.copyWith(
+                  ),
+                  const SizedBox(width: _cameraGap),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          FocusLock.format(left),
+                          maxLines: 1,
+                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: _accent,
+                            fontSize: 15,
                             fontFeatures: const [ui.FontFeature.tabularFigures()],
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

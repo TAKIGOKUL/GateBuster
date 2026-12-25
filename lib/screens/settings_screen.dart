@@ -23,7 +23,7 @@ class SettingsScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-        padding: pad.copyWith(top: Space.l, bottom: 120),
+        padding: pad.copyWith(top: Space.l, bottom: pageEndSpace(context)),
         children: [
           CenteredColumn(
             child: Column(

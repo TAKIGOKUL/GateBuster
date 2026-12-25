@@ -17,7 +17,7 @@ class PaletteScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Colours')),
       body: ListView(
-        padding: pagePadding(context).copyWith(top: Space.s, bottom: 48),
+        padding: pagePadding(context).copyWith(top: Space.s, bottom: pageEndSpace(context)),
         children: [
           CenteredColumn(
             maxWidth: 860,

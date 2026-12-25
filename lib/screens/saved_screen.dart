@@ -102,7 +102,7 @@ class _SavedScreenState extends State<SavedScreen> {
         return Scaffold(
           appBar: AppBar(title: const Text('Saved')),
           body: ListView(
-            padding: pagePadding(context).copyWith(top: 8, bottom: 40),
+            padding: pagePadding(context).copyWith(top: 8, bottom: pageEndSpace(context)),
             children: [CenteredColumn(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body))],
           ),
         );

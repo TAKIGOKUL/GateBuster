@@ -6,7 +6,7 @@ import '../ui.dart';
 import '../widgets/accuracy_chart.dart' show shortDate;
 import '../widgets/common.dart';
 import '../widgets/glow.dart';
-import '../widgets/practice_widgets.dart' show TipCard;
+import '../widgets/practice_widgets.dart' show TipLine;
 import 'reader_screen.dart';
 import 'review_screen.dart';
 import 'saved_screen.dart';
@@ -62,7 +62,7 @@ class _StudyScreenState extends State<StudyScreen> {
             style: TextStyle(color: AppColors.of(context).muted, fontSize: 13)),
       ],
     ];
-    const tip = [SizedBox(height: Space.xl), TipCard()];
+    const tip = [SizedBox(height: Space.xl), TipLine()];
 
     final Widget content;
     if (twoCol) {
@@ -99,7 +99,7 @@ class _StudyScreenState extends State<StudyScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: pad.copyWith(top: Space.l, bottom: 120),
+          padding: pad.copyWith(top: Space.l, bottom: pageEndSpace(context)),
           children: [content],
         ),
       ),
@@ -495,7 +495,7 @@ class _SubjectScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(sectionShortName(e.title))),
       body: ListView(
-        padding: pagePadding(context).copyWith(top: Space.s, bottom: 48),
+        padding: pagePadding(context).copyWith(top: Space.s, bottom: pageEndSpace(context)),
         children: [
           CenteredColumn(
             child: Column(

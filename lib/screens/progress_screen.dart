@@ -84,7 +84,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         bottom: false,
         top: embedded,
         child: ListView(
-        padding: pagePadding(context).copyWith(top: Space.l, bottom: 120),
+        padding: pagePadding(context).copyWith(top: Space.l, bottom: pageEndSpace(context)),
         children: [
           CenteredColumn(
             maxWidth: 860,

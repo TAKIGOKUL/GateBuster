@@ -10,10 +10,11 @@ import 'common.dart';
 import 'countdown_ring.dart';
 import 'question_card.dart';
 
-/// Study tab: one topper tip, rotating on every app start, in italic serif
-/// with a credit line. Shows nothing when tips.json is missing or empty.
-class TipCard extends StatelessWidget {
-  const TipCard({super.key});
+/// Foot of the Study tab: one topper tip, rotating on every app start, as a
+/// faint italic line with the person's details under it. Tapping opens the
+/// source. Shows nothing when tips.json is missing or empty.
+class TipLine extends StatelessWidget {
+  const TipLine({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -22,43 +23,35 @@ class TipCard extends StatelessWidget {
       builder: (context, snap) {
         final tip = TipsService.current;
         if (tip == null) return const SizedBox.shrink();
-        final theme = Theme.of(context);
-        final c = AppColors.of(context);
-        return GroupCard(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                IconBadge(icon: Icons.format_quote_rounded, color: c.warm, size: 32),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Semantics(label: 'Topper tip', child: const SizedBox.shrink()),
-                      Text(tip.text, maxLines: 4, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.45, fontWeight: FontWeight.w500, color: theme.colorScheme.onSurface)),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(tip.credit.isEmpty ? '' : tip.credit, style: TextStyle(fontSize: 12.5, color: c.muted)),
-                          ),
-                          if (tip.hasSource)
-                            IconButton(
-                              tooltip: 'Source',
-                              visualDensity: VisualDensity.compact,
-                              onPressed: () => openExternal(context, tip.source!),
-                              icon: Icon(Icons.north_east_rounded, size: 17, color: c.muted),
-                            ),
-                        ],
-                      ),
-                    ],
+        final faint = AppColors.of(context).muted.withValues(alpha: 0.8);
+        return Semantics(
+          label: 'Topper tip',
+          link: tip.hasSource,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: tip.hasSource ? () => openExternal(context, tip.source!) : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Column(
+                children: [
+                  Text(
+                    tip.text,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, height: 1.45, fontStyle: FontStyle.italic, color: faint),
                   ),
-                ),
-              ],
+                  if (tip.credit.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      '— ${tip.credit}',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: faint),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
-        ]);
+        );
       },
     );
   }

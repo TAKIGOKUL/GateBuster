@@ -384,7 +384,7 @@ class _QuestionDeckState extends State<_QuestionDeck> with AutomaticKeepAliveCli
     }
 
     return ListView(
-      padding: pagePadding(context).copyWith(top: Space.xs, bottom: 120),
+      padding: pagePadding(context).copyWith(top: Space.xs, bottom: pageEndSpace(context)),
       children: [
         CenteredColumn(
           child: Column(
@@ -574,7 +574,7 @@ class PracticeHub extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: pad.copyWith(top: Space.l, bottom: 120),
+          padding: pad.copyWith(top: Space.l, bottom: pageEndSpace(context)),
           children: [
             CenteredColumn(
               child: Column(

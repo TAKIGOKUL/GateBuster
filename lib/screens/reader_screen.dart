@@ -10,7 +10,6 @@ import '../reader/doc_view.dart';
 import '../reader/highlight_sheet.dart';
 import '../reader/reading_doc.dart';
 import '../reader/reflow_zoom.dart';
-import '../services/focus_lock.dart';
 import '../services/links.dart';
 import '../services/saved_store.dart';
 import '../services/tts_service.dart';
@@ -688,7 +687,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
       body: _zoomable(
         controller: _scroll,
         viewportKey: _viewportKey,
-        padding: pagePadding(context).copyWith(top: 14, bottom: 56),
+        padding: pagePadding(context).copyWith(top: 14, bottom: pageEndSpace(context)),
         child: CenteredColumn(child: _content(context, t)),
       ),
     );
@@ -704,17 +703,10 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     // Header (indented to line up with the section text below).
     final header = <Widget>[];
     header.addAll([
-      // Leaves room for the focus timer pill floating at the top right.
-      ListenableBuilder(
-        listenable: FocusLock.instance,
-        builder: (context, _) => Padding(
-          padding: EdgeInsets.only(right: FocusLock.instance.isActive ? 104 : 0),
-          child: Text(
-            (subject != null ? sectionShortName(subject.title) : 'GATE ${t.exam}').toUpperCase(),
-            maxLines: 2,
-            style: theme.textTheme.labelSmall?.copyWith(color: c.muted, letterSpacing: 1.3, fontWeight: FontWeight.w600),
-          ),
-        ),
+      Text(
+        (subject != null ? sectionShortName(subject.title) : 'GATE ${t.exam}').toUpperCase(),
+        maxLines: 2,
+        style: theme.textTheme.labelSmall?.copyWith(color: c.muted, letterSpacing: 1.3, fontWeight: FontWeight.w600),
       ),
       const SizedBox(height: 10),
       Text(t.title, style: serif(40, color: c.hero, height: 1.05)),
@@ -1285,7 +1277,8 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
         SectionBody(section: ds, ctx: dctx, transcript: true),
       ]);
     }
-    children.add(const SizedBox(height: 160));
+    // Clears the fade at the bottom edge.
+    children.add(const SizedBox(height: 80));
 
     final scroller = _zoomable(
       controller: _tScroll,

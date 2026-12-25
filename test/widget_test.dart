@@ -159,6 +159,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
+    // The bottom bar is away at the end of the page; scrolling up returns it.
+    await tester.drag(find.byType(ListView).first, const Offset(0, 200));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     // Practice tab: the four start cards, then review and the progress
     // graph on the same page.
     await tester.tap(find.byTooltip('Practice').first);

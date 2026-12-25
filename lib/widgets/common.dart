@@ -30,6 +30,14 @@ EdgeInsets pagePadding(BuildContext context) {
   return EdgeInsets.symmetric(horizontal: w < 420 ? 20 : 28);
 }
 
+/// Space under the last item of a scrolling page. The floating bottom bar
+/// slides away at the end of a page, so no room is kept for it, except with a
+/// screen reader on, when the bar always stays.
+double pageEndSpace(BuildContext context) {
+  final barStays = !isWide(context) && MediaQuery.accessibleNavigationOf(context);
+  return (barStays ? 104 : 24) + MediaQuery.viewPaddingOf(context).bottom;
+}
+
 /// Section heading: one size and weight on every screen.
 class SectionLabel extends StatelessWidget {
   final String text;
