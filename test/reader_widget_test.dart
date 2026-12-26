@@ -6,6 +6,7 @@ import 'package:gate_study/reader/reading_doc.dart';
 import 'package:gate_study/screens/reader_screen.dart';
 import 'package:gate_study/screens/saved_screen.dart';
 import 'package:gate_study/services/saved_store.dart';
+import 'package:gate_study/services/tts_service.dart';
 import 'package:gate_study/state/app_state.dart';
 import 'package:gate_study/theme.dart';
 import 'package:gate_study/ui.dart';
@@ -131,4 +132,50 @@ void main() {
     await tester.pump(const Duration(seconds: 20));
     state.dispose();
   });
+
+  for (final sideways in [false, true]) {
+    testWidgets('reader: Show goes to the past questions while reading aloud${sideways ? ', phone sideways' : ''}', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      tester.view.physicalSize = const Size(380, 820);
+      tester.view.devicePixelRatio = 1;
+      final state = await setUp(tester);
+      final topic = state.content.subjects.expand((s) => s.topics).firstWhere((t) => t.pyqs.isNotEmpty);
+      state.addReadSeconds(topic.id, state.gateSeconds - 1);
+      await tester.pumpWidget(app(state, ReaderScreen(topicId: topic.id)));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Show'), findsOneWidget);
+      // A voice that starts and never finishes its sentence.
+      const channel = MethodChannel('flutter_tts');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (_) async => 1);
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+      const items = [
+        SpeechItem(['One.'], chars: 4),
+        SpeechItem(['Two.'], chars: 4),
+      ];
+      await tester.runAsync(() => state.tts.play(topic.id, items));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(state.tts.state, SpeakState.playing);
+      if (sideways) {
+        tester.view.physicalSize = const Size(820, 380);
+        await tester.pump();
+        expect(find.text('Previous year questions'), findsNothing);
+      }
+      await tester.tap(find.text('Show'));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(state.tts.state, SpeakState.paused);
+      final y = tester.getTopLeft(find.text(topic.pyqs.first.pyqLabel).first).dy;
+      expect(y, inInclusiveRange(0, tester.view.physicalSize.height));
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 20));
+      state.dispose();
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
 }

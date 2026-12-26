@@ -62,6 +62,8 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
   final _viewportKey = GlobalKey();
   final _tViewportKey = GlobalKey();
   final _pyqKey = GlobalKey();
+  final Map<String, GlobalKey> _pyqTileKeys = {};
+  GlobalKey _pyqTileKey(String id) => _pyqTileKeys.putIfAbsent(id, () => GlobalKey());
   final Map<int, GlobalKey> _keys = {};
   final Map<int, GlobalKey> _tKeys = {};
 
@@ -79,6 +81,10 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
   bool _transcript = false;
   /// The full-screen read-aloud player, opened from the headphones button.
   bool _player = false;
+
+  /// Show was tapped in the listening view: keep the notes up, even sideways,
+  /// until the phone is upright again or reading goes on.
+  bool _showingPyqs = false;
   DateTime _sentenceAt = DateTime.now();
   DateTime _userScrolledAt = DateTime.fromMillisecondsSinceEpoch(0);
   Map<int, HighlightMark> _marks = const {};
@@ -170,12 +176,13 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
   /// Phone held sideways: a clean transcript view for listening.
   bool _wantsTranscript() {
     final mq = MediaQuery.maybeOf(context);
-    if (mq == null) return false;
+    if (mq == null || _showingPyqs) return false;
     final mobile = defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
     return _player || (mobile && mq.orientation == Orientation.landscape && mq.size.shortestSide < 600);
   }
 
   void _checkMode() {
+    if (MediaQuery.maybeOrientationOf(context) == Orientation.portrait) _showingPyqs = false;
     final want = _wantsTranscript();
     if (want == _transcript || _doc == null) return;
     // Remember where we are in the old layout before switching.
@@ -202,6 +209,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
         content: const Text('Previous year questions are ready at the end of the notes.'),
         action: SnackBarAction(label: 'Show', onPressed: _scrollToPyqs),
         duration: const Duration(seconds: 6),
+        persist: false, // it must not outlive this page
       ));
     }
   }
@@ -278,6 +286,12 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     final t = _topic;
     if (t == null) return;
     final mine = tts.ownerId == t.id && tts.isActive;
+    if (_showingPyqs && mine && tts.state == SpeakState.playing) {
+      setState(() {
+        _showingPyqs = false;
+        _checkMode();
+      });
+    }
     if (mine != _ttsMine) setState(() => _ttsMine = mine);
     final s = mine ? tts.sentence : -1;
     if (mine || _flashTimer == null || !_flashTimer!.isActive) {
@@ -372,10 +386,39 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     return 0;
   }
 
-  void _scrollToPyqs() {
-    final ctx = _pyqKey.currentContext;
+  /// Goes to the first past question not tried yet. Reading stops first:
+  /// the page follows the voice and would scroll straight back to it.
+  Future<void> _scrollToPyqs() async {
+    if (_ttsMine && tts.state == SpeakState.playing) await tts.pause();
+    if (!mounted) return;
+    if (_transcript) {
+      // The listening view has no questions in it.
+      setState(() {
+        _player = false;
+        _showingPyqs = true;
+        _checkMode();
+      });
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revealPyqs());
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _revealPyqs() {
+    final t = _topic;
+    if (!mounted || t == null) return;
+    BuildContext? ctx;
+    if (app.gateOpen(t.id)) {
+      // The section header if all have been tried.
+      for (final q in t.pyqs) {
+        if (!app.isAttempted(q.id)) {
+          ctx = _pyqTileKeys[q.id]?.currentContext;
+          break;
+        }
+      }
+    }
+    ctx ??= _pyqKey.currentContext;
     if (ctx != null) {
-      Scrollable.ensureVisible(ctx, alignment: 0.05, duration: const Duration(milliseconds: 600), curve: Curves.easeInOut);
+      Scrollable.ensureVisible(ctx, alignment: 0.08, duration: const Duration(milliseconds: 600), curve: Curves.easeInOut);
     }
   }
 
@@ -1017,6 +1060,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
             Text('No past questions for this topic yet.', style: TextStyle(color: c.muted)),
           for (final q in t.pyqs)
             Padding(
+              key: _pyqTileKey(q.id),
               padding: const EdgeInsets.only(bottom: 10),
               child: _PyqTile(question: q),
             ),
