@@ -24,6 +24,10 @@ commit=$(git rev-parse HEAD)
 
 last=$(gh release list -R "$REPO" -L 200 --json tagName \
   -q '[.[].tagName | select(test("^build-[0-9]+$")) | ltrimstr("build-") | tonumber] | max // 0')
+# Also remember it here: Android refuses a lower number than the installed
+# one, and releases can be deleted or renamed on GitHub.
+seen="$HOME/keystores/gate-blaster/last-build"
+if [ -f "$seen" ] && [ "$(cat "$seen")" -gt "$last" ]; then last=$(cat "$seen"); fi
 build=$((last + 1))
 
 echo "Testing..."
@@ -64,6 +68,15 @@ done
 [ -n "$uploaded" ] || die "the APK could not be uploaded. Nothing was pushed."
 
 echo "Pushing and publishing..."
+echo "$build" > "$seen"
 git push origin "$commit:refs/heads/main"
 trap - EXIT
-gh release edit "$tag" -R "$REPO" --target "$commit" --draft=false --latest
+published=
+for try in 1 2 3 4 5; do
+  if gh release edit "$tag" -R "$REPO" --target "$commit" --draft=false --latest; then
+    published=1
+    break
+  fi
+  sleep 5
+done
+[ -n "$published" ] || die "main is pushed, but $tag is still a draft. Publish it on GitHub."
